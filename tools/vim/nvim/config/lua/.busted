@@ -5,6 +5,6 @@ return {
     -- Same module search path as Neovim: require("oroshi.globals")
     lpath = "./?.lua;./?/init.lua",
     -- Defines F, O and O_require, as in Neovim
-    helper = "./busted-helper.lua",
+    helper = "./bustedHelper.lua",
   },
 }
