@@ -2,6 +2,7 @@
 
 - **Testing go:** Run `go-test <filepath>`
 - **Testing js:** Run `js-test <filepath>`
+- **Testing lua:** Run `lua-test <filepath>`
 - **Testing python:** Run `python-test <filepath>`
 - **Testing zsh:** Run `zsh-test <filepath>`
 - Tests files live in `__tests__` directories
@@ -10,6 +11,7 @@
 - **Linting go:** Run `go-lint <filepath>`
 - **Linting json:** Run `json-lint <filepath>`
 - **Linting js:** Run `js-lint <filepath>`
+- **Linting lua:** Run `lua-lint <filepath>`
 - **Linting markdown:** Run `markdown-lint <filepath>`
 - **Linting python:** Run `python-lint <filepath>`
 - **Linting svg:** Run `svg-lint <filepath>`
