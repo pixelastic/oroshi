@@ -1,0 +1,45 @@
+# Fix Lua files by applying stylua formatting
+# Usage:
+# $ lua-fix ./path/to/file.lua                                 # Fix file in place
+# $ lua-fix file1.lua file2.lua                                # Fix multiple files in place
+# $ lua-fix ./lua/                                             # Expand directory, fix all Lua files
+# $ lua-fix --stdout ./path/to/file.lua                        # Output fixed code to stdout
+# $ lua-fix --original-path /real/init.lua .conform.123.init   # Detect Lua from real path
+setopt local_options err_return
+
+local STYLUA_CONFIG="$OROSHI_ROOT/tools/_languages/lua/stylua/config/stylua.toml"
+
+zparseopts -E -D \
+  -stdout=flagStdout \
+  -original-path:=flagOriginalPath
+local isStdout=${#flagStdout}
+local originalPath="${flagOriginalPath[2]}"
+
+# --stdout and --original-path only work with a single file
+local isSingleFileMode=0
+[[ $isStdout -eq 1 || "$originalPath" != "" ]] && isSingleFileMode=1
+[[ $isSingleFileMode -eq 1 && ( $# -ne 1 || -d "$1" ) ]] && return 1
+
+# Expand directories, keep only Lua files
+local expanded="$(file-expand --filter is-lua "$@")"
+# Temp copies (e.g. .conform.123.init) can hide the language: trust the real path
+if [[ "$originalPath" != "" ]] && is-lua "$originalPath"; then
+  expanded="${1:a}"
+fi
+
+# No Lua files to fix
+[[ "$expanded" == "" ]] && return 0
+local -a files=("${(@f)expanded}")
+
+# In-place mode: format the files directly
+if [[ $isStdout -eq 0 ]]; then
+  stylua \
+    --config-path "$STYLUA_CONFIG" \
+    "${files[@]}"
+  return 0
+fi
+
+# Stdout mode: format the file content, leave the file untouched
+stylua \
+  --config-path "$STYLUA_CONFIG" \
+  - < "${files[1]}"

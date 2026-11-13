@@ -1,0 +1,30 @@
+#!/usr/bin/env zsh
+# stylua: Lua formatter
+# https://github.com/JohnnyMorganz/StyLua
+set -e
+
+local VERSION="2.6.0"
+local DOWNLOAD_URL="https://github.com/JohnnyMorganz/StyLua/releases/download/v${VERSION}/stylua-linux-x86_64.zip"
+local BINARY_NAME="stylua"
+
+# Already installed at this version
+if command -v "$BINARY_NAME" > /dev/null && [[ "$("$BINARY_NAME" --version)" == "$BINARY_NAME $VERSION" ]]; then
+  echo "$BINARY_NAME $VERSION already installed"
+  exit 0
+fi
+
+cd ~/local/tmp
+
+# Download
+rm -f "${BINARY_NAME}.zip"
+wget \
+  --output-document "${BINARY_NAME}.zip" \
+  "$DOWNLOAD_URL"
+
+# Extract
+extract "${BINARY_NAME}.zip"
+rm "${BINARY_NAME}.zip"
+
+# Move binary
+chmod +x "$BINARY_NAME"
+mv -f "$BINARY_NAME" ~/local/bin/$BINARY_NAME

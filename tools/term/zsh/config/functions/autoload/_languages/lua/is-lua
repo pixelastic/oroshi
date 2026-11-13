@@ -1,0 +1,15 @@
+# Boolean: is the given file a Lua file?
+# Usage:
+# $ is-lua /path/to/init.lua       # exit 0 (.lua extension)
+# $ is-lua /path/to/script.py      # exit 1
+setopt local_options err_return
+
+local filepath="$1"
+
+# Directories and missing files are not Lua files
+[[ ! -f "$filepath" ]] && return 1
+
+# .lua extension → Lua file
+[[ "$filepath" == *.lua ]] && return 0
+
+return 1
