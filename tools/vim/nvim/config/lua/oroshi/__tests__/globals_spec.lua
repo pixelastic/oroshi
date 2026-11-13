@@ -1,12 +1,12 @@
 describe("oroshi/globals", function()
   describe("O_require", function()
     it("reloads the module instead of returning the cached one", function()
-      package.loaded["oroshi.functions.lodash"] = { stale = true }
+      package.loaded["oroshi.functions.lodash.strings"] = { stale = true }
 
-      local actual = O_require("oroshi/functions/lodash")
+      local actual = O_require("oroshi/functions/lodash/strings")
 
       assert.is_nil(actual.stale)
-      assert.are.equal(actual, package.loaded["oroshi.functions.lodash"])
+      assert.are.equal(actual, package.loaded["oroshi.functions.lodash.strings"])
     end)
   end)
 

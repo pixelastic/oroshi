@@ -1,11 +1,14 @@
 return {
-  -- castCollection: Cast a value to a collection if not already one
-  castCollection = function(input)
-    if F.isCollection(input) then
-      return input
-    end
-    return { input }
+  -- append: Add an element at the end of a table
+  append = function(container, item)
+    table.insert(container, item)
   end,
+
+  -- prepend: Add an element at the beginning of a table
+  prepend = function(container, item)
+    table.insert(container, 1, item)
+  end,
+
   -- concat: Concatenate multiple tables together
   concat = function(...)
     local ret = {}
@@ -15,10 +18,6 @@ return {
       end
     end
     return ret
-  end,
-  -- clone: Copy the collection to a new one
-  clone = function(collection)
-    return vim.deepcopy(collection)
   end,
 
   -- compact: Remove falsy values (nil, false) from array
@@ -61,21 +60,6 @@ return {
     end
   end,
 
-  -- endsWith: Check if string ends with a specific substring
-  endsWith = function(input, prefix)
-    return string.find(input, prefix, -#prefix, true) == #input - #prefix + 1
-  end,
-
-  -- escapeRegExp: Escape special regex characters in a string
-  escapeRegExp = function(input)
-    return input:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
-  end,
-
-  -- first: Returns the first element of a collection
-  first = function(collection)
-    return collection[1]
-  end,
-
   -- filter: Filter a collection based on a callback
   filter = function(collection, callback)
     local filteredList = {}
@@ -103,6 +87,11 @@ return {
     return result
   end,
 
+  -- first: Returns the first element of a collection
+  first = function(collection)
+    return collection[1]
+  end,
+
   -- flatten: Flatten one level deep (like lodash flatten)
   flatten = function(collection)
     local result = {}
@@ -117,21 +106,6 @@ return {
     return result
   end,
 
-  -- get: Return the value at the given path in the collection
-  get = function(collection, path, defaultValue)
-    local keys = F.split(path, ".")
-
-    local current = collection or {}
-    for _, key in ipairs(keys) do
-      if current[key] == nil then
-        return defaultValue
-      end
-      current = current[key]
-    end
-
-    return current
-  end,
-
   -- includes: Check if a given value exists in a table or string
   includes = function(input, value)
     -- String
@@ -140,31 +114,6 @@ return {
     end
     -- Collection
     return vim.tbl_contains(input, value)
-  end,
-
-  -- isCollection: Check if variable is a collection
-  isCollection = function(input)
-    return type(input) == "table"
-  end,
-
-  -- isEmpty: Check if the collection is empty
-  isEmpty = function(collection)
-    return #collection == 0
-  end,
-
-  -- isFunction: Check if variable is a function
-  isFunction = function(input)
-    return type(input) == "function"
-  end,
-
-  -- isString: Check if variable is a string
-  isString = function(input)
-    return type(input) == "string"
-  end,
-
-  -- isNumber: Check if variable is a number
-  isNumber = function(input)
-    return type(input) == "number"
   end,
 
   -- join: Join a collection with a delimiter
@@ -200,7 +149,7 @@ return {
     -- If a string, return the key by that name
     if F.isString(callback) then
       local key = callback
-      callback = function(item)
+      callback = function(item, _)
         return item[key]
       end
     end
@@ -210,71 +159,6 @@ return {
       F.append(ret, callback(value, key))
     end)
     return ret
-  end,
-
-  -- merge: Recursively merge tables
-  merge = function(one, two)
-    return vim.tbl_deep_extend("force", {}, one or {}, two or {})
-  end,
-
-  -- pick: Return a collection with only the specified keys
-  pick = function(collection, keys)
-    local result = {}
-    F.each(keys, function(key)
-      if collection[key] ~= nil then
-        result[key] = collection[key]
-      end
-    end)
-    return result
-  end,
-
-  -- replace: Replace all occurrences of a string with another
-  replace = function(input, from, to, n)
-    return string.gsub(input, from, to, n)
-  end,
-
-  -- set: Set the value of a given key in a collection
-  set = function(collection, path, value)
-    local keys = F.split(path, ".")
-
-    -- Create the objects up to the last key if needed
-    local current = collection or {}
-    for i = 1, #keys - 1 do
-      local key = keys[i]
-      if not current[key] then
-        current[key] = {}
-      end
-      current = current[key]
-    end
-
-    current[F.last(keys)] = value
-  end,
-
-  -- some: Check if predicate returns truthy for any element of collection
-  -- Iteration stops once predicate returns truthy
-  some = function(collection, callback)
-    return F.find(collection, callback) ~= nil
-  end,
-
-  -- sort: Return a sorted version of a collection
-  sort = function(collection)
-    local result = F.clone(collection)
-    table.sort(result)
-    return result
-  end,
-
-  -- uniq: Return unique values from array (removes duplicates)
-  uniq = function(collection)
-    local seen = {}
-    local result = {}
-    F.each(collection, function(value)
-      if seen[value] then
-        return
-      end
-      seen[value] = true
-      F.append(result, value)
-    end)
-    return result
   end,
 
   -- slice: Return part of a collection
@@ -308,6 +192,19 @@ return {
     return result
   end,
 
+  -- some: Check if predicate returns truthy for any element of collection
+  -- Iteration stops once predicate returns truthy
+  some = function(collection, callback)
+    return F.find(collection, callback) ~= nil
+  end,
+
+  -- sort: Return a sorted version of a collection
+  sort = function(collection)
+    local result = F.clone(collection)
+    table.sort(result)
+    return result
+  end,
+
   -- sortBy: Sort a collection by a specific key or callback
   sortBy = function(collection, callback)
     -- If a string, return the key by that name
@@ -325,43 +222,17 @@ return {
     return result
   end,
 
-  -- split: Split a string on a delimiter
-  split = function(input, delimiter)
-    return vim.split(input, delimiter, { plain = true })
-  end,
-
-  -- substring: Extract a portion of a string between two indices
-  substring = function(input, userStart, userEnd)
-    local maxLength = #input
-    local startIndex = userStart or 0
-    local endIndex = userEnd or maxLength
-
-    -- If negative index passed, we only take the last chars
-    if startIndex < 0 then
-      startIndex = maxLength + startIndex
-    end
-    if endIndex < 0 then
-      endIndex = maxLength + endIndex
-    end
-
-    -- Swap if end is before start
-    if startIndex > endIndex then
-      startIndex, endIndex = endIndex, startIndex
-    end
-
-    return string.sub(input, startIndex + 1, endIndex)
-  end,
-
-  -- startsWith: Check if string starts with a specific substring
-  startsWith = function(input, prefix)
-    return string.find(input, prefix, 1, true) == 1
-  end,
-
-  -- trim: Remove starting/trailing characters
-  trim = function(input, characters)
-    if not characters then
-      characters = "%s" -- Default to whitespace
-    end
-    return F.replace(input, "^" .. characters .. "*(.-)" .. characters .. "*$", "%1")
+  -- uniq: Return unique values from array (removes duplicates)
+  uniq = function(collection)
+    local seen = {}
+    local result = {}
+    F.each(collection, function(value)
+      if seen[value] then
+        return
+      end
+      seen[value] = true
+      F.append(result, value)
+    end)
+    return result
   end,
 }
