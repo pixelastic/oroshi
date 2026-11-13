@@ -3,3 +3,12 @@ base: lua51
 globals:
   vim:
     any: true
+  F:
+    property: full-write
+    any: true
+  O:
+    property: full-write
+    any: true
+  O_require:
+    args:
+      - type: string
