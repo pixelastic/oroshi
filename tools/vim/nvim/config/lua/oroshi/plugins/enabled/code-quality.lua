@@ -127,7 +127,9 @@ local config = {
     lua = {
       lsp = { "lua_ls" },
       configureLsp = luaHelper.configureLsp,
-      formatters = { "stylua" },
+      linters = { "oroshi_lua_lint" },
+      formatters = { "oroshi_lua_fix" },
+      configureLinter = luaHelper.configureLinter,
       configureFormatter = luaHelper.configureFormatter,
     },
     markdown = {

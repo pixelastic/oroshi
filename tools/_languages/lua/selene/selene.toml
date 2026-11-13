@@ -1,1 +1,5 @@
 std = "busted+vim"
+
+[lints]
+# lazy.nvim plugin specs are mixed tables: { "owner/repo", opts = {} }
+mixed_table = "allow"
