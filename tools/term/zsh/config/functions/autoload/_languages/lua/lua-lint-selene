@@ -1,29 +1,44 @@
-# Wrap selene linter, output violations in file▮code▮level▮line▮message format
+# Wrap selene linter, output violations as a unified JSON array
 # Usage:
-# $ lua-lint-selene file.lua
+# $ lua-lint-selene file.lua [file2.lua ...]
 setopt local_options err_return
 
 local SELENE_CONFIG="$OROSHI_ROOT/tools/_languages/lua/selene/selene.toml"
 
-local rawOutput="$(selene --display-style json --config "$SELENE_CONFIG" "$1")"
+# Selene reports the path as given, the schema wants absolute paths
+local -a files=("${@:a}")
 
-local -a violations=()
-local line
-for line in ${(f)rawOutput}; do
-  [[ "$line" != "{"* ]] && continue
-  local violation="$(printf '%s' "$line" | jq -r '[
-    .primary_label.filename,
-    .code,
-    (.severity|ascii_downcase),
-    (.primary_label.span.start_line+1|tostring),
-    .message
-  ] | join("\u25ae")')"
-  violations+=("$violation")
-done
+# Selene exits 1 on violations, the JSON lines are all we need
+local rawOutput="$(selene \
+  --display-style json \
+  --config "$SELENE_CONFIG" \
+  "${files[@]}")"
 
-for v in "${violations[@]}"; do
-  printf '%s\n' "$v"
-done
+# Keep only the diagnostic lines, drop the trailing summary
+local -a diagnostics=("${(@M)${(f)rawOutput}:#\{*}")
 
-[[ ${#violations} -gt 0 ]] && return 1
+# Selene counts a crash (e.g. missing file) in its summary without emitting a diagnostic
+local -a summaryCounts=("${(@)${(@M)${(f)rawOutput}:#<->\ *}%% *}")
+if (( ${(j:+:)summaryCounts:-0} != ${#diagnostics} )); then
+  echoerr "Error: selene failed on: ${files[*]}"
+  return 1
+fi
+
+local result="$(printf '%s\n' "${diagnostics[@]}" | jq \
+  --compact-output \
+--slurp '
+  def level: {Error: "error", Warning: "warn", Note: "info", Help: "hint"}[.] // "error";
+  map(.primary_label as $label | {
+    file: $label.filename,
+    code: .code,
+    level: (.severity | level),
+    line: ($label.span.start_line + 1),
+    endLine: ($label.span.end_line + 1),
+    column: ($label.span.start_column + 1),
+    endColumn: ($label.span.end_column + 1),
+    message: .message
+  })')"
+
+printf '%s\n' "$result"
+[[ "$result" != "[]" ]] && return 1
 return 0
