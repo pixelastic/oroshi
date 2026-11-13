@@ -1,0 +1,110 @@
+# Run busted specs (through nvim -l) for the given files or directories
+# Usage:
+# $ lua-test ./path/to/__tests__/file_spec.lua   # Run a single spec
+# $ lua-test ./path/to/module.lua                # Source file → resolved via lua-test-path
+# $ lua-test ./path/to/dir/                      # Run all specs in a directory
+# $ lua-test module.lua __tests__/module_spec.lua # Mixed inputs (deduplicated)
+# $ lua-test --fail-fast ./path/to/dir/          # Stop at the first failing spec
+# $ lua-test --token-saving ./path/to/dir/       # Show only failures, or "All tests passed."
+setopt local_options err_return bare_glob_qual
+
+zparseopts -E -D -fail-fast=flagFailFast -token-saving=flagTokenSaving
+
+local isFailFast=${#flagFailFast}
+local isTokenSaving=${#flagTokenSaving}
+
+# Expand directories, filter to Lua files, map to spec files
+local expanded="$(file-expand --filter is-lua --map lua-test-path "$@")"
+
+# No testable files found
+[[ "$expanded" == "" ]] && return 0
+
+# Deduplicate: a source file and its spec resolve to the same spec
+local -aU specs=("${(@f)expanded}")
+
+# busted is installed by luarocks, as a shell wrapper around plain lua.
+# nvim -l needs the Lua script itself.
+local -a bustedScripts=("$HOME"/.luarocks/lib/luarocks/rocks-5.1/busted/*/bin/busted(N))
+if [[ ${#bustedScripts} -eq 0 ]]; then
+  print "busted is not installed, run tools/_languages/lua/busted/install"
+  return 1
+fi
+local bustedScript="${bustedScripts[-1]}"
+
+# Group the specs by the directory of the closest .busted, keeping their order
+local -a roots=()
+local -A specsByRoot=()
+for spec in "${specs[@]}"; do
+  local root="${spec:a:h}"
+  while [[ "$root" != "/" && ! -f "$root/.busted" ]]; do
+    root="${root:h}"
+  done
+  # No .busted above the spec: run from the spec directory
+  [[ ! -f "$root/.busted" ]] && root="${spec:a:h}"
+
+  [[ "${specsByRoot[$root]}" == "" ]] && roots+=("$root")
+  specsByRoot[$root]+="${spec:a}"$'\n'
+done
+
+local -a bustedArgs=()
+[[ $isFailFast == 1 ]] && bustedArgs+=(--no-keep-going)
+[[ $isTokenSaving == 1 ]] && bustedArgs+=(--output=json)
+
+# Run busted on the given specs, from the directory holding their .busted.
+# The subshell keeps the caller's cwd and the rocks environment to itself.
+function _lua-test-busted() {
+  local root="$1"
+  shift
+  (
+    eval "$(luarocks path --lua-version 5.1)"
+    cd "$root"
+    nvim -l "$bustedScript" "${bustedArgs[@]}" "$@"
+  )
+}
+
+# Print only the failures and errors of a busted JSON report.
+# Specs can print too, and nvim reports errors on stderr: the report is the last JSON line.
+# No report means busted crashed: print everything.
+function _lua-test-failures-only() {
+  local -a reports=("${(@M)${(@f)1}:#\{*}")
+  if [[ ${#reports} -eq 0 ]]; then
+    print -r -- "$1"
+    return 0
+  fi
+  local report="${reports[-1]}"
+  # shellcheck disable=SC2016
+  local jqFilter='
+    (.failures + .errors)[]
+    | "FAIL \(.name)\n\(.trace.short_src):\(.trace.currentline): \(.message)\n"
+  '
+  local failures="$(print -r -- "$report" | jq --raw-output "$jqFilter")"
+
+  # busted failed without reporting any failure: print everything
+  [[ "$failures" == "" ]] && failures="$1"
+  print -r -- "$failures"
+}
+
+local exitCode=0
+for root in "${roots[@]}"; do
+  # busted stops inside one project only: stop at the first failing project too
+  [[ $isFailFast == 1 && $exitCode -ne 0 ]] && break
+
+  local -a rootSpecs=("${(@f)specsByRoot[$root]}")
+
+  # Not token saving: run busted as is, all output on stdout
+  if [[ $isTokenSaving == 0 ]]; then
+    _lua-test-busted "$root" "${rootSpecs[@]}" 2>&1 || exitCode=$?
+    continue
+  fi
+
+  local output=""
+  local rootExitCode=0
+  output="$(_lua-test-busted "$root" "${rootSpecs[@]}" 2>&1)" || rootExitCode=$?
+  [[ $rootExitCode -ne 0 ]] && exitCode=$rootExitCode
+  [[ $rootExitCode -ne 0 ]] && _lua-test-failures-only "$output"
+done
+
+# Token saving: nothing was printed because every spec passed
+[[ $isTokenSaving == 1 && $exitCode -eq 0 ]] && print "All tests passed."
+
+return $exitCode

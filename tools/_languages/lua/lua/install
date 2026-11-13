@@ -1,6 +1,12 @@
 #!/usr/bin/env zsh
 # lua: Simple programming language
 # https://www.lua.org/
+set -e
 
 # 5.1 is what is used by nvim internally, so I'll stick to that
 sudo apt install lua5.1
+
+# luarocks: Lua package manager (used to install busted)
+# https://luarocks.org/
+# The 5.1 headers are needed to compile C rocks (luasystem, a busted dependency)
+sudo apt install luarocks liblua5.1-0-dev

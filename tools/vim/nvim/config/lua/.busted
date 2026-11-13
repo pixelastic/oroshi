@@ -1,0 +1,10 @@
+-- busted configuration for the Neovim Lua code
+-- Run through `nvim -l` (see lua-test), from this directory
+return {
+  _all = {
+    -- Same module search path as Neovim: require("oroshi.globals")
+    lpath = "./?.lua;./?/init.lua",
+    -- Defines F, O and O_require, as in Neovim
+    helper = "./busted-helper.lua",
+  },
+}
