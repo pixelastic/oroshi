@@ -22,6 +22,9 @@ function oroshi-ctrl-p-widget() {
     go-lint fzf-go-files
     go-fix fzf-go-files
     go-test fzf-go-tests
+    lua-lint fzf-lua-files
+    lua-fix fzf-lua-files
+    lua-test fzf-lua-tests
     python-lint fzf-python-files
     python-fix fzf-python-files
     python-test fzf-python-tests

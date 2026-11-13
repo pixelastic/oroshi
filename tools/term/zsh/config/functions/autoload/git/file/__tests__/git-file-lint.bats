@@ -512,6 +512,77 @@ setup() {
   [[ "$(< "$BATS_GIT_DIR/README.md")" == *"- item one"* ]]
 }
 
+# ─── LUA ──────────────────────────────────────────────────────────────────────
+
+@test "exits 0 when is-lua true and lua-lint has no output" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/script.lua"
+  bats_git add script.lua
+  bats_git commit --quiet -m "add script.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/script.lua"
+
+  is-lua() { return 0; }
+  lua-lint() { printf ''; }
+  bats_mock is-lua lua-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "✔ All files are clean" ]]
+}
+
+@test "shows Lua header and errors when is-lua true and lua-lint has output" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/script.lua"
+  bats_git add script.lua
+  bats_git commit --quiet -m "add script.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/script.lua"
+
+  is-lua() { return 0; }
+  lua-lint() {
+    printf 'script.lua
+  1:7  warn  x is unused  unused_variable
+'
+    return 1
+  }
+  bats_mock is-lua lua-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" =~ "── Lua ──" ]]
+  [[ "$output" == *"1:7  warn  x is unused  unused_variable"* ]]
+}
+
+@test "exits 0 when is-lua is false for all dirty files" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/script.lua"
+  bats_git add script.lua
+  bats_git commit --quiet -m "add script.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/script.lua"
+
+  is-lua() { return 1; }
+  bats_mock is-lua
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "✔ All files are clean" ]]
+}
+
+@test "calls lua-lint with --fix flag when dirty lua files are found" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/script.lua"
+  bats_git add script.lua
+  bats_git commit --quiet -m "add script.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/script.lua"
+
+  is-lua() { return 0; }
+  lua-lint() {
+    printf '%s
+' "$@" > "$BATS_TMP_DIR/.lua-lint-args"
+    printf ''
+  }
+  bats_mock is-lua lua-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  grep -q -- '--fix' "$BATS_TMP_DIR/.lua-lint-args"
+}
+
 # ─── LINTER FAILURE ───────────────────────────────────────────────────────────
 
 @test "exits 0 when a linter prints output but exits 0" {

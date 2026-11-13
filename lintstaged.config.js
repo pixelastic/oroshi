@@ -17,6 +17,9 @@ export default {
   // Go files
   '**/*.go': ['yarn precommit:lint go', 'yarn precommit:test go'],
 
+  // Lua files
+  '**/*.lua': ['yarn precommit:lint lua', 'yarn precommit:test lua'],
+
   // JSON files
   '**/*.json': ['yarn precommit:lint json'],
 

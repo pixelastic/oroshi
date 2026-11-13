@@ -300,6 +300,12 @@ compdef "_files -g '*.go'" \
   go-lint \
   go-test
 # }}}
+# Lua {{{
+compdef "_files -g '*.lua'" \
+  lua-fix \
+  lua-lint \
+  lua-test
+# }}}
 # JS {{{
 compdef "_files -g '*.{js,jsx,vue}'" \
   js-fix \

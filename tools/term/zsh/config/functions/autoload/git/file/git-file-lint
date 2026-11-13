@@ -1,4 +1,4 @@
-# Lint all dirty ZSH, BATS, JS, Python, Go, JSON, Markdown, SVG, TOML and XML files in the working tree, grouped by type
+# Lint all dirty ZSH, BATS, JS, Python, Go, Lua, JSON, Markdown, SVG, TOML and XML files in the working tree, grouped by type
 # Prints "✔ All files are clean" when no violations remain.
 # Usage:
 # $ git-file-lint
@@ -20,6 +20,7 @@ local -A results=(
   go-files ""
   js-files ""
   json-files ""
+  lua-files ""
   markdown-files ""
   python-files ""
   svg-files ""
@@ -58,6 +59,11 @@ for rawLine in ${(f)rawFiles}; do
 
   if is-go "$fullPath"; then
     results[go-files]+="${fullPath} "
+    continue
+  fi
+
+  if is-lua "$fullPath"; then
+    results[lua-files]+="${fullPath} "
     continue
   fi
 
@@ -139,6 +145,10 @@ fi
 
 if [[ "$results[go-files]" != "" ]]; then
   displayLint --header "Go" -- go-lint --fix ${=results[go-files]}
+fi
+
+if [[ "$results[lua-files]" != "" ]]; then
+  displayLint --header "Lua" -- lua-lint --fix ${=results[lua-files]}
 fi
 
 if [[ "$results[json-files]" != "" ]]; then

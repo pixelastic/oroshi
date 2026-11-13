@@ -340,6 +340,84 @@ setup() {
   [[ "$output" = "" ]]
 }
 
+# ─── LUA ──────────────────────────────────────────────────────────────────────
+
+@test "exits 0 when dirty .lua file has a spec and lua-test passes" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  zsh-test-path() { printf ''; }
+  lua-test-path() { echo "$BATS_GIT_DIR/__tests__/module_spec.lua"; }
+  lua-test() { return 0; }
+  bats_mock zsh-test-path lua-test-path lua-test
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 0 ]]
+}
+
+@test "passes the spec of a dirty .lua file to lua-test" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  zsh-test-path() { printf ''; }
+  lua-test-path() { echo "$BATS_GIT_DIR/__tests__/module_spec.lua"; }
+  lua-test() { echo "$@" > "$BATS_TMP_DIR/lua-test-calls.txt"; }
+  bats_mock zsh-test-path lua-test-path lua-test
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/lua-test-calls.txt")" = "$BATS_GIT_DIR/__tests__/module_spec.lua" ]]
+}
+
+@test "exits 0 when dirty .lua file has no matching spec" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  zsh-test-path() { printf ''; }
+  lua-test-path() { return 1; }
+  bats_mock zsh-test-path lua-test-path
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "" ]]
+}
+
+@test "exits non-zero when lua-test fails" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  zsh-test-path() { printf ''; }
+  lua-test-path() { echo "$BATS_GIT_DIR/__tests__/module_spec.lua"; }
+  lua-test() { return 1; }
+  bats_mock zsh-test-path lua-test-path lua-test
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 1 ]]
+}
+
+@test "exits 0 when is-lua false for all dirty files" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  is-lua() { return 1; }
+  zsh-test-path() { printf ''; }
+  bats_mock is-lua zsh-test-path
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "" ]]
+}
+
 # ─── TOKEN SAVING ────────────────────────────────────────────────────────────
 
 @test "--token-saving forwards the flag to zsh-test" {
@@ -418,4 +496,20 @@ setup() {
   bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" = "$BATS_GIT_DIR/script.zsh" ]]
+}
+
+@test "--token-saving forwards the flag to lua-test" {
+  echo 'local x = 1' > "$BATS_GIT_DIR/module.lua"
+  bats_git add module.lua
+  bats_git commit --quiet -m "add module.lua"
+  echo 'changed' >> "$BATS_GIT_DIR/module.lua"
+
+  zsh-test-path() { printf ''; }
+  lua-test-path() { echo "$BATS_GIT_DIR/__tests__/module_spec.lua"; }
+  lua-test() { echo "$@" > "$BATS_TMP_DIR/calls.txt"; }
+  bats_mock zsh-test-path lua-test-path lua-test
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test --token-saving"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" = "--token-saving $BATS_GIT_DIR/__tests__/module_spec.lua" ]]
 }
