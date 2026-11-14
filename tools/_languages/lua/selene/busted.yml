@@ -72,3 +72,7 @@ globals:
     any: true
   match:
     any: true
+  it_each:
+    args:
+      - type: table
+      - type: function

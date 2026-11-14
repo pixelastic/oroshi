@@ -33,10 +33,7 @@ F = vim.tbl_extend(
   "force",
   {},
   -- LUA functions
-  O_require("oroshi/functions/lodash/strings"),
-  O_require("oroshi/functions/lodash/arrays"),
-  O_require("oroshi/functions/lodash/objects"),
-  O_require("oroshi/functions/lodash/types"),
+  O_require("oroshi/functions/lodash"),
   -- Tabs / Splits / Buffers / Lines / Options / Nodes
   O_require("oroshi/functions/tabs"),
   O_require("oroshi/functions/splits"),

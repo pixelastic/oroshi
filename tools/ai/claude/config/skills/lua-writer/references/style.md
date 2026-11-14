@@ -26,6 +26,9 @@ return M
 Modules in `oroshi/functions/` are the exception: they return a table literal,
 which `globals.lua` merges into `F`.
 
+Helpers in `oroshi/functions/lodash/` are a second exception: each file returns
+a single function, and `lodash/init.lua` merges the files by name.
+
 ## Naming
 
 - Use camelCase for functions, fields and local variables

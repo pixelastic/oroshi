@@ -36,9 +36,10 @@ oroshi/
       go_spec.lua
     go.lua
   functions/
-    __tests__/
-      lodash_spec.lua
-    lodash.lua
+    lodash/
+      __tests__/
+        compact_spec.lua
+      compact.lua
 ```
 
 ### Step 2 — TDD: Write a failing test
@@ -53,13 +54,11 @@ Write a failing test for the bug or missing feature you want to implement.
 - See [Testing](./references/testing.md) for full examples
 
 ```lua
-describe("oroshi/functions/lodash", function()
-  describe("compact", function()
-    it("removes nil and false values", function()
-      local actual = F.compact({ 1, false, 2 })
+describe("oroshi/functions/lodash/compact", function()
+  it("removes nil and false values", function()
+    local actual = F.compact({ 1, false, 2 })
 
-      assert.are.same({ 1, 2 }, actual)
-    end)
+    assert.are.same({ 1, 2 }, actual)
   end)
 end)
 ```
