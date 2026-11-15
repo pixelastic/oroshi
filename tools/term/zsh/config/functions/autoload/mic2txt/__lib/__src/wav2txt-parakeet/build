@@ -1,5 +1,8 @@
 #!/usr/bin/env zsh
 set -e
 
+# Run from the crate folder, whatever the caller's working directory
+cd "${0:A:h}"
+
 # Build the binary
 cargo build --release
