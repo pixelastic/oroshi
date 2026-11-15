@@ -26,6 +26,14 @@ colors-load-definitions
 
 # Start a recording
 function startRecording() {
+  # No transcription binary (never built, or a broken symlink): fail loudly now,
+  # instead of recording speech that can never be transcribed
+  if [[ ! -x "$wav2TxtBinary" ]]; then
+    echo "Binary not found: $wav2TxtBinary" >$stderrFile
+    audio-play-oroshi slow-failure.mp3
+    return 0
+  fi
+
   # Postprocess modes have their own start sound
   [[ "$postprocess" != "none" ]] && audio-play-oroshi "mic2txt-${postprocess}-start.mp3"
 

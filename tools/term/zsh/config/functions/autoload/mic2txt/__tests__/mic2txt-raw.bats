@@ -29,6 +29,85 @@ setup() {
   kitty-window-highlight() { :; }
   kitty-window-highlight-reset() { :; }
   bats_mock rec process-kill audio-play-oroshi mic2txt-autosubmit-mode-is-enabled mic2txt-autosubmit-mode-is-clipboard mic2txt-postprocess-mode mic2txt-postprocess-midjourney mic2txt-cancel mic2txt-paste focus-insert better-ydotool sleep kitty-os-window-is-focused kitty-window-id kitty-window-highlight kitty-window-highlight-reset
+
+  # A fake `echo` wav2txt binary, so starting a recording finds its binary
+  mock_wav2txt_folder
+  printf '#!/bin/sh\necho "$@"\n' > "$LIB_FOLDER/echo"
+  chmod +x "$LIB_FOLDER/echo"
+}
+
+# Mock OROSHI_ROOT with an empty wav2txt __lib folder (in $LIB_FOLDER)
+mock_wav2txt_folder() {
+  LIB_FOLDER="$BATS_TMP_DIR/oroshi/tools/term/zsh/config/functions/autoload/mic2txt/__lib"
+  mkdir -p "$LIB_FOLDER"
+  # colors-load-definitions reads the theming build from OROSHI_ROOT
+  ln --symbolic --force --no-dereference "$OROSHI_ROOT/tools/term/zsh/config/theming" "$BATS_TMP_DIR/oroshi/tools/term/zsh/config/theming"
+  bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
+}
+
+# --- Missing wav2txt binary ---
+
+@test "missing binary: plays slow-failure.mp3 when starting a recording" {
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  audio-play-oroshi() { echo "play $1" >> "$BATS_TMP_DIR/events"; }
+  bats_mock audio-play-oroshi
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/events")" == "play slow-failure.mp3" ]]
+}
+
+@test "missing binary: treats a broken symlink as missing" {
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  ln --symbolic ./nowhere "$LIB_FOLDER/echo"
+  audio-play-oroshi() { echo "play $1" >> "$BATS_TMP_DIR/events"; }
+  bats_mock audio-play-oroshi
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/events")" == "play slow-failure.mp3" ]]
+}
+
+@test "missing binary: does not start a recording" {
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  rec() { echo "called" > "$BATS_TMP_DIR/rec-called.txt"; }
+  bats_mock rec
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/rec-called.txt" ]]
+  [[ ! -f "$TMP_FOLDER/PID" ]]
+  [[ ! -f "$TMP_FOLDER/START_TIME" ]]
+}
+
+@test "missing binary: does not highlight the kitty window" {
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  kitty-os-window-is-focused() { return 0; }
+  kitty-window-highlight() { echo "called" > "$BATS_TMP_DIR/highlight-called"; }
+  bats_mock kitty-os-window-is-focused kitty-window-highlight
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/highlight-called" ]]
+  [[ ! -f "$TMP_FOLDER/TARGET_WINDOW_ID" ]]
+}
+
+@test "missing binary: saves the error in stderr.txt" {
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$TMP_FOLDER/stderr.txt")" == "Binary not found: $LIB_FOLDER/echo" ]]
+}
+
+@test "missing binary: does not play slow-failure.mp3 when the binary exists" {
+  rm -f "$TMP_FOLDER/PID"
+  audio-play-oroshi() { echo "play $1" >> "$BATS_TMP_DIR/events"; }
+  bats_mock audio-play-oroshi
+
+  bats_run_zsh "mic2txt-raw --wav2txt echo"
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/events" ]]
 }
 
 
@@ -273,15 +352,10 @@ setup() {
 stop_with_transcription() {
   # Optional $1: extra shell line run by the fake wav2txt (e.g. to write stderr)
   echo "12345" > "$TMP_FOLDER/PID"
-  local libFolder="$BATS_TMP_DIR/oroshi/tools/term/zsh/config/functions/autoload/mic2txt/__lib"
-  mkdir -p "$libFolder"
-  # colors-load-definitions reads the theming build from OROSHI_ROOT
-  ln --symbolic --force "$OROSHI_ROOT/tools/term/zsh/config/theming" "$BATS_TMP_DIR/oroshi/tools/term/zsh/config/theming"
-  echo "#!/bin/sh" > "$libFolder/fake-wav2txt"
-  echo "$1" >> "$libFolder/fake-wav2txt"
-  echo "echo 'un chat roux'" >> "$libFolder/fake-wav2txt"
-  chmod +x "$libFolder/fake-wav2txt"
-  bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
+  echo "#!/bin/sh" > "$LIB_FOLDER/fake-wav2txt"
+  echo "$1" >> "$LIB_FOLDER/fake-wav2txt"
+  echo "echo 'un chat roux'" >> "$LIB_FOLDER/fake-wav2txt"
+  chmod +x "$LIB_FOLDER/fake-wav2txt"
   bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt fake-wav2txt"
 }
 
