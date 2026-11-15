@@ -43,7 +43,9 @@ describe("oroshi/functions/lodash/sortBy", function()
 
     F.sortBy(users, "age")
 
-    assert.are.same(expected, F.map(users, "name"))
+    local actual = F.map(users, "name")
+
+    assert.are.same(expected, actual)
   end)
 
   it("returns a new table", function()

@@ -24,7 +24,10 @@ describe("oroshi/functions/lodash/clone", function()
   end)
 
   it("returns primitives unchanged", function()
-    assert.are.equal(42, F.clone(42))
-    assert.are.equal("text", F.clone("text"))
+    local actualNumber = F.clone(42)
+    local actualString = F.clone("text")
+
+    assert.are.equal(42, actualNumber)
+    assert.are.equal("text", actualString)
   end)
 end)

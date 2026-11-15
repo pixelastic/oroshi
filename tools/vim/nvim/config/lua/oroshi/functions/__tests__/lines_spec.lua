@@ -145,10 +145,20 @@ describe("oroshi/functions/lines", function()
       F.addLines("new", 1, otherBuffer)
 
       local actual = F.lines(otherBuffer)
+
       vim.api.nvim_buf_delete(otherBuffer, { force = true })
       assert.are.same({ "new", "" }, actual)
-      local untouched = F.lines(scratch.bufnr)
-      assert.are.same(original, untouched)
+    end)
+
+    it("leaves the current buffer untouched when writing to another", function()
+      local otherBuffer = vim.api.nvim_create_buf(false, true)
+
+      F.addLines("new", 1, otherBuffer)
+
+      local actual = F.lines(scratch.bufnr)
+
+      vim.api.nvim_buf_delete(otherBuffer, { force = true })
+      assert.are.same(original, actual)
     end)
   end)
 
@@ -216,10 +226,20 @@ describe("oroshi/functions/lines", function()
       F.replaceLines("new", 1, otherBuffer)
 
       local actual = F.lines(otherBuffer)
+
       vim.api.nvim_buf_delete(otherBuffer, { force = true })
       assert.are.same({ "new" }, actual)
-      local untouched = F.lines(scratch.bufnr)
-      assert.are.same(original, untouched)
+    end)
+
+    it("leaves the current buffer untouched when writing to another", function()
+      local otherBuffer = vim.api.nvim_create_buf(false, true)
+
+      F.replaceLines("new", 1, otherBuffer)
+
+      local actual = F.lines(scratch.bufnr)
+
+      vim.api.nvim_buf_delete(otherBuffer, { force = true })
+      assert.are.same(original, actual)
     end)
   end)
 
