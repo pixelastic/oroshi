@@ -76,3 +76,6 @@ globals:
     args:
       - type: table
       - type: function
+  scratchBuffer:
+    args:
+      - type: table
