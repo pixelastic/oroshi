@@ -664,6 +664,7 @@
   "timeout",
   "time",
   "todo-add",
+  "todo-find",
   "todo-list",
   "todo-list-raw",
   "todo-remove",

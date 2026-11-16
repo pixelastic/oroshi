@@ -1,0 +1,16 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="120"
+  height="120"
+  viewBox="0 0 120 120">
+  <defs>
+    <clipPath id="flat">
+      <rect x="0" y="22" width="120" height="76" />
+    </clipPath>
+  </defs>
+  <rect width="120" height="120" fill="#000000" />
+  <g clip-path="url(#flat)" stroke="#22c55e" stroke-width="16">
+    <line x1="6" y1="0" x2="114" y2="120" />
+    <line x1="114" y1="0" x2="6" y2="120" />
+  </g>
+</svg>
