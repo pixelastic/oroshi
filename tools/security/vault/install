@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+# HashiCorp Vault CLI
+# Used to get short-lived tokens (like the Enablers JWT) after a SSO login
+# https://developer.hashicorp.com/vault/install
+set -e
+
+local VERSION="2.2.2"
+local DOWNLOAD_URL="https://releases.hashicorp.com/vault/${VERSION}/vault_${VERSION}_linux_amd64.zip"
+local LOCAL_FILE="vault.zip"
+
+# Download
+cd ~/local/tmp
+wget $DOWNLOAD_URL --output-document $LOCAL_FILE
+
+# Install
+unzip -o $LOCAL_FILE vault -d ~/local/bin
+chmod +x ~/local/bin/vault
+rm $LOCAL_FILE

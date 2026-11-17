@@ -77,3 +77,4 @@ _Avoid_: number
   — Calendars, Primary, Events, All-day Events, Attendees, Self, Responses
 - [Lunii](tools/term/zsh/config/functions/autoload/worktools/lunii/__docs/GLOSSARY.md)
   — Packs, Podcasts, Episodes, Thumbnails — RSS-to-Lunii conversion vocabulary
+- [Private](private/GLOSSARY.md) — The glossaries of the private submodule
