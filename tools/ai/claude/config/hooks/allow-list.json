@@ -130,6 +130,7 @@
   "du",
   "echo",
   "enablers-login",
+  "enablers-model-list-raw",
   "env",
   "eslint-lint",
   "eslint_d",
