@@ -1,4 +1,5 @@
 # Rebuild $fpath and autoloaded functions from the given root's autoload dirs
+# (and from the autoload dirs of its private submodule, when present)
 # WARNING: Make a copy of this file before editing it.
 # WARNING: As it is sourced by zshenv, ALL scripts will run it (including prompts).
 # Any error or output can have consequences.
@@ -10,9 +11,11 @@ declare -A OROSHI_AUTOLOADED_FUNCTIONS_BACKUP
 declare -a OROSHI_AUTOLOADED_FPATH
 
 function oroshi-reload-fpath() {
-  local configPath="$OROSHI_ROOT/tools/term/zsh/config"
-  # If a root is provided, derive configPath from it instead
-  [[ "$1" != "" ]] && configPath="$1/tools/term/zsh/config"
+  local rootPath="$OROSHI_ROOT"
+  # If a root is provided, use it instead
+  [[ "$1" != "" ]] && rootPath="$1"
+  local configPath="$rootPath/tools/term/zsh/config"
+  local privateConfigPath="$rootPath/private/tools/term/zsh/config"
 
   # Remove previously tracked fpath dirs to allow clean replacement
   local dir
@@ -36,6 +39,8 @@ function oroshi-reload-fpath() {
     done
   }
   _oroshiWalkAutoload $configPath/functions/autoload
+  # The private submodule has the same layout, and may be absent
+  _oroshiWalkAutoload $privateConfigPath/functions/autoload
   unfunction _oroshiWalkAutoload
 
   # Lazy loading all functions saved in ./autoload

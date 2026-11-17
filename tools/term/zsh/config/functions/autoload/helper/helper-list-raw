@@ -10,12 +10,16 @@ setopt local_options err_return
 local query="$*"
 
 local autoloadDir="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload"
+local privateAutoloadDir="$OROSHI_ROOT/private/tools/term/zsh/config/functions/autoload"
 local scriptsDir="$OROSHI_ROOT/scripts/bin"
 
-# Collect all helper files from both directories
+# Collect all helper files from all directories (the private one may be absent)
 local allFiles="$(
   {
     find "$autoloadDir" \
+      -type f \
+      ! -path '*__*'
+    find "$privateAutoloadDir" \
       -type f \
       ! -path '*__*'
     find "$scriptsDir" \

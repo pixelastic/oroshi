@@ -63,3 +63,32 @@ setup() {
     [[ "$name" != *".js" ]]
   done
 }
+
+# Private root
+@test "lists a helper of the private root" {
+  local privateAutoload="$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  ln --symbolic "$OROSHI_ROOT/tools" "$BATS_TMP_DIR/tools"
+  mkdir -p "$privateAutoload"
+  printf '# Private fixture\necho body\n' > "$privateAutoload/fixture-private-helper"
+  bats_run_zsh "OROSHI_ROOT=$BATS_TMP_DIR; oroshi-reload-fpath; helper-list-raw fixture-private-helper"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "fixture-private-helper▮Private fixture▮$privateAutoload/fixture-private-helper" ]]
+}
+
+@test "ignores __ folders of the private root" {
+  local privateAutoload="$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  ln --symbolic "$OROSHI_ROOT/tools" "$BATS_TMP_DIR/tools"
+  mkdir -p "$privateAutoload/__lib"
+  printf '# Hidden\n' > "$privateAutoload/__lib/fixture-hidden-helper"
+  bats_run_zsh "OROSHI_ROOT=$BATS_TMP_DIR; helper-list-raw fixture-hidden-helper"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "lists public helpers when the private root is absent" {
+  ln --symbolic "$OROSHI_ROOT/tools" "$BATS_TMP_DIR/tools"
+  bats_run_zsh "OROSHI_ROOT=$BATS_TMP_DIR; helper-list-raw slugify"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"slugify▮"* ]]
+  [[ "$output" != *"/private/"* ]]
+}

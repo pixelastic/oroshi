@@ -42,3 +42,14 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "reply=$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/misc/slugify" ]]
 }
+
+# Private root
+@test "prints the path of a helper of the private root" {
+  local privateAutoload="$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  ln --symbolic "$OROSHI_ROOT/tools" "$BATS_TMP_DIR/tools"
+  mkdir -p "$privateAutoload"
+  printf '# Private title\n' > "$privateAutoload/fixture-private"
+  bats_run_zsh "OROSHI_ROOT=$BATS_TMP_DIR; oroshi-reload-fpath; helper-path fixture-private"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "$privateAutoload/fixture-private" ]]
+}

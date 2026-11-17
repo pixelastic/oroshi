@@ -121,3 +121,55 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "${lines[-1]}" = "1" ]]
 }
+
+# --- private root ---
+
+@test "private root: function is autoloaded" {
+  mkdir -p "$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  touch "$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api/secret-fn"
+  bats_run_zsh "oroshi-reload-fpath; echo \${OROSHI_AUTOLOADED_FUNCTIONS[secret-fn]}"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[-1]}" = "1" ]]
+}
+
+@test "private root: subdirectory is added to fpath" {
+  mkdir -p "$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  bats_run_zsh "oroshi-reload-fpath; echo \$fpath"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"* ]]
+}
+
+@test "private root: __ directories are not autoloaded" {
+  local privateAutoload="$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload"
+  mkdir -p "$privateAutoload/api/__lib" "$privateAutoload/api/__tests__"
+  touch "$privateAutoload/api/__lib/lib-fn" "$privateAutoload/api/__tests__/test-fn"
+  bats_run_zsh "oroshi-reload-fpath; echo \${#OROSHI_AUTOLOADED_FUNCTIONS}; echo \$fpath"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" = "0" ]]
+  [[ "$output" != *"__lib"* ]]
+  [[ "$output" != *"__tests__"* ]]
+}
+
+@test "private root: second call does not duplicate fpath entries" {
+  mkdir -p "$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api"
+  bats_run_zsh "oroshi-reload-fpath; oroshi-reload-fpath; echo \${(j:\n:)fpath}"
+  [[ "$status" -eq 0 ]]
+  local count="$(echo "$output" | grep --count --fixed-strings --line-regexp "$BATS_TMP_DIR/private/tools/term/zsh/config/functions/autoload/api")"
+  [[ "$count" -eq 1 ]]
+}
+
+@test "private root: given root's private submodule is loaded" {
+  altRoot="$BATS_TMP_DIR/alt-root"
+  mkdir -p "$altRoot/private/tools/term/zsh/config/functions/autoload"
+  touch "$altRoot/private/tools/term/zsh/config/functions/autoload/alt-secret"
+  bats_run_zsh "oroshi-reload-fpath $altRoot; echo \${OROSHI_AUTOLOADED_FUNCTIONS[alt-secret]}"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[-1]}" = "1" ]]
+}
+
+@test "no private root: public functions load and stderr stays empty" {
+  touch "$AUTOLOAD/foo"
+  bats_run_zsh "oroshi-reload-fpath; echo \${OROSHI_AUTOLOADED_FUNCTIONS[foo]}"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "1" ]]
+}
