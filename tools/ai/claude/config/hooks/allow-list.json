@@ -131,6 +131,7 @@
   "echo",
   "enablers-login",
   "enablers-model-list-raw",
+  "enablers-model-prompt",
   "env",
   "eslint-lint",
   "eslint_d",
