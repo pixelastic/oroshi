@@ -1,55 +1,35 @@
 local M = {}
 
-local MODEL_NAME = "claude-sonnet-4-6"
-local ANTHROPIC_VERSION = "2023-06-01"
-local ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-local ANTHROPIC_API_KEY = vim.fn.getenv("OROSHI_ANTHROPIC_API_KEY")
+-- aiPromptArgs: Build the arguments of an AI command, with the prompt read from a file
+-- @param args table - Arguments of the command
+-- @param textFile string - Path of the file holding the prompt
+-- @return table - New list of arguments, ending with --text-file <path>
+M.aiPromptArgs = function(args, textFile)
+  return F.concat(args, { "--text-file", textFile })
+end
 
--- Call Anthropic API with a prompt and execute callback with the response
+-- aiPrompt: Run an AI command with a prompt and execute callback with the answer
+-- @param command string - The command to run, that accepts --text-file
+-- @param args table - Arguments of the command, such as the model
 -- @param prompt string - The prompt to send to the AI
 -- @param onSuccess function - Callback function called with the AI response text
-M.aiPrompt = function(prompt, onSuccess)
-  if not ANTHROPIC_API_KEY then
-    F.error("ANTHROPIC_API_KEY not set")
-    return
-  end
-
-  local body = vim.fn.json_encode({
-    model = MODEL_NAME,
-    max_tokens = 1024,
-    messages = { { role = "user", content = prompt } },
-  })
+M.aiPrompt = function(command, args, prompt, onSuccess)
+  local textFile = vim.fn.tempname()
+  vim.fn.writefile(F.split(prompt, "\n"), textFile)
 
   F.setThinkingIndicator(true)
 
-  F.httpRequest(ANTHROPIC_URL, {
-    method = "POST",
-    headers = {
-      ["x-api-key"] = ANTHROPIC_API_KEY,
-      ["anthropic-version"] = ANTHROPIC_VERSION,
-      ["content-type"] = "application/json",
-    },
-    body = body,
-    onSuccess = function(responseBody)
+  F.run(command, {
+    args = M.aiPromptArgs(args, textFile),
+    onSuccess = function(output)
+      vim.fn.delete(textFile)
       F.setThinkingIndicator(false)
-
-      local responseJson = vim.fn.json_decode(responseBody)
-
-      if responseJson.error then
-        F.error("API Error: " .. (responseJson.error.message or "Unknown"))
-        return
-      end
-
-      if not responseJson.content or F.isEmpty(responseJson.content) then
-        F.error("No content in API response")
-        return
-      end
-
-      onSuccess(responseJson.content[1].text)
+      onSuccess(output.stdout)
     end,
-    onError = function(error)
+    onError = function(output)
+      vim.fn.delete(textFile)
       F.setThinkingIndicator(false)
-      F.error("API Error: " .. error)
+      F.error(F.isEmpty(output.stderr) and output.stdout or output.stderr)
     end,
   })
 end

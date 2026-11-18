@@ -2,6 +2,8 @@ local M = {}
 
 local FUNCTION_TYPES = { "function_declaration", "method_definition" }
 local COMMENT_TYPES = { "comment" }
+local COMMAND = "enablers-model-prompt"
+local ARGS = { "--modelId", "anthropic/claude-sonnet-5-5" }
 
 -- Private functions
 local findFunctionNode
@@ -26,7 +28,7 @@ Rules:
 Function code:
 ]] .. functionNode.text
 
-  F.aiPrompt(prompt, function(jsdoc)
+  F.aiPrompt(COMMAND, ARGS, prompt, function(jsdoc)
     insertJsDocAboveNode(jsdoc, functionNode)
   end)
 end
