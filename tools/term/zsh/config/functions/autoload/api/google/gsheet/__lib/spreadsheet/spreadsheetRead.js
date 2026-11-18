@@ -1,6 +1,7 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
 import { callApi } from '../callApi.js';
+import { buildValues } from './buildValues.js';
 import { findTab } from './findTab.js';
 import { formatSpreadsheet } from './formatSpreadsheet.js';
 import { parseSpreadsheetId } from './parseSpreadsheetId.js';
@@ -46,12 +47,18 @@ export async function spreadsheetRead(options) {
     { query: { valueRenderOption: 'FORMATTED_VALUE' } },
   );
 
+  const { values, currentRange, maxRange } = buildValues({
+    rows: response.values || [],
+  });
+
   return formatSpreadsheet({
     spreadsheetId,
     title: metadata.properties.title,
     tabId: tab.tabId,
     tabs,
-    values: response.values || [],
+    currentRange,
+    maxRange,
+    values,
   });
 }
 

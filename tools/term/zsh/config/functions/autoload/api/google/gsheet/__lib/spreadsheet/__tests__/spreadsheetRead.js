@@ -100,6 +100,23 @@ describe('spreadsheetRead', () => {
     expect(actual).toHaveProperty('values', [['Name', 'Owner']]);
   });
 
+  it('pads the Values and returns the ranges without the Tab name', async () => {
+    __.callApi.mockImplementation((path) =>
+      path.includes('/values/')
+        ? { values: [['a', 'b', 'c'], ['d']] }
+        : metadata,
+    );
+
+    const actual = await spreadsheetRead({ spreadsheetId: 'sheetA' });
+
+    expect(actual).toHaveProperty('values', [
+      ['a', 'b', 'c'],
+      ['d', '', ''],
+    ]);
+    expect(actual).toHaveProperty('currentRange', 'A1:C2');
+    expect(actual).toHaveProperty('maxRange', 'A1:C2');
+  });
+
   it('asks the API for formatted values', async () => {
     await spreadsheetRead({ spreadsheetId: 'sheetA' });
 
@@ -107,22 +124,30 @@ describe('spreadsheetRead', () => {
     expect(actual).toHaveProperty('query.valueRenderOption', 'FORMATTED_VALUE');
   });
 
-  it('quotes the title of the Tab in the address', async () => {
-    __.callApi.mockImplementation((path) =>
-      path.includes('/values/')
-        ? { values: [] }
-        : {
-            properties: { title: 'Roadmap' },
-            sheets: [{ properties: { sheetId: 0, title: "Tim's Q1" } }],
-          },
-    );
-    await spreadsheetRead({ spreadsheetId: 'sheetA' });
+  it.each([
+    { title: 'Q1', expected: "'Q1'" },
+    { title: 'Q1 2026', expected: "'Q1 2026'" },
+    { title: "Tim's Q1", expected: "'Tim''s Q1'" },
+    { title: "Q1 'draft'", expected: "'Q1 ''draft'''" },
+  ])(
+    'quotes the Tab title $title in the address',
+    async ({ title, expected }) => {
+      __.callApi.mockImplementation((path) =>
+        path.includes('/values/')
+          ? { values: [] }
+          : {
+              properties: { title: 'Roadmap' },
+              sheets: [{ properties: { sheetId: 0, title } }],
+            },
+      );
+      await spreadsheetRead({ spreadsheetId: 'sheetA' });
 
-    const actual = __.callApi.mock.calls[1][0];
-    expect(actual).toEqual(
-      `spreadsheets/sheetA/values/${encodeURIComponent("'Tim''s Q1'")}`,
-    );
-  });
+      const actual = __.callApi.mock.calls[1][0];
+      expect(actual).toEqual(
+        `spreadsheets/sheetA/values/${encodeURIComponent(expected)}`,
+      );
+    },
+  );
 
   it('returns empty Values for an empty Tab', async () => {
     __.callApi.mockImplementation((path) =>
