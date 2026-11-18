@@ -6,10 +6,15 @@ import { spreadsheetRead } from '../spreadsheet/spreadsheetRead.js';
 
 await runBin(async () => {
   // The URL or id is the positional argument
-  const { positional } = parseBinArgs({
+  const { positional, named } = parseBinArgs({
     setAccount,
-    options: {},
+    options: {
+      tabId: { type: 'string' },
+    },
   });
-  const output = await spreadsheetRead({ spreadsheetId: positional });
+  const output = await spreadsheetRead({
+    spreadsheetId: positional,
+    ...named,
+  });
   console.log(JSON.stringify(output, null, 2));
 });

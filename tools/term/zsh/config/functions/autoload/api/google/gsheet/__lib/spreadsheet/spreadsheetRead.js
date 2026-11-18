@@ -11,6 +11,7 @@ export let __;
  * Read one Tab of a Google Spreadsheet, as formatted Values
  * @param {object} options - Spreadsheet to read
  * @param {string} options.spreadsheetId - Spreadsheet URL or ID. Throws GSHEET_SPREADSHEET_ID_MISSING if empty
+ * @param {number|string} [options.tabId] - Id of the Tab to read. Overrides the gid of the URL. The first Tab is read when neither is given
  * @returns {Promise<object>} The Spreadsheet, formatted
  */
 export async function spreadsheetRead(options) {
@@ -22,7 +23,11 @@ export async function spreadsheetRead(options) {
     );
   }
 
-  const { spreadsheetId, tabId } = parseSpreadsheetId(options.spreadsheetId);
+  const { spreadsheetId, tabId: urlTabId } = parseSpreadsheetId(
+    options.spreadsheetId,
+  );
+  // --tabId overrides the gid of the URL. The bin passes it as a string
+  const tabId = _.isNil(options.tabId) ? urlTabId : Number(options.tabId);
   const metadata = await __.callApi(`spreadsheets/${spreadsheetId}`, {
     query: { fields: 'properties.title,sheets.properties(sheetId,title)' },
   });

@@ -1,8 +1,11 @@
-# Read the first Tab of a Google Spreadsheet by its URL or ID, and print it as JSON
+# Read one Tab of a Google Spreadsheet by its URL or ID, and print it as JSON
 # The Values are formatted, as the screen shows them
+# The Tab is chosen by --tabId, else by the gid of the URL, else it is the first one
+# An unknown Tab fails with the list of existing Tabs
 # Usage:
 # $ gsheet-spreadsheet-read https://docs.google.com/spreadsheets/d/sheetA/edit
-# $ gsheet-spreadsheet-read sheetA
+# $ gsheet-spreadsheet-read "https://docs.google.com/spreadsheets/d/sheetA/edit#gid=42"
+# $ gsheet-spreadsheet-read sheetA --tabId 42
 # $ gsheet-spreadsheet-read sheetA --account perso
 setopt local_options err_return
 

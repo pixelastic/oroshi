@@ -39,6 +39,45 @@ describe('spreadsheetRead', () => {
     );
   });
 
+  it.each([
+    {
+      title: 'reads the Tab of the URL gid',
+      spreadsheetId:
+        'https://docs.google.com/spreadsheets/d/sheetA/edit#gid=42',
+      tabId: undefined,
+    },
+    {
+      title: 'reads the Tab of a numeric --tabId over the URL gid',
+      spreadsheetId: 'https://docs.google.com/spreadsheets/d/sheetA/edit#gid=0',
+      tabId: 42,
+    },
+    {
+      title: 'reads the Tab of a string --tabId over the URL gid',
+      spreadsheetId: 'https://docs.google.com/spreadsheets/d/sheetA/edit#gid=0',
+      tabId: '42',
+    },
+  ])('$title', async ({ spreadsheetId, tabId }) => {
+    const actual = await spreadsheetRead({ spreadsheetId, tabId });
+
+    expect(actual).toHaveProperty('tabId', 42);
+    expect(__).toHaveProperty(
+      'callApi.mock.calls.1.0',
+      `spreadsheets/sheetA/values/${encodeURIComponent("'Q2'")}`,
+    );
+  });
+
+  it('throws GSHEET_TAB_NOT_FOUND for an unknown tabId', async () => {
+    let actual = null;
+    try {
+      await spreadsheetRead({ spreadsheetId: 'sheetA', tabId: 99 });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'GSHEET_TAB_NOT_FOUND');
+    expect(__.callApi).toHaveBeenCalledTimes(1);
+  });
+
   it('accepts a Spreadsheet URL', async () => {
     await spreadsheetRead({
       spreadsheetId: 'https://docs.google.com/spreadsheets/d/sheetA/edit',
