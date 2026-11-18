@@ -5,6 +5,7 @@ describe('formatSpreadsheet', () => {
   it('returns the keys in a stable order', () => {
     const actual = formatSpreadsheet({
       values: [['a']],
+      isTruncated: false,
       maxRange: 'A1:A1',
       currentRange: 'A1:A1',
       tabs: [{ tabId: 0, title: 'First' }],
@@ -20,6 +21,7 @@ describe('formatSpreadsheet', () => {
       'tabs',
       'currentRange',
       'maxRange',
+      'isTruncated',
       'values',
     ]);
     expect(actual).toHaveProperty('values', [['a']]);

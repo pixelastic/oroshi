@@ -28,7 +28,12 @@ describe('buildValues', () => {
   it('returns an empty array and empty ranges for no rows', () => {
     const actual = buildValues({ rows: [] });
 
-    expect(actual).toEqual({ values: [], currentRange: '', maxRange: '' });
+    expect(actual).toEqual({
+      values: [],
+      currentRange: '',
+      maxRange: '',
+      isTruncated: false,
+    });
   });
 
   it.each([
@@ -67,5 +72,52 @@ describe('buildValues', () => {
 
     expect(actual).toHaveProperty('currentRange', 'A1:B2');
     expect(actual).toHaveProperty('maxRange', actual.currentRange);
+  });
+
+  describe('with a limit', () => {
+    const rows = [['a', 'b'], ['c'], ['d', 'e', 'f'], ['g'], ['h']];
+
+    it.each([
+      { title: 'under the limit', limit: 10, kept: 5, isTruncated: false },
+      { title: 'at the limit', limit: 5, kept: 5, isTruncated: false },
+      { title: 'over the limit', limit: 2, kept: 2, isTruncated: true },
+    ])('keeps $kept rows $title', ({ limit, kept, isTruncated }) => {
+      const actual = buildValues({ rows, limit });
+
+      expect(actual.values).toHaveLength(kept);
+      expect(actual).toHaveProperty('isTruncated', isTruncated);
+    });
+
+    it('keeps the first rows', () => {
+      const actual = buildValues({ rows, limit: 2 });
+
+      expect(actual).toHaveProperty('values', [
+        ['a', 'b', ''],
+        ['c', '', ''],
+      ]);
+    });
+
+    it('gives a currentRange of the kept rows and a maxRange of all of them', () => {
+      const actual = buildValues({ rows, limit: 2 });
+
+      expect(actual).toHaveProperty('currentRange', 'A1:C2');
+      expect(actual).toHaveProperty('maxRange', 'A1:C5');
+    });
+
+    it('gives the width of the widest row, even a dropped one', () => {
+      const actual = buildValues({ rows, limit: 1 });
+
+      expect(actual).toHaveProperty('values', [['a', 'b', '']]);
+      expect(actual).toHaveProperty('currentRange', 'A1:C1');
+    });
+  });
+
+  it('does not truncate without a limit', () => {
+    const rows = Array(500).fill(['a']);
+
+    const actual = buildValues({ rows });
+
+    expect(actual.values).toHaveLength(500);
+    expect(actual).toHaveProperty('isTruncated', false);
   });
 });

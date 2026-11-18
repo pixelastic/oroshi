@@ -2,6 +2,8 @@
 # The Values are formatted, as the screen shows them
 # Every row of the Values has the same width
 # The Current range and the Max range are in A1 notation, without the name of the Tab
+# At most 100 rows are returned, and isTruncated is true when rows were dropped
+# Compare the Current range with the Max range to see what is missing
 # The Tab is chosen by --tabId, else by the gid of the URL, else it is the first one
 # An unknown Tab fails with the list of existing Tabs
 # Usage:

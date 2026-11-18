@@ -8,6 +8,9 @@ import { parseSpreadsheetId } from './parseSpreadsheetId.js';
 
 export let __;
 
+// Rows kept, to keep the output small
+const ROW_LIMIT = 100;
+
 /**
  * Read one Tab of a Google Spreadsheet, as formatted Values
  * @param {object} options - Spreadsheet to read
@@ -47,8 +50,9 @@ export async function spreadsheetRead(options) {
     { query: { valueRenderOption: 'FORMATTED_VALUE' } },
   );
 
-  const { values, currentRange, maxRange } = buildValues({
+  const { values, currentRange, maxRange, isTruncated } = buildValues({
     rows: response.values || [],
+    limit: ROW_LIMIT,
   });
 
   return formatSpreadsheet({
@@ -58,6 +62,7 @@ export async function spreadsheetRead(options) {
     tabs,
     currentRange,
     maxRange,
+    isTruncated,
     values,
   });
 }

@@ -6,20 +6,33 @@ export let __;
  * Build rectangular Values, with their Current range and Max range
  * @param {object} options - Rows as read from the API
  * @param {string[][]} options.rows - Rows of the Tab. The API omits trailing empty cells, so rows can differ in width
- * @returns {object} { values, currentRange, maxRange }, ranges in A1 notation without the name of the Tab
+ * @param {number} [options.limit] - Row limit. Only the first rows are kept. All the rows are kept when omitted
+ * @returns {object} { values, currentRange, maxRange, isTruncated }, ranges in A1 notation without the name of the Tab
  */
-export function buildValues({ rows }) {
+export function buildValues({ rows, limit = Infinity }) {
   if (_.isEmpty(rows)) {
-    return { values: [], currentRange: '', maxRange: '' };
+    return {
+      values: [],
+      currentRange: '',
+      maxRange: '',
+      isTruncated: false,
+    };
   }
 
+  // The width comes from all the rows, so a dropped row still counts
   const width = _.chain(rows).map('length').max().value();
-  const values = _.map(rows, (row) =>
+  const keptRows = _.take(rows, limit);
+  const values = _.map(keptRows, (row) =>
     _.times(width, (index) => _.get(row, index, '')),
   );
-  const range = `A1:${__.columnLetters(width)}${rows.length}`;
+  const lastColumn = __.columnLetters(width);
 
-  return { values, currentRange: range, maxRange: range };
+  return {
+    values,
+    currentRange: `A1:${lastColumn}${keptRows.length}`,
+    maxRange: `A1:${lastColumn}${rows.length}`,
+    isTruncated: keptRows.length < rows.length,
+  };
 }
 
 __ = {

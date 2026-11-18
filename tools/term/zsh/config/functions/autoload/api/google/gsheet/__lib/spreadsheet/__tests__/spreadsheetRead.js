@@ -117,6 +117,28 @@ describe('spreadsheetRead', () => {
     expect(actual).toHaveProperty('maxRange', 'A1:C2');
   });
 
+  it.each([
+    { rowCount: 101, kept: 100, currentRange: 'A1:A100', isTruncated: true },
+    { rowCount: 100, kept: 100, currentRange: 'A1:A100', isTruncated: false },
+    { rowCount: 3, kept: 3, currentRange: 'A1:A3', isTruncated: false },
+  ])(
+    'keeps $kept rows of a Tab of $rowCount rows',
+    async ({ rowCount, kept, currentRange, isTruncated }) => {
+      __.callApi.mockImplementation((path) =>
+        path.includes('/values/')
+          ? { values: Array(rowCount).fill(['x']) }
+          : metadata,
+      );
+
+      const actual = await spreadsheetRead({ spreadsheetId: 'sheetA' });
+
+      expect(actual.values).toHaveLength(kept);
+      expect(actual).toHaveProperty('currentRange', currentRange);
+      expect(actual).toHaveProperty('maxRange', `A1:A${rowCount}`);
+      expect(actual).toHaveProperty('isTruncated', isTruncated);
+    },
+  );
+
   it('asks the API for formatted values', async () => {
     await spreadsheetRead({ spreadsheetId: 'sheetA' });
 
