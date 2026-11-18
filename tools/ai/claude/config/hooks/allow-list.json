@@ -344,6 +344,7 @@
   "gsettings get",
   "gsettings list-recursively",
   "gsettings list-schemas",
+  "gsheet-spreadsheet-read",
   "gvm",
   "head",
   "helper-description",

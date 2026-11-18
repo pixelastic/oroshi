@@ -1,0 +1,10 @@
+# Read the first Tab of a Google Spreadsheet by its URL or ID, and print it as JSON
+# The Values are formatted, as the screen shows them
+# Usage:
+# $ gsheet-spreadsheet-read https://docs.google.com/spreadsheets/d/sheetA/edit
+# $ gsheet-spreadsheet-read sheetA
+# $ gsheet-spreadsheet-read sheetA --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gsheet-spreadsheet-read.js" "$@"

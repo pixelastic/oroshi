@@ -75,6 +75,9 @@ _Avoid_: number
   Parent, Thread root, Draft
 - [Google Calendar](tools/term/zsh/config/functions/autoload/api/google/gcal/__docs/GLOSSARY.md)
   — Calendars, Primary, Events, All-day Events, Attendees, Self, Responses
+- [Google Sheets](tools/term/zsh/config/functions/autoload/api/google/gsheet/__docs/GLOSSARY.md)
+  — Spreadsheets, Tabs, Ranges, Values, Current range, Max range, Truncated, Row
+  limit
 - [Lunii](tools/term/zsh/config/functions/autoload/worktools/lunii/__docs/GLOSSARY.md)
   — Packs, Podcasts, Episodes, Thumbnails — RSS-to-Lunii conversion vocabulary
 - [Private](private/GLOSSARY.md) — The glossaries of the private submodule
