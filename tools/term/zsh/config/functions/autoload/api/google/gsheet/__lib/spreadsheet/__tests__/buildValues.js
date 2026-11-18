@@ -112,6 +112,33 @@ describe('buildValues', () => {
     });
   });
 
+  describe('with a start cell', () => {
+    it.each([
+      {
+        title: 'a block from B2',
+        start: { column: 2, row: 2 },
+        rows: [['a', 'b'], ['c']],
+        expected: 'B2:C3',
+      },
+      {
+        title: 'a row from A12',
+        start: { column: 1, row: 12 },
+        rows: [['a', 'b', 'c']],
+        expected: 'A12:C12',
+      },
+      {
+        title: 'a block crossing Z',
+        start: { column: 26, row: 1 },
+        rows: [['a', 'b']],
+        expected: 'Z1:AA1',
+      },
+    ])('gives $expected for $title', ({ start, rows, expected }) => {
+      const actual = buildValues({ rows, start });
+
+      expect(actual).toHaveProperty('currentRange', expected);
+    });
+  });
+
   it('does not truncate without a limit', () => {
     const rows = Array(500).fill(['a']);
 

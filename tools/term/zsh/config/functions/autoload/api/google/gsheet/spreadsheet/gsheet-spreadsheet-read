@@ -2,14 +2,20 @@
 # The Values are formatted, as the screen shows them
 # Every row of the Values has the same width
 # The Current range and the Max range are in A1 notation, without the name of the Tab
-# At most 100 rows are returned, and isTruncated is true when rows were dropped
+# Without --range, at most 100 rows are returned, and isTruncated is true when rows were dropped
 # Compare the Current range with the Max range to see what is missing
+# --range reads exactly that Range in full, with no row limit, and isTruncated is always false
+# The Range is a block (B2:D5), a cell (C3), a row (12:12) or a column (B:B)
+# The Range has no Tab name: a Range with a ! fails, select the Tab with --tabId
+# The Current range of the output can be passed back to --range with the same --tabId
+# To read the rest of a truncated Tab, pass --range with the rows after the Current range
 # The Tab is chosen by --tabId, else by the gid of the URL, else it is the first one
 # An unknown Tab fails with the list of existing Tabs
 # Usage:
 # $ gsheet-spreadsheet-read https://docs.google.com/spreadsheets/d/sheetA/edit
 # $ gsheet-spreadsheet-read "https://docs.google.com/spreadsheets/d/sheetA/edit#gid=42"
 # $ gsheet-spreadsheet-read sheetA --tabId 42
+# $ gsheet-spreadsheet-read sheetA --tabId 42 --range A101:H640
 # $ gsheet-spreadsheet-read sheetA --account perso
 setopt local_options err_return
 

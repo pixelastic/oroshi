@@ -10,6 +10,7 @@ await runBin(async () => {
     setAccount,
     options: {
       tabId: { type: 'string' },
+      range: { type: 'string' },
     },
   });
   const output = await spreadsheetRead({

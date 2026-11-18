@@ -1,3 +1,4 @@
+import { _ } from 'golgoth';
 import { __, spreadsheetRead } from '../spreadsheetRead.js';
 
 describe('spreadsheetRead', () => {
@@ -138,6 +139,127 @@ describe('spreadsheetRead', () => {
       expect(actual).toHaveProperty('isTruncated', isTruncated);
     },
   );
+
+  describe('with a Range', () => {
+    const tabRows = Array(640).fill(['x', 'y', 'z']);
+
+    beforeEach(() => {
+      __.callApi.mockImplementation((path) => {
+        if (path.includes('!')) {
+          return { values: [['a', 'b'], ['c']] };
+        }
+        if (path.includes('/values/')) {
+          return { values: tabRows };
+        }
+        return metadata;
+      });
+    });
+
+    it('sends the quoted Tab title and the Range to the API', async () => {
+      await spreadsheetRead({ spreadsheetId: 'sheetA', range: 'B2:D5' });
+
+      const actual = _.map(__.callApi.mock.calls, 0);
+      expect(actual).toContain(
+        `spreadsheets/sheetA/values/${encodeURIComponent("'Q1'!B2:D5")}`,
+      );
+    });
+
+    it('asks the API for formatted values of the Range', async () => {
+      await spreadsheetRead({ spreadsheetId: 'sheetA', range: 'B2:D5' });
+
+      const call = _.find(__.callApi.mock.calls, ([path]) =>
+        path.includes('!'),
+      );
+      expect(call[1]).toHaveProperty(
+        'query.valueRenderOption',
+        'FORMATTED_VALUE',
+      );
+    });
+
+    it('reads 540 rows of a Range without applying the limit', async () => {
+      __.callApi.mockImplementation((path) => {
+        if (path.includes('!')) {
+          return { values: Array(540).fill(['x']) };
+        }
+        return path.includes('/values/') ? { values: tabRows } : metadata;
+      });
+
+      const actual = await spreadsheetRead({
+        spreadsheetId: 'sheetA',
+        range: 'A101:A640',
+      });
+
+      expect(actual.values).toHaveLength(540);
+      expect(actual).toHaveProperty('currentRange', 'A101:A640');
+    });
+
+    it('sets isTruncated to false for an explicit Range', async () => {
+      const actual = await spreadsheetRead({
+        spreadsheetId: 'sheetA',
+        range: 'B2:D5',
+      });
+
+      expect(actual).toHaveProperty('isTruncated', false);
+    });
+
+    it('pads the Values and gives the Current range from the start cell', async () => {
+      const actual = await spreadsheetRead({
+        spreadsheetId: 'sheetA',
+        range: 'B2:D5',
+      });
+
+      expect(actual).toHaveProperty('values', [
+        ['a', 'b'],
+        ['c', ''],
+      ]);
+      expect(actual).toHaveProperty('currentRange', 'B2:C3');
+    });
+
+    it('gives the Max range of the whole Tab', async () => {
+      const actual = await spreadsheetRead({
+        spreadsheetId: 'sheetA',
+        range: 'B2:D5',
+      });
+
+      expect(actual).toHaveProperty('maxRange', 'A1:C640');
+    });
+
+    it.each([
+      {
+        title: 'selected by --tabId',
+        spreadsheetId: 'sheetA',
+        tabId: '42',
+      },
+      {
+        title: 'of the URL gid',
+        spreadsheetId:
+          'https://docs.google.com/spreadsheets/d/sheetA/edit#gid=42',
+        tabId: undefined,
+      },
+    ])(
+      'reads the Range in the Tab $title',
+      async ({ spreadsheetId, tabId }) => {
+        await spreadsheetRead({ spreadsheetId, tabId, range: 'B2:D5' });
+
+        const actual = _.map(__.callApi.mock.calls, 0);
+        expect(actual).toContain(
+          `spreadsheets/sheetA/values/${encodeURIComponent("'Q2'!B2:D5")}`,
+        );
+      },
+    );
+
+    it('throws GSHEET_RANGE_INVALID for a Range with a Tab name, before any call', async () => {
+      let actual = null;
+      try {
+        await spreadsheetRead({ spreadsheetId: 'sheetA', range: 'Q1!B2:D5' });
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('code', 'GSHEET_RANGE_INVALID');
+      expect(__.callApi).not.toHaveBeenCalled();
+    });
+  });
 
   it('asks the API for formatted values', async () => {
     await spreadsheetRead({ spreadsheetId: 'sheetA' });

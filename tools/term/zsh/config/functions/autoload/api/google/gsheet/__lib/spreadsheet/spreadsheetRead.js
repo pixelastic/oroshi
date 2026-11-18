@@ -4,7 +4,9 @@ import { callApi } from '../callApi.js';
 import { buildValues } from './buildValues.js';
 import { findTab } from './findTab.js';
 import { formatSpreadsheet } from './formatSpreadsheet.js';
+import { parseRangeStart } from './parseRangeStart.js';
 import { parseSpreadsheetId } from './parseSpreadsheetId.js';
+import { validateRange } from './validateRange.js';
 
 export let __;
 
@@ -16,6 +18,7 @@ const ROW_LIMIT = 100;
  * @param {object} options - Spreadsheet to read
  * @param {string} options.spreadsheetId - Spreadsheet URL or ID. Throws GSHEET_SPREADSHEET_ID_MISSING if empty
  * @param {number|string} [options.tabId] - Id of the Tab to read. Overrides the gid of the URL. The first Tab is read when neither is given
+ * @param {string} [options.range] - Range to read in full, without the Row limit, such as B2:D5. Throws GSHEET_RANGE_INVALID if it contains a !
  * @returns {Promise<object>} The Spreadsheet, formatted
  */
 export async function spreadsheetRead(options) {
@@ -25,6 +28,10 @@ export async function spreadsheetRead(options) {
       'GSHEET_SPREADSHEET_ID_MISSING',
       'Pass the Spreadsheet URL or ID',
     );
+  }
+
+  if (options.range) {
+    validateRange(options.range);
   }
 
   const { spreadsheetId, tabId: urlTabId } = parseSpreadsheetId(
@@ -44,16 +51,25 @@ export async function spreadsheetRead(options) {
 
   // The API needs the title of the Tab in the address. Quotes in the title are
   // doubled, per the A1 rules
-  const address = encodeURIComponent(`'${tab.title.replaceAll("'", "''")}'`);
-  const response = await __.callApi(
-    `spreadsheets/${spreadsheetId}/values/${address}`,
-    { query: { valueRenderOption: 'FORMATTED_VALUE' } },
-  );
+  const quotedTitle = `'${tab.title.replaceAll("'", "''")}'`;
+  // The whole Tab is always read, to know where its data ends
+  const tabRows = await __.readRows(spreadsheetId, quotedTitle);
 
-  const { values, currentRange, maxRange, isTruncated } = buildValues({
-    rows: response.values || [],
-    limit: ROW_LIMIT,
-  });
+  let built = buildValues({ rows: tabRows, limit: ROW_LIMIT });
+  if (options.range) {
+    const rangeRows = await __.readRows(
+      spreadsheetId,
+      `${quotedTitle}!${options.range}`,
+    );
+    built = {
+      ...buildValues({
+        rows: rangeRows,
+        start: parseRangeStart(options.range),
+      }),
+      maxRange: buildValues({ rows: tabRows }).maxRange,
+    };
+  }
+  const { values, currentRange, maxRange, isTruncated } = built;
 
   return formatSpreadsheet({
     spreadsheetId,
@@ -68,5 +84,18 @@ export async function spreadsheetRead(options) {
 }
 
 __ = {
+  /**
+   * Read the formatted rows of an address
+   * @param {string} spreadsheetId - Id of the Spreadsheet
+   * @param {string} address - Quoted Tab title, with a Range or not
+   * @returns {Promise<string[][]>} The rows. The API omits trailing empty cells and rows
+   */
+  async readRows(spreadsheetId, address) {
+    const response = await __.callApi(
+      `spreadsheets/${spreadsheetId}/values/${encodeURIComponent(address)}`,
+      { query: { valueRenderOption: 'FORMATTED_VALUE' } },
+    );
+    return response.values || [];
+  },
   callApi,
 };

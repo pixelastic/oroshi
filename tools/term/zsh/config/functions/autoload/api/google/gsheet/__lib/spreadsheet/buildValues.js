@@ -7,9 +7,14 @@ export let __;
  * @param {object} options - Rows as read from the API
  * @param {string[][]} options.rows - Rows of the Tab. The API omits trailing empty cells, so rows can differ in width
  * @param {number} [options.limit] - Row limit. Only the first rows are kept. All the rows are kept when omitted
+ * @param {object} [options.start] - First cell of the rows, as { column, row } starting at 1. It is A1 when omitted
  * @returns {object} { values, currentRange, maxRange, isTruncated }, ranges in A1 notation without the name of the Tab
  */
-export function buildValues({ rows, limit = Infinity }) {
+export function buildValues({
+  rows,
+  limit = Infinity,
+  start = { column: 1, row: 1 },
+}) {
   if (_.isEmpty(rows)) {
     return {
       values: [],
@@ -25,17 +30,27 @@ export function buildValues({ rows, limit = Infinity }) {
   const values = _.map(keptRows, (row) =>
     _.times(width, (index) => _.get(row, index, '')),
   );
-  const lastColumn = __.columnLetters(width);
+  const firstCell = `${__.columnLetters(start.column)}${start.row}`;
+  const lastColumn = __.columnLetters(start.column + width - 1);
 
   return {
     values,
-    currentRange: `A1:${lastColumn}${keptRows.length}`,
-    maxRange: `A1:${lastColumn}${rows.length}`,
+    currentRange: `${firstCell}:${lastColumn}${__.lastRow(start.row, keptRows.length)}`,
+    maxRange: `${firstCell}:${lastColumn}${__.lastRow(start.row, rows.length)}`,
     isTruncated: keptRows.length < rows.length,
   };
 }
 
 __ = {
+  /**
+   * Give the number of the last row of a block
+   * @param {number} firstRow - Number of the first row, starting at 1
+   * @param {number} rowCount - Number of rows in the block
+   * @returns {number} Number of the last row
+   */
+  lastRow(firstRow, rowCount) {
+    return firstRow + rowCount - 1;
+  },
   /**
    * Convert a column number to its letters
    * @param {number} columnNumber - 1 is A, 26 is Z, 27 is AA
