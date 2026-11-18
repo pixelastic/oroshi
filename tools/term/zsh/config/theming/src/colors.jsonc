@@ -2,7 +2,18 @@
   // Color definitions for the COLORS[] ZSH array.
 
   // Semantic UI colors.
-  "ai":           "amber-6",
+  "ai": {
+    "default": "amber-6",
+    // Providers, then model Families. No color repeats.
+    "models": {
+      "anthropic": "orange",
+      "enablers":  "blue",
+      "openai":    "teal",
+      "gemma":     "purple",
+      "qwen":      "fuchsia",
+      "glm":       "yellow"
+    }
+  },
   "boolean":      "amber-4",
   "code":         "indigo-4",
   "comment":      "gray",

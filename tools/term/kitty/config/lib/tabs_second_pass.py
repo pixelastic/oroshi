@@ -39,7 +39,7 @@ def draw_tab_item(tab_item, screen):
 
     # Draw notification marker in ai color
     if tab_item["notificationMarker"]:
-        screen.cursor.fg = ansi_to_kitty(tab_data._colors["ai"]["ansi"])
+        screen.cursor.fg = ansi_to_kitty(tab_data._colors["ai-default"]["ansi"])
         screen.draw(tab_item["notificationMarker"])
 
     # Draw separator

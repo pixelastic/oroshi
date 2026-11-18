@@ -25,6 +25,7 @@
   "bats",
   "bats-lint",
   "bats-load-library",
+  "bats-test",
   "bats_load_library",
   "bats_load_library_path",
   "bats_run",

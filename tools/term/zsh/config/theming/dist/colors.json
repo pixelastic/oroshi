@@ -1,7 +1,31 @@
 {
-  "ai": {
+  "ai-default": {
     "ansi": 146,
     "hex": "#b45309"
+  },
+  "ai-models-anthropic": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "ai-models-enablers": {
+    "ansi": 55,
+    "hex": "#3182ce"
+  },
+  "ai-models-gemma": {
+    "ansi": 65,
+    "hex": "#805ad5"
+  },
+  "ai-models-glm": {
+    "ansi": 45,
+    "hex": "#d69e2e"
+  },
+  "ai-models-openai": {
+    "ansi": 135,
+    "hex": "#0d9488"
+  },
+  "ai-models-qwen": {
+    "ansi": 125,
+    "hex": "#c026d3"
   },
   "airtable-base-id": {
     "ansi": 105,

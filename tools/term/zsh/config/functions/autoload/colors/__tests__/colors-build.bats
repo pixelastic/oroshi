@@ -220,3 +220,25 @@ JSONC
   [[ -f "$THEMING_DIR/dist/colors.zsh" ]]
   [[ -f "$THEMING_DIR/dist/colors.json" ]]
 }
+
+# --- Two-level nesting ---
+
+@test "nested: two levels produce dash-joined keys in both outputs" {
+  cat >"$THEMING_DIR/src/colors.jsonc" <<'JSONC'
+{
+  "ai": {
+    "default": "orange",
+    "models": {
+      "gemma": "blue"
+    }
+  }
+}
+JSONC
+  bats_run_zsh "colors-build"
+  bats_run_zsh "source '${THEMING_DIR}/dist/colors.zsh' && echo \${COLORS[ai-default]} \${COLORS[ai-models-gemma]}"
+  [[ "${lines[0]}" = "105 55" ]]
+  run jq -r '[."ai-default".ansi, ."ai-models-gemma".ansi] | join(" ")' "$THEMING_DIR/dist/colors.json"
+  [[ "$output" = "105 55" ]]
+  run jq 'has("ai")' "$THEMING_DIR/dist/colors.json"
+  [[ "$output" = "false" ]]
+}

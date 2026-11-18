@@ -18,7 +18,7 @@ def test_init_loads_icons(mocker):
         "lib.tab_data.files.read_json",
         side_effect=[
             {"kitty-tab-marker-notification": "!", "kitty-tab-fullscreen": "F"},
-            {"ai": {"ansi": 146}},
+            {"ai-default": {"ansi": 146}},
         ],
     )
     tab_data.init()
@@ -33,9 +33,9 @@ def test_init_overwrites_on_second_call(mocker):
         "lib.tab_data.files.read_json",
         side_effect=[
             {"kitty-tab-marker-notification": "!"},
-            {"ai": {"ansi": 146}},
+            {"ai-default": {"ansi": 146}},
             {"kitty-tab-fullscreen": "F"},
-            {"ai": {"ansi": 146}},
+            {"ai-default": {"ansi": 146}},
         ],
     )
     tab_data.init()

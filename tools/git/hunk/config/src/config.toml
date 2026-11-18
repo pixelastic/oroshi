@@ -24,16 +24,28 @@ exclude_untracked = true
 "hunk.view.layoutStack" = "o"
 
 # Scrolling
-"hunk.review.nextHunk" = ["l", "J"]
-"hunk.review.previousHunk" = ["h", "K"]
+"hunk.review.nextHunk" = [
+  "l",
+  "J"
+]
+"hunk.review.previousHunk" = [
+  "h",
+  "K"
+]
 "hunk.review.stepDown" = "j"
 "hunk.review.stepUp" = "k"
 "hunk.review.halfPageDown" = "d"
 "hunk.review.halfPageUp" = "u"
 "hunk.review.jumpToTop" = "g"
 "hunk.review.jumpToBottom" = "G"
-"hunk.review.scrollCodeLeft" = ["left", "shift+left"]
-"hunk.review.scrollCodeRight" = ["right", "shift+right"]
+"hunk.review.scrollCodeLeft" = [
+  "left",
+  "shift+left"
+]
+"hunk.review.scrollCodeRight" = [
+  "right",
+  "shift+right"
+]
 
 # Disabled
 "hunk.view.toggleAgentNotes" = false
@@ -56,7 +68,6 @@ exclude_untracked = true
 [custom_theme]
 base = "github-dark-default"
 label = "Oroshi"
-
 text = "{{header:hex}}" # File names, window titles
 # UI
 background = "{{terminal:hex}}"      # Borders around the UI
@@ -72,9 +83,9 @@ lineNumberFg = "{{ui:hex}}"          # Default gutter color
 contextBg = "{{terminal:hex}}"       # Unchanged lines bg
 badgeAdded = "{{git-added:hex}}"     # + files added
 badgeRemoved = "{{git-removed:hex}}" # - files deleted
-noteBorder = "{{ai:hex}}"
+noteBorder = "{{ai-default:hex}}"
 noteTitleText = "{{ui:hex}}"
-noteTitleBackground = "{{ai:hex}}"   # [+] Overlay to add a note
+noteTitleBackground = "{{ai-default:hex}}" # [+] Overlay to add a note
 
 # Diff
 removedBg = "{{red-dark:hex}}"           # Delete lines bg
@@ -98,7 +109,7 @@ noteBackground = "{{unknown:hex}}"
 selectedHunk = "{{gray-6:hex}}"
 
 [custom_theme.syntax_scopes]
-"comment" = "{{comment:hex}}"
+comment = "{{comment:hex}}"
 "constant.character.escape" = "{{special-char:hex}}"
 "constant.language" = "{{constant:hex}}"
 "constant.language.boolean" = "{{boolean:hex}}"
@@ -112,27 +123,27 @@ selectedHunk = "{{gray-6:hex}}"
 "entity.name.type" = "{{variable-type:hex}}"
 "entity.other.attribute-name" = "{{variable-type:hex}}"
 "entity.other.inherited-class" = "{{variable-type:hex}}"
-"invalid" = "{{git-removed:hex}}"
+invalid = "{{git-removed:hex}}"
 "invalid.deprecated" = "{{git-removed:hex}}"
-"keyword" = "{{keyword:hex}}"
+keyword = "{{keyword:hex}}"
 "keyword.control" = "{{keyword:hex}}"
 "keyword.control.import" = "{{import:hex}}"
 "keyword.operator" = "{{punctuation:hex}}"
 "markup.underline.link" = "{{string:hex}}"
-"meta" = "{{comment:hex}}"
+meta = "{{comment:hex}}"
 "meta.function-call" = "{{function:hex}}"
-"punctuation" = "{{punctuation:hex}}"
+punctuation = "{{punctuation:hex}}"
 "punctuation.definition.comment" = "{{comment:hex}}"
 "punctuation.definition.string" = "{{string:hex}}"
-"storage" = "{{variable-type:hex}}"
+storage = "{{variable-type:hex}}"
 "storage.modifier" = "{{variable-type:hex}}"
 "storage.type" = "{{variable-type:hex}}"
-"string" = "{{string:hex}}"
+string = "{{string:hex}}"
 "support.function" = "{{statement:hex}}"
 "support.type" = "{{variable-type:hex}}"
 "support.type.property-name" = "{{variable:hex}}"
 "support.variable" = "{{variable:hex}}"
-"variable" = "{{variable:hex}}"
+variable = "{{variable:hex}}"
 "variable.other" = "{{variable:hex}}"
 "variable.other.property" = "{{variable:hex}}"
 "variable.parameter" = "{{variable:hex}}"

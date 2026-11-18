@@ -1,7 +1,19 @@
 # zsh-lint disable-file=commandTooLong
 typeset -gA COLORS
-COLORS[ai]=146
-COLORS[ai:hex]="#b45309"
+COLORS[ai-default]=146
+COLORS[ai-default:hex]="#b45309"
+COLORS[ai-models-anthropic]=105
+COLORS[ai-models-anthropic:hex]="#ea580c"
+COLORS[ai-models-enablers]=55
+COLORS[ai-models-enablers:hex]="#3182ce"
+COLORS[ai-models-gemma]=65
+COLORS[ai-models-gemma:hex]="#805ad5"
+COLORS[ai-models-glm]=45
+COLORS[ai-models-glm:hex]="#d69e2e"
+COLORS[ai-models-openai]=135
+COLORS[ai-models-openai:hex]="#0d9488"
+COLORS[ai-models-qwen]=125
+COLORS[ai-models-qwen:hex]="#c026d3"
 COLORS[airtable-base-id]=105
 COLORS[airtable-base-id:hex]="#ea580c"
 COLORS[airtable-record-id]=105
