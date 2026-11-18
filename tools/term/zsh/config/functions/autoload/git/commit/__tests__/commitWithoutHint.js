@@ -1,7 +1,5 @@
 import { commitWithoutHint } from '../__lib/commitWithoutHint.js';
-import { getRepo } from '../__lib/config.js';
-
-vi.mock('../__lib/config.js', () => ({ getRepo: vi.fn() }));
+import { __ } from '../__lib/getDiff.js';
 
 describe('commitWithoutHint', () => {
   describe('getDiff', () => {
@@ -56,7 +54,7 @@ describe('commitWithoutHint', () => {
           'diff text\n\nFiles renamed:\n- old/path.js \u2192 new/path.js',
       },
     ])('$title', async ({ stagedFilesWithStatus, diffs, expected }) => {
-      getRepo.mockReturnValue({
+      vi.spyOn(__, 'getRepo').mockReturnValue({
         stagedFilesWithStatus: vi.fn().mockReturnValue(stagedFilesWithStatus),
         run: vi.fn().mockImplementation((cmd) => diffs[cmd.at(-1)] ?? ''),
       });
@@ -66,7 +64,7 @@ describe('commitWithoutHint', () => {
 
     it('excludes yarn.lock from staged files', async () => {
       const mockRun = vi.fn().mockReturnValue('diff text');
-      getRepo.mockReturnValue({
+      vi.spyOn(__, 'getRepo').mockReturnValue({
         stagedFilesWithStatus: vi.fn().mockReturnValue([
           { name: 'yarn.lock', status: 'modified' },
           { name: 'src/index.js', status: 'modified' },
@@ -77,6 +75,7 @@ describe('commitWithoutHint', () => {
       expect(mockRun).not.toHaveBeenCalledWith([
         'diff',
         '--cached',
+        '--no-textconv',
         '-M',
         '--',
         'yarn.lock',
@@ -84,6 +83,7 @@ describe('commitWithoutHint', () => {
       expect(mockRun).toHaveBeenCalledWith([
         'diff',
         '--cached',
+        '--no-textconv',
         '-M',
         '--',
         'src/index.js',
@@ -91,7 +91,7 @@ describe('commitWithoutHint', () => {
     });
 
     it('excludes yarn.lock from rename processing', async () => {
-      getRepo.mockReturnValue({
+      vi.spyOn(__, 'getRepo').mockReturnValue({
         stagedFilesWithStatus: vi.fn().mockReturnValue([
           {
             name: 'yarn.lock',
