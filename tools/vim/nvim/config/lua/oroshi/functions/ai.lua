@@ -22,12 +22,12 @@ M.aiPrompt = function(command, args, prompt, onSuccess)
   F.run(command, {
     args = M.aiPromptArgs(args, textFile),
     onSuccess = function(output)
-      vim.fn.delete(textFile)
+      F.deleteFile(textFile)
       F.setThinkingIndicator(false)
       onSuccess(output.stdout)
     end,
     onError = function(output)
-      vim.fn.delete(textFile)
+      F.deleteFile(textFile)
       F.setThinkingIndicator(false)
       F.error(F.isEmpty(output.stderr) and output.stdout or output.stderr)
     end,
