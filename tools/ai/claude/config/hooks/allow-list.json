@@ -597,6 +597,7 @@
   "rss2lunii",
   "ruff",
   "sar",
+  "scp",
   "scripts/bin/ai/review/review-diff",
   "sed",
   "selene",
