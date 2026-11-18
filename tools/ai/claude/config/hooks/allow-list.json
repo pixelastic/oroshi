@@ -131,6 +131,7 @@
   "du",
   "echo",
   "enablers-login",
+  "enablers-model-list",
   "enablers-model-list-raw",
   "enablers-model-prompt",
   "env",
