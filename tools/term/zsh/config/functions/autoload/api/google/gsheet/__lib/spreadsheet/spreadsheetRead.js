@@ -4,6 +4,7 @@ import { callApi } from '../callApi.js';
 import { buildValues } from './buildValues.js';
 import { findTab } from './findTab.js';
 import { formatSpreadsheet } from './formatSpreadsheet.js';
+import { parseRangeSize } from './parseRangeSize.js';
 import { parseRangeStart } from './parseRangeStart.js';
 import { parseSpreadsheetId } from './parseSpreadsheetId.js';
 import { validateRange } from './validateRange.js';
@@ -65,6 +66,7 @@ export async function spreadsheetRead(options) {
       ...buildValues({
         rows: rangeRows,
         start: parseRangeStart(options.range),
+        size: parseRangeSize(options.range),
       }),
       maxRange: buildValues({ rows: tabRows }).maxRange,
     };

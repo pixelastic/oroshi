@@ -202,17 +202,19 @@ describe('spreadsheetRead', () => {
       expect(actual).toHaveProperty('isTruncated', false);
     });
 
-    it('pads the Values and gives the Current range from the start cell', async () => {
+    it('pads the Values to the asked Range and gives it as the Current range', async () => {
       const actual = await spreadsheetRead({
         spreadsheetId: 'sheetA',
         range: 'B2:D5',
       });
 
       expect(actual).toHaveProperty('values', [
-        ['a', 'b'],
-        ['c', ''],
+        ['a', 'b', ''],
+        ['c', '', ''],
+        ['', '', ''],
+        ['', '', ''],
       ]);
-      expect(actual).toHaveProperty('currentRange', 'B2:C3');
+      expect(actual).toHaveProperty('currentRange', 'B2:D5');
     });
 
     it('gives the Max range of the whole Tab', async () => {

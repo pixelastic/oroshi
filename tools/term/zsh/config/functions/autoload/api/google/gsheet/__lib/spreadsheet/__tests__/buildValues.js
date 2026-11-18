@@ -139,6 +139,38 @@ describe('buildValues', () => {
     });
   });
 
+  describe('with a size', () => {
+    it('pads the rows and the columns to the size', () => {
+      const actual = buildValues({
+        rows: [['a']],
+        start: { column: 2, row: 2 },
+        size: { width: 2, height: 3 },
+      });
+
+      expect(actual).toHaveProperty('values', [
+        ['a', ''],
+        ['', ''],
+        ['', ''],
+      ]);
+      expect(actual).toHaveProperty('currentRange', 'B2:C4');
+    });
+
+    it('takes an open side from the rows', () => {
+      const actual = buildValues({
+        rows: [['a', 'b'], ['c']],
+        size: { width: 1, height: undefined },
+      });
+
+      expect(actual).toHaveProperty('currentRange', 'A1:A2');
+    });
+
+    it('returns empty Values for no rows and an open side', () => {
+      const actual = buildValues({ rows: [], size: { width: 1 } });
+
+      expect(actual).toHaveProperty('values', []);
+    });
+  });
+
   it('does not truncate without a limit', () => {
     const rows = Array(500).fill(['a']);
 
