@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/bar"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/diff"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/theme"
@@ -21,6 +22,9 @@ func main() {
 	}
 
 	from, to, repo := args[0], args[1], args[2]
+
+	// Always color, even when stdout is a pipe (callers capture the output)
+	lipgloss.SetColorProfile(termenv.TrueColor)
 
 	oroshiRoot := os.Getenv("OROSHI_ROOT")
 	if oroshiRoot == "" {
