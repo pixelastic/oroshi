@@ -567,9 +567,37 @@
     "ansi": 65,
     "hex": "#805ad5"
   },
+  "git-pullrequest-check-failure": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "git-pullrequest-check-pending": {
+    "ansi": 146,
+    "hex": "#b45309"
+  },
+  "git-pullrequest-check-success": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
+  "git-pullrequest-closed": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "git-pullrequest-draft": {
+    "ansi": 205,
+    "hex": "#6b7280"
+  },
   "git-pullrequest-id": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "git-pullrequest-merged": {
     "ansi": 65,
     "hex": "#805ad5"
+  },
+  "git-pullrequest-open": {
+    "ansi": 35,
+    "hex": "#38a169"
   },
   "git-rebase": {
     "ansi": 24,
