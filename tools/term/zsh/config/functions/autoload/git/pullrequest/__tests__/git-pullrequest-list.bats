@@ -44,8 +44,8 @@ icon() {
   bats_run_zsh "$PLAIN_LIST"
   [[ "$status" -eq 0 ]]
   [[ "${#lines[@]}" -eq 2 ]]
-  [[ "${lines[0]}" == "#27  ${openIcon}  Add login   2 days ago  tim  ${successIcon}" ]]
-  [[ "${lines[1]}" == "#28  ${mergedIcon}  Fix logout  2 days ago  bot" ]]
+  [[ "${lines[0]}" == "#27  ${openIcon}  ${successIcon}  Add login   2 days ago  tim" ]]
+  [[ "${lines[1]}" == "#28  ${mergedIcon}     Fix logout  2 days ago  bot" ]]
 }
 
 @test "colors the id in the pull request id color" {
@@ -143,10 +143,10 @@ icon() {
   local pending="$output"
 
   bats_run_zsh "$PLAIN_LIST"
-  [[ "${lines[0]}" == *"tim  ${success}" ]]
-  [[ "${lines[1]}" == *"tim  ${failure}" ]]
-  [[ "${lines[2]}" == *"tim  ${pending}" ]]
-  [[ "${lines[3]}" == *"tim" ]]
+  [[ "${lines[0]}" == "#1  "*"  ${success}  "* ]]
+  [[ "${lines[1]}" == "#2  "*"  ${failure}  "* ]]
+  [[ "${lines[2]}" == "#3  "*"  ${pending}  "* ]]
+  [[ "${lines[3]}" != *"${success}"* && "${lines[3]}" != *"${failure}"* && "${lines[3]}" != *"${pending}"* ]]
 }
 
 @test "shows no url, labels, branches or state text" {

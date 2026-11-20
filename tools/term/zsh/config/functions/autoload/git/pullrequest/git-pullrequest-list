@@ -1,6 +1,6 @@
 # List the pull requests of a repo as a colored table, one row per pull request
-# Columns: #id, state icon, title (linked to the pull request), relative date,
-# author, checks icon
+# Columns: #id, state icon, checks icon, title (linked to the pull request),
+# relative date, author
 # For machine consumption, use git-pullrequest-list-raw
 # Takes the same flags as git-pullrequest-list-raw
 # Without --repo, it also refreshes the shared cache of the pull request count
@@ -71,10 +71,10 @@ for rawPullrequest in ${(f)rawPullrequests}; do
   local columns=(
     "$(colorize "#${id}" git-pullrequest-id)"
     "$stateIcon"
+    "$checkIcon"
     "$displayTitle"
     "$(colorize "$(date-relative "$date")" date)"
     "$displayAuthor"
-    "$checkIcon"
   )
   rows+=("${(j:▮:)columns}")
 done
