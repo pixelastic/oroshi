@@ -62,10 +62,7 @@ describe('popupScreenHelper', () => {
 
     await popupScreenHelper();
 
-    expect(__.run).toHaveBeenCalledWith(
-      ['bin-zsh', 'kitty-window-text', '11'],
-      { stdout: false, stderr: false },
-    );
+    expect(__.run).toHaveBeenCalledWith(['bin-zsh', 'kitty-window-text', '11']);
   });
 
   it('returns null when the window cannot be found', async () => {

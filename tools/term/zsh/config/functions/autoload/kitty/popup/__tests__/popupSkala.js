@@ -32,6 +32,17 @@ describe('popupSkala', () => {
     });
   });
 
+  it('uses the helper lookup started by the caller', async () => {
+    __.popupPrompt.mockReturnValue('');
+
+    await popupSkala({ helper: Promise.resolve('jq') });
+
+    expect(__.popupScreenHelper).not.toHaveBeenCalled();
+    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
+      initial: 'jq',
+    });
+  });
+
   it('opens an empty prompt when nothing is found on screen', async () => {
     __.popupPrompt.mockReturnValue('');
 
