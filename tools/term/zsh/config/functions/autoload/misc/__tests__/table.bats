@@ -4,6 +4,11 @@ setup() {
   bats_tmp_dir
 }
 
+# Remove OSC 8 hyperlink sequences, keep the visible text
+strip_osc8() {
+  printf '%s' "$1" | sed 's/\x1b\]8;;[^\x1b]*\x1b\\//g'
+}
+
 @test "aligns two columns" {
   bats_run_zsh "table 'foo▮bar'"
   [[ "$status" -eq 0 ]]
@@ -78,4 +83,50 @@ cd▮A much longer name▮'"
   bats_run_zsh "echo 'ignored▮input' | table 'foo▮bar'"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "foo  bar" ]]
+}
+
+@test "aligns columns as if the hyperlink were plain text" {
+  printf 'ab▮\033]8;;https://example.com/a\033\134link\033]8;;\033\134▮end\nlonger▮x▮y' > "$BATS_TMP_DIR/input.txt"
+  bats_run_zsh "cat $BATS_TMP_DIR/input.txt | table"
+  [[ "$status" -eq 0 ]]
+  [[ "$(strip_osc8 "${lines[0]}")" == "ab      link  end" ]]
+  [[ "${lines[1]}" == "longer  x     y" ]]
+}
+
+@test "restores the hyperlink around its text" {
+  printf 'ab▮\033]8;;https://example.com/a\033\134link\033]8;;\033\134' > "$BATS_TMP_DIR/input.txt"
+  bats_run_zsh "cat $BATS_TMP_DIR/input.txt | table"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *$'\033]8;;https://example.com/a\033\134link\033]8;;\033\134'* ]]
+}
+
+@test "restores several hyperlinks on different lines" {
+  printf '\033]8;;https://example.com/1\033\134one\033]8;;\033\134▮a\n\033]8;;https://example.com/2\033\134two\033]8;;\033\134▮b' > "$BATS_TMP_DIR/input.txt"
+  bats_run_zsh "cat $BATS_TMP_DIR/input.txt | table"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" == *$'\033]8;;https://example.com/1\033\134one\033]8;;\033\134'* ]]
+  [[ "${lines[1]}" == *$'\033]8;;https://example.com/2\033\134two\033]8;;\033\134'* ]]
+}
+
+@test "keeps the hyperlink when the line is truncated to the terminal width" {
+  terminal-width() { REPLY=10; }
+  bats_mock terminal-width
+  printf 'a▮\033]8;;https://example.com/a\033\134a long linked text\033]8;;\033\134' > "$BATS_TMP_DIR/input.txt"
+  bats_run_zsh "cat $BATS_TMP_DIR/input.txt | table"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *$'\033]8;;https://example.com/a\033\134'* ]]
+  [[ "$output" == *"…"* ]]
+  local stripped
+  stripped="$(strip_osc8 "$(bats_strip_ansi "$output")")"
+  [[ ${#stripped} -le 10 ]]
+  # The link must be closed so it does not leak into the next line
+  [[ "$output" == *$'\033]8;;\033\134'* ]]
+}
+
+@test "prints rows without hyperlink exactly as before" {
+  bats_run_zsh "table 'ab▮one
+longer▮two'"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" == "ab      one" ]]
+  [[ "${lines[1]}" == "longer  two" ]]
 }

@@ -1,20 +1,58 @@
 # Display passed content as a table, truncated to terminal width
+# OSC 8 hyperlinks count as zero width: they are swapped for zero-width markers
+# while `column` aligns the cells, then restored
 # Usage:
 # $ echo "foo▮bar" | table         # foo  bar
 # $ table "foo▮bar"                # foo  bar
-setopt local_options err_return
+setopt local_options err_return extendedglob
+
+# Markers look like SGR sequences, so column and text-truncate skip them
+LINK_END_MARKER=$'\033[9999m'
+LINK_FIRST_ID=1000
+OSC_OPEN=$'\033]8;;'
+OSC_END=$'\033\134'
+OSC_CLOSE="${OSC_OPEN}${OSC_END}"
 
 # Read from arg or from pipe, the arg wins over an inherited pipe
 local input="$1"
 [[ $# -eq 0 && -p /dev/stdin ]] && input="$(cat -)"
 
-local rawOutput="$(echo $input | column --table-noheadings --table --separator "▮")"
+# Swap each hyperlink for markers around its text, and keep its URL
+local urls=()
+local masked=""
+local rest="$input"
+while [[ "$rest" == *"$OSC_OPEN"[^$'\033']##"$OSC_END"* ]]; do
+  local before="${rest%%"$OSC_OPEN"[^$'\033']##"$OSC_END"*}"
+  rest="${rest:$((${#before} + ${#OSC_OPEN}))}"
+  local url="${rest%%"$OSC_END"*}"
+  rest="${rest:$((${#url} + ${#OSC_END}))}"
+  local text="${rest%%"$OSC_CLOSE"*}"
+  rest="${rest:$((${#text} + ${#OSC_CLOSE}))}"
+  urls+=("$url")
+  masked+="${before}"$'\033['$((LINK_FIRST_ID + ${#urls}))"m${text}${LINK_END_MARKER}"
+done
+masked+="$rest"
 
+local rawOutput="$(echo $masked | column --table-noheadings --table --separator "▮")"
+
+local urlIndex
 for line in ${(f)rawOutput}; do
   # Drop the padding column adds after a short last cell, or the truncation would hit it
   line="${line%"${line##*[! ]}"}"
 
   # Redirect stdin so text-truncate (via text-ansi-remove) doesn't detect
   # a stale inherited pipe and read empty input instead of using its $1
-  text-truncate "$line" < /dev/null
+  line="$(text-truncate "$line" < /dev/null)"
+
+  # Truncation can cut the last hyperlink before its end marker, so close it
+  local afterLastStart="${line##*$'\033['<1001-8999>m}"
+  [[ "$line" == *$'\033['<1001-8999>m* && "$afterLastStart" != *"$LINK_END_MARKER"* ]] && line+="$LINK_END_MARKER"
+
+  # Restore the hyperlinks
+  for ((urlIndex = 1; urlIndex <= ${#urls}; urlIndex++)); do
+    local startMarker=$'\033['$((LINK_FIRST_ID + urlIndex))m
+    line="${line//"$startMarker"/${OSC_OPEN}${urls[urlIndex]}${OSC_END}}"
+  done
+  # Raw print, or echo would read the string terminator followed by a letter as an escape
+  print -r -- "${line//"$LINK_END_MARKER"/${OSC_CLOSE}}"
 done
