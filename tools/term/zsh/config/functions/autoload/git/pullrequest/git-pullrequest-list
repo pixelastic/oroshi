@@ -1,4 +1,6 @@
 # List the pull requests of a repo as a colored table, one row per pull request
+# Columns: state icon, #id, title (linked to the pull request), relative date,
+# author, checks icon
 # For machine consumption, use git-pullrequest-list-raw
 # Takes the same flags as git-pullrequest-list-raw
 # Without --repo, it also refreshes the shared cache of the pull request count
@@ -16,6 +18,13 @@ zparseopts -E -repo:=flagRepo
 local repo="${flagRepo[2]}"
 
 colors-load-definitions
+icons-load-definitions
+projects-load-definitions
+
+# OSC 8 sequences that wrap a hyperlink
+local OSC_OPEN=$'\033]8;;'
+local OSC_END=$'\033\134'
+local OSC_CLOSE="${OSC_OPEN}${OSC_END}"
 
 # Stop if not in a GitHub repo, unless --repo targets another one
 if [[ "$repo" == "" ]]; then
@@ -40,14 +49,49 @@ fi
 [[ "$rawPullrequests" == "" ]] && return 1
 
 local rows=()
+local fields
+local id
+local title
+local state
+local date
+local author
+local url
+local checks
+local stateIcon
+local displayTitle
+local displayAuthor
+local checkIcon
 for rawPullrequest in ${(f)rawPullrequests}; do
-  local fields=("${(@ps/▮/)rawPullrequest}")
+  fields=("${(@ps/▮/)rawPullrequest}")
+  id="${fields[1]}"
+  title="${fields[2]}"
+  state="${fields[3]}"
+  date="${fields[4]}"
+  author="${fields[5]}"
+  url="${fields[6]}"
+  checks="${fields[10]}"
 
-  # Color the id. Keep the other columns as they are, and
-  # show their multi-values with commas
-  local columns=("$(colorize "${fields[1]}" $COLORS[git-pullrequest-id])")
-  columns+=("${(@)fields[2,-1]//▯/, }")
+  stateIcon="$(colorize "$ICONS[git-pullrequest-$state]" "git-pullrequest-$state")"
 
+  # The title is a clickable link to the pull request
+  displayTitle="${OSC_OPEN}${url}${OSC_END}${title}${OSC_CLOSE}"
+
+  # Renovate is shown with its project icon and color
+  displayAuthor="$author"
+  [[ "$author" == "app/renovate" ]] && displayAuthor="$(colorize "${PROJECTS[renovate:icon]}renovate" "${PROJECTS[renovate:background:ansi]}")"
+
+  # No icon when there is no check
+  checkIcon=""
+  [[ "$checks" != "" ]] && checkIcon="$(colorize "$ICONS[git-pullrequest-check-$checks]" "git-pullrequest-check-$checks")"
+
+  local columns=(
+    "$stateIcon"
+    "$(colorize "#${id}" git-pullrequest-id)"
+    "$displayTitle"
+    "$(colorize "$(date-relative "$date")" date)"
+    "$displayAuthor"
+    "$checkIcon"
+  )
   rows+=("${(j:▮:)columns}")
 done
 
