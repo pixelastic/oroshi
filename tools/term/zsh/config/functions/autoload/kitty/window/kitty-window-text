@@ -1,0 +1,14 @@
+# Print the text currently displayed in a kitty window
+# Usage:
+# $ kitty-window-text 11   # Whole screen of window 11
+setopt local_options err_return
+
+local windowId="$1"
+
+# No window id given
+if [[ "$windowId" == "" ]]; then
+  echo "Usage: kitty-window-text <windowId>"
+  return 2
+fi
+
+kitty-remote get-text --match "id:${windowId}"

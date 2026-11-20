@@ -4,6 +4,7 @@ describe('popupSkala', () => {
   beforeEach(() => {
     vi.spyOn(__, 'run').mockReturnValue({});
     vi.spyOn(__, 'popupPrompt');
+    vi.spyOn(__, 'popupScreenHelper').mockReturnValue(null);
     vi.spyOn(__, 'popupError').mockReturnValue();
   });
 
@@ -18,6 +19,27 @@ describe('popupSkala', () => {
       'skills-allowlist-add',
       'ls -la',
     ]);
+  });
+
+  it('prefills the prompt with the helper found on screen', async () => {
+    __.popupScreenHelper.mockReturnValue('git-pullrequest-read');
+    __.popupPrompt.mockReturnValue('git-pullrequest-read');
+
+    await popupSkala();
+
+    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
+      initial: 'git-pullrequest-read',
+    });
+  });
+
+  it('opens an empty prompt when nothing is found on screen', async () => {
+    __.popupPrompt.mockReturnValue('');
+
+    await popupSkala();
+
+    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
+      initial: '',
+    });
   });
 
   it.each([

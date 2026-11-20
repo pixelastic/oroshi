@@ -12,6 +12,15 @@ describe('popupPrompt', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('passes the initial text as prefill', async () => {
+    vi.spyOn(__, 'prompt').mockReturnValue(' ls ');
+
+    const actual = await popupPrompt('Question:', { initial: 'ls' });
+
+    expect(actual).toEqual('ls');
+    expect(__.prompt).toHaveBeenCalledWith('Question:', { prefill: 'ls' });
+  });
+
   it('returns null on Ctrl-C', async () => {
     const error = new Error('User pressed Ctrl-C during prompt');
     error.code = 'FIROST_PROMPT_CTRL_C';
