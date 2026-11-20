@@ -40,3 +40,54 @@ bats_load_library 'helper'
   bats_run_zsh "date-expand --last 2024-02; date-expand --last 2024"
   [[ "$output" = $'2024-02-29\n2024-12-31' ]]
 }
+
+@test "date-relative prints seconds below 90 seconds" {
+  bats_run_zsh "DATE_RELATIVE_NOW=2024-06-15T12:00:00Z date-relative 2024-06-15T11:59:30Z; DATE_RELATIVE_NOW=2024-06-15T12:00:00Z date-relative 2024-06-15T11:58:31Z"
+  [[ "$output" = $'30 seconds ago\n89 seconds ago' ]]
+}
+
+@test "date-relative switches unit at git's minute, hour and day thresholds" {
+  bats_run_zsh "
+    export DATE_RELATIVE_NOW=2024-06-15T12:00:00Z
+    for date in 2024-06-15T11:58:30Z 2024-06-15T10:30:31Z 2024-06-15T10:30:30Z 2024-06-14T00:31:00Z 2024-06-14T00:00:00Z 2024-06-02T01:00:00Z; do
+      date-relative \$date
+    done
+  "
+  [[ "$output" = $'2 minutes ago\n89 minutes ago\n2 hours ago\n35 hours ago\n2 days ago\n13 days ago' ]]
+}
+
+@test "date-relative switches to weeks at 14 days and to months at 70 days" {
+  bats_run_zsh "
+    export DATE_RELATIVE_NOW=2024-06-15T12:00:00Z
+    for date in 2024-06-01T12:00:00Z 2024-04-07T12:00:00Z 2024-04-06T12:00:00Z 2023-06-17T12:00:00Z; do
+      date-relative \$date
+    done
+  "
+  [[ "$output" = $'2 weeks ago\n10 weeks ago\n2 months ago\n12 months ago' ]]
+}
+
+@test "date-relative prints years alone, then years with months" {
+  bats_run_zsh "
+    export DATE_RELATIVE_NOW=2024-06-15T12:00:00Z
+    for date in 2023-06-16T12:00:00Z 2023-02-01T12:00:00Z 2019-06-18T12:00:00Z 2019-06-17T12:00:00Z 2018-06-07T12:00:00Z; do
+      date-relative \$date
+    done
+  "
+  [[ "$output" = $'1 year ago\n1 year, 4 months ago\n5 years ago\n5 years ago\n6 years ago' ]]
+}
+
+@test "date-relative uses singular for 1 and plural otherwise" {
+  bats_run_zsh "
+    export DATE_RELATIVE_NOW=2024-06-15T12:00:00Z
+    for date in 2024-06-15T11:59:59Z 2024-06-15T11:59:58Z 2023-06-16T12:00:00Z 2023-05-31T12:00:00Z 2023-02-01T12:00:00Z; do
+      date-relative \$date
+    done
+  "
+  [[ "$output" = $'1 second ago\n2 seconds ago\n1 year ago\n1 year, 1 month ago\n1 year, 4 months ago' ]]
+}
+
+@test "date-relative prints nothing for an empty argument" {
+  bats_run_zsh "date-relative ''"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "" ]]
+}

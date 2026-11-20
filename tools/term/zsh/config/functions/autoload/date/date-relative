@@ -1,0 +1,69 @@
+# Print an ISO 8601 date as git-style relative text, like `git log --date=relative`
+# Set DATE_RELATIVE_NOW (any date `date` can parse) to freeze the current time
+# Usage:
+# $ date-relative 2024-06-15T11:59:30Z   # 30 seconds ago
+setopt local_options err_return
+
+local date="$1"
+
+# Nothing to print without a date
+[[ "$date" == "" ]] && return 0
+
+local nowEpoch="$(date --date="${DATE_RELATIVE_NOW:-now}" +%s)"
+local dateEpoch="$(date --date="$date" +%s)"
+local diff=$(( nowEpoch - dateEpoch ))
+
+# Same rounding and thresholds as git's show_date_relative
+local count=$diff
+local unit=second
+local leftoverMonths=0
+
+if (( diff >= 90 )); then
+  count=$(( (diff + 30) / 60 ))
+  unit=minute
+fi
+
+if [[ $unit == minute ]] && (( count >= 90 )); then
+  count=$(( (count + 30) / 60 ))
+  unit=hour
+fi
+
+if [[ $unit == hour ]] && (( count >= 36 )); then
+  count=$(( (count + 12) / 24 ))
+  unit=day
+fi
+
+# From here on, count is a number of days
+if [[ $unit == day ]] && (( count >= 14 )); then
+  local days=$count
+
+  count=$(( (days + 3) / 7 ))
+  unit=week
+
+  if (( days >= 70 )); then
+    count=$(( (days + 15) / 30 ))
+    unit=month
+  fi
+
+  if (( days >= 365 )); then
+    # Up to 5 years, git gives the leftover months too
+    local totalMonths=$(( (days * 12 * 2 + 365) / (365 * 2) ))
+    count=$(( totalMonths / 12 ))
+    leftoverMonths=$(( totalMonths % 12 ))
+    unit=year
+  fi
+
+  if (( days >= 1825 )); then
+    count=$(( (days + 183) / 365 ))
+    leftoverMonths=0
+  fi
+fi
+
+local text="$count $unit"
+(( count != 1 )) && text+=s
+if (( leftoverMonths > 0 )); then
+  text+=", $leftoverMonths month"
+  (( leftoverMonths != 1 )) && text+=s
+fi
+
+echo "$text ago"
