@@ -1,4 +1,8 @@
 {
+  "ai": {
+    "ansi": 146,
+    "hex": "#b45309"
+  },
   "ai-default": {
     "ansi": 146,
     "hex": "#b45309"
@@ -154,6 +158,10 @@
   "circleci-run-id": {
     "ansi": 105,
     "hex": "#ea580c"
+  },
+  "claude": {
+    "ansi": 146,
+    "hex": "#b45309"
   },
   "claude-commandMode": {
     "ansi": 136,
@@ -535,6 +543,18 @@
     "ansi": 24,
     "hex": "#ef4444"
   },
+  "git-check-failure": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "git-check-pending": {
+    "ansi": 146,
+    "hex": "#b45309"
+  },
+  "git-check-success": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
   "git-commit": {
     "ansi": 65,
     "hex": "#805ad5"
@@ -567,21 +587,13 @@
     "ansi": 65,
     "hex": "#805ad5"
   },
-  "git-pullrequest-check-failure": {
-    "ansi": 25,
-    "hex": "#dc2626"
-  },
-  "git-pullrequest-check-pending": {
-    "ansi": 146,
-    "hex": "#b45309"
-  },
-  "git-pullrequest-check-success": {
-    "ansi": 35,
-    "hex": "#38a169"
-  },
   "git-pullrequest-closed": {
     "ansi": 25,
     "hex": "#dc2626"
+  },
+  "git-pullrequest-default": {
+    "ansi": 65,
+    "hex": "#805ad5"
   },
   "git-pullrequest-draft": {
     "ansi": 205,

@@ -75,3 +75,21 @@ JSONC
   [[ -f "$THEMING_DIR/dist/icons.zsh" ]]
   [[ -f "$THEMING_DIR/dist/icons.json" ]]
 }
+
+# --- Default key ---
+
+@test "an object with a default key exports it on the object name" {
+  cat >"$THEMING_DIR/src/icons.jsonc" <<'JSONC'
+{
+  "git": {
+    "pullrequest": {
+      "default": "A",
+      "open": "B"
+    }
+  }
+}
+JSONC
+  bats_run_zsh "icons-build"
+  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \${ICONS[git-pullrequest]} \${ICONS[git-pullrequest-default]} \${ICONS[git-pullrequest-open]}"
+  [[ "${lines[0]}" = "A A B" ]]
+}

@@ -71,11 +71,16 @@ colorsByName[white]="${colorsByName[gray-1]}"
 colorsByNameHexa[white]="${colorsByNameHexa[gray-1]}"
 # }}}
 
-# Load semantic aliases from colors.jsonc, recursively flattening nested objects {{{
+# Load semantic aliases from colors.jsonc, recursively flattening nested objects
+# A default key is also exported on the name of its object {{{
 local -A aliasColors
 local flatAliases="$(jq -r '
   [ paths(type == "string") as $p
-  | { key: ($p | join("-")), value: getpath($p) }
+  | getpath($p) as $value
+  | { key: ($p | join("-")), value: $value },
+    (if ($p | length) > 1 and $p[-1] == "default"
+     then { key: ($p[:-1] | join("-")), value: $value }
+     else empty end)
   ] | .[] | "\(.key)\t\(.value)"
 ' <<<"$srcJson")"
 for line in ${(f)flatAliases}; do

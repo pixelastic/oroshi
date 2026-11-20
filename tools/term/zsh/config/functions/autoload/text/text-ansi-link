@@ -1,0 +1,18 @@
+# Wrap a text in a clickable terminal hyperlink (OSC 8)
+# Usage:
+# $ text-ansi-link "Add login" "https://x.io/27"         # Echo the linked text
+# $ text-ansi-link --reply "Add login" "https://x.io/27" # Write to $REPLY, no echo
+setopt local_options err_return
+
+local flagReply=()
+zparseopts -E -D -reply=flagReply
+
+source "${functions_source[$0]:A:h}/__lib/ansi-link.zsh"
+
+local linked="${OSC_OPEN}${2}${OSC_END}${1}${OSC_CLOSE}"
+
+if [[ ${#flagReply} == "1" ]]; then
+  REPLY="$linked"
+  return
+fi
+print -r -- "$linked"

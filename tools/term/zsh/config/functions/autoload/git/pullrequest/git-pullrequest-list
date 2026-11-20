@@ -1,5 +1,5 @@
 # List the pull requests of a repo as a colored table, one row per pull request
-# Columns: state icon, #id, title (linked to the pull request), relative date,
+# Columns: #id, state icon, title (linked to the pull request), relative date,
 # author, checks icon
 # For machine consumption, use git-pullrequest-list-raw
 # Takes the same flags as git-pullrequest-list-raw
@@ -20,11 +20,6 @@ local repo="${flagRepo[2]}"
 colors-load-definitions
 icons-load-definitions
 projects-load-definitions
-
-# OSC 8 sequences that wrap a hyperlink
-local OSC_OPEN=$'\033]8;;'
-local OSC_END=$'\033\134'
-local OSC_CLOSE="${OSC_OPEN}${OSC_END}"
 
 # Stop if not in a GitHub repo, unless --repo targets another one
 if [[ "$repo" == "" ]]; then
@@ -49,44 +44,33 @@ fi
 [[ "$rawPullrequests" == "" ]] && return 1
 
 local rows=()
-local fields
-local id
-local title
-local state
-local date
-local author
-local url
-local checks
-local stateIcon
-local displayTitle
-local displayAuthor
-local checkIcon
 for rawPullrequest in ${(f)rawPullrequests}; do
-  fields=("${(@ps/▮/)rawPullrequest}")
-  id="${fields[1]}"
-  title="${fields[2]}"
-  state="${fields[3]}"
-  date="${fields[4]}"
-  author="${fields[5]}"
-  url="${fields[6]}"
-  checks="${fields[10]}"
+  local fields=("${(@ps/▮/)rawPullrequest}")
+  local id="${fields[1]}"
+  local title="${fields[2]}"
+  local state="${fields[3]}"
+  local date="${fields[4]}"
+  local author="${fields[5]}"
+  local url="${fields[6]}"
+  local checks="${fields[10]}"
 
-  stateIcon="$(colorize "$ICONS[git-pullrequest-$state]" "git-pullrequest-$state")"
+  local stateIcon="$(colorize "$ICONS[git-pullrequest-$state]" "git-pullrequest-$state")"
 
   # The title is a clickable link to the pull request
-  displayTitle="${OSC_OPEN}${url}${OSC_END}${title}${OSC_CLOSE}"
+  text-ansi-link --reply "$title" "$url"
+  local displayTitle="$REPLY"
 
   # Renovate is shown with its project icon and color
-  displayAuthor="$author"
+  local displayAuthor="$author"
   [[ "$author" == "app/renovate" ]] && displayAuthor="$(colorize "${PROJECTS[renovate:icon]}renovate" "${PROJECTS[renovate:background:ansi]}")"
 
   # No icon when there is no check
-  checkIcon=""
-  [[ "$checks" != "" ]] && checkIcon="$(colorize "$ICONS[git-pullrequest-check-$checks]" "git-pullrequest-check-$checks")"
+  local checkIcon=""
+  [[ "$checks" != "" ]] && checkIcon="$(colorize "$ICONS[git-check-$checks]" "git-check-$checks")"
 
   local columns=(
-    "$stateIcon"
     "$(colorize "#${id}" git-pullrequest-id)"
+    "$stateIcon"
     "$displayTitle"
     "$(colorize "$(date-relative "$date")" date)"
     "$displayAuthor"

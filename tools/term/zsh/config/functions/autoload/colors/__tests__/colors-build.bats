@@ -240,5 +240,23 @@ JSONC
   run jq -r '[."ai-default".ansi, ."ai-models-gemma".ansi] | join(" ")' "$THEMING_DIR/dist/colors.json"
   [[ "$output" = "105 55" ]]
   run jq 'has("ai")' "$THEMING_DIR/dist/colors.json"
-  [[ "$output" = "false" ]]
+  [[ "$output" = "true" ]]
+}
+
+# --- Default key ---
+
+@test "nested: an object with a default key exports it on the object name" {
+  cat >"$THEMING_DIR/src/colors.jsonc" <<'JSONC'
+{
+  "git": {
+    "pullrequest": {
+      "default": "orange",
+      "open": "blue"
+    }
+  }
+}
+JSONC
+  bats_run_zsh "colors-build"
+  bats_run_zsh "source '${THEMING_DIR}/dist/colors.zsh' && echo \${COLORS[git-pullrequest]} \${COLORS[git-pullrequest-default]} \${COLORS[git-pullrequest-open]}"
+  [[ "${lines[0]}" = "105 105 55" ]]
 }

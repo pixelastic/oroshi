@@ -4,9 +4,9 @@ setup() {
   DIST_DIR="$OROSHI_ROOT/tools/term/zsh/config/theming/dist"
 }
 
-@test "dist/colors.json has ai-default and no bare ai key" {
+@test "dist/colors.json has ai-default and its bare ai alias" {
   run jq -r '[has("ai-default"), has("ai")] | join(" ")' "$DIST_DIR/colors.json"
-  [[ "$output" = "true false" ]]
+  [[ "$output" = "true true" ]]
 }
 
 @test "ai-default keeps the previous value of ai" {

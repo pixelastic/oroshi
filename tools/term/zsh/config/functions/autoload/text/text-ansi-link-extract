@@ -1,0 +1,34 @@
+# Split a text into its text without links and its links
+# Each hyperlink is swapped for zero-width markers around its text, and its url
+# goes in the links. Use it before a tool that would count a hyperlink as visible
+# width, then put the links back with text-ansi-link-restore
+# Usage:
+# $ text-ansi-link-extract "$text"         # Echo the text without links
+# $ text-ansi-link-extract --reply "$text" # $reply is the bare text, then the links
+setopt local_options err_return extendedglob
+
+local flagReply=()
+zparseopts -E -D -reply=flagReply
+
+source "${functions_source[$0]:A:h}/__lib/ansi-link.zsh"
+
+local links=()
+local bareText=""
+local rest="$1"
+while [[ "$rest" == *"$OSC_OPEN"[^$'\033']##"$OSC_END"* ]]; do
+  local before="${rest%%"$OSC_OPEN"[^$'\033']##"$OSC_END"*}"
+  rest="${rest:$((${#before} + ${#OSC_OPEN}))}"
+  local url="${rest%%"$OSC_END"*}"
+  rest="${rest:$((${#url} + ${#OSC_END}))}"
+  local text="${rest%%"$OSC_CLOSE"*}"
+  rest="${rest:$((${#text} + ${#OSC_CLOSE}))}"
+  links+=("$url")
+  bareText+="${before}"$'\033['$((MARKER_FIRST_ID + ${#links}))"m${text}${MARKER_END}"
+done
+bareText+="$rest"
+
+if [[ ${#flagReply} == "1" ]]; then
+  reply=("$bareText" "${links[@]}")
+  return
+fi
+print -r -- "$bareText"

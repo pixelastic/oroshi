@@ -9,7 +9,7 @@ function oroshi-prompt-populate:git_pullrequests() {
 
   # No GITHUB_TOKEN
   if [[ $GITHUB_TOKEN_READONLY == "" ]]; then
-    OROSHI_PROMPT_PARTS[git_pullrequests]="%F{$COLORS[error]}$ICONS[git-pr] %f"
+    OROSHI_PROMPT_PARTS[git_pullrequests]="%F{$COLORS[error]}$ICONS[git-pullrequest] %f"
     return
   fi
 
@@ -27,7 +27,7 @@ function oroshi-prompt-populate:git_pullrequests() {
 
   local pullrequestCount="$(<$pullrequestsCacheFile)"
   if [[ $pullrequestCount != "0" ]]; then
-    local prStatus="%F{$COLORS[git-pullrequest]}$ICONS[git-pr] ${pullrequestCount}%f"
+    local prStatus="%F{$COLORS[git-pullrequest]}$ICONS[git-pullrequest] ${pullrequestCount}%f"
     OROSHI_PROMPT_PARTS[git_pullrequests]="$prStatus"
   fi
 }

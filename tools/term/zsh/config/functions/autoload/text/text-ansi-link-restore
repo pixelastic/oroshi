@@ -1,0 +1,32 @@
+# Put back the links that text-ansi-link-extract took out of a text
+# A hyperlink cut before its end marker, by a truncation for example, is closed
+# Usage:
+# $ text-ansi-link-restore "$bareText" "${links[@]}"         # Echo the text
+# $ text-ansi-link-restore --reply "$bareText" "${links[@]}" # Write to $REPLY, no echo
+setopt local_options err_return extendedglob
+
+local flagReply=()
+zparseopts -E -D -reply=flagReply
+
+source "${functions_source[$0]:A:h}/__lib/ansi-link.zsh"
+
+local text="$1"
+local links=("${@:2}")
+
+# Close the last hyperlink if the text ends before its end marker
+local afterLastStart="${text##*$'\033['<1001-8999>m}"
+[[ "$text" == *$'\033['<1001-8999>m* && "$afterLastStart" != *"$MARKER_END"* ]] && text+="$MARKER_END"
+
+local linkIndex
+local startMarker
+for ((linkIndex = 1; linkIndex <= ${#links}; linkIndex++)); do
+  startMarker=$'\033['$((MARKER_FIRST_ID + linkIndex))m
+  text="${text//"$startMarker"/${OSC_OPEN}${links[linkIndex]}${OSC_END}}"
+done
+text="${text//"$MARKER_END"/${OSC_CLOSE}}"
+
+if [[ ${#flagReply} == "1" ]]; then
+  REPLY="$text"
+  return
+fi
+print -r -- "$text"

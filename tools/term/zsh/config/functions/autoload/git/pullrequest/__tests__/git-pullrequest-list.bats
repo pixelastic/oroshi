@@ -24,7 +24,7 @@ setup() {
 
 # Print a zsh command that prints the glyph of a theme icon
 icon() {
-  echo "icons-load-definitions; printf '%s' \"\$ICONS[git-pullrequest-$1]\""
+  echo "icons-load-definitions; printf '%s' \"\$ICONS[git-$1]\""
 }
 
 @test "passes the flags to the raw list as received" {
@@ -34,18 +34,18 @@ icon() {
 }
 
 @test "prints one row per pull request, with columns in order" {
-  bats_run_zsh "$(icon open)"
+  bats_run_zsh "$(icon pullrequest-open)"
   local openIcon="$output"
   bats_run_zsh "$(icon check-success)"
   local successIcon="$output"
-  bats_run_zsh "$(icon merged)"
+  bats_run_zsh "$(icon pullrequest-merged)"
   local mergedIcon="$output"
 
   bats_run_zsh "$PLAIN_LIST"
   [[ "$status" -eq 0 ]]
   [[ "${#lines[@]}" -eq 2 ]]
-  [[ "${lines[0]}" == "${openIcon}  #27  Add login   2 days ago  tim  ${successIcon}" ]]
-  [[ "${lines[1]}" == "${mergedIcon}  #28  Fix logout  2 days ago  bot" ]]
+  [[ "${lines[0]}" == "#27  ${openIcon}  Add login   2 days ago  tim  ${successIcon}" ]]
+  [[ "${lines[1]}" == "#28  ${mergedIcon}  Fix logout  2 days ago  bot" ]]
 }
 
 @test "colors the id in the pull request id color" {
@@ -74,17 +74,17 @@ icon() {
   bats_mock git-pullrequest-list-raw
 
   for state in open draft merged closed; do
-    bats_run_zsh "$(icon $state)"
+    bats_run_zsh "$(icon pullrequest-$state)"
     local glyph="$output"
     bats_run_zsh "$PLAIN_LIST"
-    [[ "$output" == *"${glyph}  #"* ]]
+    [[ "$output" == *"#"[0-9]*"  ${glyph}"* ]]
   done
 }
 
 @test "colors the state icon by state" {
   bats_run_zsh "git-pullrequest-list"
-  [[ "${lines[0]}" == $'\e[38;5;35m'* ]]
-  [[ "${lines[1]}" == $'\e[38;5;65m'* ]]
+  [[ "${lines[0]}" == *$'\e[38;5;35m'* ]]
+  [[ "${lines[1]}" == *$'\e[38;5;65m'* ]]
 }
 
 @test "shows a relative date instead of the iso date" {
