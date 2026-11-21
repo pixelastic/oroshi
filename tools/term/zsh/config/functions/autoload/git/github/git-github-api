@@ -1,5 +1,9 @@
 # Calls the GitHub API on the specified namespace and endpoint for the current
-# repo
+# repo. It builds https://api.github.com/<namespace>/<owner/repo>/<endpoint>
+# and sends a GET request with the read-only token. It takes no other flag
+# Usage:
+# $ git-github-api repos pulls/231   # Pull request 231 of the current repo
+# $ git-github-api repos issues      # Issues of the current repo
 setopt local_options err_return
 local namespace=$1
 local endpoint=$2
