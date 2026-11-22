@@ -6,6 +6,7 @@ setup() {
 
   # Units go in a sandbox folder, never in the real systemd user folder
   bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
 
   # systemctl succeeds for every call, so every timer reads as enabled
   systemctl() { return 0; }
@@ -78,4 +79,28 @@ setup() {
   bats_run_zsh "job-list"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
+}
+
+@test "shows failed with the exit code in the list after a failure" {
+  printf '#!/usr/bin/env zsh\nexit 3\n' >"$BATS_TMP_DIR/scripts/fail.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" =~ ^failed\ \(exit\ 3\ at\ [0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}\)$ ]]
+}
+
+@test "shows ok in the list after a success" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  # A one-shot deletes itself after a success, so the run comes from the history
+  mkdir -p "$BATS_TMP_DIR/state/jobs"
+  echo '{"name":"scan","exitCode":0,"start":"2099-01-01T00:00:00"}' >"$BATS_TMP_DIR/state/jobs/history.jsonl"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" == "ok" ]]
+}
+
+@test "reads the script of a job from its service" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].script' <<<"$output")" == "$BATS_TMP_DIR/scripts/scan.sh" ]]
 }

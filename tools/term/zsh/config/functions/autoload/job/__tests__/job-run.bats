@@ -1,0 +1,115 @@
+bats_load_library 'helper'
+
+setup() {
+  bats_tmp_dir
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+
+  # State and units go in sandbox folders, never in the real ones
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
+  JOB_FOLDER="$BATS_TMP_DIR/state/jobs/scan"
+  HISTORY="$BATS_TMP_DIR/state/jobs/history.jsonl"
+  UNIT_FOLDER="$BATS_TMP_DIR/config/systemd/user"
+
+  # systemctl succeeds for every call, so no real timer ever starts or stops
+  systemctl() { return 0; }
+  bats_mock systemctl
+
+  # ok.sh prints on both streams and succeeds, fail.sh does the same and exits 3
+  mkdir -p "$BATS_TMP_DIR/scripts"
+  printf '#!/usr/bin/env zsh\npwd >"$BATS_TMP_DIR/pwd"\necho out-text\necho err-text >&2\n' >"$BATS_TMP_DIR/scripts/ok.sh"
+  printf '#!/usr/bin/env zsh\necho out-text\necho err-text >&2\nexit 3\n' >"$BATS_TMP_DIR/scripts/fail.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/ok.sh" "$BATS_TMP_DIR/scripts/fail.sh"
+}
+
+@test "runs the script in its own folder" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/pwd")" == "$BATS_TMP_DIR/scripts" ]]
+}
+
+@test "appends a history line with name, script, start, end and exit code" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$(wc --lines <"$HISTORY")" -eq 1 ]]
+  [[ "$(jq --raw-output '.name' "$HISTORY")" == "scan" ]]
+  [[ "$(jq --raw-output '.script' "$HISTORY")" == "$BATS_TMP_DIR/scripts/fail.sh" ]]
+  [[ "$(jq --raw-output '.start' "$HISTORY")" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]
+  [[ "$(jq --raw-output '.end' "$HISTORY")" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]
+  [[ "$(jq --raw-output '.exitCode' "$HISTORY")" == "3" ]]
+}
+
+@test "shares one history file between jobs" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  bats_run_zsh "job-run --name other --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$(wc --lines <"$HISTORY")" -eq 2 ]]
+  [[ "$(jq --raw-output '.name' "$HISTORY" | paste --serial --delimiters=,)" == "scan,other" ]]
+}
+
+@test "saves stdout and stderr in two files when the script fails" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  local outFiles=("$JOB_FOLDER"/*.stdout)
+  local errFiles=("$JOB_FOLDER"/*.stderr)
+  [[ "${#outFiles[@]}" -eq 1 ]]
+  [[ "${#errFiles[@]}" -eq 1 ]]
+  [[ "$(<"${outFiles[0]}")" == "out-text" ]]
+  [[ "$(<"${errFiles[0]}")" == "err-text" ]]
+}
+
+@test "saves no output when the script succeeds without debug" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ -z "$(ls "$JOB_FOLDER" 2>/dev/null)" ]]
+}
+
+@test "saves output when the script succeeds with debug" {
+  bats_run_zsh "OROSHI_JOB_DEBUG=1 job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  local outFiles=("$JOB_FOLDER"/*.stdout)
+  [[ "${#outFiles[@]}" -eq 1 ]]
+  [[ "$(<"${outFiles[0]}")" == "out-text" ]]
+}
+
+@test "keeps only the last 20 saved runs of a job" {
+  mkdir -p "$JOB_FOLDER"
+  for day in {01..25}; do
+    touch "$JOB_FOLDER/2020-01-${day}_00-00-00.stdout" "$JOB_FOLDER/2020-01-${day}_00-00-00.stderr"
+  done
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  local outFiles=("$JOB_FOLDER"/*.stdout)
+  local errFiles=("$JOB_FOLDER"/*.stderr)
+  [[ "${#outFiles[@]}" -eq 20 ]]
+  [[ "${#errFiles[@]}" -eq 20 ]]
+  [[ ! -e "$JOB_FOLDER/2020-01-01_00-00-00.stdout" ]]
+  [[ ! -e "$JOB_FOLDER/2020-01-06_00-00-00.stderr" ]]
+  [[ -e "$JOB_FOLDER/2020-01-07_00-00-00.stdout" ]]
+}
+
+@test "keeps every history line when it prunes files" {
+  mkdir -p "$JOB_FOLDER"
+  for day in {01..25}; do
+    touch "$JOB_FOLDER/2020-01-${day}_00-00-00.stdout" "$JOB_FOLDER/2020-01-${day}_00-00-00.stderr"
+    echo '{"name":"scan"}' >>"$HISTORY"
+  done
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$(wc --lines <"$HISTORY")" -eq 26 ]]
+}
+
+@test "deletes a one-shot after a success" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/ok.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$UNIT_FOLDER/oroshi-job-scan.timer" ]]
+  [[ ! -e "$UNIT_FOLDER/oroshi-job-scan.service" ]]
+}
+
+@test "keeps a one-shot after a failure" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ -e "$UNIT_FOLDER/oroshi-job-scan.timer" ]]
+  [[ -e "$UNIT_FOLDER/oroshi-job-scan.service" ]]
+}
+
+@test "exits with the exit code of the script" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$status" -eq 3 ]]
+}

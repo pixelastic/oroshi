@@ -1,7 +1,7 @@
 # Print the text of the timer or the service unit of a job
 # It only prints, so a caller decides where to write it
 # The timer wakes the machine from suspend, and never catches up a missed run
-# The service runs the script from the folder of the script
+# The service runs the script from the folder of the script, through job-run
 # Usage:
 # $ job-unit-build timer --name scan --date "2026-12-01 09:30" --script /path/scan.sh
 # $ job-unit-build service --name scan --date "2026-12-01 09:30" --script /path/scan.sh
@@ -52,7 +52,7 @@ Description=Oroshi job ${name}
 [Service]
 Type=oneshot
 WorkingDirectory=${script:h}
-ExecStart=${script}
+ExecStart=%h/.oroshi/scripts/bin/bin-zsh job-run --name ${name} --script "${script}"
 EOF
 [[ "$debugLine" != "" ]] && echo "$debugLine"
 return 0

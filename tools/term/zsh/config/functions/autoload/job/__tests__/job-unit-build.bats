@@ -10,12 +10,12 @@ bats_load_library 'helper'
   [[ "$output" == *"WantedBy=timers.target"* ]]
 }
 
-@test "builds a service that runs the script from its own folder" {
+@test "builds a service that runs the script through the run wrapper, from its own folder" {
   bats_run_zsh "job-unit-build service --name scan --date '2099-01-02 03:04' --script /opt/jobs/scan.sh"
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"Type=oneshot"* ]]
   [[ "$output" == *"WorkingDirectory=/opt/jobs"* ]]
-  [[ "$output" == *"ExecStart=/opt/jobs/scan.sh"* ]]
+  [[ "$output" == *"ExecStart=%h/.oroshi/scripts/bin/bin-zsh job-run --name scan --script \"/opt/jobs/scan.sh\""* ]]
   [[ "$output" != *"OROSHI_JOB_DEBUG"* ]]
 }
 

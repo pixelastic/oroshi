@@ -1,0 +1,7 @@
+# Print the folder where jobs keep their runs: one folder per job, plus history.jsonl
+# It lives in the persistent state, because the cache is wiped on reboot
+# Usage:
+# $ job-state-folder   # $OROSHI_FOLDER_STATE/jobs
+setopt local_options err_return
+
+echo "${OROSHI_FOLDER_STATE}/jobs"

@@ -84,7 +84,7 @@ setup() {
 @test "stores the absolute path of the script" {
   bats_run_zsh "cd $BATS_TMP_DIR/scripts && job-add --name scan --date '2099-01-02 03:04' --script ./scan.sh"
   [[ "$status" -eq 0 ]]
-  grep --quiet "^ExecStart=$BATS_TMP_DIR/scripts/scan.sh$" "$UNIT_FOLDER/oroshi-job-scan.service"
+  grep --quiet "^ExecStart=.* --script \"$BATS_TMP_DIR/scripts/scan.sh\"$" "$UNIT_FOLDER/oroshi-job-scan.service"
 }
 
 @test "uses the folder of the script as working directory" {

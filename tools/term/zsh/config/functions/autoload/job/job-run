@@ -1,0 +1,69 @@
+# Run the script of a job, and record the run
+# The service of a job starts it, and it exits with the exit code of the script
+# It saves stdout and stderr in the folder of the job, named after the start date
+# They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
+# It keeps the last 20 saved runs, and never prunes the history
+# A one-shot that succeeded deletes its own files
+# Usage:
+# $ job-run --name scan --script /path/scan.sh
+# $ OROSHI_JOB_DEBUG=1 job-run --name scan --script /path/scan.sh
+setopt local_options err_return
+
+MAX_SAVED_RUNS=20
+TIME_FORMAT="%Y-%m-%dT%H:%M:%S"
+
+zparseopts -E -D \
+  -name:=flagName \
+  -script:=flagScript
+
+local name=${flagName[2]}
+local script=${flagScript[2]}
+
+# Both are needed to run the script and to name its files
+if [[ "$name" == "" || "$script" == "" ]]; then
+  echoerr "job-run: --name and --script are required"
+  return 1
+fi
+
+local stateFolder="$(job-state-folder)"
+local jobFolder="${stateFolder}/${name}"
+mkdir -p "$jobFolder"
+
+local start="$(date +"$TIME_FORMAT")"
+local runName="${${start/T/_}//:/-}"
+local stdoutFile="${jobFolder}/${runName}.stdout"
+local stderrFile="${jobFolder}/${runName}.stderr"
+
+# A failure must not stop the wrapper, it still has to record the run
+local exitCode=0
+(cd "${script:h}" && "$script" >"$stdoutFile" 2>"$stderrFile") || exitCode=$?
+
+local end="$(date +"$TIME_FORMAT")"
+jo \
+  name="$name" \
+  script="$script" \
+  start="$start" \
+  end="$end" \
+  exitCode=$exitCode >>"${stateFolder}/history.jsonl"
+
+# A clean run leaves no output, unless the job asks for it
+[[ $exitCode == 0 && "$OROSHI_JOB_DEBUG" != "1" ]] && rm -f "$stdoutFile" "$stderrFile"
+
+# Run names sort by date, so the oldest ones come first
+local savedFiles=("$jobFolder"/*(N.on))
+local runNames=(${(u)${savedFiles:t:r}})
+for oldRunName in ${runNames[1,-$((MAX_SAVED_RUNS + 1))]}; do
+  rm -f "${jobFolder}/${oldRunName}".*
+done
+
+# Only a one-shot that succeeded is done for good
+local rawJob="$(job-list-raw "$name")"
+local fields=("${(@ps/▮/)rawJob}")
+if [[ $exitCode == 0 && "${fields[2]}" == "one-shot" ]]; then
+  local unitFolder="$(job-unit-folder)"
+  systemctl --user disable --now "oroshi-job-${name}.timer"
+  rm -f "${unitFolder}/oroshi-job-${name}.timer" "${unitFolder}/oroshi-job-${name}.service"
+  systemctl --user daemon-reload
+fi
+
+return $exitCode
