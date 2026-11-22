@@ -1,0 +1,51 @@
+# List the runs of one job, oldest first, one per line, for other scripts
+# For human consumption, use job-run-list
+# Fields: start▮end▮exitCode▮stdoutLines▮stderrLines▮stdoutFile▮stderrFile▮script
+# Dates are YYYY-MM-DD HH:MM:SS. A run with no saved output has empty counts and paths
+# Usage:
+# $ job-run-list-raw --name scan
+setopt local_options err_return
+
+# shellcheck disable=SC2016 # $name is a jq variable, not a shell one
+RUNS_FILTER='select(.name == $name)
+  | [(.start | sub("T"; " ")), (.end | sub("T"; " ")), .exitCode, .script]
+  | join("▮")'
+
+zparseopts -E -D -name:=flagName
+
+local name=${flagName[2]}
+
+# The runs are filtered by name
+if [[ "$name" == "" ]]; then
+  echoerr "job-run-list-raw: --name is required"
+  return 1
+fi
+
+local historyFile="$(job-state-folder)/history.jsonl"
+local jobFolder="$(job-state-folder)/${name}"
+
+# A job that never ran has no history to read
+[[ ! -f "$historyFile" ]] && return 0
+
+local rawRuns="$(jq \
+  --raw-output \
+  --arg name "$name" \
+  "$RUNS_FILTER" \
+  "$historyFile")"
+
+for rawRun in ${(f)rawRuns}; do
+  local fields=("${(@ps/▮/)rawRun}")
+
+  # Output files are named after the start date
+  local runName="${${fields[1]/ /_}//:/-}"
+  local stdoutFile="${jobFolder}/${runName}.stdout"
+  local stderrFile="${jobFolder}/${runName}.stderr"
+
+  local stdoutLines=""
+  local stderrLines=""
+  [[ -f "$stdoutFile" ]] && stdoutLines="$(wc --lines <"$stdoutFile")" || stdoutFile=""
+  [[ -f "$stderrFile" ]] && stderrLines="$(wc --lines <"$stderrFile")" || stderrFile=""
+
+  local outputFields=("${(@)fields[1,3]}" "$stdoutLines" "$stderrLines" "$stdoutFile" "$stderrFile" "${fields[4]}")
+  echo "${(j:▮:)outputFields}"
+done

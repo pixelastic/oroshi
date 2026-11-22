@@ -1,0 +1,75 @@
+# Read one run of a job and print it as JSON
+# Fields: name, script, start, end, exitCode, stdout, stderr
+# stdout and stderr are null when the run has no output files
+# Without a selector, it reads the last run
+# --index counts from 1 for the first run, and from -1 for the last one
+# --date is the exact start of the run. The two selectors exclude each other
+# Usage:
+# $ job-run-read --name scan
+# $ job-run-read --name scan --index 1
+# $ job-run-read --name scan --index -2
+# $ job-run-read --name scan --date "2026-01-01 10:00:00"
+setopt local_options err_return
+
+zparseopts -E -D \
+  -name:=flagName \
+  -index:=flagIndex \
+  -date:=flagDate
+
+local name=${flagName[2]}
+local index=${flagIndex[2]}
+local date=${flagDate[2]}
+
+# The name selects the job
+if [[ "$name" == "" ]]; then
+  echoerr "job-run-read: --name is required"
+  return 1
+fi
+
+# Two selectors would point at two runs
+if [[ "$index" != "" && "$date" != "" ]]; then
+  echoerr "job-run-read: --index and --date exclude each other"
+  return 1
+fi
+
+local rawRuns=("${(@f)$(job-run-list-raw --name "$name")}")
+
+# A job with no run and no schedule never existed
+if [[ "${rawRuns[1]}" == "" ]]; then
+  ! job-exists "$name" && echoerr "job-run-read: job \"$name\" not found" && return 1
+  echoerr "job-run-read: run not found"
+  return 1
+fi
+
+local rawRun=""
+if [[ "$date" != "" ]]; then
+  rawRun="${rawRuns[(r)${date}▮*]}"
+else
+  # Index 0 matches nothing, so it ends as not found
+  rawRun="${rawRuns[${index:--1}]}"
+fi
+
+# No run matches the selector
+if [[ "$rawRun" == "" ]]; then
+  echoerr "job-run-read: run not found"
+  return 1
+fi
+
+local fields=("${(@ps/▮/)rawRun}")
+
+# A run with no file has null output
+local jqArgs=()
+[[ "${fields[6]}" != "" ]] && jqArgs+=(--rawfile stdout "${fields[6]}") || jqArgs+=(--argjson stdout null)
+[[ "${fields[7]}" != "" ]] && jqArgs+=(--rawfile stderr "${fields[7]}") || jqArgs+=(--argjson stderr null)
+
+jq \
+  --null-input \
+  --arg name "$name" \
+  --arg script "${fields[8]}" \
+  --arg start "${fields[1]}" \
+  --arg end "${fields[2]}" \
+  --argjson exitCode "${fields[3]}" \
+  "${jqArgs[@]}" \
+'{name: $name, script: $script, start: $start, end: $end, exitCode: $exitCode,
+    stdout: ($stdout | if type == "string" then rtrimstr("\n") else . end),
+    stderr: ($stderr | if type == "string" then rtrimstr("\n") else . end)}'
