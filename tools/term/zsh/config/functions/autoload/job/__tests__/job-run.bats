@@ -121,3 +121,9 @@ setup() {
   [[ -e "$UNIT_FOLDER/oroshi-job-scan.timer" ]]
   [[ -e "$UNIT_FOLDER/oroshi-job-scan.service" ]]
 }
+
+@test "records the start date it is given" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh --start 2026-01-02T03:04:05"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.start' "$HISTORY")" == "2026-01-02T03:04:05" ]]
+}

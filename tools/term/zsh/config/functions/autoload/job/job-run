@@ -4,8 +4,10 @@
 # They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
 # It keeps the last 20 saved runs, and never prunes the history
 # A one-shot that succeeded deletes its own files
+# --start sets the start date of the run (YYYY-MM-DDTHH:MM:SS)
 # Usage:
 # $ job-run --name scan --script /path/scan.sh
+# $ job-run --name scan --script /path/scan.sh --start 2026-12-01T09:30:12
 # $ OROSHI_JOB_DEBUG=1 job-run --name scan --script /path/scan.sh
 setopt local_options err_return
 
@@ -14,7 +16,8 @@ TIME_FORMAT="%Y-%m-%dT%H:%M:%S"
 
 zparseopts -E -D \
   -name:=flagName \
-  -script:=flagScript
+  -script:=flagScript \
+  -start:=flagStart
 
 local name=${flagName[2]}
 local script=${flagScript[2]}
@@ -29,7 +32,7 @@ local stateFolder="$(job-state-folder)"
 local jobFolder="${stateFolder}/${name}"
 mkdir -p "$jobFolder"
 
-local start="$(date +"$TIME_FORMAT")"
+local start="${flagStart[2]:-$(date +"$TIME_FORMAT")}"
 local runName="${${start/T/_}//:/-}"
 local stdoutFile="${jobFolder}/${runName}.stdout"
 local stderrFile="${jobFolder}/${runName}.stderr"

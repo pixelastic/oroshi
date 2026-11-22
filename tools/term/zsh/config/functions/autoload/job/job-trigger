@@ -1,0 +1,38 @@
+# Run a job now, through the run wrapper, and print the start date of the run
+# The run is logged like a scheduled one, and the command does not wait for it
+# A one-shot that succeeds deletes itself, as it would at its date
+# A paused or expired job can be triggered too
+# Usage:
+# $ job-trigger scan   # 2026-12-01 09:30:12
+setopt local_options err_return
+
+START_FORMAT="%Y-%m-%dT%H:%M:%S"
+
+local name="$1"
+
+# The name selects the job
+if [[ "$name" == "" ]]; then
+  echoerr "job-trigger: job name is required"
+  return 1
+fi
+
+if ! job-exists "$name"; then
+  echoerr "job-trigger: job \"$name\" not found"
+  return 1
+fi
+
+local fields=("${(@ps/▮/)$(job-list-raw "$name")}")
+local script="${fields[6]}"
+
+# The wrapper takes the start date, so the printed one is the one in the history
+local start="$(date +"$START_FORMAT")"
+
+# The service sets the debug mode, so a triggered run follows it
+local isDebugOn=0
+[[ "$(<"$(job-unit-folder)/oroshi-job-${name}.service")" == *"OROSHI_JOB_DEBUG=1"* ]] && isDebugOn=1
+
+# The run goes on after this command ends, with no terminal output
+local runArgs=(--name "$name" --script "$script" --start "$start")
+(OROSHI_JOB_DEBUG=$isDebugOn job-run "${runArgs[@]}" </dev/null >/dev/null 2>&1 &)
+
+echo "${start/T/ }"
