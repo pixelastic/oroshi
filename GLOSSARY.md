@@ -80,4 +80,7 @@ _Avoid_: number
   limit
 - [Lunii](tools/term/zsh/config/functions/autoload/worktools/lunii/__docs/GLOSSARY.md)
   — Packs, Podcasts, Episodes, Thumbnails — RSS-to-Lunii conversion vocabulary
+- [Job](tools/term/zsh/config/functions/autoload/job/__docs/GLOSSARY.md) — Job,
+  One-shot, Recurring, Schedule, State, Last result, Run — vocabulary for
+  scheduled scripts
 - [Private](private/GLOSSARY.md) — The glossaries of the private submodule
