@@ -1,0 +1,32 @@
+# Remove a job: its timer and service files are deleted
+# The history and the logs stay
+# A running job cannot be removed
+# Usage:
+# $ job-remove scan
+setopt local_options err_return
+
+local name="$1"
+
+# The name selects the job
+if [[ "$name" == "" ]]; then
+  echoerr "job-remove: job name is required"
+  return 1
+fi
+
+if ! job-exists "$name"; then
+  echoerr "job-remove: job \"$name\" not found"
+  return 1
+fi
+
+# Removing the files of a running job would cut it off from its wrapper
+if systemctl --user is-active --quiet "oroshi-job-${name}.service"; then
+  echoerr "job-remove: job \"$name\" is running, try again when it ends"
+  return 1
+fi
+
+local unitFolder="$(job-unit-folder)"
+systemctl --user disable --now "oroshi-job-${name}.timer"
+rm --force \
+  "${unitFolder}/oroshi-job-${name}.timer" \
+  "${unitFolder}/oroshi-job-${name}.service"
+systemctl --user daemon-reload

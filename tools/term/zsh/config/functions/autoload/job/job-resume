@@ -1,0 +1,30 @@
+# Resume a paused job: its timer starts again, a recurring job continues at its next occurrence
+# An expired job cannot be resumed
+# Usage:
+# $ job-resume scan
+setopt local_options err_return
+
+EXPIRED_FIX="use job-update to set a new date or job-trigger to run it now"
+
+local name="$1"
+
+# The name selects the job
+if [[ "$name" == "" ]]; then
+  echoerr "job-resume: job name is required"
+  return 1
+fi
+
+if ! job-exists "$name"; then
+  echoerr "job-resume: job \"$name\" not found"
+  return 1
+fi
+
+# An expired job would never run again
+local fields=("${(@ps/▮/)$(job-list-raw "$name")}")
+local state="${fields[3]}"
+if [[ "$state" == "expired" ]]; then
+  echoerr "job-resume: job \"$name\" is expired, $EXPIRED_FIX"
+  return 1
+fi
+
+systemctl --user enable --now "oroshi-job-${name}.timer"

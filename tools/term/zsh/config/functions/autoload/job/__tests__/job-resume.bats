@@ -1,0 +1,63 @@
+bats_load_library 'helper'
+
+setup() {
+  bats_tmp_dir
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+
+  # Units go in a sandbox folder, never in the real systemd user folder
+  bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+
+  # systemctl remembers whether the timer is enabled, so no real timer ever starts
+  systemctl() {
+    case "$2" in
+      enable) touch "$BATS_TMP_DIR/enabled" ;;
+      disable) rm -f "$BATS_TMP_DIR/enabled" ;;
+      is-enabled) [[ -f "$BATS_TMP_DIR/enabled" ]] ;;
+    esac
+  }
+
+  # The sandbox script path is longer than the default 80 columns of the table
+  terminal-width() {
+    REPLY=300
+    [[ "$1" != "--reply" ]] && echo 300
+    return 0
+  }
+  bats_mock systemctl terminal-width
+
+  mkdir -p "$BATS_TMP_DIR/scripts"
+  printf '#!/usr/bin/env zsh\n' >"$BATS_TMP_DIR/scripts/scan.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/scan.sh"
+}
+
+@test "resumes a paused recurring job" {
+  bats_run_zsh "job-add --name scan --daily --date '2020-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-pause scan"
+  bats_run_zsh "job-resume scan"
+  [[ "$status" -eq 0 ]]
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].state' <<<"$output")" == "scheduled" ]]
+  [[ "$(jq --raw-output '.[0].nextRun' <<<"$output")" != "" ]]
+}
+
+@test "refuses to resume an expired job" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  sed --in-place "s/2099-01-02/2020-01-02/" "$BATS_TMP_DIR/config/systemd/user/oroshi-job-scan.timer"
+  bats_run_zsh "job-resume scan"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"expired"* ]]
+  [[ "$output" == *"job-update"* ]]
+  [[ "$output" == *"job-trigger"* ]]
+}
+
+@test "fails with a clear error for an unknown job" {
+  bats_run_zsh "job-resume missing"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"not found"* ]]
+}
+
+@test "fails when no name is given" {
+  bats_run_zsh "job-resume"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"name"* ]]
+}
