@@ -4,6 +4,7 @@
 # They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
 # It keeps the last 20 saved runs, and never prunes the history
 # A one-shot that succeeded deletes its own files
+# At the end it suspends the machine if the session stayed idle (job-suspend-idle)
 # --start sets the start date of the run (YYYY-MM-DDTHH:MM:SS)
 # Usage:
 # $ job-run --name scan --script /path/scan.sh
@@ -68,5 +69,8 @@ if [[ $exitCode == 0 && "${fields[2]}" == "one-shot" ]]; then
   rm -f "${unitFolder}/oroshi-job-${name}.timer" "${unitFolder}/oroshi-job-${name}.service"
   systemctl --user daemon-reload
 fi
+
+# Every run ends the same way: an idle session goes back to sleep
+job-suspend-idle
 
 return $exitCode

@@ -17,7 +17,9 @@ setup() {
     [[ "$1" != "--reply" ]] && echo 300
     return 0
   }
-  bats_mock systemctl terminal-width
+  # job-run ends by checking the idle session. It is active here, so the machine never suspends
+  loginctl() { echo no; }
+  bats_mock systemctl terminal-width loginctl
 
   mkdir -p "$BATS_TMP_DIR/scripts"
   printf '#!/usr/bin/env zsh\n' >"$BATS_TMP_DIR/scripts/scan.sh"

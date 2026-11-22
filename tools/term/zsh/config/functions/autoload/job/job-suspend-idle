@@ -1,0 +1,23 @@
+# Suspend the machine when the session stays idle for five minutes
+# It has no flag or environment variable to turn it off
+# Input activity during the wait cancels the suspend, on the lock screen too
+# It reads the idle hint of the user, not the lock state
+# Usage:
+# $ job-suspend-idle
+setopt local_options err_return
+
+IDLE_SECONDS=300
+POLL_SECONDS=10
+
+# Input marks the session as active, which ends the loop and keeps the machine awake
+local waited=0
+while [[ "$(loginctl show-user "$USER" --property=IdleHint --value)" == "yes" ]]; do
+  # The last check happens after the last sleep, so late input still cancels
+  if (( waited >= IDLE_SECONDS )); then
+    systemctl suspend
+    return 0
+  fi
+
+  sleep "$POLL_SECONDS"
+  waited=$((waited + POLL_SECONDS))
+done

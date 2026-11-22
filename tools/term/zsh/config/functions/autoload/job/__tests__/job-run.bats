@@ -11,9 +11,17 @@ setup() {
   HISTORY="$BATS_TMP_DIR/state/jobs/history.jsonl"
   UNIT_FOLDER="$BATS_TMP_DIR/config/systemd/user"
 
-  # systemctl succeeds for every call, so no real timer ever starts or stops
-  systemctl() { return 0; }
-  bats_mock systemctl
+  # systemctl succeeds for every call and records them, so no real timer ever starts or the machine suspends
+  systemctl() {
+    echo "$@" >>"$BATS_TMP_DIR/systemctl-calls"
+    return 0
+  }
+
+  # The session is active unless a test says otherwise, and sleep returns at once
+  echo no >"$BATS_TMP_DIR/idle"
+  loginctl() { cat "$BATS_TMP_DIR/idle"; }
+  sleep() { return 0; }
+  bats_mock systemctl loginctl sleep
 
   # ok.sh prints on both streams and succeeds, fail.sh does the same and exits 3
   mkdir -p "$BATS_TMP_DIR/scripts"
@@ -126,4 +134,24 @@ setup() {
   bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh --start 2026-01-02T03:04:05"
   [[ "$status" -eq 0 ]]
   [[ "$(jq --raw-output '.start' "$HISTORY")" == "2026-01-02T03:04:05" ]]
+}
+
+@test "suspends the machine after a run when the session stays idle" {
+  echo yes >"$BATS_TMP_DIR/idle"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/systemctl-calls")" == *"suspend"* ]]
+}
+
+@test "suspends the machine after a failed run, and still exits with the exit code of the script" {
+  echo yes >"$BATS_TMP_DIR/idle"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$status" -eq 3 ]]
+  [[ "$(<"$BATS_TMP_DIR/systemctl-calls")" == *"suspend"* ]]
+}
+
+@test "does not suspend the machine after a run on an active session" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/systemctl-calls" 2>/dev/null)" != *"suspend"* ]]
 }

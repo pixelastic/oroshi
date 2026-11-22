@@ -19,7 +19,9 @@ setup() {
     esac
     return 0
   }
-  bats_mock systemctl
+  # job-run ends by checking the idle session. It is active here, so the machine never suspends
+  loginctl() { echo no; }
+  bats_mock systemctl loginctl
 
   mkdir -p "$BATS_TMP_DIR/scripts"
   printf '#!/usr/bin/env zsh\n' >"$BATS_TMP_DIR/scripts/ok.sh"
