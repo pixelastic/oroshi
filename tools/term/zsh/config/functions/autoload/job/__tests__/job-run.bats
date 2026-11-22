@@ -113,3 +113,11 @@ setup() {
   bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
   [[ "$status" -eq 3 ]]
 }
+
+@test "keeps a recurring job after a success" {
+  bats_run_zsh "job-add --name scan --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/ok.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ -e "$UNIT_FOLDER/oroshi-job-scan.timer" ]]
+  [[ -e "$UNIT_FOLDER/oroshi-job-scan.service" ]]
+}

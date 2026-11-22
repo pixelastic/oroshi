@@ -1,8 +1,12 @@
-# Add a one-shot job: run a script once, at a given date
+# Add a job: run a script once, or repeatedly, from a given date
+# One-shot by default. --daily, --weekly or --monthly makes it recurring
+# A recurring job with a past start date begins at its next occurrence
+# --monthly on day 29, 30 or 31 skips the months that lack that day
 # The job wakes the machine from suspend, and a missed run is lost
 # The script runs from its own folder
 # Usage:
 # $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh
+# $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --weekly
 # $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --debug
 setopt local_options err_return
 
@@ -13,16 +17,29 @@ zparseopts -E -D \
   -name:=flagName \
   -date:=flagDate \
   -script:=flagScript \
+  -daily=flagDaily \
+  -weekly=flagWeekly \
+  -monthly=flagMonthly \
   -debug=flagDebug
 
 local name=${flagName[2]}
 local date=${flagDate[2]}
 local script=${flagScript[2]}
+local isDaily=${#flagDaily}
+local isWeekly=${#flagWeekly}
+local isMonthly=${#flagMonthly}
 local isDebug=${#flagDebug}
+local recurrenceFlagCount=$((isDaily + isWeekly + isMonthly))
 
 # Every flag is needed to build the units
 if [[ "$name" == "" || "$date" == "" || "$script" == "" ]]; then
   echoerr "job-add: --name, --date and --script are required"
+  return 1
+fi
+
+# A job repeats in one way only
+if [[ $recurrenceFlagCount -gt 1 ]]; then
+  echoerr "job-add: use only one of --daily, --weekly and --monthly"
   return 1
 fi
 
@@ -51,8 +68,8 @@ if [[ "$dateEpoch" == "" ]]; then
   return 1
 fi
 
-# A one-shot in the past would never run
-if [[ $dateEpoch -le $(date +%s) ]]; then
+# A one-shot in the past would never run, a recurring job just starts later
+if [[ $recurrenceFlagCount == 0 && $dateEpoch -le $(date +%s) ]]; then
   echoerr "job-add: date \"$date\" is in the past"
   return 1
 fi
@@ -69,6 +86,9 @@ if [[ ! -x "$absoluteScript" ]]; then
 fi
 
 local buildArgs=(--name "$name" --date "$date" --script "$absoluteScript")
+[[ $isDaily == 1 ]] && buildArgs+=(--daily)
+[[ $isWeekly == 1 ]] && buildArgs+=(--weekly)
+[[ $isMonthly == 1 ]] && buildArgs+=(--monthly)
 [[ $isDebug == 1 ]] && buildArgs+=(--debug)
 
 local unitFolder="$(job-unit-folder)"

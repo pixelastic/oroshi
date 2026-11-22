@@ -104,3 +104,38 @@ setup() {
   bats_run_zsh "job-list scan --json"
   [[ "$(jq --raw-output '.[0].script' <<<"$output")" == "$BATS_TMP_DIR/scripts/scan.sh" ]]
 }
+
+@test "shows a recurring job with a past start date at its next occurrence" {
+  bats_run_zsh "job-add --name scan --daily --date '2020-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].type' <<<"$output")" == "recurring" ]]
+  [[ "$(jq --raw-output '.[0].state' <<<"$output")" == "scheduled" ]]
+  local nextRun="$(jq --raw-output '.[0].nextRun' <<<"$output")"
+  [[ "$nextRun" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ 03:04$ ]]
+  [[ $(date --date "$nextRun" +%s) -gt $(date +%s) ]]
+}
+
+@test "counts consecutive failures after repeated failed runs" {
+  printf '#!/usr/bin/env zsh\nexit 3\n' >"$BATS_TMP_DIR/scripts/fail.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-add --name scan --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" =~ ^failed\ \(exit\ 3\ at\ [0-9-]+\ [0-9:]+,\ 3\ consecutive\ failures\)$ ]]
+}
+
+@test "resets the failure count after a success" {
+  bats_run_zsh "job-add --name scan --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  mkdir -p "$BATS_TMP_DIR/state/jobs"
+  {
+    echo '{"name":"scan","exitCode":1,"start":"2099-01-01T00:00:00"}'
+    echo '{"name":"scan","exitCode":1,"start":"2099-01-01T00:01:00"}'
+    echo '{"name":"scan","exitCode":0,"start":"2099-01-01T00:02:00"}'
+    echo '{"name":"scan","exitCode":1,"start":"2099-01-01T00:03:00"}'
+    echo '{"name":"other","exitCode":1,"start":"2099-01-01T00:04:00"}'
+  } >"$BATS_TMP_DIR/state/jobs/history.jsonl"
+  bats_run_zsh "job-list scan --json"
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" == "failed (exit 1 at 2099-01-01 00:03)" ]]
+}

@@ -11,10 +11,15 @@ ONE_SHOT_CALENDAR_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2
 
 QUOTE='"'
 SCRIPT_ARGUMENT="--script ${QUOTE}"
+NEXT_ELAPSE_PATTERN='Next elapse: [A-Za-z]+ ([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})'
+# Consecutive failures are the runs since the last success. The result shows them from two on
 # shellcheck disable=SC2016 # $name is a jq variable, not a shell one
-LAST_RESULT_FILTER='map(select(.name == $name)) | last // empty
+LAST_RESULT_FILTER='map(select(.name == $name)) as $runs | $runs | last // empty
   | (select(.exitCode == 0) | "ok"),
-    (select(.exitCode != 0) | "failed (exit \(.exitCode) at \(.start[:16] | sub("T"; " ")))")'
+    (select(.exitCode != 0) | (
+      ($runs | reverse | map(.exitCode == 0) | index(true) // length) as $failures
+      | "failed (exit \(.exitCode) at \(.start[:16] | sub("T"; " "))"
+        + (if $failures > 1 then ", \($failures) consecutive failures" else "" end) + ")"))'
 
 local onlyName="$1"
 local historyFile="$(job-state-folder)/history.jsonl"
@@ -56,8 +61,13 @@ for timerFile in $timerFiles; do
   ! systemctl --user is-enabled --quiet "oroshi-job-${name}.timer" && state="paused"
   [[ "$type" == "one-shot" && $(date --date "$calendar" +%s) -le $(date +%s) ]] && state="expired"
 
+  # A one-shot calendar is its date, a recurring one is a pattern that systemd resolves
   local nextRun=""
-  [[ "$state" == "scheduled" ]] && nextRun="${calendar%:00}"
+  [[ "$state" == "scheduled" && "$type" == "one-shot" ]] && nextRun="${calendar%:00}"
+  if [[ "$state" == "scheduled" && "$type" == "recurring" ]]; then
+    local analysis="$(systemd-analyze calendar "$calendar")"
+    [[ "$analysis" =~ $NEXT_ELAPSE_PATTERN ]] && nextRun="${match[1]}"
+  fi
 
   echo "${name}▮${type}▮${state}▮${nextRun}▮${lastResult}▮${script}"
 done

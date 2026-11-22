@@ -96,3 +96,26 @@ setup() {
   bats_run_zsh "job-add --name scan --debug --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
   grep --quiet "^Environment=OROSHI_JOB_DEBUG=1$" "$UNIT_FOLDER/oroshi-job-scan.service"
 }
+
+@test "adds a recurring job with a repeating calendar for each recurrence flag" {
+  bats_run_zsh "job-add --name daily --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name weekly --weekly --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name monthly --monthly --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  [[ "$status" -eq 0 ]]
+  grep --quiet "OnCalendar=\*-\*-\* 03:04:00" "$UNIT_FOLDER/oroshi-job-daily.timer"
+  grep --quiet "OnCalendar=Fri \*-\*-\* 03:04:00" "$UNIT_FOLDER/oroshi-job-weekly.timer"
+  grep --quiet "OnCalendar=\*-\*-02 03:04:00" "$UNIT_FOLDER/oroshi-job-monthly.timer"
+}
+
+@test "refuses two recurrence flags" {
+  bats_run_zsh "job-add --name scan --daily --weekly --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"one"* ]]
+  [[ ! -f "$UNIT_FOLDER/oroshi-job-scan.timer" ]]
+}
+
+@test "accepts a past start date for a recurring job" {
+  bats_run_zsh "job-add --name scan --daily --date '2020-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  [[ "$status" -eq 0 ]]
+  grep --quiet "OnCalendar=\*-\*-\* 03:04:00" "$UNIT_FOLDER/oroshi-job-scan.timer"
+}
