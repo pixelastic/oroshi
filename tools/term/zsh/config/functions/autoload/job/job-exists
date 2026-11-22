@@ -1,0 +1,12 @@
+# Exit 0 if a job with this name exists, 1 otherwise
+# Usage:
+# $ job-exists scan   # exit 0: oroshi-job-scan.timer is in the unit folder
+# $ job-exists nope   # exit 1
+setopt local_options err_return
+
+local name="$1"
+
+# No name never matches a job
+[[ "$name" == "" ]] && return 1
+
+[[ -f "$(job-unit-folder)/oroshi-job-${name}.timer" ]]

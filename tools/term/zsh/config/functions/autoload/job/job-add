@@ -1,0 +1,80 @@
+# Add a one-shot job: run a script once, at a given date
+# The job wakes the machine from suspend, and a missed run is lost
+# The script runs from its own folder
+# Usage:
+# $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh
+# $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --debug
+setopt local_options err_return
+
+DATE_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$'
+NAME_PATTERN='^[a-z0-9-]+$'
+
+zparseopts -E -D \
+  -name:=flagName \
+  -date:=flagDate \
+  -script:=flagScript \
+  -debug=flagDebug
+
+local name=${flagName[2]}
+local date=${flagDate[2]}
+local script=${flagScript[2]}
+local isDebug=${#flagDebug}
+
+# Every flag is needed to build the units
+if [[ "$name" == "" || "$date" == "" || "$script" == "" ]]; then
+  echoerr "job-add: --name, --date and --script are required"
+  return 1
+fi
+
+# The name ends up in unit file names
+if [[ ! "$name" =~ $NAME_PATTERN ]]; then
+  echoerr "job-add: name must only contain lowercase letters, digits and dashes"
+  return 1
+fi
+
+# A job is never overwritten
+if job-exists "$name"; then
+  echoerr "job-add: job \"$name\" already exists"
+  return 1
+fi
+
+# Agents must never guess the day or the year
+if [[ ! "$date" =~ $DATE_PATTERN ]]; then
+  echoerr "job-add: date must be formatted as YYYY-MM-DD HH:MM"
+  return 1
+fi
+
+# A real date, because 2026-02-31 matches the pattern
+local dateEpoch="$(date --date "$date" +%s 2>/dev/null)"
+if [[ "$dateEpoch" == "" ]]; then
+  echoerr "job-add: date \"$date\" does not exist"
+  return 1
+fi
+
+# A one-shot in the past would never run
+if [[ $dateEpoch -le $(date +%s) ]]; then
+  echoerr "job-add: date \"$date\" is in the past"
+  return 1
+fi
+
+# The script is checked now, so a mistake does not wait for run time
+local absoluteScript="${script:A}"
+if [[ ! -f "$absoluteScript" ]]; then
+  echoerr "job-add: script \"$script\" not found"
+  return 1
+fi
+if [[ ! -x "$absoluteScript" ]]; then
+  echoerr "job-add: script \"$script\" is not executable"
+  return 1
+fi
+
+local buildArgs=(--name "$name" --date "$date" --script "$absoluteScript")
+[[ $isDebug == 1 ]] && buildArgs+=(--debug)
+
+local unitFolder="$(job-unit-folder)"
+mkdir -p "$unitFolder"
+job-unit-build timer "${buildArgs[@]}" >"${unitFolder}/oroshi-job-${name}.timer"
+job-unit-build service "${buildArgs[@]}" >"${unitFolder}/oroshi-job-${name}.service"
+
+systemctl --user daemon-reload
+systemctl --user enable --now "oroshi-job-${name}.timer"

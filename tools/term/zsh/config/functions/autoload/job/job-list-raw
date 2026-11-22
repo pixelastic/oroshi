@@ -1,0 +1,43 @@
+# List the jobs, one per line, for other scripts
+# Fields: name▮type▮state▮nextRun▮lastResult▮script
+# Type is one-shot or recurring. State is scheduled, paused or expired
+# NextRun is empty unless the job is scheduled. LastResult is never until a run exists
+# Usage:
+# $ job-list-raw         # Every job
+# $ job-list-raw scan    # Only the job named scan
+setopt local_options err_return
+
+ONE_SHOT_CALENDAR_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
+
+local onlyName="$1"
+
+local timerFiles=("$(job-unit-folder)"/oroshi-job-*.timer(N))
+
+for timerFile in $timerFiles; do
+  local name="${${timerFile:t:r}#oroshi-job-}"
+  [[ "$onlyName" != "" && "$onlyName" != "$name" ]] && continue
+
+  local calendar=""
+  for line in ${(f)"$(<$timerFile)"}; do
+    [[ "$line" == OnCalendar=* ]] && calendar="${line#OnCalendar=}"
+  done
+
+  local script=""
+  for line in ${(f)"$(<${timerFile:r}.service)"}; do
+    [[ "$line" == ExecStart=* ]] && script="${line#ExecStart=}"
+  done
+
+  # A calendar made of one full date is a one-shot, anything else repeats
+  local type="recurring"
+  [[ "$calendar" =~ $ONE_SHOT_CALENDAR_PATTERN ]] && type="one-shot"
+
+  # A one-shot whose date passed has missed its run, even if its timer is on
+  local state="scheduled"
+  ! systemctl --user is-enabled --quiet "oroshi-job-${name}.timer" && state="paused"
+  [[ "$type" == "one-shot" && $(date --date "$calendar" +%s) -le $(date +%s) ]] && state="expired"
+
+  local nextRun=""
+  [[ "$state" == "scheduled" ]] && nextRun="${calendar%:00}"
+
+  echo "${name}▮${type}▮${state}▮${nextRun}▮never▮${script}"
+done

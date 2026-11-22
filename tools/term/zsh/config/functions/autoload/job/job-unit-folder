@@ -1,0 +1,6 @@
+# Print the folder where systemd reads the user units
+# Usage:
+# $ job-unit-folder   # ~/.config/systemd/user
+setopt local_options err_return
+
+echo "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"

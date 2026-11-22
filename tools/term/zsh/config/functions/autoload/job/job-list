@@ -1,0 +1,47 @@
+# List the jobs as a table: name, type, state, next run, last result, script
+# For machine consumption, use job-list-raw
+# Usage:
+# $ job-list              # Every job
+# $ job-list scan         # Only the job named scan
+# $ job-list --json       # JSON array with the same fields
+# $ job-list scan --json
+setopt local_options err_return
+
+zparseopts -E -D -json=flagJson
+
+local isJson=${#flagJson}
+local name="$1"
+
+# A name that matches no job is an error, not an empty list
+if [[ "$name" != "" ]] && ! job-exists "$name"; then
+  echoerr "job-list: job \"$name\" not found"
+  return 1
+fi
+
+local rawJobs="$(job-list-raw "$name")"
+
+if [[ $isJson == 1 ]]; then
+  jq \
+    --raw-input \
+    --slurp \
+  'split("\n")
+      | map(select(. != "") | split("▮")
+        | {name: .[0], type: .[1], state: .[2], nextRun: .[3], lastResult: .[4], script: .[5]})' \
+    <<<"$rawJobs"
+  return 0
+fi
+
+# Nothing to display if there is no job
+[[ "$rawJobs" == "" ]] && return 0
+
+local rows=()
+for rawJob in ${(f)rawJobs}; do
+  local fields=("${(@ps/▮/)rawJob}")
+
+  # Show a dash when a job has no next run
+  fields[4]="${fields[4]:--}"
+
+  rows+=("${(j:▮:)fields}")
+done
+
+table "${(F)rows}"
