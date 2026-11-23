@@ -6,6 +6,8 @@
 # $ job-list-raw         # Every job
 # $ job-list-raw scan    # Only the job named scan
 setopt local_options err_return
+# Claude Code starts zsh without bare glob qualifiers, so (N) would read as text
+setopt local_options bare_glob_qual
 
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"
 

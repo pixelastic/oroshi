@@ -108,3 +108,26 @@ wait_for_history() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"job name is required"* ]]
 }
+
+@test "triggers a job under hostile options" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh --daily"
+  bats_run_zsh "job-add --name other --date '2099-02-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh --daily"
+  bats_run_zsh "job-trigger other"
+  wait_for_history
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-trigger scan; [[ -o bare_glob_qual ]] && echo on || echo off"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]
+  [[ "${lines[1]}" == "off" ]]
+  local attempt
+  for attempt in {1..50}; do
+    [[ "$(wc --lines <"$HISTORY")" -ge 2 ]] && break
+    sleep 0.1
+  done
+
+  # Both runs log the same script and exit code, whatever the options of the caller
+  [[ "$(jq --raw-output --slurp 'map(.name) | sort | join(",")' "$HISTORY")" == "other,scan" ]]
+  [[ "$(jq --raw-output --slurp 'map(.script) | unique | length' "$HISTORY")" == "1" ]]
+  [[ "$(jq --raw-output '.script' "$HISTORY" | head --lines 1)" == "$BATS_TMP_DIR/scripts/fail.sh" ]]
+  [[ "$(jq --raw-output --slurp 'map(.exitCode) | unique | join(",")' "$HISTORY")" == "3" ]]
+}

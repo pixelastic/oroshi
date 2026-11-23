@@ -66,3 +66,16 @@ JSONL
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"--name is required"* ]]
 }
+
+@test "lists the runs of a job under hostile options" {
+  bats_run_zsh "job-run-list --name scan | text-ansi-remove"
+  local expected="$output"
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-run-list --name scan | text-ansi-remove; [[ -o bare_glob_qual ]] && echo on || echo off"
+  [[ "$status" -eq 0 ]]
+  [[ "${output##*$'\n'}" == "off" ]]
+  output="${output%$'\n'off}"
+  [[ "$output" == *"2026-01-01 10:00:00"* ]]
+  [[ "$output" == *"2026-01-03 10:00:00"* ]]
+  [[ "$output" == "$expected" ]]
+}

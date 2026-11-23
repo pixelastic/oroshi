@@ -141,3 +141,27 @@ setup() {
   bats_run_zsh "job-list scan --json"
   [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" == "failed (exit 1 at 2099-01-01 00:03, 1 consecutive failure)" ]]
 }
+
+@test "lists every job when the caller disables bare glob qualifiers" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name other --date '2099-02-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-list | text-ansi-remove"
+  local expected="$output"
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-list | text-ansi-remove; [[ -o bare_glob_qual ]] && echo on || echo off"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "$expected"$'\n'"off" ]]
+}
+
+@test "lists every job and no job named * with --json under hostile options" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name other --date '2099-02-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-list --json"
+  local expected="$output"
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-list --json"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output 'length' <<<"$output")" == "2" ]]
+  [[ "$(jq --raw-output 'map(.name) | sort | join(",")' <<<"$output")" == "other,scan" ]]
+  [[ "$output" == "$expected" ]]
+}

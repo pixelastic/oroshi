@@ -210,3 +210,18 @@ setup() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"--name is required"* ]]
 }
+
+@test "updates a job under hostile options like under default options" {
+  bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name other --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-update --name other --date '2099-05-06 07:08'"
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-update --name scan --date '2099-05-06 07:08'; [[ -o bare_glob_qual ]] && echo on || echo off"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "off" ]]
+  [[ "$(<"$UNIT_FOLDER/oroshi-job-scan.timer")" == *"2099-05-06 07:08:00"* ]]
+  [[ "$(<"$UNIT_FOLDER/oroshi-job-scan.service")" == *"$BATS_TMP_DIR/scripts/scan.sh"* ]]
+  # The units differ only by the job name, so the name is masked before the comparison
+  [[ "$(sed 's/job[ -]scan/job NAME/; s/--name scan/--name NAME/' "$UNIT_FOLDER/oroshi-job-scan.timer")" == "$(sed 's/job[ -]other/job NAME/; s/--name other/--name NAME/' "$UNIT_FOLDER/oroshi-job-other.timer")" ]]
+  [[ "$(sed 's/job[ -]scan/job NAME/; s/--name scan/--name NAME/' "$UNIT_FOLDER/oroshi-job-scan.service")" == "$(sed 's/job[ -]other/job NAME/; s/--name other/--name NAME/' "$UNIT_FOLDER/oroshi-job-other.service")" ]]
+}

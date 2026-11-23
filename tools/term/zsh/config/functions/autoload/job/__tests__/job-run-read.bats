@@ -96,3 +96,15 @@ JSONL
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"--name is required"* ]]
 }
+
+@test "finds the last run of a job under hostile options" {
+  bats_run_zsh "job-run-read --name scan"
+  local expected="$output"
+
+  bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-run-read --name scan; [[ -o bare_glob_qual ]] && echo on || echo off"
+  [[ "$status" -eq 0 ]]
+  [[ "${output##*$'\n'}" == "off" ]]
+  output="${output%$'\n'off}"
+  [[ "$(jq --raw-output '.start' <<<"$output")" == "2026-01-03 10:00:00" ]]
+  [[ "$output" == "$expected" ]]
+}
