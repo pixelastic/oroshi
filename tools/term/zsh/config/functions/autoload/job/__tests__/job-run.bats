@@ -97,7 +97,15 @@ setup() {
   for day in {01..25}; do
     touch "$JOB_FOLDER/2020-01-${day}_00-00-00.stdout" "$JOB_FOLDER/2020-01-${day}_00-00-00.stderr"
   done
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  local defaultKept
+  defaultKept="$(printf "%s\n" "$JOB_FOLDER"/2020-*)"
+  rm -f "$JOB_FOLDER"/*
+  for day in {01..25}; do
+    touch "$JOB_FOLDER/2020-01-${day}_00-00-00.stdout" "$JOB_FOLDER/2020-01-${day}_00-00-00.stderr"
+  done
   bats_run_zsh "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL; job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$(printf "%s\n" "$JOB_FOLDER"/2020-*)" == "$defaultKept" ]]
   local outFiles=("$JOB_FOLDER"/*.stdout)
   local errFiles=("$JOB_FOLDER"/*.stderr)
   [[ "${#outFiles[@]}" -eq 20 ]]
