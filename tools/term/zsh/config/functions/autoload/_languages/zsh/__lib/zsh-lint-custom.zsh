@@ -36,6 +36,7 @@ function zsh-lint-custom() {
   source "${_zshLintRulesDir}/rule-missing-doc-comment.zsh"
   source "${_zshLintRulesDir}/rule-no-trailing-pipe.zsh"
   source "${_zshLintRulesDir}/rule-no-field-substring.zsh"
+  source "${_zshLintRulesDir}/rule-missing-bare-glob-qual.zsh"
 
   lint-custom-run \
     --disable-prefix 'zsh-lint' \
@@ -66,5 +67,6 @@ function zsh-lint-custom() {
     zshLintRule_missingDocComment \
     zshLintRule_noTrailingPipe \
     zshLintRule_noFieldSubstring \
+    zshLintRule_missingBareGlobQual \
     -- "$@"
 }
