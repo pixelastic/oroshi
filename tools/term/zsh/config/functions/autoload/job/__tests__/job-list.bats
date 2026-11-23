@@ -89,7 +89,7 @@ setup() {
   bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/fail.sh"
   bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
   bats_run_zsh "job-list scan --json"
-  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" =~ ^failed\ \(exit\ 3\ at\ [0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}\)$ ]]
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" =~ ^failed\ \(exit\ 3\ at\ [0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2},\ 1\ consecutive\ failure\)$ ]]
 }
 
 @test "shows ok in the list after a success" {
@@ -139,5 +139,5 @@ setup() {
     echo '{"name":"other","exitCode":1,"start":"2099-01-01T00:04:00"}'
   } >"$BATS_TMP_DIR/state/jobs/history.jsonl"
   bats_run_zsh "job-list scan --json"
-  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" == "failed (exit 1 at 2099-01-01 00:03)" ]]
+  [[ "$(jq --raw-output '.[0].lastResult' <<<"$output")" == "failed (exit 1 at 2099-01-01 00:03, 1 consecutive failure)" ]]
 }

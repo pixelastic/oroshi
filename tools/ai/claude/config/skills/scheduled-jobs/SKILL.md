@@ -70,7 +70,7 @@ Every helper below runs without a prompt. Dates look like `"2026-12-01 09:30"`.
 - `job-add` takes `--daily`, `--weekly` or `--monthly` for a recurring job.
   Without one, the job is a one-shot.
 - `job-add` and `job-update` take `--debug` to keep the output files of
-  successful runs. `job-update` takes `--no-debug` to stop.
+  successful runs, and `--no-debug` to stop.
 - `job-update --once` turns a recurring job into a one-shot.
 - `job-run-read` takes `--index N` (from 1, or from -1 for the last) or
   `--date "YYYY-MM-DD HH:MM:SS"`, never both.

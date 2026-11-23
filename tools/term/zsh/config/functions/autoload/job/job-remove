@@ -13,6 +13,7 @@ if [[ "$name" == "" ]]; then
   return 1
 fi
 
+# A job that does not exist has nothing to act on
 if ! job-exists "$name"; then
   echoerr "job-remove: job \"$name\" not found"
   return 1

@@ -97,6 +97,17 @@ setup() {
   grep --quiet "^Environment=OROSHI_JOB_DEBUG=1$" "$UNIT_FOLDER/oroshi-job-scan.service"
 }
 
+@test "sets no debug environment variable with --no-debug" {
+  bats_run_zsh "job-add --name scan --no-debug --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  [[ "$status" -eq 0 ]]
+  run ! grep --quiet "OROSHI_JOB_DEBUG" "$UNIT_FOLDER/oroshi-job-scan.service"
+}
+
+@test "rejects --debug with --no-debug" {
+  bats_run_zsh "job-add --name scan --debug --no-debug --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  [[ "$status" -eq 1 ]]
+}
+
 @test "adds a recurring job with a repeating calendar for each recurrence flag" {
   bats_run_zsh "job-add --name daily --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
   bats_run_zsh "job-add --name weekly --weekly --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"

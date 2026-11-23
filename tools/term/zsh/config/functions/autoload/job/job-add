@@ -8,6 +8,7 @@
 # $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh
 # $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --weekly
 # $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --debug
+# $ job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --no-debug
 setopt local_options err_return
 
 DATE_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$'
@@ -20,7 +21,8 @@ zparseopts -E -D \
   -daily=flagDaily \
   -weekly=flagWeekly \
   -monthly=flagMonthly \
-  -debug=flagDebug
+  -debug=flagDebug \
+  -no-debug=flagNoDebug
 
 local name=${flagName[2]}
 local date=${flagDate[2]}
@@ -29,6 +31,7 @@ local isDaily=${#flagDaily}
 local isWeekly=${#flagWeekly}
 local isMonthly=${#flagMonthly}
 local isDebug=${#flagDebug}
+local isNoDebug=${#flagNoDebug}
 local recurrenceFlagCount=$((isDaily + isWeekly + isMonthly))
 
 # Every flag is needed to build the units
@@ -40,6 +43,12 @@ fi
 # A job repeats in one way only
 if [[ $recurrenceFlagCount -gt 1 ]]; then
   echoerr "job-add: use only one of --daily, --weekly and --monthly"
+  return 1
+fi
+
+# --no-debug is the default, and only conflicts with --debug
+if [[ $isDebug == 1 && $isNoDebug == 1 ]]; then
+  echoerr "job-add: --debug and --no-debug exclude each other"
   return 1
 fi
 
@@ -80,6 +89,7 @@ if [[ ! -f "$absoluteScript" ]]; then
   echoerr "job-add: script \"$script\" not found"
   return 1
 fi
+# The script must be runnable by the wrapper
 if [[ ! -x "$absoluteScript" ]]; then
   echoerr "job-add: script \"$script\" is not executable"
   return 1

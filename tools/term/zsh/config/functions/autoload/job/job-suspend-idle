@@ -1,5 +1,4 @@
 # Suspend the machine when the session stays idle for five minutes
-# It has no flag or environment variable to turn it off
 # Input activity during the wait cancels the suspend, on the lock screen too
 # It reads the idle hint of the user, not the lock state
 # Usage:

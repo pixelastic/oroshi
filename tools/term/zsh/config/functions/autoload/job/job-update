@@ -46,6 +46,7 @@ if [[ "$name" == "" ]]; then
   return 1
 fi
 
+# A job that does not exist has nothing to act on
 if ! job-exists "$name"; then
   echoerr "job-update: job \"$name\" not found"
   return 1
@@ -63,6 +64,7 @@ if [[ $recurrenceFlagCount -gt 1 ]]; then
   return 1
 fi
 
+# A debug mode is either on or off
 if [[ $isDebug == 1 && $isNoDebug == 1 ]]; then
   echoerr "job-update: --debug and --no-debug exclude each other"
   return 1

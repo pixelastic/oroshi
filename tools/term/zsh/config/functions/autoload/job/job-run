@@ -2,7 +2,7 @@
 # The service of a job starts it, and it exits with the exit code of the script
 # It saves stdout and stderr in the folder of the job, named after the start date
 # They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
-# It keeps the last 20 saved runs, and never prunes the history
+# It prunes the saved runs, never the history
 # A one-shot that succeeded deletes its own files
 # At the end it suspends the machine if the session stayed idle (job-suspend-idle)
 # --start sets the start date of the run (YYYY-MM-DDTHH:MM:SS)
@@ -51,13 +51,13 @@ jo \
   exitCode=$exitCode >>"${stateFolder}/history.jsonl"
 
 # A clean run leaves no output, unless the job asks for it
-[[ $exitCode == 0 && "$OROSHI_JOB_DEBUG" != "1" ]] && rm -f "$stdoutFile" "$stderrFile"
+[[ $exitCode == 0 && "$OROSHI_JOB_DEBUG" != "1" ]] && rm --force "$stdoutFile" "$stderrFile"
 
 # Run names sort by date, so the oldest ones come first
 local savedFiles=("$jobFolder"/*(N.on))
 local runNames=(${(u)${savedFiles:t:r}})
 for oldRunName in ${runNames[1,-$((MAX_SAVED_RUNS + 1))]}; do
-  rm -f "${jobFolder}/${oldRunName}".*
+  rm --force "${jobFolder}/${oldRunName}".*
 done
 
 # Only a one-shot that succeeded is done for good
@@ -66,7 +66,7 @@ local fields=("${(@ps/▮/)rawJob}")
 if [[ $exitCode == 0 && "${fields[2]}" == "one-shot" ]]; then
   local unitFolder="$(job-unit-folder)"
   systemctl --user disable --now "oroshi-job-${name}.timer"
-  rm -f "${unitFolder}/oroshi-job-${name}.timer" "${unitFolder}/oroshi-job-${name}.service"
+  rm --force "${unitFolder}/oroshi-job-${name}.timer" "${unitFolder}/oroshi-job-${name}.service"
   systemctl --user daemon-reload
 fi
 

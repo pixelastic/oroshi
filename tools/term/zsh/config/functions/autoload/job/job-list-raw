@@ -12,14 +12,14 @@ ONE_SHOT_CALENDAR_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2
 QUOTE='"'
 SCRIPT_ARGUMENT="--script ${QUOTE}"
 NEXT_ELAPSE_PATTERN='Next elapse: [A-Za-z]+ ([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})'
-# Consecutive failures are the runs since the last success. The result shows them from two on
+# Consecutive failures are the runs since the last success
 # shellcheck disable=SC2016 # $name is a jq variable, not a shell one
 LAST_RESULT_FILTER='map(select(.name == $name)) as $runs | $runs | last // empty
   | (select(.exitCode == 0) | "ok"),
     (select(.exitCode != 0) | (
       ($runs | reverse | map(.exitCode == 0) | index(true) // length) as $failures
       | "failed (exit \(.exitCode) at \(.start[:16] | sub("T"; " "))"
-        + (if $failures > 1 then ", \($failures) consecutive failures" else "" end) + ")"))'
+        + ", \($failures) consecutive \(if $failures == 1 then "failure" else "failures" end))"))'
 
 local onlyName="$1"
 local historyFile="$(job-state-folder)/history.jsonl"
