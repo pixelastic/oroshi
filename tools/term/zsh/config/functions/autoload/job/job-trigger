@@ -6,6 +6,8 @@
 # $ job-trigger scan   # 2026-12-01 09:30:12
 setopt local_options err_return
 
+source "${functions_source[$0]:A:h}/__lib/unit.zsh"
+
 START_FORMAT="%Y-%m-%dT%H:%M:%S"
 
 local name="$1"

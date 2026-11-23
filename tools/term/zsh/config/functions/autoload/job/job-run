@@ -12,6 +12,8 @@
 # $ OROSHI_JOB_DEBUG=1 job-run --name scan --script /path/scan.sh
 setopt local_options err_return
 
+source "${functions_source[$0]:A:h}/__lib/unit.zsh"
+
 MAX_SAVED_RUNS=20
 TIME_FORMAT="%Y-%m-%dT%H:%M:%S"
 

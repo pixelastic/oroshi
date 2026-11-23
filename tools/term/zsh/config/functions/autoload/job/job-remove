@@ -5,6 +5,8 @@
 # $ job-remove scan
 setopt local_options err_return
 
+source "${functions_source[$0]:A:h}/__lib/unit.zsh"
+
 local name="$1"
 
 # The name selects the job

@@ -4,6 +4,8 @@
 # $ job-exists nope   # exit 1
 setopt local_options err_return
 
+source "${functions_source[$0]:A:h}/__lib/unit.zsh"
+
 local name="$1"
 
 # No name never matches a job

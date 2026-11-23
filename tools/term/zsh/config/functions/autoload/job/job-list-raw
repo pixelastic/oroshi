@@ -7,6 +7,8 @@
 # $ job-list-raw scan    # Only the job named scan
 setopt local_options err_return
 
+source "${functions_source[$0]:A:h}/__lib/unit.zsh"
+
 ONE_SHOT_CALENDAR_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
 
 QUOTE='"'
