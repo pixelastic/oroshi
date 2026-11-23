@@ -18,6 +18,7 @@
   "apt-cache show",
   "apt-cache",
   "apt-file list",
+  "auctioneer-sell",
   "autoload",
   "awk",
   "base64",
