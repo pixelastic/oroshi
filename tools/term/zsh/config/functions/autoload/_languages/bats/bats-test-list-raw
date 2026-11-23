@@ -3,7 +3,7 @@
 # $ bats-test-list-raw
 # Output:
 #   testName▮/full/path/to/test.bats
-setopt local_options err_return
+setopt local_options err_return bare_glob_qual
 
 local gitRoot="$(git-directory-root)"
 [[ "$gitRoot" == "" ]] && return 1

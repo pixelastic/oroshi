@@ -2,7 +2,7 @@
 # Usage:
 # $ img-min ./path/to/file.png               # Overwrites file
 # $ img-min ./path/to/file.png ./other.jpg   # Overwrites files
-setopt local_options err_return
+setopt local_options err_return bare_glob_qual
 local inputs=($@)
 
 # Configuration

@@ -2,7 +2,7 @@
 # Usage:
 # $ sys-temperature          # "52"
 # $ sys-temperature --reply  # Write to $REPLY, no echo
-setopt local_options err_return
+setopt local_options err_return bare_glob_qual
 
 zparseopts -E -D \
   -reply=flagReply
