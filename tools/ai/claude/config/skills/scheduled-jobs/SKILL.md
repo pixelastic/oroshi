@@ -22,7 +22,19 @@ Schedule scripts on this machine through the `job-*` helpers. Never touch
 
 ## Core Workflow
 
-### Step 1 — Use the helpers
+### Step 1 — Explain before adding
+
+**Goal:** The user knows what `job-add` will schedule.
+
+**Exit criterion:** The user confirmed the name, date, recurrence and script.
+
+- DO: explain the job before `job-add`: its name, its date, its recurrence
+  (one-shot, daily, weekly or monthly) and its script
+- DO NOT: add the job before the user confirms
+
+Skip this step for any command other than `job-add`.
+
+### Step 2 — Use the helpers
 
 **Goal:** Manage jobs with `job-*` helpers only.
 
@@ -34,7 +46,38 @@ Schedule scripts on this machine through the `job-*` helpers. Never touch
 
 ## Commands
 
-None yet. Later slices add the helpers here.
+Every helper below runs without a prompt. Dates look like `"2026-12-01 09:30"`.
+
+- `job-add`: add a one-shot or recurring job
+  - `job-add --name scan --date "2026-12-01 09:30" --script ./scan.sh --weekly`
+- `job-list`: list jobs, `--json` for JSON
+  - `job-list scan --json`
+- `job-update`: change the date, script or recurrence
+  - `job-update --name scan --script ./other.sh`
+- `job-pause`: stop a job, keep its files
+  - `job-pause scan`
+- `job-resume`: start a paused job again
+  - `job-resume scan`
+- `job-trigger`: run a job now and print the run start date
+  - `job-trigger scan`
+- `job-remove`: delete a job, keep its history
+  - `job-remove scan`
+- `job-run-list`: list the runs of one job
+  - `job-run-list --name scan`
+- `job-run-read`: read one run as JSON, the last one by default
+  - `job-run-read --name scan --index -2`
+
+- `job-add` takes `--daily`, `--weekly` or `--monthly` for a recurring job.
+  Without one, the job is a one-shot.
+- `job-add` and `job-update` take `--debug` to keep the output files of
+  successful runs. `job-update` takes `--no-debug` to stop.
+- `job-update --once` turns a recurring job into a one-shot.
+- `job-run-read` takes `--index N` (from 1, or from -1 for the last) or
+  `--date "YYYY-MM-DD HH:MM:SS"`, never both.
+- `job-list-raw` and `job-run-list-raw` print machine-readable lines. Prefer
+  `job-list --json` and `job-run-read`.
+- A job wakes the machine from suspend. A run missed while the machine was off
+  is lost.
 
 ## Common Rationalizations
 
@@ -47,3 +90,4 @@ None yet. Later slices add the helpers here.
 
 - [ ] No `crontab`, "cron" or "timer" in commands, docs or output
 - [ ] Every job change went through a `job-*` helper
+- [ ] The user confirmed name, date, recurrence and script before `job-add`
