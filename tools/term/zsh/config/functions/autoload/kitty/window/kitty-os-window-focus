@@ -1,0 +1,6 @@
+# Raise the Kitty OS window and give it focus (from outside kitty)
+# Usage:
+# $ kitty-os-window-focus
+setopt local_options err_return
+
+kitty-remote focus-window

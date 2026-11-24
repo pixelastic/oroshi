@@ -9,7 +9,9 @@ setup() {
 	kitty() { echo "$*" > "$BATS_TMP_DIR/kitty-args"; }
 	# Mock uuidgen to return a stable value
 	uuidgen() { echo "test-uuid"; }
-	bats_mock kitty uuidgen
+	# Mock kitty-is-running to report no live instance by default
+	kitty-is-running() { return 1; }
+	bats_mock kitty uuidgen kitty-is-running
 }
 
 @test "passes --session when session file exists" {
@@ -85,4 +87,32 @@ setup() {
 
 	[[ "$status" -eq 0 ]]
 	[[ -e "$BATS_TMP_DIR/kitty/active-uuid" ]]
+}
+
+@test "focuses the running kitty instead of launching a new one" {
+	mkdir -p "$BATS_TMP_DIR/kitty"
+	touch "$BATS_TMP_DIR/kitty/socket-live"
+	kitty-is-running() { return 0; }
+	kitty-os-window-focus() { touch "$BATS_TMP_DIR/focused"; }
+	bats_mock kitty-is-running kitty-os-window-focus
+
+	bats_run_zsh "kitty-restore"
+
+	[[ "$status" -eq 0 ]]
+	[[ -e "$BATS_TMP_DIR/focused" ]]
+	[[ ! -e "$BATS_TMP_DIR/kitty-args" ]]
+}
+
+@test "keeps the socket of the running kitty" {
+	mkdir -p "$BATS_TMP_DIR/kitty"
+	touch "$BATS_TMP_DIR/kitty/socket-live"
+	echo "live" > "$BATS_TMP_DIR/kitty/active-uuid"
+	kitty-is-running() { return 0; }
+	kitty-os-window-focus() { :; }
+	bats_mock kitty-is-running kitty-os-window-focus
+
+	bats_run_zsh "kitty-restore"
+
+	[[ -e "$BATS_TMP_DIR/kitty/socket-live" ]]
+	[[ "$(cat "$BATS_TMP_DIR/kitty/active-uuid")" == "live" ]]
 }

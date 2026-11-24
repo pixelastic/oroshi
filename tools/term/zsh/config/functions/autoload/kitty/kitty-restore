@@ -1,7 +1,14 @@
-# Start kitty and restore the last saved session if available
+# Start kitty and restore the last saved session if available.
+# If kitty is already running, focus it instead of starting a second instance.
 # Usage:
 # $ kitty-restore
 setopt local_options err_return bare_glob_qual
+
+# Never touch the socket of a live instance, only raise its window
+if kitty-is-running; then
+  kitty-os-window-focus
+  return 0
+fi
 
 local uuid="$(uuidgen)"
 
@@ -9,7 +16,7 @@ local kittySocketFolder=$OROSHI_FOLDER_CACHE/kitty
 mkdir -p $kittySocketFolder
 local kittySocketPath=$kittySocketFolder/socket-$uuid
 
-# Only one kitty instance runs at a time, so any pre-existing socket is stale.
+# No live instance answers, so any pre-existing socket is stale.
 # Drop them all before the new one is created.
 rm --force $kittySocketFolder/socket-*(N)
 
