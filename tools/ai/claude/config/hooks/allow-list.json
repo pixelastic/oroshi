@@ -510,6 +510,7 @@
   "node_modules/.bin/aberlaas test",
   "node_modules/.bin/aberlaas",
   "node_modules/.bin/eslint",
+  "node_modules/.bin/vitest",
   "nohup",
   "notion block list",
   "notion db query",
