@@ -1,0 +1,61 @@
+# Resolve paths to Markdown entry files and their glossary, as JSON
+# Usage:
+# $ documentation-tighten-start docs/a.md     # A Markdown file is its own target
+# $ documentation-tighten-start docs          # A directory maps to its entry file
+# $ documentation-tighten-start docs a.md     # Several paths give the union
+setopt local_options err_return
+
+ENTRY_NAMES=(README.md index.md INDEX.md SKILL.md)
+
+# No path given: the skill asks the user
+if [[ $# -eq 0 ]]; then
+  jo status=error message="No path given. Pass a Markdown file or a directory."
+  return 1
+fi
+
+local targets=()
+for arg in "$@"; do
+  local absPath="${arg:A}"
+  local entry=""
+
+  # A Markdown file is its own entry
+  [[ -f "$absPath" && "$absPath" == *.md ]] && entry="$absPath"
+
+  # A directory maps to the first entry file it holds
+  if [[ -d "$absPath" ]]; then
+    for name in $ENTRY_NAMES; do
+      [[ ! -f "$absPath/$name" ]] && continue
+      entry="$absPath/$name"
+      break
+    done
+  fi
+
+  # Nothing to read: stop the whole call
+  if [[ "$entry" == "" ]]; then
+    jo status=error \
+      message="Cannot find a Markdown file for '$arg'. Pass a .md file or a directory with README.md, index.md or SKILL.md."
+    return 1
+  fi
+
+  # The nearest GLOSSARY.md, searched upward from the entry file
+  local glossary=""
+  local dir="${entry:h}"
+  while true; do
+    if [[ -f "$dir/GLOSSARY.md" ]]; then
+      glossary="$dir/GLOSSARY.md"
+      break
+    fi
+    [[ "$dir" == "/" ]] && break
+    dir="${dir:h}"
+  done
+
+  targets+=("$entry▮$glossary")
+done
+
+# Same entry reached through several paths counts once
+local toTarget='split("▮") | {path: .[0], glossary: (.[1] | if . == "" then null else . end)}'
+local jqFilter="split(\"\\n\") | map(select(. != \"\") | $toTarget) | {status: \"ready\", targets: .}"
+printf '%s\n' "${(u)targets[@]}" | jq \
+  --raw-input \
+  --slurp \
+  "$jqFilter"

@@ -1,6 +1,6 @@
 ---
 name: documentation-tighten
-description: Use when the user wants to tighten, audit or proofread local Markdown documentation (a file). Runs one round: Goldfish sub-agents with zero context report findings, then the main agent fixes the docs.
+description: Use when the user wants to tighten, audit or proofread local Markdown documentation (a file or a directory). Runs one round: Goldfish sub-agents with zero context report findings, then the main agent fixes the docs.
 ---
 
 # Documentation Tighten
@@ -18,17 +18,14 @@ reference, and reports findings.
 
 **Goal:** Know which docs the round covers.
 
-**Exit criterion:** A list of absolute paths of local Markdown files is ready.
+**Exit criterion:** `documentation-tighten-start` returned `ready`, and you hold
+its `targets`: absolute paths of local Markdown files, each with its glossary
+path or `null`.
 
-The user may pass several paths. The target is the union of their targets. The
-Elephant resolves a relative path from the working directory.
-
-- Local Markdown file (`.md` extension): the target is that file.
-- Anything else (a URL, a Confluence page, a pull request, a missing path, a
-  directory, a file without the `.md` extension): stop and tell the user the
-  skill needs a local Markdown file. One such path stops the round, even when
-  other paths are valid.
 - No argument: ask the user. Do not infer one.
+- Otherwise run `documentation-tighten-start <path>...` and parse the JSON. The
+  user may pass several paths. The target is the union of their targets.
+- When the command exits 1, stop the round and relay its `message` to the user.
 
 ### Step 2 — Launch the Goldfish
 
@@ -66,10 +63,10 @@ The prompt of a Goldfish holds exactly these parts, in this order:
 
 1. The content of `references/goldfish.md`
 2. The content of the Goldfish brief
-3. The list of target doc paths
+3. The list of target doc paths, each with its `glossary` path (or `none`)
 
-Add nothing else (no glossary, referenced file, conversation, user intent,
-opinion of the docs or code path): the Goldfish finds its own context.
+Add nothing else (no referenced file, conversation, user intent, opinion of the
+docs or code path): the Goldfish finds its own context.
 
 ### Step 3 — Merge the findings
 
@@ -143,8 +140,8 @@ For each finding:
    them. Reject the finding when an earlier fix made it obsolete ("already
    resolved by another fix") or when you judge it wrong. You hold more context
    than the Goldfish, so your judgment prevails.
-2. Pick the fix. Follow the nearest `GLOSSARY.md` of the doc you edit: the first
-   one found when searching upward from the directory of that doc.
+2. Pick the fix. Follow the nearest `GLOSSARY.md` of the doc you edit: the
+   `glossary` path that `documentation-tighten-start` returned for its target.
 3. Apply the fix with the `Edit` tool. Human fixes delay this step (see below).
 
 The ask cases are these four:
@@ -165,25 +162,24 @@ above. A nitpick that matches an ask case is never asked: it moves to `Ignored`.
 Run the end-of-phase commands (see "Fix rules"), then print the recap of the
 Automated fixes phase. Let <n> be the number of questions Human fixes will ask:
 one question per group of ask-case findings that one answer settles. When <n> is
-at least 1, append "I have <n> unanswered questions. May I ask them?" to the
-message that holds the recap, or send it alone when the phase has no recap. Then
-wait for the answer. The user may commit meanwhile. When the user declines, the
-round ends.
+at least 1, ask the first question at once, in the message that holds the recap
+(or alone when the phase has no recap), without asking permission to ask. Then
+wait for the answer.
 
 #### Human fixes
 
 Ask the user about every finding that matches an ask case, except nitpicks, one
-question at a time. Show every quote of the finding (both quotes for a
-disagreement). Give one concrete example that shows the problem: a realistic
-case where the passage leads a reader to two different actions. Offer the
-candidate answers, one per competing reading, meaning or fix, and mark your
-recommended one. Name the path of any file outside the target list. When the
-answer to one finding also settles another finding, ask one question that covers
-both findings. The user may skip a question: the finding moves to `Ignored`.
-Apply the fix of an answered finding only after the last answer, and apply no
-fix of a skipped finding. After the last answer, run the end-of-phase commands
-(see "Fix rules"), print the recap of the Human fixes phase and end the round. A
-finding the user leaves unanswered, by declining to be asked or by ending the
+question at a time. Start each question with "Question <i> of <n>". Show every
+quote of the finding (both quotes for a disagreement). Give one concrete example
+that shows the problem: a realistic case where the passage leads a reader to two
+different actions. Offer the candidate answers, one per competing reading,
+meaning or fix, and mark your recommended one. Name the path of any file outside
+the target list. When the answer to one finding also settles another finding,
+ask one question that covers both findings. The user may skip a question: the
+finding moves to `Ignored`. Apply the fix of an answered finding only after the
+last answer, and apply no fix of a skipped finding. After the last answer, run
+the end-of-phase commands (see "Fix rules"), print the recap of the Human fixes
+phase and end the round. A finding the user leaves unanswered, by ending the
 session, stays `Asked`.
 
 #### Fix rules

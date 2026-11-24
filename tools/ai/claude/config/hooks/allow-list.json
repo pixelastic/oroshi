@@ -127,6 +127,7 @@
   "docker run",
   "docker",
   "docker-compose version",
+  "documentation-tighten-start",
   "dpkg -L",
   "dpkg -l",
   "dropbox",

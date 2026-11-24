@@ -7,8 +7,8 @@ what they say.
 ## What you read
 
 - The doc files listed in your prompt.
-- The nearest `GLOSSARY.md`: search from the directory of each doc upward and
-  stop at the first one found.
+- The nearest `GLOSSARY.md`: your prompt gives its path for each doc, or `none`.
+  Never search for another one.
 - The files the docs reference, such as linked docs or named config files.
   Follow each reference, even when the file lies outside the given paths, so you
   do not report a blind spot the referenced file fills.
