@@ -2,9 +2,15 @@ import { _ } from 'golgoth';
 
 export let __;
 
-const CHARACTERS_PER_TOKEN = 4;
-// Images and documents hold base64 data: its length says nothing about tokens
-const BINARY_BLOCK_TOKENS = 1500;
+// Calibrated on 903 text tool results from 40 sessions: a linear fit of the
+// real cache write delta (cache_creation + input tokens of the next turn,
+// minus the previous turn output) against the characters gives 2.6. The fit
+// also shows a fixed ~480 tokens per turn, which is not part of the result.
+const CHARACTERS_PER_TOKEN = 2.6;
+// Images and documents hold base64 data: its length says nothing about tokens.
+// Calibrated on 99 single-image tool results from 34 sessions: median 1024
+// tokens, same overhead removed. Documents have no samples and share the value.
+const BINARY_BLOCK_TOKENS = 1000;
 const BINARY_BLOCK_TYPES = ['image', 'document'];
 
 /**
@@ -22,7 +28,7 @@ export function estimateTokens(content) {
 
 __ = {
   /**
-   * Estimate a text at 4 characters per token
+   * Estimate a text from its character count
    * @param {string} text - Any text
    * @returns {number} Estimated tokens
    */

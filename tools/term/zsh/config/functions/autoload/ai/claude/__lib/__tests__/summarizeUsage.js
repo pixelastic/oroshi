@@ -177,15 +177,15 @@ describe('summarizeUsage', () => {
           message('m1', 'r1', [1, 1, 1, 1]),
           toolLine([call('a', 'Read'), call('b', 'Bash')]),
           toolLine([
-            result('a', _.repeat('x', 400)),
-            result('b', _.repeat('x', 40)),
-            result('orphan', _.repeat('x', 8)),
+            result('a', _.repeat('x', 260)),
+            result('b', _.repeat('x', 26)),
+            result('orphan', _.repeat('x', 5)),
           ]),
         ],
         [
           // Resumed history: the same call and result again
           toolLine([call('a', 'Read')]),
-          toolLine([result('a', _.repeat('x', 400))]),
+          toolLine([result('a', _.repeat('x', 260))]),
           toolLine([
             call('c', 'Read'),
             result('c', [
@@ -202,7 +202,7 @@ describe('summarizeUsage', () => {
         tools: true,
       });
       expect(actual).toHaveProperty('tools', [
-        { name: 'Read', calls: 2, estimatedTokens: 1600 },
+        { name: 'Read', calls: 2, estimatedTokens: 1100 },
         { name: 'Bash', calls: 1, estimatedTokens: 10 },
         { name: 'unknown', calls: 1, estimatedTokens: 2 },
       ]);

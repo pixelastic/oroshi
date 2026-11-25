@@ -31,7 +31,7 @@ describe('readToolEntries', () => {
             {
               type: 'tool_result',
               tool_use_id: 'a',
-              content: _.repeat('x', 400),
+              content: _.repeat('x', 260),
             },
             {
               type: 'tool_result',
@@ -50,7 +50,7 @@ describe('readToolEntries', () => {
     expect(actual).toEqual([
       { toolUseId: 'a', name: 'Read' },
       { toolUseId: 'a', tokens: 100 },
-      { toolUseId: 'b', tokens: 1500 },
+      { toolUseId: 'b', tokens: 1000 },
     ]);
   });
 });
