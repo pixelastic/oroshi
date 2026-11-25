@@ -10,7 +10,30 @@ setup() {
   echo "$streamed" > "$projectDir/abc-123.jsonl"
   echo "$streamed" >> "$projectDir/abc-123.jsonl"
   echo '{"requestId":"r2","message":{"id":"m2","usage":{"input_tokens":10,"output_tokens":20,"cache_read_input_tokens":30,"cache_creation_input_tokens":40}}}' > "$projectDir/abc-123/subagents/agent-1.jsonl"
+  # One tool call and its 400-character result, and a result without call
+  echo '{"message":{"content":[{"type":"tool_use","id":"t1","name":"Read","input":{}}]}}' >> "$projectDir/abc-123.jsonl"
+  echo "{\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"$(printf 'x%.0s' {1..400})\"},{\"type\":\"tool_result\",\"tool_use_id\":\"lost\",\"content\":\"xxxxxxxx\"}]}}" >> "$projectDir/abc-123.jsonl"
   export CLAUDE_PROJECTS_DIR="$BATS_TMP_DIR/projects"
+}
+
+@test "--tools --json adds the estimated tokens of each tool" {
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123 --json --tools"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --compact-output .tools <<< "$output")" = '[{"name":"Read","calls":1,"estimatedTokens":100},{"name":"unknown","calls":1,"estimatedTokens":2}]' ]]
+}
+
+@test "--tools adds a labeled estimate section to the table" {
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123 --tools"
+  [[ "$status" -eq 0 ]]
+  local expected=$'cacheWrite     44\n\ntools (estimated tokens)\nRead     1  100\nunknown  1    2'
+  [[ "$output" == *"$expected" ]]
+}
+
+@test "without --tools the output has no tool section" {
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123"
+  [[ "$output" != *"tools"* ]]
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123 --json"
+  [[ "$(jq 'has("tools")' <<< "$output")" = "false" ]]
 }
 
 @test "session prints the four deduplicated totals as a table" {

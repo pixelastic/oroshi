@@ -12,7 +12,7 @@ const COLORS = {
 /**
  * Render a usage summary as a colored table or as JSON
  * @param {object} summary - Scope and totals: scope, id, input, output,
- * cacheRead and cacheWrite
+ * cacheRead and cacheWrite, and optionally the tools rows
  * @param {string} mode - Output mode: "table" or "json"
  * @returns {string} The rendered text. The table follows the terminal color
  * support, the JSON never has colors
@@ -21,7 +21,11 @@ export function renderUsage(summary, mode) {
   if (mode === 'json') {
     return JSON.stringify(summary);
   }
-  return __.renderTable(summary);
+  const table = __.renderTable(summary);
+  if (!summary.tools) {
+    return table;
+  }
+  return `${table}\n\n${__.renderTools(summary.tools)}`;
 }
 
 __ = {
@@ -46,5 +50,31 @@ __ = {
       })
       .join('\n')
       .value();
+  },
+
+  /**
+   * Render the tools section, labeled as an estimate
+   * @param {object[]} tools - Rows: name, calls and estimatedTokens
+   * @returns {string} A header, then one aligned row per tool
+   */
+  renderTools(tools) {
+    const names = _.map(tools, 'name');
+    const calls = _.map(tools, (tool) => tool.calls.toLocaleString('en-US'));
+    const tokens = _.map(tools, (tool) =>
+      tool.estimatedTokens.toLocaleString('en-US'),
+    );
+    const [nameWidth, callsWidth, tokensWidth] = _.map(
+      [names, calls, tokens],
+      (column) => _.chain(column).map('length').max().value() ?? 0,
+    );
+
+    const rows = _.map(names, (name, index) =>
+      [
+        name.padEnd(nameWidth),
+        calls[index].padStart(callsWidth),
+        tokens[index].padStart(tokensWidth),
+      ].join('  '),
+    );
+    return ['tools (estimated tokens)', ...rows].join('\n');
   },
 };

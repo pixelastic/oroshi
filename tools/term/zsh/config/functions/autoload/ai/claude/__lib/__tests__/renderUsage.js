@@ -78,6 +78,50 @@ describe('renderUsage', () => {
     });
   });
 
+  describe('tools', () => {
+    const withTools = {
+      ...summary,
+      tools: [
+        { name: 'Read', calls: 12, estimatedTokens: 123456 },
+        { name: 'Bash', calls: 3, estimatedTokens: 789 },
+      ],
+    };
+
+    it('adds an estimated section to the table', () => {
+      const actual = stripColors(renderUsage(withTools, 'table'));
+      const expected = [
+        'input          11',
+        'output         22',
+        'cacheRead   3,030',
+        'cacheWrite     44',
+        '',
+        'tools (estimated tokens)',
+        'Read  12  123,456',
+        'Bash   3      789',
+      ].join('\n');
+      expect(actual).toEqual(expected);
+    });
+
+    it('has no tool section without tools', () => {
+      const actual = stripColors(renderUsage(summary, 'table'));
+      expect(actual).not.toContain('tools');
+    });
+
+    it('adds tool rows to the JSON', () => {
+      const actual = JSON.parse(renderUsage(withTools, 'json')).tools;
+      const expected = [
+        { name: 'Read', calls: 12, estimatedTokens: 123456 },
+        { name: 'Bash', calls: 3, estimatedTokens: 789 },
+      ];
+      expect(actual).toEqual(expected);
+    });
+
+    it('has no tools field in the JSON without tools', () => {
+      const actual = JSON.parse(renderUsage(summary, 'json'));
+      expect(actual).not.toHaveProperty('tools');
+    });
+  });
+
   describe('consistency', () => {
     it('shows the same totals in the table and in the JSON', () => {
       const json = JSON.parse(renderUsage(summary, 'json'));

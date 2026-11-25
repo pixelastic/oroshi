@@ -153,4 +153,79 @@ describe('summarizeUsage', () => {
     }
     expect(actual).toHaveProperty('message', 'Unknown session: nope');
   });
+
+  describe('tools', () => {
+    /**
+     * Build one JSONL line holding tool blocks
+     * @param {object[]} blocks - Content blocks
+     * @returns {string} A JSONL line
+     */
+    function toolLine(blocks) {
+      return JSON.stringify({ message: { content: blocks } });
+    }
+    const call = (id, name) => ({ type: 'tool_use', id, name, input: {} });
+    const result = (id, content) => ({
+      type: 'tool_result',
+      tool_use_id: id,
+      content,
+    });
+
+    beforeEach(async () => {
+      await writeSession(
+        'tools',
+        [
+          message('m1', 'r1', [1, 1, 1, 1]),
+          toolLine([call('a', 'Read'), call('b', 'Bash')]),
+          toolLine([
+            result('a', _.repeat('x', 400)),
+            result('b', _.repeat('x', 40)),
+            result('orphan', _.repeat('x', 8)),
+          ]),
+        ],
+        [
+          // Resumed history: the same call and result again
+          toolLine([call('a', 'Read')]),
+          toolLine([result('a', _.repeat('x', 400))]),
+          toolLine([
+            call('c', 'Read'),
+            result('c', [
+              { type: 'image', source: { data: _.repeat('A', 4_000_000) } },
+            ]),
+          ]),
+        ],
+      );
+    });
+
+    it('adds one row per tool, deduplicated and sorted', async () => {
+      const actual = await summarizeUsage('session', 'tools', {
+        projectsDirectory,
+        tools: true,
+      });
+      expect(actual).toHaveProperty('tools', [
+        { name: 'Read', calls: 2, estimatedTokens: 1600 },
+        { name: 'Bash', calls: 1, estimatedTokens: 10 },
+        { name: 'unknown', calls: 1, estimatedTokens: 2 },
+      ]);
+    });
+
+    it('keeps the token totals when tools are requested', async () => {
+      const actual = await summarizeUsage('session', 'tools', {
+        projectsDirectory,
+        tools: true,
+      });
+      expect(actual).toMatchObject({
+        input: 1,
+        output: 1,
+        cacheRead: 1,
+        cacheWrite: 1,
+      });
+    });
+
+    it('has no tools field without the option', async () => {
+      const actual = await summarizeUsage('session', 'tools', {
+        projectsDirectory,
+      });
+      expect(actual).not.toHaveProperty('tools');
+    });
+  });
 });

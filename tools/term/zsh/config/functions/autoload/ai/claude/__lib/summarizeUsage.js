@@ -1,5 +1,7 @@
 import { _, pMap } from 'golgoth';
+import { attributeTools } from './attributeTools.js';
 import { readSessionFile } from './readSessionFile.js';
+import { readToolEntries } from './readToolEntries.js';
 import { resolveScope } from './resolveScope.js';
 
 export let __;
@@ -8,8 +10,10 @@ export let __;
  * Sum the token usage of a scope, sub-agents included
  * @param {string} scope - Kind of scope: "session", "worktree" or "project"
  * @param {string} id - Session uuid, path of a Worktree, or Repo Name
- * @param {object} [options] - Options, passed to resolveScope
- * @returns {object} Totals: input, output, cacheRead and cacheWrite
+ * @param {object} [options] - Options, passed to resolveScope. With
+ * `tools: true`, the totals also hold the estimated tokens of each tool
+ * @returns {object} Totals: input, output, cacheRead and cacheWrite, and tools
+ * when requested
  * @throws {Error} When the scope has no session files
  */
 export async function summarizeUsage(scope, id, options = {}) {
@@ -26,7 +30,15 @@ export async function summarizeUsage(scope, id, options = {}) {
     .map((group) => _.maxBy(group, 'usage.output'))
     .value();
 
-  return __.sumUsage(messages);
+  const totals = __.sumUsage(messages);
+  if (!options.tools) {
+    return totals;
+  }
+
+  const entries = await pMap(files, (file) => readToolEntries(file), {
+    concurrency: 10,
+  });
+  return { ...totals, tools: attributeTools(_.flatten(entries)) };
 }
 
 __ = {
