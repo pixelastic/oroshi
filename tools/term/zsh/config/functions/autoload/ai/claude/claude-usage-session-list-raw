@@ -1,0 +1,12 @@
+# List the sessions of a Worktree as raw ▮-separated output, newest first
+# The first line is "all", for the usage of all sessions of the Worktree.
+# Usage:
+# $ claude-usage-session-list-raw          # Worktree of the current directory
+# $ claude-usage-session-list-raw <path>   # Worktree at the given path
+#
+# Each line reads: id▮title▮date
+setopt local_options err_return
+
+local worktreePath="${1:-$(git-directory-root)}"
+
+node ${functions_source[$0]:A:h}/__lib/claude-usage-session-list-raw.js "$worktreePath"

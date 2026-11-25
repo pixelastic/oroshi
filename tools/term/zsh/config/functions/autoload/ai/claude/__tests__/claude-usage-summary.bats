@@ -157,3 +157,10 @@ setup_project() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+@test "without argument and with piped output, fails with the usage" {
+  bats_run_zsh "claude-usage-summary 2>&1 | cat"
+  [[ "$output" == *"Usage"* ]]
+  bats_run_zsh "claude-usage-summary > /dev/null 2>&1"
+  [[ "$status" -ne 0 ]]
+}

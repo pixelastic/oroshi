@@ -1,0 +1,60 @@
+# Browse the Claude sessions of the current Worktree, with their token usage
+# Enter prints the usage summary of the highlighted line and exits.
+# Usage:
+# $ fzf-claude-sessions                  # Interactive browser
+# $ fzf-claude-sessions --source         # Print sessions (id▮colored display)
+# $ fzf-claude-sessions --options        # Print FZF options
+# $ fzf-claude-sessions --preview <id>   # Usage summary of a session, or of "all"
+setopt local_options err_return
+local __lib="${functions_source[$0]:A:h}/__lib"
+source "$__lib/init.zsh"
+source "$__lib/fzf-options-prompt-label.zsh"
+
+function fzf-source() {
+  local rawList="$(claude-usage-session-list-raw)"
+  [[ "$rawList" == "" ]] && return 0
+
+  colors-load-definitions
+
+  local rawLine
+  for rawLine in ${(f)rawList}; do
+    [[ "$rawLine" == "" ]] && continue
+    local fields=("${(@ps/▮/)rawLine}")
+    local id=$fields[1]
+    local title=$fields[2]
+    local date=$fields[3]
+
+    local coloredTitle="$(colorize "$title" white)"
+    local coloredDate="$(colorize "$date" date)"
+    echo "${id}▮${coloredTitle} ${coloredDate}"
+  done
+}
+
+# Usage summary of a session, or of the whole Worktree for "all"
+function fzf-preview() {
+  local id="$1"
+  if [[ "$id" == "all" ]]; then
+    FORCE_COLOR=1 claude-usage-summary worktree "$(git-directory-root)"
+    return 0
+  fi
+  FORCE_COLOR=1 claude-usage-summary session "$id"
+}
+
+function fzf-options() {
+  local prompt="$(fzf-options-prompt-label claude Sessions yellow yellow-dark)"
+  echo "--prompt=${prompt}"
+  echo "--with-nth=2"
+  echo "--preview=bin-zsh fzf-claude-sessions --preview {1}"
+  echo "--preview-window=nowrap"
+  echo "--ansi"
+}
+
+# Print the usage summary of the selected line, nothing on Escape
+function fzf-main() {
+  local opts=(${(f)"$(fzf-options)"})
+  local selected="$(fzf-source | fzf "${opts[@]}" | fzf-postprocess)"
+  [[ "$selected" == "" ]] && return 0
+  fzf-preview "$selected"
+}
+
+fzf-dispatch
