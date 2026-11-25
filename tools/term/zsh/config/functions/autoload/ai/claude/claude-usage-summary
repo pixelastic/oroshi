@@ -25,10 +25,12 @@
 #              Results without a matching call go under "unknown"
 setopt local_options err_return
 
+# Count before zparseopts strips the flags
+local argCount=$#
 zparseopts -E -D -- -json=flagJson -tools=flagTools
 
 # No argument in a terminal: browse, starting from the current directory
-if [[ $# == 0 && -t 1 ]]; then
+if [[ $argCount == 0 && -t 1 ]]; then
   fzf-claude-sessions
   return
 fi

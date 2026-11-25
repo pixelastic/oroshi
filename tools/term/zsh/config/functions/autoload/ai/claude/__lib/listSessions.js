@@ -1,9 +1,8 @@
-import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import readline from 'node:readline';
 import { _, pMap } from 'golgoth';
 import { resolveScope } from './resolveScope.js';
+import { parseLine, readLines, withoutSubagents } from './sessionFiles.js';
 
 export let __;
 
@@ -16,11 +15,8 @@ export let __;
  */
 export async function listSessions(worktreePath, options = {}) {
   const files = await __.resolveFiles(worktreePath, options);
-  const sessionFiles = _.reject(files, (file) =>
-    _.includes(file, '/subagents/'),
-  );
 
-  const sessions = await pMap(sessionFiles, async (file) => ({
+  const sessions = await pMap(withoutSubagents(files), async (file) => ({
     uuid: path.basename(file, '.jsonl'),
     title: await __.readTitle(file),
     timestamp: (await stat(file)).mtimeMs,
@@ -46,35 +42,17 @@ __ = {
    * prompt when it has none
    */
   async readTitle(file) {
-    const stream = readline.createInterface({
-      input: createReadStream(file),
-      crlfDelay: Infinity,
-    });
-
     let title = '';
     let firstPrompt = '';
-    for await (const raw of stream) {
+    for await (const raw of readLines(file)) {
       // Most lines are neither title nor prompt: skip their costly parsing
       if (_.includes(raw, '"ai-title"')) {
-        title = __.parseLine(raw).aiTitle ?? title;
+        title = parseLine(raw)?.aiTitle ?? title;
       } else if (!firstPrompt && _.includes(raw, '"type":"user"')) {
-        firstPrompt = __.promptText(__.parseLine(raw));
+        firstPrompt = __.promptText(parseLine(raw) ?? {});
       }
     }
     return title || firstPrompt;
-  },
-
-  /**
-   * Parse a JSON line, ignoring the broken ones
-   * @param {string} raw - A JSONL line
-   * @returns {object} The entry, empty when the line is broken
-   */
-  parseLine(raw) {
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return {};
-    }
   },
 
   /**

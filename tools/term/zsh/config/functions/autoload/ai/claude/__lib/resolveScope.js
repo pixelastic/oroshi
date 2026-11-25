@@ -1,7 +1,7 @@
-import os from 'node:os';
 import path from 'node:path';
 import { _, pMap } from 'golgoth';
 import { glob, run } from 'firost';
+import { projectsDirectory as defaultDirectory } from './sessionFiles.js';
 
 export let __;
 
@@ -18,19 +18,16 @@ export let __;
  * project is unknown, or no session file matches
  */
 export async function resolveScope(scope, id, options = {}) {
-  const projectsDirectory =
-    options.projectsDirectory ||
-    process.env.CLAUDE_PROJECTS_DIR ||
-    path.join(os.homedir(), '.claude', 'projects');
+  const directory = defaultDirectory(options);
 
   if (scope === 'session') {
-    return await __.resolveSession(id, projectsDirectory);
+    return await __.resolveSession(id, directory);
   }
   if (scope === 'worktree') {
-    return await __.resolveWorktree(id, projectsDirectory);
+    return await __.resolveWorktree(id, directory);
   }
   if (scope === 'project') {
-    return await __.resolveProject(id, projectsDirectory);
+    return await __.resolveProject(id, directory);
   }
   throw new Error(`Unknown scope: ${scope}`);
 }

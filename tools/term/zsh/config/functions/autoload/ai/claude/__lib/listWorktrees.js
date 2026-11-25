@@ -1,6 +1,7 @@
 import path from 'node:path';
-import { _, pMap } from 'golgoth';
+import { pMap } from 'golgoth';
 import { resolveScope, __ as scopeHelpers } from './resolveScope.js';
+import { countSessions as countSessionFiles } from './sessionFiles.js';
 
 export let __;
 
@@ -48,11 +49,8 @@ __ = {
    * @returns {Promise<number>} Number of sessions, zero when it has none
    */
   async countSessions(worktreePath, options) {
-    try {
-      const files = await __.resolveFiles(worktreePath, options);
-      return _.reject(files, (file) => _.includes(file, '/subagents/')).length;
-    } catch {
-      return 0;
-    }
+    return await countSessionFiles(() =>
+      __.resolveFiles(worktreePath, options),
+    );
   },
 };

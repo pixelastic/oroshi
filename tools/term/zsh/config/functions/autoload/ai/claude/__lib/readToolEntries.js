@@ -1,7 +1,6 @@
-import { createReadStream } from 'node:fs';
-import readline from 'node:readline';
 import { _ } from 'golgoth';
 import { estimateTokens } from './estimateTokens.js';
+import { parseLine, readLines } from './sessionFiles.js';
 
 export let __;
 
@@ -13,13 +12,8 @@ export let __;
  * ({ toolUseId, tokens })
  */
 export async function readToolEntries(file) {
-  const stream = readline.createInterface({
-    input: createReadStream(file),
-    crlfDelay: Infinity,
-  });
-
   const entries = [];
-  for await (const raw of stream) {
+  for await (const raw of readLines(file)) {
     entries.push(...__.parseEntries(raw));
   }
   return entries;
@@ -37,7 +31,8 @@ __ = {
       return [];
     }
 
-    const blocks = __.parseBlocks(raw);
+    const content = parseLine(raw)?.message?.content;
+    const blocks = _.isArray(content) ? content : [];
     return _.chain(blocks)
       .map((block) => {
         if (block.type === 'tool_use') {
@@ -53,19 +48,5 @@ __ = {
       })
       .compact()
       .value();
-  },
-
-  /**
-   * Parse a JSON line, ignoring the broken ones
-   * @param {string} raw - A JSONL line
-   * @returns {object[]} Content blocks of the message, if any
-   */
-  parseBlocks(raw) {
-    try {
-      const content = JSON.parse(raw)?.message?.content;
-      return _.isArray(content) ? content : [];
-    } catch {
-      return [];
-    }
   },
 };

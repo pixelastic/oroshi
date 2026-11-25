@@ -1,6 +1,5 @@
-import { createReadStream } from 'node:fs';
-import readline from 'node:readline';
 import { _ } from 'golgoth';
+import { parseLine, readLines } from './sessionFiles.js';
 
 export let __;
 
@@ -12,13 +11,8 @@ export let __;
  * @returns {object[]} One entry per message: key and usage
  */
 export async function readSessionFile(file) {
-  const stream = readline.createInterface({
-    input: createReadStream(file),
-    crlfDelay: Infinity,
-  });
-
   const messages = [];
-  for await (const raw of stream) {
+  for await (const raw of readLines(file)) {
     const message = __.parseMessage(raw);
     if (message) {
       messages.push(message);
@@ -33,19 +27,6 @@ export async function readSessionFile(file) {
 
 __ = {
   /**
-   * Parse a JSON line, ignoring the broken ones
-   * @param {string} raw - A JSONL line
-   * @returns {object|null} The parsed line, or null
-   */
-  safeParse(raw) {
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return null;
-    }
-  },
-
-  /**
    * Extract the message key and usage of a JSONL line
    * @param {string} raw - A JSONL line
    * @returns {object|null} The message, or null if the line has no usage
@@ -56,7 +37,7 @@ __ = {
       return null;
     }
 
-    const line = __.safeParse(raw);
+    const line = parseLine(raw);
     const { id, usage } = line?.message || {};
     if (!id || !usage) {
       return null;

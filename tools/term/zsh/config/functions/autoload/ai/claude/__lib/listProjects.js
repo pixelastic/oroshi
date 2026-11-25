@@ -1,8 +1,11 @@
 import { readdir } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { _, pMap } from 'golgoth';
 import { resolveScope, __ as scopeHelpers } from './resolveScope.js';
+import {
+  countSessions as countSessionFiles,
+  projectsDirectory,
+} from './sessionFiles.js';
 
 export let __;
 
@@ -41,12 +44,8 @@ __ = {
    * @returns {Promise<string[]>} Folder names
    */
   async folderNames(options) {
-    const projectsDirectory =
-      options.projectsDirectory ||
-      process.env.CLAUDE_PROJECTS_DIR ||
-      path.join(os.homedir(), '.claude', 'projects');
     try {
-      return await readdir(projectsDirectory);
+      return await readdir(projectsDirectory(options));
     } catch {
       return [];
     }
@@ -94,11 +93,6 @@ __ = {
    * @returns {Promise<number>} Number of sessions, zero when it has none
    */
   async countSessions(name, options) {
-    try {
-      const files = await __.resolveFiles(name, options);
-      return _.reject(files, (file) => _.includes(file, '/subagents/')).length;
-    } catch {
-      return 0;
-    }
+    return await countSessionFiles(() => __.resolveFiles(name, options));
   },
 };
