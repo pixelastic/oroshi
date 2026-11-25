@@ -1,7 +1,17 @@
-# Print token usage totals, top projects and tool result sizes
+# Print the token totals of Claude Code usage
+# Counts input, output, cache read and cache write tokens separately.
+# Streamed duplicates count once. Sub-agent usage is included.
 # Usage:
-# $ claude-usage-summary        # All sessions
-# $ claude-usage-summary <uuid> # One session
+# $ claude-usage-summary session <uuid>   # One session
 setopt local_options err_return
 
-node ${functions_source[$0]:A:h}/__lib/claude-usage-summary.js "$@"
+local scope="$1"
+local identifier="$2"
+
+# Only the session scope exists for now
+if [[ "$scope" != "session" || "$identifier" == "" ]]; then
+  print -u2 "Usage: claude-usage-summary session <uuid>"
+  return 1
+fi
+
+node ${functions_source[$0]:A:h}/__lib/claude-usage-summary.js "$scope" "$identifier"
