@@ -1,22 +1,40 @@
 # List the lines of one level of the session browser, as raw ▮-separated output
-# The first line is "all", for the usage of the whole level.
+# The sessions and worktrees levels start with an "all" line, for the usage of
+# the whole level.
 # Usage:
 # $ claude-usage-session-list-raw sessions          # Sessions of the Worktree of the current directory
 # $ claude-usage-session-list-raw sessions <path>   # Sessions of the Worktree at the given path
 # $ claude-usage-session-list-raw worktrees         # Worktrees of the project of the current directory
 # $ claude-usage-session-list-raw worktrees <path>  # Worktrees of the project holding the given path
+# $ claude-usage-session-list-raw projects          # Registered projects that have sessions
 #
 # Each sessions line reads: id▮title▮date, newest first
 # Each worktrees line reads: path▮name▮sessionCount, Git Repo Main first
+# Each projects line reads: name▮name▮sessionCount, sorted by name
 setopt local_options err_return
 
 local level="$1"
+local nodeScript=${functions_source[$0]:A:h}/__lib/claude-usage-session-list-raw.js
 
 # Unknown level
-if [[ ! "$level" =~ ^(sessions|worktrees)$ ]]; then
+if [[ ! "$level" =~ ^(sessions|worktrees|projects)$ ]]; then
   print -u2 "Usage: claude-usage-session-list-raw sessions [path]"
   print -u2 "       claude-usage-session-list-raw worktrees [path]"
+  print -u2 "       claude-usage-session-list-raw projects"
   return 1
+fi
+
+# The projects level needs no path, so it works outside a repo. Node cannot
+# read the registry itself, so it receives it as name▮path lines
+if [[ "$level" == "projects" ]]; then
+  projects-load-definitions
+  local registry=""
+  local key
+  for key in ${(M)${(k)PROJECTS}:#*:path}; do
+    registry+="${key%%:*}▮${PROJECTS[$key]/#\~/$HOME}"$'\n'
+  done
+  node $nodeScript projects "$registry"
+  return
 fi
 
 local referencePath="${2:-$(git-directory-root)}"
@@ -24,4 +42,4 @@ local scopePath="$referencePath"
 # The Worktrees level starts from the Git Repo Main, wherever the path is
 [[ "$level" == "worktrees" ]] && scopePath="$(git-worktree-main "$referencePath")"
 
-node ${functions_source[$0]:A:h}/__lib/claude-usage-session-list-raw.js "$level" "$scopePath"
+node $nodeScript "$level" "$scopePath"

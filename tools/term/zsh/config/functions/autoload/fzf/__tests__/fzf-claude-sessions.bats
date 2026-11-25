@@ -98,3 +98,45 @@ setup_project() {
   bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --preview all --level sessions --scope '$WORKTREE'"
   [[ "$output" = "$expected" ]]
 }
+
+# Registers the Git Repo Main as the project "repo", next to a project with no
+# sessions, and points the Worktrees store to the folder of the Worktree
+setup_projects() {
+  setup_project
+  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")'"
+}
+
+@test "--source: opens on the projects level outside a repo" {
+  setup_projects
+  bats_run_zsh "cd '$BATS_TMP_DIR' && $PROJECTS_COMMAND; fzf-claude-sessions --source"
+  [[ "$status" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${lines[0]}" = "repo▮"*$'\e['*"repo"*"1 sessions"* ]]
+}
+
+@test "--source: lists the projects when asked for the projects level" {
+  setup_projects
+  bats_run_zsh "cd '$MAIN' && $PROJECTS_COMMAND; fzf-claude-sessions --source --level projects"
+  [[ "${lines[0]}" = "repo▮"*"repo"*"1 sessions"* ]]
+}
+
+@test "--preview: a project prints the summary table of that project" {
+  setup_projects
+  bats_run_zsh "FORCE_COLOR=1 OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo"
+  local expected="$output"
+  bats_run_zsh "cd '$BATS_TMP_DIR' && OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' fzf-claude-sessions --preview repo --level projects"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "$expected" ]]
+  [[ "$output" == *"cacheWrite"* ]]
+}
+
+@test "--options: the projects level is the top level, so it has no left arrow" {
+  bats_run_zsh "fzf-claude-sessions --options --level projects"
+  [[ "$output" == *"Projects"* ]]
+  [[ "$output" != *"--expect=left"* ]]
+}
+
+@test "--options: the Worktrees level goes up with the left arrow" {
+  bats_run_zsh "fzf-claude-sessions --options --level worktrees --scope '$BATS_TMP_DIR'"
+  [[ "$output" == *"--expect=left"* ]]
+}

@@ -1,12 +1,13 @@
 # Browse the Claude sessions of a project, with their token usage
-# The browser opens on the sessions of the current Worktree, or on the
-# Worktrees of the project in the Git Repo Main.
-# Enter on a Worktree lists its sessions. The left arrow goes back up.
+# The browser opens on the sessions of the current Worktree, on the Worktrees
+# of the project in the Git Repo Main, or on all projects outside a repo.
+# Enter on a project lists its Worktrees, Enter on a Worktree lists its
+# sessions. The left arrow goes back up.
 # Enter on a session or an "all" line prints the usage summary and exits.
 # Usage:
 # $ fzf-claude-sessions                                       # Interactive browser
 # $ fzf-claude-sessions --source                              # Print the lines of the start level (id▮colored display)
-# $ fzf-claude-sessions --source --level <level> --scope <p>  # Print the lines of a level: sessions or worktrees
+# $ fzf-claude-sessions --source --level <level> --scope <p>  # Print the lines of a level: sessions, worktrees or projects
 # $ fzf-claude-sessions --options                             # Print FZF options
 # $ fzf-claude-sessions --preview <id>                        # Usage summary of a line, with the same --level and --scope
 setopt local_options err_return
@@ -17,7 +18,8 @@ source "$__lib/fzf-options-prompt-label.zsh"
 # Read --level and --scope from the arguments, or from the ones of the script
 # Set them in the variables `level` and `scope` of the caller. Without --level,
 # the start level depends on the directory: the Git Repo Main opens on the
-# Worktrees, anywhere else on the sessions
+# Worktrees, a path outside a repo on the projects, anywhere else on the
+# sessions
 function parse-scope() {
   (( $# == 0 )) && set -- "${ARGS[@]}"
   local flagLevel
@@ -28,6 +30,7 @@ function parse-scope() {
   local main="$(git-worktree-main 2>/dev/null)"
   local startLevel="sessions"
   [[ "$root" == "$main" ]] && startLevel="worktrees"
+  [[ "$main" == "" ]] && startLevel="projects"
 
   level="${flagLevel[2]:-$startLevel}"
   scope="${flagScope[2]:-$root}"
@@ -60,8 +63,8 @@ function fzf-source() {
     local id=$fields[1]
     local title=$fields[2]
     local detail=$fields[3]
-    # Worktrees show their session count, sessions show their date
-    [[ "$level" == "worktrees" && "$detail" != "" ]] && detail="${detail} sessions"
+    # Worktrees and projects show their session count, sessions show their date
+    [[ "$level" != "sessions" && "$detail" != "" ]] && detail="${detail} sessions"
 
     local coloredTitle="$(colorize "$title" white)"
     local coloredDetail="$(colorize "$detail" date)"
@@ -80,6 +83,7 @@ function fzf-preview() {
   [[ "$level" == "sessions" && "$id" == "all" ]] && summary=(claude-usage-summary worktree "$scope")
   [[ "$level" == "worktrees" && "$id" == "all" ]] && summary=(claude-usage-summary project "$(project-repo-name "$scope")")
   [[ "$level" == "worktrees" && "$id" != "all" ]] && summary=(claude-usage-summary worktree "$id")
+  [[ "$level" == "projects" ]] && summary=(claude-usage-summary project "$id")
   FORCE_COLOR=1 "${summary[@]}"
 }
 
@@ -90,15 +94,16 @@ function fzf-options() {
 
   local label="Sessions"
   [[ "$level" == "worktrees" ]] && label="Worktrees"
+  [[ "$level" == "projects" ]] && label="Projects"
   local prompt="$(fzf-options-prompt-label claude "$label" yellow yellow-dark)"
   echo "--prompt=${prompt}"
   echo "--with-nth=2"
   echo "--preview=bin-zsh fzf-claude-sessions --preview {1} --level ${level} --scope ${(q)scope}"
   echo "--preview-window=nowrap"
   echo "--ansi"
-  # The left arrow exits fzf, so the browser can go up. Sessions only: the
-  # Worktrees are the top level
-  [[ "$level" == "sessions" ]] && echo "--expect=left"
+  # The left arrow exits fzf, so the browser can go up. Not on the projects:
+  # they are the top level
+  [[ "$level" != "projects" ]] && echo "--expect=left"
   return 0
 }
 
@@ -115,7 +120,7 @@ function fzf-main() {
 
     # With --expect, the first line is the key pressed, empty for Enter
     local key=""
-    if [[ "$level" == "sessions" ]]; then
+    if [[ "$level" != "projects" ]]; then
       key="${results[1]}"
       results=("${(@)results[2,-1]}")
     fi
@@ -125,14 +130,27 @@ function fzf-main() {
     [[ "$selected" == "" && "$key" == "" ]] && return 0
 
     # Left goes up from the sessions to the Worktrees of the project
-    if [[ "$key" == "left" ]]; then
+    if [[ "$key" == "left" && "$level" == "sessions" ]]; then
       scope="$(git-worktree-main "$scope")"
       level="worktrees"
       continue
     fi
 
+    # Left goes up from the Worktrees to the projects
+    if [[ "$key" == "left" ]]; then
+      level="projects"
+      continue
+    fi
+
     local selectedFields=("${(@ps/▮/)selected}")
     local id="${selectedFields[1]}"
+
+    # Enter on a project goes down to its Worktrees
+    if [[ "$level" == "projects" ]]; then
+      scope="$(git-worktree-main "$(project-path "$id")")"
+      level="worktrees"
+      continue
+    fi
 
     # Enter on a Worktree goes down to its sessions
     if [[ "$level" == "worktrees" && "$id" != "all" ]]; then

@@ -77,3 +77,26 @@ setup_project() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+# Registers the Git Repo Main as the project "repo", next to a project with no
+# sessions. The registry is read by the helper itself, so the mock reaches it.
+# The Worktrees store is the folder holding the Worktree of setup()
+setup_projects() {
+  setup_project
+  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")'"
+}
+
+@test "projects: prints each project that has sessions, with its name and session count" {
+  setup_projects
+  bats_run_zsh "$PROJECTS_COMMAND; claude-usage-session-list-raw projects"
+  [[ "$status" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${lines[0]}" = "repo▮repo▮2" ]]
+}
+
+@test "projects: works outside a repo" {
+  setup_projects
+  bats_run_zsh "cd '$BATS_TMP_DIR' && $PROJECTS_COMMAND; claude-usage-session-list-raw projects"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" = "repo▮repo▮2" ]]
+}

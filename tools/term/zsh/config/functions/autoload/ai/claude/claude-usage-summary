@@ -4,7 +4,7 @@
 # The default output is a table with one color per token type. Colors are
 # dropped when stdout is not a terminal.
 # Usage:
-# $ claude-usage-summary                         # Browse the sessions of the current Worktree (terminal only)
+# $ claude-usage-summary                         # Browse the sessions, Worktrees or projects (terminal only)
 # $ claude-usage-summary session <uuid>          # One session, as a table
 # $ claude-usage-summary session <uuid> --json   # One session, as JSON
 # $ claude-usage-summary worktree <path>         # A Worktree and its plan directory
@@ -27,7 +27,7 @@ setopt local_options err_return
 
 zparseopts -E -D -- -json=flagJson -tools=flagTools
 
-# No argument in a terminal: browse the sessions of the current Worktree
+# No argument in a terminal: browse, starting from the current directory
 if [[ $# == 0 && -t 1 ]]; then
   fzf-claude-sessions
   return
