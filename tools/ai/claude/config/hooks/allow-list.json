@@ -71,6 +71,7 @@
   "claude-api",
   "claude-history chat",
   "claude-is-suggestion-patched",
+  "claude-session-list-raw",
   "claude-stop",
   "clipboard-read",
   "clipboard-write",

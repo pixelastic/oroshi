@@ -1,0 +1,7 @@
+# Print token usage totals, top projects and tool result sizes
+# Usage:
+# $ claude-usage-summary        # All sessions
+# $ claude-usage-summary <uuid> # One session
+setopt local_options err_return
+
+node ${functions_source[$0]:A:h}/__lib/claude-usage-summary.js "$@"
