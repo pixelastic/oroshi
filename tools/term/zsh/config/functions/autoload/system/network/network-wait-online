@@ -1,0 +1,14 @@
+# Wait until the machine is online, polling network-is-online every 2 seconds
+# Usage:
+# $ network-wait-online      # Wait up to 60 seconds (default timeout)
+# $ network-wait-online 120  # Wait up to 120 seconds
+# Exit 0 as soon as the machine is online, 1 when the timeout expires
+setopt local_options err_return
+local timeout="${1:-60}"
+local deadline=$(( SECONDS + timeout ))
+
+while ! network-is-online; do
+  # Give up once the timeout has expired
+  (( SECONDS >= deadline )) && return 1
+  sleep 2
+done
