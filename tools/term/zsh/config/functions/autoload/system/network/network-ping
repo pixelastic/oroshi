@@ -1,0 +1,25 @@
+# Print the average Ping in whole milliseconds (five packets, no cache)
+# Usage:
+# $ network-ping   # 43 (exit 1 with no output when the ping fails)
+setopt local_options err_return
+
+local PING_HOST="8.8.8.8"
+local PING_COUNT=5
+local PING_INTERVAL=0.2
+
+local rawOutput="$(
+  ping \
+    -c "$PING_COUNT" \
+    -i "$PING_INTERVAL" \
+    "$PING_HOST"
+)"
+
+# Only a successful ping prints the rtt line, like: rtt min/avg/max/mdev = 10.123/42.567/50.000/3.000 ms
+local summary="${(@M)${(f)rawOutput}:#rtt *}"
+
+# The ping failed, no average to print
+[[ "$summary" == "" ]] && return 1
+
+local fields=(${(@s:/:)${summary#*= }})
+
+printf '%.0f\n' "$fields[2]"
