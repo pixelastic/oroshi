@@ -17,6 +17,18 @@
     "tab-fullscreen": "󰈈 "
   },
 
+  // Job
+  "job": {
+    "recurring": "󰑓",
+    "one-shot":  "󰎤",
+    "scheduled": "",
+    "paused":    "",
+    "expired":   "󰀣",
+    "success":   "",
+    "failure":   "",
+    "never":     "󱃓"
+  },
+
   // Zsh
   "badge-separator": "",
   "zsh-prompt": "❯",

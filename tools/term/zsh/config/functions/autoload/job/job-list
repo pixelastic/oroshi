@@ -7,6 +7,8 @@
 # $ job-list scan --json
 setopt local_options err_return
 
+icons-load-definitions
+
 zparseopts -E -D -json=flagJson
 
 local isJson=${#flagJson}
@@ -35,13 +37,50 @@ fi
 [[ "$rawJobs" == "" ]] && return 0
 
 local rows=()
+local displayState
+local displayResult
 for rawJob in ${(f)rawJobs}; do
   local fields=("${(@ps/▮/)rawJob}")
 
-  # Show a dash when a job has no next run
-  fields[4]="${fields[4]:--}"
+  local name="${fields[1]}"
+  local type="${fields[2]}"
+  local state="${fields[3]}"
+  local nextRun="${fields[4]}"
+  local lastResult="${fields[5]}"
+  local script="${fields[6]}"
 
-  rows+=("${(j:▮:)fields}")
+  # The name is a unique identifier, so it is orange
+  local typeIcon="$ICONS[job-one-shot]"
+  [[ "$type" == "recurring" ]] && typeIcon="$ICONS[job-recurring]"
+  local displayName="$(colorize "$typeIcon $name" orange)"
+
+  # Show a dash when a job has no next run
+  local displayNextRun="-"
+  [[ "$nextRun" != "" ]] && displayNextRun="$(colorize "$nextRun" date)"
+
+  # Scheduled is live, paused is on hold and expired is a one-shot already past
+  case "$state" in
+    scheduled) displayState="$(colorize "$ICONS[job-scheduled]" git-check-success)" ;;
+    paused) displayState="$(colorize "$ICONS[job-paused]" yellow)" ;;
+    *) displayState="$(colorize "$ICONS[job-expired]" comment)" ;;
+  esac
+
+  # The last result is an icon after the name
+  case "$lastResult" in
+    ok) displayResult="$(colorize "$ICONS[job-success]" git-check-success)" ;;
+    failed*)
+      displayResult="$(colorize "$ICONS[job-failure]" git-check-failure)"
+      ;;
+    *) displayResult="$(colorize "$ICONS[job-never]" comment)" ;;
+  esac
+
+  # The script shows its base name and the two folders above it
+  local shortScript="${script:h:h:t}/${script:h:t}/${script:t}"
+  local displayScript="$(colorize "$shortScript" yellow)"
+
+  local columns=("$displayState" "$displayName" "$displayResult")
+  columns+=("$displayScript" "$displayNextRun")
+  rows+=("${(j:▮:)columns}")
 done
 
 table "${(F)rows}"

@@ -31,7 +31,8 @@ setup() {
   bats_run_zsh "job-list | text-ansi-remove"
   [[ "$status" -eq 0 ]]
   [[ "${#lines[@]}" -eq 1 ]]
-  [[ "${lines[0]}" == "scan  one-shot  scheduled  2099-01-02 03:04  never  $BATS_TMP_DIR/scripts/scan.sh" ]]
+  [[ "${lines[0]}" == *" scan  "* ]]
+  [[ "${lines[0]}" == *"/scripts/scan.sh  2099-01-02 03:04" ]]
 }
 
 @test "prints the same fields as JSON with --json" {
