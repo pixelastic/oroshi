@@ -1,0 +1,24 @@
+# Print the SSID of the active Wi-Fi
+# Usage:
+# $ network-ssid   # Waterfront (exit 1 with no output without Wi-Fi)
+setopt local_options err_return
+
+local rawNetworks="$(
+  nmcli \
+    --terse \
+    --escape no \
+    --fields ACTIVE,SIGNAL,SSID \
+    device wifi list
+)"
+
+for rawLine in ${(f)rawNetworks}; do
+  # Skip networks not in use
+  [[ "$rawLine" != yes:* ]] && continue
+
+  # Format is ACTIVE:SIGNAL:SSID, the SSID may contain colons
+  echo "${rawLine#*:*:}"
+  return 0
+done
+
+# No active Wi-Fi
+return 1

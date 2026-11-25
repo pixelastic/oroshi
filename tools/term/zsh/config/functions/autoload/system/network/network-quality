@@ -1,0 +1,33 @@
+# Print the Signal (0 to 100) of the active Wi-Fi
+# Usage:
+# $ network-quality   # 75 (exit 1 with no output without Wi-Fi)
+setopt local_options err_return
+
+local interface="$(network-interface)"
+
+# No Wi-Fi, no signal
+[[ "$interface" == "" ]] && return 1
+
+local rawNetworks="$(
+  nmcli \
+    --terse \
+    --escape no \
+    --fields ACTIVE,SIGNAL \
+    device wifi list \
+    ifname "$interface"
+)"
+
+for rawLine in ${(f)rawNetworks}; do
+  local fields=(${(s/:/)rawLine})
+  local active=$fields[1]
+  local signal=$fields[2]
+
+  # Only the network in use has a Signal that matters
+  [[ "$active" != "yes" ]] && continue
+
+  echo "$signal"
+  return 0
+done
+
+# The Interface is not connected to a network
+return 1
