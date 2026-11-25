@@ -51,6 +51,24 @@ runRemove() {
   [[ "$output" = $'cd /tmp/work && \nsed -n 1p file' ]]
 }
 
+@test "removes python3 --version sent to the background, with its &&" {
+  runRemove $'cd /tmp/work && python3 --version >/dev/null 2>&1 &\nsed -n 1p file'
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = $'cd /tmp/work\nsed -n 1p file' ]]
+}
+
+@test "removes python3 --version and the && that follows it, not a background &" {
+  runRemove 'python3 --version >/dev/null 2>&1 && echo hi'
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "echo hi" ]]
+}
+
+@test "keeps python3 --version in the background when another command shares its line" {
+  runRemove 'python3 --version >/dev/null 2>&1 & echo hi'
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "python3 --version >/dev/null 2>&1 & echo hi" ]]
+}
+
 @test "keeps python3 --version whose output is shown" {
   runRemove 'python3 --version'
   [[ "$status" -eq 0 ]]
