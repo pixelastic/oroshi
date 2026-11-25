@@ -13,13 +13,33 @@ setup() {
   export CLAUDE_PROJECTS_DIR="$BATS_TMP_DIR/projects"
 }
 
-@test "session prints the four deduplicated totals" {
-  bats_run_zsh "claude-usage-summary session abc-123"
+@test "session prints the four deduplicated totals as a table" {
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123"
   [[ "$status" -eq 0 ]]
-  [[ "${lines[0]}" = "input: 11" ]]
-  [[ "${lines[1]}" = "output: 22" ]]
-  [[ "${lines[2]}" = "cacheRead: 3,030" ]]
-  [[ "${lines[3]}" = "cacheWrite: 44" ]]
+  [[ "${lines[0]}" = "input          11" ]]
+  [[ "${lines[1]}" = "output         22" ]]
+  [[ "${lines[2]}" = "cacheRead   3,030" ]]
+  [[ "${lines[3]}" = "cacheWrite     44" ]]
+}
+
+@test "the table has no color codes when piped" {
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123"
+  [[ "$output" != *$'\e['* ]]
+}
+
+@test "the table has one color per token type when colors are forced" {
+  bats_run_zsh "FORCE_COLOR=1 claude-usage-summary session abc-123"
+  [[ "${lines[0]}" = $'\e[36minput'* ]]
+  [[ "${lines[1]}" = $'\e[32moutput'* ]]
+  [[ "${lines[2]}" = $'\e[33mcacheRead'* ]]
+  [[ "${lines[3]}" = $'\e[35mcacheWrite'* ]]
+}
+
+@test "--json prints parseable JSON without color codes" {
+  bats_run_zsh "FORCE_COLOR=1 claude-usage-summary session abc-123 --json"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *$'\e['* ]]
+  [[ "$(jq --compact-output . <<< "$output")" = '{"scope":"session","id":"abc-123","input":11,"output":22,"cacheRead":3030,"cacheWrite":44}' ]]
 }
 
 @test "session with an unknown uuid fails with an error and no totals" {

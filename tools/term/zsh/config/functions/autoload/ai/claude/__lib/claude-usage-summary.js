@@ -1,13 +1,11 @@
-import { _ } from 'golgoth';
+import { renderUsage } from './renderUsage.js';
 import { summarizeUsage } from './summarizeUsage.js';
 
-const [, identifier] = process.argv.slice(2);
+const [scope, id, mode] = process.argv.slice(2);
 
 try {
-  const totals = await summarizeUsage(identifier);
-  _.each(totals, (value, type) => {
-    console.log(`${type}: ${value.toLocaleString('en-US')}`);
-  });
+  const totals = await summarizeUsage(id);
+  console.log(renderUsage({ scope, id, ...totals }, mode));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

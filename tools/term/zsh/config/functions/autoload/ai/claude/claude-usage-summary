@@ -1,17 +1,33 @@
 # Print the token totals of Claude Code usage
 # Counts input, output, cache read and cache write tokens separately.
 # Streamed duplicates count once. Sub-agent usage is included.
+# The default output is a table with one color per token type. Colors are
+# dropped when stdout is not a terminal.
 # Usage:
-# $ claude-usage-summary session <uuid>   # One session
+# $ claude-usage-summary session <uuid>          # One session, as a table
+# $ claude-usage-summary session <uuid> --json   # One session, as JSON
+#
+# JSON fields (stable, same numbers as the table):
+# - scope      Kind of usage counted: "session"
+# - id         Identifier of the scope: the session uuid
+# - input      Input tokens
+# - output     Output tokens
+# - cacheRead  Tokens read from the cache
+# - cacheWrite Tokens written to the cache
 setopt local_options err_return
+
+zparseopts -E -D -- -json=flagJson
 
 local scope="$1"
 local identifier="$2"
 
 # Only the session scope exists for now
 if [[ "$scope" != "session" || "$identifier" == "" ]]; then
-  print -u2 "Usage: claude-usage-summary session <uuid>"
+  print -u2 "Usage: claude-usage-summary session <uuid> [--json]"
   return 1
 fi
 
-node ${functions_source[$0]:A:h}/__lib/claude-usage-summary.js "$scope" "$identifier"
+local mode="table"
+[[ ${#flagJson} == 1 ]] && mode="json"
+
+node ${functions_source[$0]:A:h}/__lib/claude-usage-summary.js "$scope" "$identifier" "$mode"
