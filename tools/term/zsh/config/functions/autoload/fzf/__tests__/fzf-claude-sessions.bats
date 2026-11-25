@@ -49,3 +49,52 @@ setup() {
   bats_run_zsh "cd '$WORKTREE' && fzf-claude-sessions --preview abc-123"
   [[ "$output" != *"tools"* ]]
 }
+
+# Git Repo Main with its own session, next to the Worktree of setup()
+setup_project() {
+  MAIN="$BATS_GIT_DIR"
+  local mainFolder="$BATS_TMP_DIR/projects/${MAIN//[^a-zA-Z0-9]/-}"
+  mkdir -p "$mainFolder"
+  echo '{"type":"ai-title","aiTitle":"Main session"}' > "$mainFolder/main-1.jsonl"
+}
+
+@test "--source: opens on the Worktrees level in the Git Repo Main" {
+  setup_project
+  bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --source"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0]}" = "all▮"*$'\e['*"Whole project"* ]]
+  [[ "${lines[1]}" = "$MAIN▮"*"repo"* ]]
+  [[ "${lines[2]}" = "$WORKTREE▮"*"repo--feature"*"1"* ]]
+}
+
+@test "--source: lists the sessions of the given Worktree" {
+  setup_project
+  bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --source --level sessions --scope '$WORKTREE'"
+  [[ "${lines[1]}" = "abc-123▮"*"My session"* ]]
+}
+
+@test "--preview: a Worktree prints the summary table of that Worktree" {
+  setup_project
+  bats_run_zsh "FORCE_COLOR=1 claude-usage-summary worktree '$WORKTREE'"
+  local expected="$output"
+  bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --preview '$WORKTREE'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "$expected" ]]
+}
+
+@test "--preview: whole project prints the summary table of the project" {
+  setup_project
+  bats_run_zsh "FORCE_COLOR=1 OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo"
+  local expected="$output"
+  bats_run_zsh "cd '$MAIN' && OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' fzf-claude-sessions --preview all"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "$expected" ]]
+}
+
+@test "--preview: all sessions of a given Worktree prints that Worktree" {
+  setup_project
+  bats_run_zsh "FORCE_COLOR=1 claude-usage-summary worktree '$WORKTREE'"
+  local expected="$output"
+  bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --preview all --level sessions --scope '$WORKTREE'"
+  [[ "$output" = "$expected" ]]
+}

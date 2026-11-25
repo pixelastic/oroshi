@@ -1,12 +1,27 @@
-# List the sessions of a Worktree as raw ▮-separated output, newest first
-# The first line is "all", for the usage of all sessions of the Worktree.
+# List the lines of one level of the session browser, as raw ▮-separated output
+# The first line is "all", for the usage of the whole level.
 # Usage:
-# $ claude-usage-session-list-raw          # Worktree of the current directory
-# $ claude-usage-session-list-raw <path>   # Worktree at the given path
+# $ claude-usage-session-list-raw sessions          # Sessions of the Worktree of the current directory
+# $ claude-usage-session-list-raw sessions <path>   # Sessions of the Worktree at the given path
+# $ claude-usage-session-list-raw worktrees         # Worktrees of the project of the current directory
+# $ claude-usage-session-list-raw worktrees <path>  # Worktrees of the project holding the given path
 #
-# Each line reads: id▮title▮date
+# Each sessions line reads: id▮title▮date, newest first
+# Each worktrees line reads: path▮name▮sessionCount, Git Repo Main first
 setopt local_options err_return
 
-local worktreePath="${1:-$(git-directory-root)}"
+local level="$1"
 
-node ${functions_source[$0]:A:h}/__lib/claude-usage-session-list-raw.js "$worktreePath"
+# Unknown level
+if [[ ! "$level" =~ ^(sessions|worktrees)$ ]]; then
+  print -u2 "Usage: claude-usage-session-list-raw sessions [path]"
+  print -u2 "       claude-usage-session-list-raw worktrees [path]"
+  return 1
+fi
+
+local referencePath="${2:-$(git-directory-root)}"
+local scopePath="$referencePath"
+# The Worktrees level starts from the Git Repo Main, wherever the path is
+[[ "$level" == "worktrees" ]] && scopePath="$(git-worktree-main "$referencePath")"
+
+node ${functions_source[$0]:A:h}/__lib/claude-usage-session-list-raw.js "$level" "$scopePath"
