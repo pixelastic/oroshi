@@ -2,6 +2,7 @@
 # Set DATE_RELATIVE_NOW (any date `date` can parse) to freeze the current time
 # Usage:
 # $ date-relative 2024-06-15T11:59:30Z   # 30 seconds ago
+# $ date-relative 2024-06-15T12:01:00Z   # in 60 seconds, for a future date
 setopt local_options err_return
 
 local date="$1"
@@ -12,6 +13,15 @@ local date="$1"
 local nowEpoch="$(date --date="${DATE_RELATIVE_NOW:-now}" +%s)"
 local dateEpoch="$(date --date="$date" +%s)"
 local diff=$(( nowEpoch - dateEpoch ))
+
+# A future date counts the same way, and reads "in ..." instead of "... ago"
+local suffix=" ago"
+local prefix=""
+if (( diff < 0 )); then
+  diff=$(( -diff ))
+  suffix=""
+  prefix="in "
+fi
 
 # Same rounding and thresholds as git's show_date_relative
 local count=$diff
@@ -66,4 +76,4 @@ if (( leftoverMonths > 0 )); then
   (( leftoverMonths != 1 )) && text+=s
 fi
 
-echo "$text ago"
+echo "${prefix}${text}${suffix}"

@@ -91,3 +91,13 @@ bats_load_library 'helper'
   [[ "$status" -eq 0 ]]
   [[ "$output" = "" ]]
 }
+
+@test "date-relative prints a future date as in followed by the same units" {
+  bats_run_zsh "
+    export DATE_RELATIVE_NOW=2024-06-15T12:00:00Z
+    for date in 2024-06-15T12:00:30Z 2024-06-15T14:00:00Z 2024-06-17T12:00:00Z; do
+      date-relative \$date
+    done
+  "
+  [[ "$output" = $'in 30 seconds\nin 2 hours\nin 2 days' ]]
+}

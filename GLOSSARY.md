@@ -40,7 +40,7 @@ _Avoid_: number
 - [Project Display](tools/term/zsh/config/functions/autoload/project/__docs/GLOSSARY.md)
   — Projects, Contexts, Context Badges, Project Badges, Worktree Badges
 - [FZF](tools/term/zsh/config/functions/autoload/fzf/__docs/GLOSSARY.md) — FZF
-  Scripts, Lifecycle Functions, FZF Helpers, Neovim API, and the ctrl-h history
+  Scripts, Lifecycle Functions, FZF Helpers, Neovim API, and the ctrl-r history
   search
 - [Kitty Tab Bar](tools/term/kitty/config/GLOSSARY.md) — Tab Bar, Statusbar,
   Redraw, Reload, Notify, Markers (Notification, Fullscreen, Status)

@@ -9,6 +9,11 @@ setopt local_options err_return
 
 icons-load-definitions
 
+# shellcheck disable=SC2016 # $cutoff and $name are jq variables, not shell ones
+RECENT_RUNS_FILTER='select(.start >= $cutoff and ($name == "" or .name == $name))
+  | [.name, .exitCode, (.start | sub("T"; " ") | .[:16]), .script]
+  | join("▮")'
+
 zparseopts -E -D -json=flagJson
 
 local isJson=${#flagJson}
@@ -36,17 +41,59 @@ fi
 # Nothing to display if there is no job
 [[ "$rawJobs" == "" ]] && return 0
 
+# The runs of the last 24 hours come first, oldest first. They come from the
+# history, because a successful one-shot has no timer left
+local historyFile="$(job-state-folder)/history.jsonl"
+local cutoff="$(date --date '24 hours ago' +%Y-%m-%dT%H:%M:%S)"
+local recurringNames=()
+local upcomingJobs=()
+for rawJob in ${(f)rawJobs}; do
+  local fields=("${(@ps/▮/)rawJob}")
+  [[ "${fields[2]}" == "recurring" ]] && recurringNames+=("${fields[1]}")
+  # The next jobs are the scheduled ones, sorted by date
+  [[ "${fields[4]}" != "" ]] && upcomingJobs+=("${fields[4]}▮${rawJob}")
+done
+upcomingJobs=(${(o)upcomingJobs})
+
+local recentRows=()
+if [[ -f "$historyFile" ]]; then
+  local rawRuns="$(jq \
+    --raw-output \
+    --arg cutoff "$cutoff" \
+    --arg name "$name" \
+    "$RECENT_RUNS_FILTER" \
+    "$historyFile")"
+
+  for rawRun in ${(f)rawRuns}; do
+    local runFields=("${(@ps/▮/)rawRun}")
+
+    # Past runs are dimmed, so only the result icon keeps its color
+    local runIcon="$ICONS[job-one-shot]"
+    (( ${recurringNames[(Ie)${runFields[1]}]} )) && runIcon="$ICONS[job-recurring]"
+    local runName="$(colorize "$runIcon ${runFields[1]}" 244)"
+
+    local runResult="$(colorize "$ICONS[job-success]" git-check-success)"
+    [[ "${runFields[2]}" != "0" ]] && runResult="$(colorize "$ICONS[job-failure]" git-check-failure)"
+
+    local runScript="${runFields[4]}"
+    local runShortScript="${runScript:h:h:t}/${runScript:h:t}/${runScript:t}"
+    local runColumns=("$(colorize "$ICONS[job-scheduled]" 244)" "$runName" "$runResult")
+    local runWhen="$(date-relative "${runFields[3]}")"
+    runColumns+=("$(colorize "$runShortScript" 244)" "$(colorize "$runWhen" 244)")
+    recentRows+=("${(j:▮:)runColumns}")
+  done
+fi
+
 local rows=()
 local displayState
-local displayResult
-for rawJob in ${(f)rawJobs}; do
+for upcomingJob in $upcomingJobs; do
+  local rawJob="${upcomingJob#*▮}"
   local fields=("${(@ps/▮/)rawJob}")
 
   local name="${fields[1]}"
   local type="${fields[2]}"
   local state="${fields[3]}"
   local nextRun="${fields[4]}"
-  local lastResult="${fields[5]}"
   local script="${fields[6]}"
 
   # The name is a unique identifier, so it is orange
@@ -56,7 +103,7 @@ for rawJob in ${(f)rawJobs}; do
 
   # Show a dash when a job has no next run
   local displayNextRun="-"
-  [[ "$nextRun" != "" ]] && displayNextRun="$(colorize "$nextRun" date)"
+  [[ "$nextRun" != "" ]] && displayNextRun="$(colorize "$(date-relative "$nextRun")" date)"
 
   # Scheduled is live, paused is on hold and expired is a one-shot already past
   case "$state" in
@@ -65,22 +112,17 @@ for rawJob in ${(f)rawJobs}; do
     *) displayState="$(colorize "$ICONS[job-expired]" comment)" ;;
   esac
 
-  # The last result is an icon after the name
-  case "$lastResult" in
-    ok) displayResult="$(colorize "$ICONS[job-success]" git-check-success)" ;;
-    failed*)
-      displayResult="$(colorize "$ICONS[job-failure]" git-check-failure)"
-      ;;
-    *) displayResult="$(colorize "$ICONS[job-never]" comment)" ;;
-  esac
-
   # The script shows its base name and the two folders above it
   local shortScript="${script:h:h:t}/${script:h:t}/${script:t}"
   local displayScript="$(colorize "$shortScript" yellow)"
 
-  local columns=("$displayState" "$displayName" "$displayResult")
+  # A future run has no result yet, so its column stays blank
+  local columns=("$displayState" "$displayName" " ")
   columns+=("$displayScript" "$displayNextRun")
   rows+=("${(j:▮:)columns}")
 done
 
-table "${(F)rows}"
+# Past runs come first, then the next ones, in the same table to align the columns
+local allRows=("${recentRows[@]}" "${rows[@]}")
+table "${(F)allRows}"
+return 0

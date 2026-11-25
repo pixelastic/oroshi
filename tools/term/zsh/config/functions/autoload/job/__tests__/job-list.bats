@@ -32,7 +32,7 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "${#lines[@]}" -eq 1 ]]
   [[ "${lines[0]}" == *" scan  "* ]]
-  [[ "${lines[0]}" == *"/scripts/scan.sh  2099-01-02 03:04" ]]
+  [[ "${lines[0]}" == *"/scripts/scan.sh  in "* ]]
 }
 
 @test "prints the same fields as JSON with --json" {
@@ -165,4 +165,25 @@ setup() {
   [[ "$(jq --raw-output 'length' <<<"$output")" == "2" ]]
   [[ "$(jq --raw-output 'map(.name) | sort | join(",")' <<<"$output")" == "other,scan" ]]
   [[ "$output" == "$expected" ]]
+}
+
+@test "lists the runs of the last 24 hours before the next runs in one table, ignoring older runs" {
+  bats_run_zsh "job-add --name scan --daily --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name later --date '2099-03-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  bats_run_zsh "job-add --name sooner --date '2099-02-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
+  mkdir -p "$BATS_TMP_DIR/state/jobs"
+  local recent="$(date --date '2 hours ago' +%Y-%m-%dT%H:%M:%S)"
+  local old="$(date --date '30 hours ago' +%Y-%m-%dT%H:%M:%S)"
+  {
+    echo "{\"name\":\"ancient\",\"script\":\"/a/b/c\",\"exitCode\":0,\"start\":\"$old\"}"
+    echo "{\"name\":\"scan\",\"script\":\"/a/b/c\",\"exitCode\":0,\"start\":\"$recent\"}"
+  } >"$BATS_TMP_DIR/state/jobs/history.jsonl"
+  bats_run_zsh "job-list | text-ansi-remove"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"ancient"* ]]
+  [[ "${lines[0]}" == *" scan "* ]]
+  [[ "${lines[0]}" == *"a/b/c"* ]]
+  [[ "${lines[1]}" == *" scan "* ]]
+  [[ "${lines[2]}" == *" sooner "* ]]
+  [[ "${lines[3]}" == *" later "* ]]
 }

@@ -131,5 +131,5 @@ _Avoid_: dispatch interface, lifecycle API, vim API
 
 ## See also
 
-- [ctrl-h](GLOSSARY-ctrl-h.md) — history search: Fresh/Eager/Lazy strategies,
+- [ctrl-r](GLOSSARY-ctrl-r.md) — history search: Fresh/Eager/Lazy strategies,
   History diff, Cache, Mutex

@@ -1,4 +1,4 @@
-# ctrl-h
+# ctrl-r
 
 History search with syntax-highlighted, cached output served through fzf.
 
@@ -34,7 +34,7 @@ _Avoid_: diff, gap, delta, new entries count
 
 **Cache**:
 
-The `ctrl-h/` directory and its files (`cache`, `last-history-line-count`) that
+The `ctrl-r/` directory and its files (`cache`, `last-history-line-count`) that
 store pre-formatted history entries so fzf can be served instantly.
 
 _Avoid_: output cache, color cache, store
@@ -68,12 +68,12 @@ _Avoid_: lock, semaphore, lock file
 
 ## Example dialogue
 
-> **Dev:** "The user opens ctrl-h and there are 30 new commands since last time
+> **Dev:** "The user opens ctrl-r and there are 30 new commands since last time
 > — what happens?" **Domain expert:** "The **History diff** is 30, below the
 > threshold, so **Eager** kicks in — colorizes the 30 new entries, updates the
 > **Cache**, and serves everything colored to fzf."
 
-> **Dev:** "What if they haven't used ctrl-h in a week and there are 500 new
+> **Dev:** "What if they haven't used ctrl-r in a week and there are 500 new
 > commands?" **Domain expert:** "The **History diff** is 500, above the
 > threshold, so **Lazy** is used — the 500 entries are shown raw on top of the
 > existing **Cache**, and after fzf exits, a background process acquires the
