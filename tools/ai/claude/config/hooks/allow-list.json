@@ -516,6 +516,8 @@
   "network-ip",
   "network-is-online",
   "network-ping",
+  "network-quality",
+  "network-ssid",
   "nmcli",
   "nm",
   "node --version",

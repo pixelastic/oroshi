@@ -14,7 +14,8 @@ local rawNetworks="$(
     --escape no \
     --fields ACTIVE,SIGNAL \
     device wifi list \
-    ifname "$interface"
+    ifname "$interface" \
+    --rescan no
 )"
 
 for rawLine in ${(f)rawNetworks}; do
