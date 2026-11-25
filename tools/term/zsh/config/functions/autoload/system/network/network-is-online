@@ -1,0 +1,15 @@
+# Check if the machine is online, with a real HTTP request to the Test URL
+# Usage:
+# $ network-is-online                                       # exit 0 if online, 1 otherwise
+# $ NETWORK_TEST_URL=https://example.com network-is-online  # Use another Test URL
+setopt local_options err_return
+local testUrl="${NETWORK_TEST_URL:-http://connectivitycheck.gstatic.com/generate_204}"
+
+# Any curl failure (22 HTTP error, 28 timeout...) must exit 1, not its own code
+curl \
+  --silent \
+  --fail \
+  --max-time 3 \
+  --output /dev/null \
+  "$testUrl" \
+  &>/dev/null || return 1
