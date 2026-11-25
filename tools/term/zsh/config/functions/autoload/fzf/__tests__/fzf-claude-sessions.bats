@@ -16,8 +16,9 @@ setup() {
 @test "--source: prints colored lines whose first field is the id" {
   bats_run_zsh "cd '$WORKTREE' && fzf-claude-sessions --source"
   [[ "$status" -eq 0 ]]
-  [[ "${lines[0]}" = "all▮"*$'\e['* ]]
-  [[ "${lines[1]}" = "abc-123▮"*$'\e['*"My session"* ]]
+  [[ "${lines[0]}" = "up▮"* ]]
+  [[ "${lines[1]}" = "all▮"*$'\e['* ]]
+  [[ "${lines[2]}" = "abc-123▮"*$'\e['*"My session"* ]]
 }
 
 @test "--options: prints the fzf options of the browser" {
@@ -62,15 +63,16 @@ setup_project() {
   setup_project
   bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --source"
   [[ "$status" -eq 0 ]]
-  [[ "${lines[0]}" = "all▮"*$'\e['*"Whole project"* ]]
-  [[ "${lines[1]}" = "$MAIN▮"*"repo"* ]]
-  [[ "${lines[2]}" = "$WORKTREE▮"*"repo--feature"*"1"* ]]
+  [[ "${lines[0]}" = "up▮"* ]]
+  [[ "${lines[1]}" = "all▮"*$'\e['*"Whole project"* ]]
+  [[ "${lines[2]}" = "$MAIN▮"*"repo"* ]]
+  [[ "${lines[3]}" = "$WORKTREE▮"*"repo--feature"*"1"* ]]
 }
 
 @test "--source: lists the sessions of the given Worktree" {
   setup_project
   bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --source --level sessions --scope '$WORKTREE'"
-  [[ "${lines[1]}" = "abc-123▮"*"My session"* ]]
+  [[ "${lines[2]}" = "abc-123▮"*"My session"* ]]
 }
 
 @test "--preview: a Worktree prints the summary table of that Worktree" {
@@ -130,13 +132,24 @@ setup_projects() {
   [[ "$output" == *"cacheWrite"* ]]
 }
 
-@test "--options: the projects level is the top level, so it has no left arrow" {
-  bats_run_zsh "fzf-claude-sessions --options --level projects"
-  [[ "$output" == *"Projects"* ]]
-  [[ "$output" != *"--expect=left"* ]]
+@test "--source: the Worktrees level starts with a line going up to the projects" {
+  setup_project
+  bats_run_zsh "cd '$MAIN' && fzf-claude-sessions --source --level worktrees --scope '$MAIN'"
+  [[ "${lines[0]}" = "up▮"*".. Projects"* ]]
 }
 
-@test "--options: the Worktrees level goes up with the left arrow" {
-  bats_run_zsh "fzf-claude-sessions --options --level worktrees --scope '$BATS_TMP_DIR'"
-  [[ "$output" == *"--expect=left"* ]]
+@test "--source: the sessions level starts with a line going up to the Worktrees" {
+  bats_run_zsh "cd '$WORKTREE' && fzf-claude-sessions --source"
+  [[ "${lines[0]}" = "up▮"*".. Worktrees"* ]]
+}
+
+@test "--source: the projects level is the top level, so it has no line going up" {
+  bats_run_zsh "fzf-claude-sessions --source --level projects"
+  [[ "$output" != *".. "* ]]
+}
+
+@test "--preview: the line going up prints nothing" {
+  bats_run_zsh "fzf-claude-sessions --preview up --level sessions --scope '$WORKTREE'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "" ]]
 }

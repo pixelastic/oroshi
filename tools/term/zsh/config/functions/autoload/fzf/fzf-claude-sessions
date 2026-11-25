@@ -2,7 +2,7 @@
 # The browser opens on the sessions of the current Worktree, on the Worktrees
 # of the project in the Git Repo Main, or on all projects outside a repo.
 # Enter on a project lists its Worktrees, Enter on a Worktree lists its
-# sessions. The left arrow goes back up.
+# sessions. The ".." line at the top goes back up.
 # Enter on a session or an "all" line prints the usage summary and exits.
 # Usage:
 # $ fzf-claude-sessions                                       # Interactive browser
@@ -56,6 +56,14 @@ function fzf-source() {
 
   colors-load-definitions
 
+  # Each level has its own color: projects green, Worktrees orange, sessions blue
+  local -A levelColors=(projects green worktrees orange sessions blue)
+  local levelColor="$levelColors[$level]"
+
+  # The first line goes up one level. The top level has nothing above
+  [[ "$level" == "worktrees" ]] && echo "up▮$(colorize ".. Projects" white)"
+  [[ "$level" == "sessions" ]] && echo "up▮$(colorize ".. Worktrees" white)"
+
   local rawLine
   for rawLine in ${(f)rawList}; do
     [[ "$rawLine" == "" ]] && continue
@@ -66,7 +74,7 @@ function fzf-source() {
     # Worktrees and projects show their session count, sessions show their date
     [[ "$level" != "sessions" && "$detail" != "" ]] && detail="${detail} sessions"
 
-    local coloredTitle="$(colorize "$title" white)"
+    local coloredTitle="$(colorize "$title" "$levelColor")"
     local coloredDetail="$(colorize "$detail" date)"
     echo "${id}▮${coloredTitle} ${coloredDetail}"
   done
@@ -78,6 +86,9 @@ function fzf-preview() {
   local level
   local scope
   parse-scope "$@"
+
+  # The line going up has no summary
+  [[ "$id" == "up" ]] && return 0
 
   local summary=(claude-usage-summary session "$id")
   [[ "$level" == "sessions" && "$id" == "all" ]] && summary=(claude-usage-summary worktree "$scope")
@@ -101,9 +112,8 @@ function fzf-options() {
   echo "--preview=bin-zsh fzf-claude-sessions --preview {1} --level ${level} --scope ${(q)scope}"
   echo "--preview-window=nowrap"
   echo "--ansi"
-  # The left arrow exits fzf, so the browser can go up. Not on the projects:
-  # they are the top level
-  [[ "$level" != "projects" ]] && echo "--expect=left"
+  # Start on the line below the one going up
+  [[ "$level" != "projects" ]] && echo "--bind=load:pos(2)"
   return 0
 }
 
@@ -118,32 +128,24 @@ function fzf-main() {
     local opts=(${(f)"$(fzf-options --level "$level" --scope "$scope")"})
     local results=("${(@f)$(fzf-source --level "$level" --scope "$scope" | fzf "${opts[@]}")}")
 
-    # With --expect, the first line is the key pressed, empty for Enter
-    local key=""
-    if [[ "$level" != "projects" ]]; then
-      key="${results[1]}"
-      results=("${(@)results[2,-1]}")
-    fi
     local selected="${results[1]}"
 
     # Escape selects nothing
-    [[ "$selected" == "" && "$key" == "" ]] && return 0
+    [[ "$selected" == "" ]] && return 0
 
-    # Left goes up from the sessions to the Worktrees of the project
-    if [[ "$key" == "left" && "$level" == "sessions" ]]; then
+    local selectedFields=("${(@ps/▮/)selected}")
+    local id="${selectedFields[1]}"
+
+    # Enter on the line going up goes to the level above
+    if [[ "$id" == "up" && "$level" == "sessions" ]]; then
       scope="$(git-worktree-main "$scope")"
       level="worktrees"
       continue
     fi
-
-    # Left goes up from the Worktrees to the projects
-    if [[ "$key" == "left" ]]; then
+    if [[ "$id" == "up" ]]; then
       level="projects"
       continue
     fi
-
-    local selectedFields=("${(@ps/▮/)selected}")
-    local id="${selectedFields[1]}"
 
     # Enter on a project goes down to its Worktrees
     if [[ "$level" == "projects" ]]; then

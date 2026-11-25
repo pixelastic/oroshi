@@ -65,6 +65,10 @@ __ = {
     const text = _.isString(content)
       ? content
       : _.chain(content).filter({ type: 'text' }).map('text').join(' ').value();
-    return _.chain(text).trim().replace(/\s+/g, ' ').value();
+    // Slash commands are stored as XML tags: show them as "/name args"
+    const name = text.match(/<command-name>(.*?)<\/command-name>/s)?.[1];
+    const args = text.match(/<command-args>(.*?)<\/command-args>/s)?.[1];
+    const readable = name ? `${name} ${args ?? ''}` : text;
+    return _.chain(readable).trim().replace(/\s+/g, ' ').value();
   },
 };

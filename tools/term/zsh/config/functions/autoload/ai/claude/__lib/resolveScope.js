@@ -202,13 +202,13 @@ __ = {
   },
 
   /**
-   * Run a zsh function of the helpers, which needs an interactive zsh to exist
+   * Run a zsh function of the helpers, which needs an interactive zsh to exist. setsid detaches the terminal, so the interactive zsh does not steal it from fzf
    * @param {string} script - Script to run, which reads its arguments as "$@"
    * @param {...string} args - Arguments of the script
    * @returns {Promise<object>} The result of run, with its stdout
    */
   zsh(script, ...args) {
-    return run(['zsh', '-ic', script, 'zsh', ...args], {
+    return run(['setsid', '-w', 'zsh', '-ic', script, 'zsh', ...args], {
       stdout: false,
       stderr: false,
     });

@@ -81,6 +81,7 @@
   "cmp",
   "colorize",
   "colors-build",
+  "colors-list",
   "colors-load-definitions",
   "colors-reload",
   "color-distance",
