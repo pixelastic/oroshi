@@ -1,0 +1,26 @@
+# Print the local IPv4 address of the Interface
+# Usage:
+# $ network-ip   # 192.168.1.42 (exit 1 with no output without Wi-Fi)
+setopt local_options err_return
+
+local interface="$(network-interface)"
+
+# No Wi-Fi, no address
+[[ "$interface" == "" ]] && return 1
+
+local rawAddress="$(
+  ip \
+    --family inet \
+    --brief \
+    address show \
+    dev "$interface"
+)"
+
+# Brief format: NAME STATE ADDRESS/PREFIX ...
+local fields=(${=rawAddress})
+local address=${fields[3]%/*}
+
+# The Interface has no IPv4 address yet
+[[ "$address" == "" ]] && return 1
+
+echo "$address"

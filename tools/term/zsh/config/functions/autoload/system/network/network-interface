@@ -1,0 +1,27 @@
+# Print the Interface name of the active Wi-Fi
+# Usage:
+# $ network-interface   # wlp0s20f3 (exit 1 with no output without Wi-Fi)
+setopt local_options err_return
+
+local rawDevices="$(
+  nmcli \
+    --terse \
+    --fields DEVICE,TYPE,STATE \
+    device
+)"
+
+for rawLine in ${(f)rawDevices}; do
+  local fields=(${(s/:/)rawLine})
+  local name=$fields[1]
+  local type=$fields[2]
+  local state=$fields[3]
+
+  # Only a connected Wi-Fi device is the Interface
+  [[ "$type" != "wifi" || "$state" != "connected" ]] && continue
+
+  echo "$name"
+  return 0
+done
+
+# No active Wi-Fi
+return 1
