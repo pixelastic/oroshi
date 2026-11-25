@@ -392,6 +392,7 @@
   "job-run-list",
   "job-run-list-raw",
   "job-run-read",
+  "job-state-folder",
   "job-trigger",
   "job-update",
   "journalctl",

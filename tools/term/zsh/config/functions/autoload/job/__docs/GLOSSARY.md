@@ -68,6 +68,29 @@ the history.
 
 _Avoid_: execution, invocation, tick
 
+**Off**:
+
+The machine has no power. A **Job** cannot wake it, so a **Run** due while the
+machine is **Off** is lost.
+
+_Avoid_: shut down, powered off, turned off
+
+**Suspended**:
+
+The machine sleeps in memory (suspend-to-idle, `s2idle`) and has no network. The
+lid closing and five idle minutes in `job-suspend-idle` both call the same
+`suspend`. It is not hibernation: nothing goes to disk.
+
+_Avoid_: hibernate, sleep, standby, closed
+
+**Awake**:
+
+The machine runs, and is no longer **Suspended**. The network takes a few
+seconds to come back after a wake. A locked screen and an active session are
+both **Awake**.
+
+_Avoid_: on, running, open, locked, active
+
 ## Relationships
 
 - A **Job** is either a **One-shot** or **Recurring**, never both
@@ -76,6 +99,10 @@ _Avoid_: execution, invocation, tick
 - A **Job** with zero **Runs** has the **Last result** `never`
 - An `expired` **Job** is always a **One-shot**
 - A successful **Run** deletes a **One-shot** and keeps a **Recurring** job
+- The machine is **Off**, **Suspended** or **Awake**, never two at once
+- A **Suspended** machine has no network, whatever the cause of the suspend
+- A **Job** wakes a **Suspended** machine to **Awake** to start its **Run**
+- A closed lid does not mean **Off**: the machine is probably **Suspended**
 
 ## Flagged ambiguities
 
