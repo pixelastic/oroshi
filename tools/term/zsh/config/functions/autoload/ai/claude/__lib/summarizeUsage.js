@@ -1,30 +1,19 @@
-import os from 'node:os';
-import path from 'node:path';
 import { _, pMap } from 'golgoth';
-import { glob } from 'firost';
 import { readSessionFile } from './readSessionFile.js';
+import { resolveScope } from './resolveScope.js';
 
 export let __;
 
 /**
- * Sum the token usage of one session, sub-agents included
- * @param {string} sessionId - Session uuid
- * @param {object} [options] - Options
- * @param {string} [options.projectsDirectory] - Folder holding the project
- * folders. Defaults to $CLAUDE_PROJECTS_DIR, then ~/.claude/projects
+ * Sum the token usage of a scope, sub-agents included
+ * @param {string} scope - Kind of scope: "session" or "worktree"
+ * @param {string} id - Session uuid, or path of a Worktree
+ * @param {object} [options] - Options, passed to resolveScope
  * @returns {object} Totals: input, output, cacheRead and cacheWrite
- * @throws {Error} When no file matches the session id
+ * @throws {Error} When the scope has no session files
  */
-export async function summarizeUsage(sessionId, options = {}) {
-  const projectsDirectory =
-    options.projectsDirectory ||
-    process.env.CLAUDE_PROJECTS_DIR ||
-    path.join(os.homedir(), '.claude', 'projects');
-
-  const files = await __.listFiles(sessionId, projectsDirectory);
-  if (_.isEmpty(files)) {
-    throw new Error(`Unknown session: ${sessionId}`);
-  }
+export async function summarizeUsage(scope, id, options = {}) {
+  const files = await resolveScope(scope, id, options);
 
   const parsed = await pMap(files, (file) => readSessionFile(file), {
     concurrency: 10,
@@ -41,23 +30,6 @@ export async function summarizeUsage(sessionId, options = {}) {
 }
 
 __ = {
-  /**
-   * List the session file and its sub-agent files
-   * @param {string} sessionId - Session uuid
-   * @param {string} projectsDirectory - Folder holding the project folders
-   * @returns {string[]} Absolute file paths
-   */
-  async listFiles(sessionId, projectsDirectory) {
-    // Reject ids that would act as a glob pattern
-    if (!/^[\w-]+$/.test(sessionId)) {
-      return [];
-    }
-    return await glob([
-      `${projectsDirectory}/*/${sessionId}.jsonl`,
-      `${projectsDirectory}/*/${sessionId}/subagents/*.jsonl`,
-    ]);
-  },
-
   /**
    * Sum the four token types
    * @param {object[]} messages - Messages with usage

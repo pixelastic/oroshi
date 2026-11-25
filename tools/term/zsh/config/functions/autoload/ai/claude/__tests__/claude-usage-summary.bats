@@ -59,3 +59,40 @@ setup() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+# Real git repo with a linked Worktree. Sessions exist for the Worktree and for
+# its plan directory, each in the project folder Claude Code would name after it.
+setup_worktree() {
+  bats_git_dir 'repo' > /dev/null
+  WORKTREE="$(bats_git_worktree 'feature')"
+
+  bats_run_zsh "plan-directory '$WORKTREE'"
+  local planDirectory="$output"
+  local line='{"requestId":"r1","message":{"id":"m1","usage":{"input_tokens":1,"output_tokens":2,"cache_read_input_tokens":3,"cache_creation_input_tokens":4}}}'
+  local planLine='{"requestId":"r2","message":{"id":"m2","usage":{"input_tokens":10,"output_tokens":20,"cache_read_input_tokens":30,"cache_creation_input_tokens":40}}}'
+
+  local worktreeFolder="$BATS_TMP_DIR/projects/${WORKTREE//[^a-zA-Z0-9]/-}"
+  local planFolder="$BATS_TMP_DIR/projects/${planDirectory//[^a-zA-Z0-9]/-}"
+  mkdir -p "$worktreeFolder" "$planFolder"
+  echo "$line" > "$worktreeFolder/s1.jsonl"
+  echo "$planLine" > "$planFolder/s2.jsonl"
+}
+
+@test "worktree sums the Worktree and its plan directory sessions" {
+  setup_worktree
+  bats_run_zsh "unset FORCE_COLOR; claude-usage-summary worktree '$WORKTREE' --json"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --compact-output 'del(.id)' <<< "$output")" = '{"scope":"worktree","input":11,"output":22,"cacheRead":33,"cacheWrite":44}' ]]
+}
+
+@test "worktree on a path that is not a Worktree fails with an error and no totals" {
+  bats_run_zsh "claude-usage-summary worktree '$BATS_TMP_DIR' 2>&1"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" = "Not a worktree: $BATS_TMP_DIR" ]]
+}
+
+@test "worktree without a path fails with the usage" {
+  bats_run_zsh "claude-usage-summary worktree 2>&1"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Usage"* ]]
+}

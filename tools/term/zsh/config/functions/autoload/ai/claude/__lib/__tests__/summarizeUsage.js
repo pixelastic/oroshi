@@ -122,7 +122,9 @@ describe('summarizeUsage', () => {
       expected: { input: 17, output: 34, cacheRead: 68, cacheWrite: 136 },
     },
   ])('totals of $input', async ({ input, expected }) => {
-    const actual = await summarizeUsage(input, { projectsDirectory });
+    const actual = await summarizeUsage('session', input, {
+      projectsDirectory,
+    });
     expect(actual).toEqual(expected);
   });
 
@@ -131,7 +133,9 @@ describe('summarizeUsage', () => {
     const bigLine = JSON.stringify({ padding, message: { id: 'big' } });
     await writeSession('large', [bigLine, message('m1', 'r1', [5, 5, 5, 5])]);
 
-    const actual = await summarizeUsage('large', { projectsDirectory });
+    const actual = await summarizeUsage('session', 'large', {
+      projectsDirectory,
+    });
     expect(actual).toEqual({
       input: 5,
       output: 5,
@@ -143,7 +147,7 @@ describe('summarizeUsage', () => {
   it('throws on an unknown session', async () => {
     let actual = null;
     try {
-      await summarizeUsage('nope', { projectsDirectory });
+      await summarizeUsage('session', 'nope', { projectsDirectory });
     } catch (error) {
       actual = error;
     }

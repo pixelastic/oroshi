@@ -6,10 +6,11 @@
 # Usage:
 # $ claude-usage-summary session <uuid>          # One session, as a table
 # $ claude-usage-summary session <uuid> --json   # One session, as JSON
+# $ claude-usage-summary worktree <path>         # A Worktree and its plan directory
 #
 # JSON fields (stable, same numbers as the table):
-# - scope      Kind of usage counted: "session"
-# - id         Identifier of the scope: the session uuid
+# - scope      Kind of usage counted: "session" or "worktree"
+# - id         Identifier of the scope: the session uuid, or the Worktree path
 # - input      Input tokens
 # - output     Output tokens
 # - cacheRead  Tokens read from the cache
@@ -21,9 +22,10 @@ zparseopts -E -D -- -json=flagJson
 local scope="$1"
 local identifier="$2"
 
-# Only the session scope exists for now
-if [[ "$scope" != "session" || "$identifier" == "" ]]; then
+# Unknown scope or missing identifier
+if [[ ! "$scope" =~ ^(session|worktree)$ || "$identifier" == "" ]]; then
   print -u2 "Usage: claude-usage-summary session <uuid> [--json]"
+  print -u2 "       claude-usage-summary worktree <path> [--json]"
   return 1
 fi
 
