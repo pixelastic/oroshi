@@ -19,8 +19,8 @@
 # - cacheRead  Tokens read from the cache
 # - cacheWrite Tokens written to the cache
 # - tools      Only with --tools. One row per tool: name, calls and
-#              estimatedTokens, biggest first. Estimates: 4 characters per
-#              token for text, a fixed amount for images and documents.
+#              estimatedTokens, biggest first. Estimates: calibrated ratio
+#              for text, a fixed amount for images and documents.
 #              Results without a matching call go under "unknown"
 setopt local_options err_return
 

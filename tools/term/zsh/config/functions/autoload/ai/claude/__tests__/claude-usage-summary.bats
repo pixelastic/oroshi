@@ -19,13 +19,13 @@ setup() {
 @test "--tools --json adds the estimated tokens of each tool" {
   bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123 --json --tools"
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output .tools <<< "$output")" = '[{"name":"Read","calls":1,"estimatedTokens":100},{"name":"unknown","calls":1,"estimatedTokens":2}]' ]]
+  [[ "$(jq --compact-output .tools <<< "$output")" = '[{"name":"Read","calls":1,"estimatedTokens":154},{"name":"unknown","calls":1,"estimatedTokens":4}]' ]]
 }
 
 @test "--tools adds a labeled estimate section to the table" {
   bats_run_zsh "unset FORCE_COLOR; claude-usage-summary session abc-123 --tools"
   [[ "$status" -eq 0 ]]
-  local expected=$'cacheWrite     44\n\ntools (estimated tokens)\nRead     1  100\nunknown  1    2'
+  local expected=$'cacheWrite     44\n\ntools (estimated tokens)\nRead     1  154\nunknown  1    4'
   [[ "$output" == *"$expected" ]]
 }
 
