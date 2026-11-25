@@ -7,10 +7,12 @@
 # $ claude-usage-summary session <uuid>          # One session, as a table
 # $ claude-usage-summary session <uuid> --json   # One session, as JSON
 # $ claude-usage-summary worktree <path>         # A Worktree and its plan directory
+# $ claude-usage-summary project <name>          # A Repo Name: Git Repo Main, all Worktrees (deleted too)
 #
 # JSON fields (stable, same numbers as the table):
-# - scope      Kind of usage counted: "session" or "worktree"
-# - id         Identifier of the scope: the session uuid, or the Worktree path
+# - scope      Kind of usage counted: "session", "worktree" or "project"
+# - id         Identifier of the scope: the session uuid, the Worktree path, or
+#              the Repo Name
 # - input      Input tokens
 # - output     Output tokens
 # - cacheRead  Tokens read from the cache
@@ -23,9 +25,10 @@ local scope="$1"
 local identifier="$2"
 
 # Unknown scope or missing identifier
-if [[ ! "$scope" =~ ^(session|worktree)$ || "$identifier" == "" ]]; then
+if [[ ! "$scope" =~ ^(session|worktree|project)$ || "$identifier" == "" ]]; then
   print -u2 "Usage: claude-usage-summary session <uuid> [--json]"
   print -u2 "       claude-usage-summary worktree <path> [--json]"
+  print -u2 "       claude-usage-summary project <name> [--json]"
   return 1
 fi
 

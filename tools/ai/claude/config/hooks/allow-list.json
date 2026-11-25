@@ -593,6 +593,7 @@
   "projects-build",
   "project-exists",
   "project-name",
+  "project-path",
   "project-remove",
   "prose-build",
   "prose-burstiness",

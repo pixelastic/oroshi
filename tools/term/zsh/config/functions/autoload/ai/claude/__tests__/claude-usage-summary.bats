@@ -96,3 +96,41 @@ setup_worktree() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+# Real git repo with one existing Worktree, plus the folder of a deleted
+# Worktree and of a repo whose name starts with the same letters.
+setup_project() {
+  setup_worktree
+  local worktreesDirectory
+  worktreesDirectory="$(dirname "$WORKTREE")"
+
+  local line='{"requestId":"r3","message":{"id":"m3","usage":{"input_tokens":100,"output_tokens":200,"cache_read_input_tokens":300,"cache_creation_input_tokens":400}}}'
+  local lookalike='{"requestId":"r4","message":{"id":"m4","usage":{"input_tokens":5000,"output_tokens":5000,"cache_read_input_tokens":5000,"cache_creation_input_tokens":5000}}}'
+  local deletedPath="$worktreesDirectory/repo--gone"
+  local lookalikePath="$worktreesDirectory/repo-extra--x"
+  local deletedFolder="$BATS_TMP_DIR/projects/${deletedPath//[^a-zA-Z0-9]/-}"
+  local lookalikeFolder="$BATS_TMP_DIR/projects/${lookalikePath//[^a-zA-Z0-9]/-}"
+  mkdir -p "${deletedFolder}" "${lookalikeFolder}"
+  echo "$line" > "${deletedFolder}/s3.jsonl"
+  echo "$lookalike" > "${lookalikeFolder}/s4.jsonl"
+}
+
+@test "project sums existing and deleted Worktrees, not look-alike repos" {
+  setup_project
+  # The zshenv resets the store, so the override must come after startup
+  bats_run_zsh "unset FORCE_COLOR; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo --json"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --compact-output . <<< "$output")" = '{"scope":"project","id":"repo","input":101,"output":202,"cacheRead":303,"cacheWrite":404}' ]]
+}
+
+@test "project with an unknown name fails with an error and no totals" {
+  bats_run_zsh "claude-usage-summary project galaxy 2>&1"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" = "Unknown project: galaxy" ]]
+}
+
+@test "project without a name fails with the usage" {
+  bats_run_zsh "claude-usage-summary project 2>&1"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Usage"* ]]
+}

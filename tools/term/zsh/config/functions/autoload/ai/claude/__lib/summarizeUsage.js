@@ -6,8 +6,8 @@ export let __;
 
 /**
  * Sum the token usage of a scope, sub-agents included
- * @param {string} scope - Kind of scope: "session" or "worktree"
- * @param {string} id - Session uuid, or path of a Worktree
+ * @param {string} scope - Kind of scope: "session", "worktree" or "project"
+ * @param {string} id - Session uuid, path of a Worktree, or Repo Name
  * @param {object} [options] - Options, passed to resolveScope
  * @returns {object} Totals: input, output, cacheRead and cacheWrite
  * @throws {Error} When the scope has no session files

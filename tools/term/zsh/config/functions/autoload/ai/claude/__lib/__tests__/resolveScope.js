@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { _ } from 'golgoth';
+import { _, pMap } from 'golgoth';
 import { remove, tmpDirectory, write } from 'firost';
 import { __, resolveScope } from '../resolveScope.js';
 
@@ -120,6 +120,105 @@ describe('resolveScope', () => {
       let actual = null;
       try {
         await resolveScope('worktree', input, { projectsDirectory });
+      } catch (error) {
+        actual = error;
+      }
+      expect(actual).toHaveProperty('message', expected);
+    });
+  });
+
+  describe('project', () => {
+    let files;
+    beforeEach(async () => {
+      vi.stubEnv('OROSHI_WORKTREES_DIR', '/home/tim/worktrees');
+      vi.spyOn(__, 'projectMain').mockImplementation((name) =>
+        name === 'oroshi' ? mainPath : null,
+      );
+      vi.spyOn(__, 'linkedWorktrees').mockReturnValue([
+        worktreePath,
+        otherWorktreePath,
+      ]);
+      files = {
+        main: await writeSession('-home-tim--oroshi', 'a.jsonl'),
+        mainPlan: await writeSession('-home-tim-plans-oroshi', 'b.jsonl'),
+        feature: await writeSession(
+          '-home-tim-worktrees-oroshi--feature',
+          'c.jsonl',
+        ),
+        other: await writeSession(
+          '-home-tim-worktrees-oroshi--other',
+          'd/subagents/agent-1.jsonl',
+        ),
+        deleted: await writeSession(
+          '-home-tim-worktrees-oroshi--deleted',
+          'e.jsonl',
+        ),
+        deletedPlan: await writeSession(
+          '-home-tim-plans-oroshi--deleted',
+          'f.jsonl',
+        ),
+        lookalike: await writeSession(
+          '-home-tim-worktrees-oroshi-extra--x',
+          'g.jsonl',
+        ),
+      };
+    });
+
+    it('sums the git repo main, the linked worktrees and the deleted worktrees', async () => {
+      const actual = await resolveScope('project', 'oroshi', {
+        projectsDirectory,
+      });
+      const expected = _.chain(files).omit('lookalike').sortBy().value();
+      expect(_.sortBy(actual)).toEqual(expected);
+    });
+
+    it('adds up the files of the main and of the linked worktrees', async () => {
+      const project = await resolveScope('project', 'oroshi', {
+        projectsDirectory,
+      });
+      const parts = await pMap(
+        [mainPath, worktreePath, otherWorktreePath],
+        (directory) =>
+          resolveScope('worktree', directory, { projectsDirectory }),
+      );
+      const expected = _.chain(project)
+        .without(files.deleted, files.deletedPlan)
+        .sortBy()
+        .value();
+      expect(_.chain(parts).flatten().sortBy().value()).toEqual(expected);
+    });
+
+    it('does not mix in a repo whose name starts with the same letters', async () => {
+      const actual = await resolveScope('project', 'oroshi', {
+        projectsDirectory,
+      });
+      expect(actual).not.toContain(files.lookalike);
+    });
+
+    it('scans only the worktrees store when the project has no git repo main', async () => {
+      vi.spyOn(__, 'projectMain').mockReturnValue(null);
+      const actual = await resolveScope('project', 'oroshi', {
+        projectsDirectory,
+      });
+      const expected = _.sortBy([files.deleted, files.feature, files.other]);
+      expect(_.sortBy(actual)).toEqual(expected);
+    });
+
+    it.each([
+      {
+        title: 'a name that matches nothing',
+        input: 'galaxy',
+        expected: 'Unknown project: galaxy',
+      },
+      {
+        title: 'a name that would act as a glob pattern',
+        input: '*',
+        expected: 'Unknown project: *',
+      },
+    ])('throws for $title', async ({ input, expected }) => {
+      let actual = null;
+      try {
+        await resolveScope('project', input, { projectsDirectory });
       } catch (error) {
         actual = error;
       }
