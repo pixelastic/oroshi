@@ -798,6 +798,7 @@
   "zsh-test",
   "zsh-test-token-saving",
   "/bin/cat",
+  "/bin/true",
   "/tmp/oroshi/claude/scripts/**",
   "/usr/bin/curl",
   "/usr/bin/find",

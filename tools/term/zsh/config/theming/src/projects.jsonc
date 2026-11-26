@@ -539,7 +539,7 @@
     "background": "teal-6",
     "foreground": "gray-3",
     "icon": " ",
-    "path": "~/local/www/talks/speaker-program"
+    "path": "~/local/www/algolia/speaker-program"
   },
   "spells": {
     "background": "blue-8",
