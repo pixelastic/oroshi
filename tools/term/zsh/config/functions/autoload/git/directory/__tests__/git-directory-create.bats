@@ -81,6 +81,48 @@ setup() {
 	[[ ! -f "$BATS_TMP_DIR/calls" ]]
 }
 
+@test "calls the access helper with algolia when --algolia is set" {
+	git-github-org-has-access() { echo "$@" >>"$BATS_TMP_DIR/calls"; }
+	bats_mock git-github-org-has-access
+
+	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create --algolia my-repo"
+	[[ "$(cat "$BATS_TMP_DIR/calls")" == "algolia" ]]
+}
+
+@test "creates only the local repo with --local" {
+	gh() { echo "$@" >>"$BATS_TMP_DIR/gh-calls"; }
+	bats_mock gh
+
+	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create --local my-repo"
+	[[ "$status" -eq 0 ]]
+	[[ -d "$BATS_TMP_DIR/my-repo/.git" ]]
+	[[ ! -f "$BATS_TMP_DIR/gh-calls" ]]
+}
+
+@test "does not call the access helper with --algolia and --local" {
+	git-github-org-has-access() { echo "$@" >>"$BATS_TMP_DIR/calls"; }
+	bats_mock git-github-org-has-access
+
+	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create --algolia --local my-repo"
+	[[ ! -f "$BATS_TMP_DIR/calls" ]]
+}
+
+@test "creates the remote as private with --private" {
+	gh() { echo "$@" >>"$BATS_TMP_DIR/gh-calls"; }
+	bats_mock gh
+
+	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create --private my-repo"
+	[[ "$(cat "$BATS_TMP_DIR/gh-calls")" == "repo create --private pixelastic/my-repo" ]]
+}
+
+@test "creates the remote as public without --private" {
+	gh() { echo "$@" >>"$BATS_TMP_DIR/gh-calls"; }
+	bats_mock gh
+
+	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create my-repo"
+	[[ "$(cat "$BATS_TMP_DIR/gh-calls")" == "repo create --public pixelastic/my-repo" ]]
+}
+
 @test "README contains repo name" {
 	bats_run_zsh "cd $BATS_TMP_DIR && git-directory-create -n my-repo"
 	[[ "$(cat "$BATS_TMP_DIR/my-repo/README.md")" == "# my-repo" ]]

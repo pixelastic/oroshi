@@ -1,16 +1,22 @@
 # Create a new repository locally, and on GitHub
 # Usage:
-# $ git-directory-create ./npcs    # Creates pixelastic/npcs and ./npcs
-# $ git-directory-create -n ./npcs # Only creates locally
-# $ git-directory-create -p ./npcs # Creates it private on GitHub
-# $ git-directory-create -a ./npcs # Creates algolia/npcs and ./npcs
-#                                  # (stops if the token cannot access algolia)
+# $ git-directory-create ./npcs                # Creates pixelastic/npcs and ./npcs
+# $ git-directory-create -n ./npcs             # Only creates locally
+# $ git-directory-create --local ./npcs        # Same as -n
+# $ git-directory-create -p ./npcs             # Creates it private on GitHub
+# $ git-directory-create --private ./npcs      # Same as -p
+# $ git-directory-create -a ./npcs             # Creates algolia/npcs and ./npcs
+#                                              # (stops if the token cannot access algolia)
+# $ git-directory-create --algolia ./npcs      # Same as -a
 setopt local_options err_return
 
 zparseopts -E -D \
   n=flagLocal \
+  -local=flagLocal \
   p=flagPrivate \
-  a=flagAlgolia
+  -private=flagPrivate \
+  a=flagAlgolia \
+  -algolia=flagAlgolia
 local isLocal=${#flagLocal}
 local isPrivate=${#flagPrivate}
 local isAlgolia=${#flagAlgolia}
