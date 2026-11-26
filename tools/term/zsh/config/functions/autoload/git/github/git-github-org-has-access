@@ -1,0 +1,9 @@
+# Checks if the current GitHub token can access an organization
+# Prints the gh error message (SSO URL included) when it cannot
+# Usage:
+# $ git-github-org-has-access algolia   # Return 0
+# $ git-github-org-has-access kjdslkjd  # Print gh error, return 1
+setopt local_options err_return
+local orgName=$1
+
+gh api --silent "orgs/${orgName}" || return 1

@@ -4,6 +4,7 @@
 # $ git-directory-create -n ./npcs # Only creates locally
 # $ git-directory-create -p ./npcs # Creates it private on GitHub
 # $ git-directory-create -a ./npcs # Creates algolia/npcs and ./npcs
+#                                  # (stops if the token cannot access algolia)
 setopt local_options err_return
 
 zparseopts -E -D \
@@ -30,6 +31,11 @@ fi
 if [[ -d $repoPath ]]; then
   echo "Local repository already exists."
   return 1
+fi
+
+# Stop if the token cannot access the algolia org
+if [[ $isAlgolia == "1" && $isLocal == "0" ]]; then
+  git-github-org-has-access algolia || return 1
 fi
 
 # Stop if remote repo already exists
