@@ -59,12 +59,6 @@ setup() {
   printf 'package pkg\n' > "$file1"
   printf 'package pkg\n' > "$file2"
 
-  # Mock file-expand to return the two files
-  file-expand() {
-    printf '%s\n%s\n' "$file1" "$file2"
-  }
-  bats_mock file-expand
-
   bats_run_zsh "go-fix $dir"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
@@ -176,4 +170,11 @@ setup() {
   local secondCall="$(sed -n '2p' "$BATS_TMP_DIR/calls")"
   [[ "$firstCall" == goimports* ]]
   [[ "$secondCall" == gofumpt* ]]
+}
+
+@test "runs nothing when the path does not exist" {
+  bats_run_zsh "go-fix $BATS_TMP_DIR/missing.go"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+  [[ ! -e "$BATS_TMP_DIR/calls" ]]
 }

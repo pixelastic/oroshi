@@ -20,6 +20,9 @@ local originalPath="${flagOriginalPath[2]}"
 
 # Expand directories, resolve file list
 local expanded="$(file-expand --filter is-go "$@")"
+
+# Nothing to fix: an empty list would make prettier format the whole current directory
+[[ "$expanded" == "" ]] && return 0
 local -a files=("${(@f)expanded}")
 
 # Build goimports args — pass -srcdir when original-path is set

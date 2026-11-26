@@ -71,3 +71,10 @@ setup() {
   # Non-toml files should not appear in any call
   [[ "$calls" != *"readme.txt"* ]]
 }
+
+@test "runs nothing when the path does not exist" {
+  bats_run_zsh "toml-fix $BATS_TMP_DIR/missing.toml"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+  [[ ! -e "$BATS_TMP_DIR/calls" ]]
+}

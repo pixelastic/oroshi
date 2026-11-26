@@ -229,3 +229,10 @@ setup() {
   # The real file is left untouched
   [[ "$(cat "$file")" == '{"a":1}' ]]
 }
+
+@test "runs nothing when the path does not exist" {
+  bats_run_zsh "json-fix $BATS_TMP_DIR/missing.json"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+  [[ ! -e "$BATS_TMP_DIR/calls" ]]
+}

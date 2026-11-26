@@ -148,3 +148,14 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/prettier-args")" == *"--config $project/prettier.config.js"* ]]
 }
+
+@test "runs nothing when the path does not exist" {
+  prettier() { echo "prettier $*" >> "$BATS_TMP_DIR/calls"; }
+  bats_mock prettier
+  bats_disable_worktree_aware
+
+  bats_run_zsh "markdown-fix $BATS_TMP_DIR/missing.md"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+  [[ ! -e "$BATS_TMP_DIR/calls" ]]
+}
