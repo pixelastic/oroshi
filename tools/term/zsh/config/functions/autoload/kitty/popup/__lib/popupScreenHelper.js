@@ -7,13 +7,13 @@ const LAST_LINES_COUNT = 15;
 const execFileAsync = promisify(execFile);
 
 /**
- * Find the helper Claude Code asks to confirm, on the screen below the overlay
+ * Find the helpers Claude Code asks to confirm, on the screen below the overlay
  * The dialog must be displayed at the bottom of the screen, as:
- *   ❌ <helper> ❌
+ *   ❌ <helper>, <helper> ❌
  *   ...
  *   Do you want to proceed?
  * Only uses node builtins, so it can start before firost is loaded
- * @returns {Promise<string|null>} The helper name, or null if none is found
+ * @returns {Promise<string[]>} The helper names, empty if none is found
  */
 export async function popupScreenHelper() {
   try {
@@ -27,10 +27,10 @@ export async function popupScreenHelper() {
       windowId.trim(),
     ]);
 
-    return __.parseHelper(screen);
+    return __.parseHelpers(screen);
   } catch {
     // Not an overlay, or the window cannot be read
-    return null;
+    return [];
   }
 }
 
@@ -45,15 +45,15 @@ __ = {
     return { stdout };
   },
   /**
-   * Extract the helper of the last confirmation dialog of a screen
+   * Extract the helpers of the last confirmation dialog of a screen
    * @param {string} screen - Text of the window
-   * @returns {string|null} The helper name, or null if no pending dialog
+   * @returns {string[]} The helper names, empty if no pending dialog
    */
-  parseHelper(screen) {
+  parseHelpers(screen) {
     const lines = screen.split('\n').slice(-LAST_LINES_COUNT);
     const helperIndex = lines.findLastIndex((line) => /❌ .+ ❌/.test(line));
     if (helperIndex === -1) {
-      return null;
+      return [];
     }
 
     // The dialog is already answered if the question is gone
@@ -61,9 +61,16 @@ __ = {
       .slice(helperIndex)
       .some((line) => line.includes('Do you want to proceed?'));
     if (!isPending) {
-      return null;
+      return [];
     }
 
-    return lines[helperIndex].match(/❌ (.+) ❌/)[1].trim();
+    return (
+      lines[helperIndex]
+        .match(/❌ (.+) ❌/)[1]
+        // The hook appends a moon marker to each helper, which would end up in the name
+        .replace(/[🌓🌕]/gu, '')
+        .split(',')
+        .map((helper) => helper.trim())
+    );
   },
 };

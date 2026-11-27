@@ -25,29 +25,53 @@ describe('popupScreenHelper', () => {
 
   it.each([
     {
-      title: 'the helper of a dialog',
+      title: 'the commands of a dialog',
       screen: dialog,
-      expected: 'git-pullrequest-read',
+      expected: ['git-pullrequest-read'],
     },
     {
-      title: 'the last helper when several dialogs are visible',
+      title: 'the commands split on the comma',
+      screen: dialog.replace(
+        '❌ git-pullrequest-read ❌',
+        '❌ git-pullrequest-read, jq, yarn ❌',
+      ),
+      expected: ['git-pullrequest-read', 'jq', 'yarn'],
+    },
+    {
+      title: 'the commands without the 🌓 moon',
+      screen: dialog.replace(
+        '❌ git-pullrequest-read ❌',
+        '❌ git-pullrequest-read 🌓, jq 🌓 ❌',
+      ),
+      expected: ['git-pullrequest-read', 'jq'],
+    },
+    {
+      title: 'the commands without the 🌕 moon',
+      screen: dialog.replace(
+        '❌ git-pullrequest-read ❌',
+        '❌ git-pullrequest-read 🌕, jq 🌕 ❌',
+      ),
+      expected: ['git-pullrequest-read', 'jq'],
+    },
+    {
+      title: 'the last commands when several dialogs are visible',
       screen: `❌ old-helper ❌\nDo you want to proceed?\n${dialog}`,
-      expected: 'git-pullrequest-read',
+      expected: ['git-pullrequest-read'],
     },
     {
-      title: 'nothing when no dialog is displayed',
+      title: 'an empty array when no dialog is displayed',
       screen: 'just some output\n$ ',
-      expected: null,
+      expected: [],
     },
     {
-      title: 'nothing when the dialog is already answered',
+      title: 'an empty array when the dialog is already answered',
       screen: '❌ git-pullrequest-read ❌\nsome later output',
-      expected: null,
+      expected: [],
     },
     {
-      title: 'nothing when the dialog is out of the last 15 lines',
+      title: 'an empty array when the dialog is out of the last 15 lines',
       screen: `${dialog}\n${'x\n'.repeat(15)}`,
-      expected: null,
+      expected: [],
     },
   ])('returns $title', async ({ screen, expected }) => {
     currentScreen = screen;
@@ -65,13 +89,13 @@ describe('popupScreenHelper', () => {
     expect(__.run).toHaveBeenCalledWith(['bin-zsh', 'kitty-window-text', '11']);
   });
 
-  it('returns null when the window cannot be found', async () => {
+  it('returns an empty array when the window cannot be found', async () => {
     __.run.mockImplementation(() => {
       throw new Error('Not an overlay window');
     });
 
     const actual = await popupScreenHelper();
 
-    expect(actual).toEqual(null);
+    expect(actual).toEqual([]);
   });
 });

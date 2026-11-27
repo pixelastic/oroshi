@@ -4,7 +4,7 @@ describe('popupSkala', () => {
   beforeEach(() => {
     vi.spyOn(__, 'run').mockReturnValue({});
     vi.spyOn(__, 'popupPrompt');
-    vi.spyOn(__, 'popupScreenHelper').mockReturnValue(null);
+    vi.spyOn(__, 'popupScreenHelper').mockReturnValue([]);
     vi.spyOn(__, 'popupError').mockReturnValue();
   });
 
@@ -21,8 +21,8 @@ describe('popupSkala', () => {
     ]);
   });
 
-  it('prefills the prompt with the helper found on screen', async () => {
-    __.popupScreenHelper.mockReturnValue('git-pullrequest-read');
+  it('prefills the prompt with the first command found on screen', async () => {
+    __.popupScreenHelper.mockReturnValue(['git-pullrequest-read', 'jq']);
     __.popupPrompt.mockReturnValue('git-pullrequest-read');
 
     await popupSkala();
@@ -35,7 +35,7 @@ describe('popupSkala', () => {
   it('uses the helper lookup started by the caller', async () => {
     __.popupPrompt.mockReturnValue('');
 
-    await popupSkala({ helper: Promise.resolve('jq') });
+    await popupSkala({ helper: Promise.resolve(['jq']) });
 
     expect(__.popupScreenHelper).not.toHaveBeenCalled();
     expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
