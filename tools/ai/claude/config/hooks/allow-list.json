@@ -358,6 +358,7 @@
   "gsettings list-schemas",
   "gsheet-spreadsheet-read",
   "gslide-deck-read",
+  "gslide-deck-search",
   "gslide-slide-list",
   "gslide-slide-list-raw",
   "gslide-slide-read",

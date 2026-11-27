@@ -1,0 +1,11 @@
+# Search the Google Slides Decks of the whole Drive by title, and print them as JSON
+# Each Deck has its deckId, title, url and modifiedAt. Trashed Decks are excluded
+# Without a query, every Deck matches, up to --limit (default 25)
+# Usage:
+# $ gslide-deck-search "roadmap"
+# $ gslide-deck-search "roadmap" --limit 10
+# $ gslide-deck-search "roadmap" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-deck-search.js" "$@"
