@@ -18,11 +18,6 @@ export let __;
  * @returns {Promise<string>} Path of the PNG
  */
 export async function slideDownload(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
-
   const deckId = parseDeckId(options.deckId);
 
   // One call gives both the title for the file name and the Slide ids

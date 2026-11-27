@@ -1,11 +1,9 @@
 import { firostError } from 'firost';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, callApi } from '../callApi.js';
 import { formatDeckFile } from './formatDeckFile.js';
 import { parseDeckId } from './parseDeckId.js';
 
 export let __;
-
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
 
 /**
  * Rename a Google Slides Deck, through Drive
@@ -15,10 +13,6 @@ const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
  * @returns {Promise<object>} The Deck, formatted
  */
 export async function deckRename(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
   // A Deck is never renamed to an empty title
   if (!options.title) {
     throw firostError('GSLIDE_MISSING_ARGUMENT', 'Pass the new title');

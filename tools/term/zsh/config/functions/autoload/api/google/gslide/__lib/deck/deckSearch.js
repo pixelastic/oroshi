@@ -1,12 +1,10 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, SLIDES_MIME_TYPE, callApi } from '../callApi.js';
 import { formatDeckFile } from './formatDeckFile.js';
 
 export let __;
 
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
-const SLIDES_MIME_TYPE = 'application/vnd.google-apps.presentation';
 const DEFAULT_LIMIT = 25;
 // Largest page that files.list accepts
 const MAX_PAGE_SIZE = 1000;

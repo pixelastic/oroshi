@@ -44,14 +44,14 @@ describe('deckCreate', () => {
     it.each([
       {
         title: 'folder ID',
-        directory: 'folderB',
+        input: 'folderB',
       },
       {
         title: 'folder URL',
-        directory: 'https://drive.google.com/drive/folders/folderB?usp=sharing',
+        input: 'https://drive.google.com/drive/folders/folderB?usp=sharing',
       },
-    ])('overrides the default with a $title', async ({ directory }) => {
-      await deckCreate({ title: 'Roadmap', directory });
+    ])('overrides the default with a $title', async ({ input }) => {
+      await deckCreate({ title: 'Roadmap', directory: input });
 
       expect(callTo('files')[1]).toHaveProperty('body.parents', ['folderB']);
     });
@@ -81,12 +81,12 @@ describe('deckCreate', () => {
 
   describe('title', () => {
     it.each([
-      { title: 'undefined', value: undefined },
-      { title: 'empty', value: '' },
-    ])('throws GSLIDE_MISSING_ARGUMENT when $title', async ({ value }) => {
+      { title: 'undefined', input: undefined },
+      { title: 'empty', input: '' },
+    ])('throws GSLIDE_MISSING_ARGUMENT when $title', async ({ input }) => {
       let actual = null;
       try {
-        await deckCreate({ title: value });
+        await deckCreate({ title: input });
       } catch (error) {
         actual = error;
       }

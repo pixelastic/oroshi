@@ -87,32 +87,32 @@ describe('formatSlide', () => {
   it.each([
     {
       title: 'a shape with text is a text',
-      pageElement: { shape: { shapeType: 'TEXT_BOX', ...text('Hi\n') } },
+      input: { shape: { shapeType: 'TEXT_BOX', ...text('Hi\n') } },
       expected: { type: 'text', text: { content: 'Hi' } },
     },
     {
       title: 'a shape without text is a shape',
-      pageElement: { shape: { shapeType: 'ELLIPSE' } },
+      input: { shape: { shapeType: 'ELLIPSE' } },
       expected: { type: 'shape', shape: { shapeType: 'ELLIPSE' } },
     },
     {
       title: 'an image carries its url',
-      pageElement: { image: { contentUrl: 'https://img/a.png' } },
+      input: { image: { contentUrl: 'https://img/a.png' } },
       expected: { type: 'image', image: { url: 'https://img/a.png' } },
     },
     {
       title: 'a line carries its type',
-      pageElement: { line: { lineType: 'STRAIGHT_LINE' } },
+      input: { line: { lineType: 'STRAIGHT_LINE' } },
       expected: { type: 'line', line: { lineType: 'STRAIGHT_LINE' } },
     },
     {
       title: 'a video carries its url',
-      pageElement: { video: { url: 'https://video/a' } },
+      input: { video: { url: 'https://video/a' } },
       expected: { type: 'video', video: { url: 'https://video/a' } },
     },
     {
       title: 'a table carries its size and the text of its cells',
-      pageElement: {
+      input: {
         table: {
           rows: 2,
           columns: 2,
@@ -136,12 +136,12 @@ describe('formatSlide', () => {
     },
     {
       title: 'an unknown kind falls back to unknown',
-      pageElement: { wordArt: {} },
+      input: { wordArt: {} },
       expected: { type: 'unknown', unknown: {} },
     },
   ])(
     'names the sub-key after the type: $title',
-    ({ pageElement, expected }) => {
+    ({ input: pageElement, expected }) => {
       const input = slide([{ objectId: 'a', ...frame, ...pageElement }]);
 
       const [actual] = formatSlide(input, { slideIndex: 1 }).elements;
@@ -218,16 +218,16 @@ describe('formatSlide', () => {
   });
 
   it.each([
-    { title: 'no notes shape', notesPage: { pageElements: [] } },
-    { title: 'no notes page', notesPage: undefined },
+    { title: 'no notes shape', input: { pageElements: [] } },
+    { title: 'no notes page', input: undefined },
     {
       title: 'a notes shape without text',
-      notesPage: {
+      input: {
         notesProperties: { speakerNotesObjectId: 'notes' },
         pageElements: [{ objectId: 'notes', shape: {} }],
       },
     },
-  ])('gives empty notes with $title', ({ notesPage }) => {
+  ])('gives empty notes with $title', ({ input: notesPage }) => {
     const input = slide();
     input.slideProperties.notesPage = notesPage;
 

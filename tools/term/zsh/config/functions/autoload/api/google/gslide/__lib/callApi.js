@@ -1,6 +1,8 @@
 import { callApi as googleCallApi } from '@oroshi/google/callApi.js';
 
 const BASE_URL = 'https://slides.googleapis.com/v1';
+export const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
+export const SLIDES_MIME_TYPE = 'application/vnd.google-apps.presentation';
 
 /**
  * Call the Google Slides API, or the Drive API with a baseUrl

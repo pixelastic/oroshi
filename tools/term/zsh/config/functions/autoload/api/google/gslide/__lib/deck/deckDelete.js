@@ -1,11 +1,8 @@
-import { firostError } from 'firost';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, callApi } from '../callApi.js';
 import { formatDeckFile } from './formatDeckFile.js';
 import { parseDeckId } from './parseDeckId.js';
 
 export let __;
-
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
 
 /**
  * Put a Google Slides Deck in the Drive trash. The Drive delete endpoint is
@@ -15,11 +12,6 @@ const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
  * @returns {Promise<object>} The Deck, formatted, with trashed: true
  */
 export async function deckDelete(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
-
   const deckId = parseDeckId(options.deckId);
   const response = await __.callApi(`files/${deckId}`, {
     baseUrl: DRIVE_URL,

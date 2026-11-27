@@ -22,7 +22,7 @@ describe('findSlideTitle', () => {
   it.each([
     {
       title: 'returns the text of the element closest to the top-left corner',
-      elements: [
+      input: [
         text('Footer', { position: { x: 40, y: 300 } }),
         text('Title', { position: { x: 40, y: 30 } }),
         text('Side', { position: { x: 400, y: 20 } }),
@@ -31,7 +31,7 @@ describe('findSlideTitle', () => {
     },
     {
       title: 'ignores elements outside the page',
-      elements: [
+      input: [
         text('Off the left', { position: { x: -300, y: 0 } }),
         text('Off the bottom', {
           position: { x: 0, y: 380 },
@@ -43,7 +43,7 @@ describe('findSlideTitle', () => {
     },
     {
       title: 'ignores empty and non-text elements',
-      elements: [
+      input: [
         text('', { position: { x: 0, y: 0 } }),
         text('   ', { position: { x: 0, y: 0 } }),
         {
@@ -56,20 +56,20 @@ describe('findSlideTitle', () => {
       ],
       expected: 'Real',
     },
-  ])('$title', ({ elements, expected }) => {
-    const actual = findSlideTitle(elements, pageSize);
+  ])('$title', ({ input, expected }) => {
+    const actual = findSlideTitle(input, pageSize);
 
     expect(actual).toEqual(expected);
   });
 
   it.each([
-    { title: 'there are no elements', elements: [] },
+    { title: 'there are no elements', input: [] },
     {
       title: 'every element is outside the page',
-      elements: [text('Gone', { position: { x: 1000, y: 1000 } })],
+      input: [text('Gone', { position: { x: 1000, y: 1000 } })],
     },
-  ])('returns nothing when $title', ({ elements }) => {
-    const actual = findSlideTitle(elements, pageSize);
+  ])('returns nothing when $title', ({ input }) => {
+    const actual = findSlideTitle(input, pageSize);
 
     expect(actual).toBeUndefined();
   });

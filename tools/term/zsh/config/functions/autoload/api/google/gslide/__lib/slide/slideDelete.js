@@ -1,4 +1,3 @@
-import { firostError } from 'firost';
 import { callApi } from '../callApi.js';
 import { parseDeckId } from '../deck/parseDeckId.js';
 import { parseSlideSelector } from './parseSlideSelector.js';
@@ -15,11 +14,6 @@ export let __;
  * @returns {Promise<{slideId: string}>} The id of the deleted Slide
  */
 export async function slideDelete(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
-
   const deckId = parseDeckId(options.deckId);
   const slideIds = await __.readSlideIds(deckId);
   const { slideId } = parseSlideSelector(options, slideIds);

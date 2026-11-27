@@ -135,15 +135,15 @@ describe('deckSearch', () => {
     });
 
     it.each([
-      { title: 'zero', limit: '0' },
-      { title: 'negative', limit: '-1' },
-      { title: 'a decimal', limit: '1.5' },
-      { title: 'text', limit: 'many' },
-      { title: 'empty', limit: '' },
-    ])('throws GSLIDE_INVALID_ARGUMENT with $title', async ({ limit }) => {
+      { title: 'zero', input: '0' },
+      { title: 'negative', input: '-1' },
+      { title: 'a decimal', input: '1.5' },
+      { title: 'text', input: 'many' },
+      { title: 'empty', input: '' },
+    ])('throws GSLIDE_INVALID_ARGUMENT with $title', async ({ input }) => {
       let actual = null;
       try {
-        await deckSearch({ query: 'Roadmap', limit });
+        await deckSearch({ query: 'Roadmap', limit: input });
       } catch (error) {
         actual = error;
       }

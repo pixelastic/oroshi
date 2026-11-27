@@ -25,4 +25,18 @@ describe('parseDeckId', () => {
 
     expect(actual).toEqual('deckA');
   });
+
+  it.each([{ input: '' }, { input: undefined }])(
+    'throws GSLIDE_DECK_ID_MISSING with $input',
+    ({ input }) => {
+      let actual = null;
+      try {
+        parseDeckId(input);
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('code', 'GSLIDE_DECK_ID_MISSING');
+    },
+  );
 });

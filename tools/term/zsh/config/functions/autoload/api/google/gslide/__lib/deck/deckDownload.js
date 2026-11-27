@@ -1,12 +1,9 @@
-import { firostError } from 'firost';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, callApi } from '../callApi.js';
 import { buildDownloadPath } from './buildDownloadPath.js';
 import { parseDeckId } from './parseDeckId.js';
 import { saveDownload } from './saveDownload.js';
 
 export let __;
-
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
 
 /**
  * Download a Google Slides Deck as a PDF, exported through Drive
@@ -16,11 +13,6 @@ const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
  * @returns {Promise<string>} Path of the PDF
  */
 export async function deckDownload(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
-
   const deckId = parseDeckId(options.deckId);
   const { title } = await __.callApi(`presentations/${deckId}`, {
     query: { fields: 'title' },

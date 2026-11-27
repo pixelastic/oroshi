@@ -18,10 +18,6 @@ export let __;
  * @returns {Promise<{slideId: string, slideIndex: number}>} The moved Slide and its new 1-based index
  */
 export async function slideMove(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
   // Without a target, the Slide would have nowhere to go
   if (_.isNil(options.to)) {
     throw firostError('GSLIDE_MISSING_ARGUMENT', 'Pass --to');

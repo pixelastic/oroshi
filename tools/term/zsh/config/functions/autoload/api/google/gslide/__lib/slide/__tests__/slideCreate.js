@@ -10,13 +10,13 @@ describe('slideCreate', () => {
   });
 
   it.each([
-    { title: 'at the end by default', slideIndex: undefined, expected: 3 },
-    { title: 'at the first position', slideIndex: 1, expected: 0 },
-    { title: 'at the given index', slideIndex: 2, expected: 1 },
-    { title: 'at the given index as a string', slideIndex: '2', expected: 1 },
-    { title: 'after the last Slide', slideIndex: 4, expected: 3 },
-  ])('inserts $title', async ({ slideIndex, expected }) => {
-    await slideCreate({ deckId: 'deckA', slideIndex });
+    { title: 'at the end by default', input: undefined, expected: 3 },
+    { title: 'at the first position', input: 1, expected: 0 },
+    { title: 'at the given index', input: 2, expected: 1 },
+    { title: 'at the given index as a string', input: '2', expected: 1 },
+    { title: 'after the last Slide', input: 4, expected: 3 },
+  ])('inserts $title', async ({ input, expected }) => {
+    await slideCreate({ deckId: 'deckA', slideIndex: input });
 
     expect(__.callApi).toHaveBeenCalledWith('presentations/deckA:batchUpdate', {
       method: 'POST',
@@ -65,13 +65,13 @@ describe('slideCreate', () => {
   });
 
   it.each([
-    { title: 'zero', slideIndex: 0 },
-    { title: 'beyond the end', slideIndex: 5 },
-    { title: 'not an integer', slideIndex: 'two' },
-  ])('throws when the index is $title', async ({ slideIndex }) => {
+    { title: 'zero', input: 0 },
+    { title: 'beyond the end', input: 5 },
+    { title: 'not an integer', input: 'two' },
+  ])('throws when the index is $title', async ({ input }) => {
     let actual = null;
     try {
-      await slideCreate({ deckId: 'deckA', slideIndex });
+      await slideCreate({ deckId: 'deckA', slideIndex: input });
     } catch (error) {
       actual = error;
     }

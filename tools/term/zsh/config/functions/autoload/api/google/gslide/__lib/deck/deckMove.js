@@ -1,12 +1,10 @@
 import { firostError } from 'firost';
 import { parseDirectoryId } from '@oroshi/google/parseDirectoryId.js';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, callApi } from '../callApi.js';
 import { formatDeckFile } from './formatDeckFile.js';
 import { parseDeckId } from './parseDeckId.js';
 
 export let __;
-
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
 
 /**
  * Move a Google Slides Deck to another Drive folder
@@ -16,10 +14,6 @@ const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
  * @returns {Promise<object>} The Deck, formatted
  */
 export async function deckMove(options) {
-  // Without a deckId, the endpoint would contain undefined
-  if (!options.deckId) {
-    throw firostError('GSLIDE_DECK_ID_MISSING', 'Pass the Deck URL or ID');
-  }
   if (!options.directory) {
     throw firostError('GSLIDE_MISSING_ARGUMENT', 'Pass --directory');
   }

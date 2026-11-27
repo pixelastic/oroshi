@@ -1,13 +1,11 @@
 import { firostError } from 'firost';
 import { getConfig } from '@oroshi/google/getConfig.js';
 import { parseDirectoryId } from '@oroshi/google/parseDirectoryId.js';
-import { callApi } from '../callApi.js';
+import { DRIVE_URL, SLIDES_MIME_TYPE, callApi } from '../callApi.js';
 import { deckRead } from './deckRead.js';
 
 export let __;
 
-const DRIVE_URL = 'https://www.googleapis.com/drive/v3';
-const SLIDES_MIME_TYPE = 'application/vnd.google-apps.presentation';
 const TITLE_SLIDE_ID = 'titleSlide';
 const TITLE_BOX_ID = 'titleBox';
 // The title box fits the default 720 x 405 points page
