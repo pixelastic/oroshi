@@ -2,6 +2,7 @@ import { __, popupSkala } from '../__lib/popupSkala.js';
 
 describe('popupSkala', () => {
   beforeEach(() => {
+    vi.spyOn(__, 'popupConfirm').mockReturnValue();
     vi.spyOn(__, 'run').mockReturnValue({});
     vi.spyOn(__, 'popupPrompt');
     vi.spyOn(__, 'popupScreenHelper').mockReturnValue([]);
@@ -97,6 +98,57 @@ describe('popupSkala', () => {
       'skills-allowlist-add',
       'ls -la',
     ]);
+  });
+
+  describe('confirmation', () => {
+    it('sends Enter when every detected command is validated', async () => {
+      __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+      __.popupPrompt.mockImplementation((_title, { initial }) => initial);
+
+      await popupSkala();
+
+      expect(__.popupConfirm).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends Enter once, after the last command', async () => {
+      __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+      __.popupPrompt.mockImplementation((_title, { initial }) => initial);
+
+      await popupSkala();
+
+      const lastRunOrder = __.run.mock.invocationCallOrder.at(-1);
+      const confirmOrder = __.popupConfirm.mock.invocationCallOrder[0];
+      expect(confirmOrder).toBeGreaterThan(lastRunOrder);
+    });
+
+    it('sends nothing when a command was skipped', async () => {
+      __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+      __.popupPrompt.mockReturnValueOnce('').mockReturnValueOnce('jq');
+
+      await popupSkala();
+
+      expect(__.popupConfirm).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when a command failed', async () => {
+      __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+      __.popupPrompt.mockImplementation((_title, { initial }) => initial);
+      __.run.mockImplementationOnce(() => {
+        throw new Error('failed');
+      });
+
+      await popupSkala();
+
+      expect(__.popupConfirm).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when no dialog was detected, even if a command was typed', async () => {
+      __.popupPrompt.mockReturnValue('ls -la');
+
+      await popupSkala();
+
+      expect(__.popupConfirm).not.toHaveBeenCalled();
+    });
   });
 
   it('adds nothing when the typed command is empty', async () => {

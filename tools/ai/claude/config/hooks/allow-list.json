@@ -262,6 +262,7 @@
   "git-directory-name",
   "git-directory-root",
   "git-file-lint",
+  "git-file-list",
   "git-file-list-dirty-raw",
   "git-file-test",
   "git-file-test-token-saving",
