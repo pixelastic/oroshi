@@ -1,9 +1,10 @@
 import { _ } from 'golgoth';
 import { findSlideTitle } from '../slide/findSlideTitle.js';
+import { getText } from '../slide/getText.js';
+import { toFrame } from '../slide/toFrame.js';
+import { toPoints } from '../slide/toPoints.js';
 
 export let __;
-
-const EMU_PER_POINT = 12700;
 
 /**
  * Format one Deck, as read from presentations.get with the fields mask of
@@ -14,8 +15,8 @@ const EMU_PER_POINT = 12700;
 export function formatDeck(response) {
   const { presentationId, title, pageSize, slides } = response;
   const pageSizeInPoints = {
-    width: __.toPoints(pageSize.width),
-    height: __.toPoints(pageSize.height),
+    width: toPoints(pageSize.width),
+    height: toPoints(pageSize.height),
   };
 
   return {
@@ -40,57 +41,16 @@ export function formatDeck(response) {
 
 __ = {
   /**
-   * Convert a dimension of the API to points
-   * @param {object} dimension - Dimension of the API, as { magnitude, unit } in EMU or PT
-   * @returns {number} The dimension in points
-   */
-  toPoints(dimension) {
-    const { magnitude, unit } = dimension;
-    return unit === 'PT' ? magnitude : magnitude / EMU_PER_POINT;
-  },
-
-  /**
-   * Get the plain text of a shape
-   * @param {object} shape - Shape of the API
-   * @returns {string} The text of the runs, trimmed
-   */
-  getText(shape) {
-    return _.chain(shape.text?.textElements)
-      .map('textRun.content')
-      .join('')
-      .trim()
-      .value();
-  },
-
-  /**
    * Convert a page element of the API to a text Element, in points
    * @param {object} pageElement - Page element of the API
    * @returns {object|undefined} The Element, or nothing when it is not a shape with text
    */
   toTextElement(pageElement) {
-    const { shape, size, transform } = pageElement;
-    const content = shape && __.getText(shape);
+    const content = getText(pageElement.shape);
     if (!content) {
       return undefined;
     }
-    return {
-      type: 'text',
-      position: {
-        x: __.toPoints({
-          magnitude: transform.translateX ?? 0,
-          unit: transform.unit,
-        }),
-        y: __.toPoints({
-          magnitude: transform.translateY ?? 0,
-          unit: transform.unit,
-        }),
-      },
-      size: {
-        width: __.toPoints(size.width) * (transform.scaleX ?? 1),
-        height: __.toPoints(size.height) * (transform.scaleY ?? 1),
-      },
-      text: { content },
-    };
+    return { type: 'text', ...toFrame(pageElement), text: { content } };
   },
 
   findSlideTitle,

@@ -1,0 +1,17 @@
+# Read one Slide of a Google Slides Deck by the URL or ID of the Deck, and print it as JSON
+# The format is our own, not the payload of the API: slideId, 1-based slideIndex, isSkipped, notes and elements
+# Each Element has an elementId, a type, a position {x,y} and a size {width,height} in points
+# The Element carries a sub-key named after its type: text.content, image.url, shape.shapeType, line.lineType, video.url, table.cells or group.elements
+# The types are text, image, shape, table, line, video and group, and unknown for the others
+# The Elements are in stacking order, back to front. The layout and the text styles are not printed
+# The Slide is chosen by --slideIndex, else by --slideId, else by the #slide=id.<slideId> of the URL
+# Without any of them, the command fails
+# Usage:
+# $ gslide-slide-read https://docs.google.com/presentation/d/deckA/edit#slide=id.g1a2b3
+# $ gslide-slide-read deckA --slideIndex 3
+# $ gslide-slide-read deckA --slideId g1a2b3
+# $ gslide-slide-read deckA --slideIndex 3 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-slide-read.js" "$@"

@@ -360,6 +360,7 @@
   "gslide-deck-read",
   "gslide-slide-list",
   "gslide-slide-list-raw",
+  "gslide-slide-read",
   "gvm",
   "head",
   "helper-description",
