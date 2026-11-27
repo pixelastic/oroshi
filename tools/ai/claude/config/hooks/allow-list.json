@@ -358,6 +358,8 @@
   "gsettings list-schemas",
   "gsheet-spreadsheet-read",
   "gslide-deck-read",
+  "gslide-slide-list",
+  "gslide-slide-list-raw",
   "gvm",
   "head",
   "helper-description",

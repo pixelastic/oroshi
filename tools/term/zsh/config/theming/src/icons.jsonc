@@ -169,6 +169,11 @@
     "unread": "●"
   },
 
+  // Google Slides
+  "gslide": {
+    "slide-skipped": "󰈉"
+  },
+
   // Colors
   "colors": {
     "name":  "",

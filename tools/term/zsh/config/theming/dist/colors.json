@@ -811,6 +811,22 @@
     "ansi": 30,
     "hex": "#0f1a0f"
   },
+  "gslide-slide-id": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "gslide-slide-index": {
+    "ansi": 166,
+    "hex": "#0369a1"
+  },
+  "gslide-slide-skipped": {
+    "ansi": 204,
+    "hex": "#9ca3af"
+  },
+  "gslide-slide-title": {
+    "ansi": 203,
+    "hex": "#d1d5db"
+  },
   "header": {
     "ansi": 45,
     "hex": "#d69e2e"

@@ -162,6 +162,14 @@
     "subject":  "gray-3"
   },
 
+  // Google Slides
+  "gslide": {
+    "slide-id":      "orange",
+    "slide-index":   "sky-6",
+    "slide-skipped": "gray-4",
+    "slide-title":   "gray-3"
+  },
+
   // Git
   "git": {
     "added":           "green",
