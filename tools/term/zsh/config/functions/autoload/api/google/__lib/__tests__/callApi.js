@@ -184,6 +184,41 @@ describe('callApi', () => {
     });
   });
 
+  describe('isBinary', () => {
+    it('returns the body as a Buffer, without parsing it', async () => {
+      __.fetch.mockReturnValue({
+        ok: true,
+        status: 200,
+        arrayBuffer: () => Buffer.from('%PDF-1.7'),
+      });
+
+      const actual = await callApi('files/fileA/export', {
+        baseUrl: BASE_URL,
+        isBinary: true,
+      });
+
+      expect(actual).toEqual(Buffer.from('%PDF-1.7'));
+    });
+
+    it('still throws the request error on a failed response', async () => {
+      __.fetch.mockReturnValue(response(404, '{"error":"NOT_FOUND"}'));
+
+      let actual = null;
+      try {
+        await callApi('files/fileA/export', {
+          baseUrl: BASE_URL,
+          isBinary: true,
+          errorCode: 'GSLIDE_REQUEST_FAILED',
+        });
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('code', 'GSLIDE_REQUEST_FAILED');
+      expect(actual).toHaveProperty('message', '404 {"error":"NOT_FOUND"}');
+    });
+  });
+
   it('merges the query and the headers over the defaults', async () => {
     await callApi('files', {
       baseUrl: BASE_URL,

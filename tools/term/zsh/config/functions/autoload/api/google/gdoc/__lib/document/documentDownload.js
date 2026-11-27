@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { _, pMap } from 'golgoth';
 import { firostError, mkdirp, write } from 'firost';
+import { slugify } from '@oroshi/google/slugify.js';
 import { documentRead } from './documentRead.js';
 
 export let __;
@@ -22,7 +23,7 @@ export async function documentDownload(options) {
     images,
     _.map(images, (_url, index) => `image-${index + 1}.png`),
   );
-  const outputDirectory = join(process.cwd(), __.slugify(title));
+  const outputDirectory = join(process.cwd(), slugify(title));
 
   await mkdirp(outputDirectory);
   await write(
@@ -37,20 +38,6 @@ export async function documentDownload(options) {
 }
 
 __ = {
-  /**
-   * Slugify a title for use as a directory name
-   * @param {string} title - Document title
-   * @returns {string} Slugified string
-   */
-  slugify(title) {
-    return title
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-  },
-
   /**
    * Replace image URLs in markdown ![alt](url) patterns with local filenames
    * @param {string} markdown - Markdown content with source URLs

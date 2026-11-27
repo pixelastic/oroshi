@@ -20,7 +20,8 @@ const EXPIRY_MARGIN = 60_000;
  * @param {object|FormData|Buffer|string} [options.body] - Body of the request. A plain object is sent as JSON, anything else untouched
  * @param {object} [options.query] - Query parameters
  * @param {object} [options.headers] - Headers, merged over the defaults
- * @returns {Promise<object|string>} The response of the API, or the empty body
+ * @param {boolean} [options.isBinary] - Return the body as a Buffer, instead of parsing it as JSON
+ * @returns {Promise<object|string|Buffer>} The response of the API, or the empty body, or the Buffer of a binary body
  */
 export async function callApi(path, options) {
   const {
@@ -30,6 +31,7 @@ export async function callApi(path, options) {
     body,
     query,
     headers,
+    isBinary = false,
   } = options;
 
   const { tokens } = await __.getConfig();
@@ -55,6 +57,12 @@ export async function callApi(path, options) {
     });
   } catch (error) {
     throw firostError(errorCode, error.message);
+  }
+
+  // A binary body (a PDF) is returned as it is. A failed response goes through
+  // the text path below, to throw its error
+  if (isBinary && response.ok) {
+    return Buffer.from(await response.arrayBuffer());
   }
 
   // Read the body as text, so that an empty body does not throw

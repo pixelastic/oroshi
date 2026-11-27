@@ -1,0 +1,13 @@
+# Download a Google Slides Deck as a PDF by the URL or ID of the Deck, and print the path of the file
+# The PDF is exported through Drive, with no speaker notes
+# By default, the file is named after the slug of the title, in the current directory
+# --output sets the path of the file
+# Usage:
+# $ gslide-deck-download https://docs.google.com/presentation/d/deckA/edit
+# $ gslide-deck-download deckA
+# $ gslide-deck-download deckA --output ./exports/roadmap.pdf
+# $ gslide-deck-download deckA --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-deck-download.js" "$@"
