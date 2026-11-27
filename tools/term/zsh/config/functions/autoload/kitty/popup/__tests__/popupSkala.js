@@ -8,28 +8,31 @@ describe('popupSkala', () => {
     vi.spyOn(__, 'popupError').mockReturnValue();
   });
 
-  it('adds the typed command to the allowlist', async () => {
-    __.popupPrompt.mockReturnValue('ls -la');
+  it('adds each command in order when all are validated', async () => {
+    __.popupScreenHelper.mockReturnValue(['git-read', 'jq', 'yarn-run']);
+    __.popupPrompt.mockImplementation((_title, { initial }) => initial);
 
     const actual = await popupSkala();
 
     expect(actual).toEqual(true);
-    expect(__.run).toHaveBeenCalledWith([
-      'bin-zsh',
-      'skills-allowlist-add',
-      'ls -la',
+    expect(__.popupPrompt).toHaveBeenCalledTimes(3);
+    expect(__).toHaveProperty('run.mock.calls', [
+      [['bin-zsh', 'skills-allowlist-add', 'git-read']],
+      [['bin-zsh', 'skills-allowlist-add', 'jq']],
+      [['bin-zsh', 'skills-allowlist-add', 'yarn-run']],
     ]);
   });
 
-  it('prefills the prompt with the first command found on screen', async () => {
-    __.popupScreenHelper.mockReturnValue(['git-pullrequest-read', 'jq']);
-    __.popupPrompt.mockReturnValue('git-pullrequest-read');
+  it('prefills each prompt with its own command', async () => {
+    __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+    __.popupPrompt.mockReturnValue('');
 
     await popupSkala();
 
-    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
-      initial: 'git-pullrequest-read',
-    });
+    expect(__).toHaveProperty('popupPrompt.mock.calls', [
+      ['Add to allowlist:', { initial: 'git-read' }],
+      ['Add to allowlist:', { initial: 'jq' }],
+    ]);
   });
 
   it('uses the helper lookup started by the caller', async () => {
@@ -43,31 +46,26 @@ describe('popupSkala', () => {
     });
   });
 
-  it('opens an empty prompt when nothing is found on screen', async () => {
-    __.popupPrompt.mockReturnValue('');
-
-    await popupSkala();
-
-    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
-      initial: '',
-    });
-  });
-
   it.each([
-    { title: 'cancelled', input: null },
-    { title: 'empty', input: '' },
-  ])('adds nothing when $title', async ({ input }) => {
-    __.popupPrompt.mockReturnValue(input);
+    { title: 'Ctrl-C', input: null },
+    { title: 'an empty answer', input: '' },
+  ])('skips a command on $title and continues', async ({ input }) => {
+    __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+    __.popupPrompt.mockReturnValueOnce(input).mockReturnValueOnce('jq');
 
     const actual = await popupSkala();
 
     expect(actual).toEqual(false);
-    expect(__.run).not.toHaveBeenCalled();
+    expect(__.popupPrompt).toHaveBeenCalledTimes(2);
+    expect(__).toHaveProperty('run.mock.calls', [
+      [['bin-zsh', 'skills-allowlist-add', 'jq']],
+    ]);
   });
 
-  it('keeps the error visible when the add fails', async () => {
-    __.popupPrompt.mockReturnValue('ls -la');
-    __.run.mockImplementation(() => {
+  it('skips a command whose add fails, shows the error and continues', async () => {
+    __.popupScreenHelper.mockReturnValue(['git-read', 'jq']);
+    __.popupPrompt.mockImplementation((_title, { initial }) => initial);
+    __.run.mockImplementationOnce(() => {
       throw new Error('failed');
     });
 
@@ -75,7 +73,38 @@ describe('popupSkala', () => {
 
     expect(actual).toEqual(false);
     expect(__.popupError).toHaveBeenCalledWith(
-      'Could not add to allowlist: ls -la',
+      'Could not add to allowlist: git-read',
     );
+    expect(__.run).toHaveBeenLastCalledWith([
+      'bin-zsh',
+      'skills-allowlist-add',
+      'jq',
+    ]);
+  });
+
+  it('adds a command typed by hand when none is found on screen', async () => {
+    __.popupPrompt.mockReturnValue('ls -la');
+
+    const actual = await popupSkala();
+
+    expect(actual).toEqual(true);
+    expect(__.popupPrompt).toHaveBeenCalledTimes(1);
+    expect(__.popupPrompt).toHaveBeenCalledWith('Add to allowlist:', {
+      initial: '',
+    });
+    expect(__.run).toHaveBeenCalledWith([
+      'bin-zsh',
+      'skills-allowlist-add',
+      'ls -la',
+    ]);
+  });
+
+  it('adds nothing when the typed command is empty', async () => {
+    __.popupPrompt.mockReturnValue('');
+
+    const actual = await popupSkala();
+
+    expect(actual).toEqual(false);
+    expect(__.run).not.toHaveBeenCalled();
   });
 });
