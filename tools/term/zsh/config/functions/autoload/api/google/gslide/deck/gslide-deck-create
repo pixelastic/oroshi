@@ -1,0 +1,12 @@
+# Create a Google Slides Deck, and print it as JSON with its Slides
+# The first Slide is blank and holds the title in a text box
+# Without --directory, the Deck goes in the default Slides folder of the account
+# Usage:
+# $ gslide-deck-create "Roadmap"
+# $ gslide-deck-create "Roadmap" --directory https://drive.google.com/drive/folders/folderA
+# $ gslide-deck-create "Roadmap" --directory folderA
+# $ gslide-deck-create "Roadmap" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-deck-create.js" "$@"

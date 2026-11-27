@@ -1,0 +1,10 @@
+# Move a Google Slides Deck to another Drive folder, and print it as JSON
+# --directory is required, as a folder URL or ID
+# Usage:
+# $ gslide-deck-move deckA --directory https://drive.google.com/drive/folders/folderB
+# $ gslide-deck-move deckA --directory folderB
+# $ gslide-deck-move deckA --directory folderB --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-deck-move.js" "$@"

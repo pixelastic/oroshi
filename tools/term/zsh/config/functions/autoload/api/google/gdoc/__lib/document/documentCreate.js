@@ -1,8 +1,8 @@
 import { basename, extname } from 'node:path';
 import { getConfig } from '@oroshi/google/getConfig.js';
+import { parseDirectoryId } from '@oroshi/google/parseDirectoryId.js';
 import { documentSetPageless } from './documentSetPageless.js';
 import { formatDocument } from './formatDocument.js';
-import { parseDirectoryId } from './parseDirectoryId.js';
 import { readDocx } from './readDocx.js';
 import { uploadDocx } from './uploadDocx.js';
 
