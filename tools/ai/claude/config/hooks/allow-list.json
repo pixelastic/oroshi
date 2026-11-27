@@ -357,6 +357,7 @@
   "gsettings list-recursively",
   "gsettings list-schemas",
   "gsheet-spreadsheet-read",
+  "gslide-deck-read",
   "gvm",
   "head",
   "helper-description",
