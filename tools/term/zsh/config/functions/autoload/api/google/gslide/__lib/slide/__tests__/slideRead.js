@@ -4,28 +4,20 @@ describe('slideRead', () => {
   const page = { objectId: 'g1' };
 
   beforeEach(() => {
-    vi.spyOn(__, 'callApi').mockImplementation((path) => {
-      if (path === 'presentations/deckA') {
-        return { slides: [{ objectId: 'p' }, { objectId: 'g1' }] };
-      }
-      return page;
-    });
+    vi.spyOn(__, 'readSlideIds').mockReturnValue(['p', 'g1']);
+    vi.spyOn(__, 'callApi').mockReturnValue(page);
     vi.spyOn(__, 'buildSlideFields').mockReturnValue('mask');
     vi.spyOn(__, 'formatSlide').mockReturnValue({ slideId: 'formatted' });
   });
 
-  it('lists the slide ids with a light mask, then reads the selected Slide', async () => {
+  it('lists the slide ids, then reads the selected Slide', async () => {
     await slideRead({ deckId: 'deckA', slideIndex: 2 });
 
-    expect(__.callApi).toHaveBeenCalledTimes(2);
-    expect(__.callApi).toHaveBeenNthCalledWith(1, 'presentations/deckA', {
-      query: { fields: 'slides.objectId' },
+    expect(__.readSlideIds).toHaveBeenCalledWith('deckA');
+    expect(__.callApi).toHaveBeenCalledTimes(1);
+    expect(__.callApi).toHaveBeenCalledWith('presentations/deckA/pages/g1', {
+      query: { fields: 'mask' },
     });
-    expect(__.callApi).toHaveBeenNthCalledWith(
-      2,
-      'presentations/deckA/pages/g1',
-      { query: { fields: 'mask' } },
-    );
   });
 
   it('selects the Slide from the URL of the Deck', async () => {
@@ -67,6 +59,6 @@ describe('slideRead', () => {
     }
 
     expect(actual).toHaveProperty('code', 'GSLIDE_SLIDE_NOT_SELECTED');
-    expect(__.callApi).toHaveBeenCalledTimes(1);
+    expect(__.callApi).not.toHaveBeenCalled();
   });
 });

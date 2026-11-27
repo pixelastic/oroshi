@@ -1,5 +1,6 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
+import { parseSlideIndex } from './parseSlideIndex.js';
 
 export let __;
 
@@ -46,13 +47,7 @@ __ = {
    * @returns {{slideId: string, slideIndex: number}} The selected Slide
    */
   fromIndex(slideIndex, slideIds) {
-    const index = Number(slideIndex);
-    if (!Number.isInteger(index) || index < 1 || index > slideIds.length) {
-      throw firostError(
-        'GSLIDE_SLIDE_INDEX_OUT_OF_RANGE',
-        `The slideIndex ${slideIndex} is not between 1 and ${slideIds.length}`,
-      );
-    }
+    const index = parseSlideIndex(slideIndex, slideIds.length);
     return { slideId: slideIds[index - 1], slideIndex: index };
   },
 

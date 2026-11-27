@@ -1,10 +1,10 @@
-import { _ } from 'golgoth';
 import { firostError } from 'firost';
 import { callApi } from '../callApi.js';
 import { parseDeckId } from '../deck/parseDeckId.js';
 import { buildSlideFields } from './buildSlideFields.js';
 import { formatSlide } from './formatSlide.js';
 import { parseSlideSelector } from './parseSlideSelector.js';
+import { readSlideIds } from './readSlideIds.js';
 
 export let __;
 
@@ -24,11 +24,7 @@ export async function slideRead(options) {
 
   const deckId = parseDeckId(options.deckId);
 
-  // The API has no index, the order of the ids gives it
-  const deck = await __.callApi(`presentations/${deckId}`, {
-    query: { fields: 'slides.objectId' },
-  });
-  const slideIds = _.map(deck.slides, 'objectId');
+  const slideIds = await __.readSlideIds(deckId);
   const { slideId, slideIndex } = parseSlideSelector(options, slideIds);
 
   const slide = await __.callApi(`presentations/${deckId}/pages/${slideId}`, {
@@ -41,4 +37,5 @@ __ = {
   callApi,
   buildSlideFields,
   formatSlide,
+  readSlideIds,
 };

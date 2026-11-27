@@ -1,0 +1,13 @@
+# Add a blank Slide to a Google Slides Deck by the URL or ID of the Deck, and print it as JSON
+# The Slide is printed like gslide-slide-read does, with the BLANK layout
+# --slideIndex is the 1-based position of the new Slide, not a selection
+# Without it, the Slide is added at the end
+# Usage:
+# $ gslide-slide-create https://docs.google.com/presentation/d/deckA/edit
+# $ gslide-slide-create deckA
+# $ gslide-slide-create deckA --slideIndex 2
+# $ gslide-slide-create deckA --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/gslide-slide-create.js" "$@"
