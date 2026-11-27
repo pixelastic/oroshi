@@ -15,7 +15,7 @@ const DOCS_MIME_TYPE = 'application/vnd.google-apps.document';
  * @param {object} options - File and destination of the Document
  * @param {string} options.filepath - Path to a .md or .docx file. Throws GDOC_FILE_MISSING if empty, GDOC_FILE_UNSUPPORTED for another extension
  * @param {string} [options.title] - Title of the Document, defaults to the file name without extension
- * @param {string} [options.directory] - Drive folder URL or ID, defaults to OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID
+ * @param {string} [options.directory] - Drive folder URL or ID, defaults to the Docs folder of the selected account (OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID, suffixed with _PERSO for --account perso)
  * @returns {Promise<object>} The created Document, formatted
  */
 export async function documentCreate(options) {

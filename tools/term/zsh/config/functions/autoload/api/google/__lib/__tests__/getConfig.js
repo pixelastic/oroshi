@@ -8,7 +8,13 @@ describe('getConfig', () => {
     vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
     vi.stubEnv('OROSHI_GOOGLE_CLIENT_ID', 'client-id');
     vi.stubEnv('OROSHI_GOOGLE_CLIENT_SECRET', 'client-secret');
-    vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID', 'folder-id');
+    vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID', 'docs-folder');
+    vi.stubEnv('OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID', 'slides-folder');
+    vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID_PERSO', 'docs-folder-perso');
+    vi.stubEnv(
+      'OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID_PERSO',
+      'slides-folder-perso',
+    );
     vi.stubEnv('OROSHI_MD2GDOC_REFERENCE_DOC', '/config/reference.docx');
     await writeJson(
       { refresh_token: 'default-refresh' },
@@ -26,22 +32,67 @@ describe('getConfig', () => {
   });
 
   it.each([
-    { title: 'default account', input: null, expected: 'default-refresh' },
-    { title: 'named account', input: 'perso', expected: 'perso-refresh' },
+    {
+      title: 'default account',
+      input: null,
+      expected: {
+        tokens: { refresh_token: 'default-refresh' },
+        docsFolderId: 'docs-folder',
+        slidesFolderId: 'slides-folder',
+      },
+    },
+    {
+      title: 'personal account',
+      input: 'perso',
+      expected: {
+        tokens: { refresh_token: 'perso-refresh' },
+        docsFolderId: 'docs-folder-perso',
+        slidesFolderId: 'slides-folder-perso',
+      },
+    },
   ])(
-    'returns the tokens and the client of the $title',
+    'returns the tokens, the client and the folders of the $title',
     async ({ input, expected }) => {
       __.account = input;
 
       const actual = await getConfig();
 
       expect(actual).toEqual({
-        tokens: { refresh_token: expected },
         clientId: 'client-id',
         clientSecret: 'client-secret',
-        docsFolderId: 'folder-id',
         referenceDoc: '/config/reference.docx',
+        ...expected,
       });
+    },
+  );
+
+  it('ignores the unsuffixed variables for the personal account', async () => {
+    __.account = 'perso';
+    vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID_PERSO', '');
+    vi.stubEnv('OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID_PERSO', '');
+
+    const actual = await getConfig();
+
+    expect(actual).toHaveProperty('docsFolderId', '');
+    expect(actual).toHaveProperty('slidesFolderId', '');
+  });
+
+  it.each([
+    { title: 'default account', input: null },
+    { title: 'personal account', input: 'perso' },
+  ])(
+    'returns empty folders when the variables of the $title are not set',
+    async ({ input }) => {
+      __.account = input;
+      vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID', '');
+      vi.stubEnv('OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID', '');
+      vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID_PERSO', '');
+      vi.stubEnv('OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID_PERSO', '');
+
+      const actual = await getConfig();
+
+      expect(actual).toHaveProperty('docsFolderId', '');
+      expect(actual).toHaveProperty('slidesFolderId', '');
     },
   );
 
