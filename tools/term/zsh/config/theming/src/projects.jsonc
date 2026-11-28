@@ -269,6 +269,12 @@
     "icon": "ﰤ ",
     "path": "~/local/www/pixelastic.com/gamemaster/items/items-data"
   },
+  "karakazgal": {
+    "background": "red-9",
+    "foreground": "yellow-3",
+    "icon": "󰩉 ",
+    "path": "~/local/www/projects/karakazgal"
+  },
   "keyleth": {
     "background": "amber-9",
     "foreground": "amber-3",

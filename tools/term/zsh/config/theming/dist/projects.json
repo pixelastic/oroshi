@@ -894,6 +894,26 @@
     "icon": "ﰤ ",
     "path": "~/local/www/pixelastic.com/gamemaster/items/items-data"
   },
+  "karakazgal": {
+    "background": {
+      "ansi": 29,
+      "hex": "#450a0a",
+      "name": "red-9"
+    },
+    "backgroundInactive": {
+      "ansi": 20,
+      "hex": "#250f0f",
+      "name": "red-dark"
+    },
+    "foreground": {
+      "ansi": 43,
+      "hex": "#f6e05e",
+      "name": "yellow-3"
+    },
+    "hideNameInPrompt": false,
+    "icon": "󰩉 ",
+    "path": "~/local/www/projects/karakazgal"
+  },
   "keyleth": {
     "background": {
       "ansi": 149,
