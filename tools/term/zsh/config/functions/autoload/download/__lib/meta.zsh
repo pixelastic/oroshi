@@ -1,0 +1,103 @@
+# Write the metadata of a Download in its folder of the state folder
+# Sourced by helpers, never called from the shell.
+# Usage:
+# $ source meta.zsh
+# $ dl-meta-new-id                                 # 20260101-0930-a1f
+# $ dl-meta-folder 20260101-0930-a1f               # $OROSHI_FOLDER_STATE/dl/20260101-0930-a1f
+# $ dl-meta-create --id $id --title file.bin --source $url --engine wget \
+  #     --host local --destination $PWD --total 1024 --pid $$
+# $ dl-meta-freeze $id done 1024                   # Final state and bytes
+# An empty --total or bytes means the size is unknown, and is stored as null
+
+# Print the folder of a Download
+function dl-meta-folder() {
+  setopt local_options err_return
+
+  echo "$OROSHI_FOLDER_STATE/dl/$1"
+}
+
+# Print a new id, made of the date, the minute and 3 hexadecimal characters
+function dl-meta-new-id() {
+  setopt local_options err_return
+
+  local id
+  while true; do
+    id="$(date +%Y%m%d-%H%M)-$(printf '%03x' $((RANDOM % 4096)))"
+    [[ ! -e "$(dl-meta-folder "$id")" ]] && break
+  done
+  echo "$id"
+}
+
+# Create the folder of a Download, with its meta.json in the running state
+function dl-meta-create() {
+  setopt local_options err_return
+
+  zparseopts -E -D \
+    -id:=flagId \
+    -title:=flagTitle \
+    -source:=flagSource \
+    -engine:=flagEngine \
+    -host:=flagHost \
+    -destination:=flagDestination \
+    -total:=flagTotal \
+    -pid:=flagPid
+
+  local id="${flagId[2]}"
+  local folder="$(dl-meta-folder "$id")"
+  mkdir -p "$folder"
+
+  jq \
+    --null-input \
+    --arg id "$id" \
+    --arg title "${flagTitle[2]}" \
+    --arg source "${flagSource[2]}" \
+    --arg engine "${flagEngine[2]}" \
+    --arg host "${flagHost[2]}" \
+    --arg destination "${flagDestination[2]}" \
+    --argjson bytesTotal "${flagTotal[2]:-null}" \
+    --argjson pid "${flagPid[2]:-null}" \
+    --arg now "$(date --iso-8601=seconds)" \
+  '{
+      id: $id,
+      title: $title,
+      source: $source,
+      engine: $engine,
+      host: $host,
+      destination: $destination,
+      state: "running",
+      bytesDone: 0,
+      bytesTotal: $bytesTotal,
+      percent: 0,
+      pid: $pid,
+      startedAt: $now,
+      updatedAt: $now
+    }' >"$folder/meta.json"
+}
+
+# Freeze the final state and the bytes of a Download that has ended
+function dl-meta-freeze() {
+  setopt local_options err_return
+
+  local id="$1"
+  local state="$2"
+  local bytesDone="${3:-null}"
+  local metaFile="$(dl-meta-folder "$id")/meta.json"
+
+  jq \
+    --arg state "$state" \
+    --argjson bytesDone "$bytesDone" \
+    --arg now "$(date --iso-8601=seconds)" \
+  '
+      .state = $state
+      | .bytesDone = $bytesDone
+      | .pid = null
+      | .updatedAt = $now
+      | .percent = (
+          if $state == "done" then 100
+          elif $bytesDone != null and (.bytesTotal // 0) > 0
+            then ($bytesDone * 100 / .bytesTotal | floor)
+          else null end
+        )
+    ' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}

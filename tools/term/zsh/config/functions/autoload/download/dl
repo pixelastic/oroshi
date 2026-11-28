@@ -1,15 +1,58 @@
-# Download a file from a sharing website
+# Download a URL, with the engine that matches its host
 # Usage:
-# $ dl https://scribd.com/file.pdf        # Downloads form scribd
-setopt local_options err_return
-local url=$1
-local split=(${(@s_/_)url})
-local targetHost=$split[2]
+# $ dl https://example.com/file.bin       # Direct file, fetched with wget
+# $ dl https://www.scribd.com/ZZZ         # Downloads from scribd
+# Downloads in the current folder, and keeps a folder with meta.json,
+# output.log and exit-code.txt in $OROSHI_FOLDER_STATE/dl/<id>
+# Fails on a URL without an http(s) scheme
+setopt local_options err_return pipe_fail
 
-case $targetHost in
-  *scribd.com)  scribd-pdf-download $url;;
-  *youtube.com) youtube-video-download $url;;
-  *anyflip.com) anyflip-downloader $url;;
-  *) echo "Unsupported host: $targetHost" && return 1;;
-esac
+local libFolder="${functions_source[$0]:A:h}/__lib"
+source "$libFolder/router.zsh"
+source "$libFolder/meta.zsh"
+source "$libFolder/engine-wget.zsh"
+source "$libFolder/engine-scribd.zsh"
+source "$libFolder/engine-youtube.zsh"
+source "$libFolder/engine-anyflip.zsh"
 
+local url="$1"
+
+# Stop on a URL no engine can fetch
+local engine="$(dl-route "$url")"
+[[ "$engine" == "" ]] && return 1
+
+# Only the engines with a probe know the title and the size before the transfer
+local title="$(dl-url-filename "$url")"
+local total=""
+if (( $+functions[dl-engine-$engine-probe] )); then
+  local probe=("${(@ps/▮/)$(dl-engine-$engine-probe "$url")}")
+  title="${probe[1]}"
+  total="${probe[2]}"
+fi
+
+local id="$(dl-meta-new-id)"
+local folder="$(dl-meta-folder "$id")"
+dl-meta-create \
+  --id "$id" \
+  --title "$title" \
+  --source "$url" \
+  --engine "$engine" \
+  --host local \
+  --destination "$PWD" \
+  --total "$total" \
+  --pid $$
+
+# pipe_fail makes the pipe report the failure of the engine, not the success of tee
+local exitCode=0
+dl-engine-$engine-run "$url" 2>&1 | tee "$folder/output.log" || exitCode=$?
+echo "$exitCode" >"$folder/exit-code.txt"
+
+local state="done"
+[[ "$exitCode" != "0" ]] && state="failed"
+
+local bytesDone=""
+local progressFunction="dl-engine-$engine-progress"
+(( $+functions[$progressFunction] )) && bytesDone="$($progressFunction "$PWD" "$title")"
+dl-meta-freeze "$id" "$state" "$bytesDone"
+
+return "$exitCode"

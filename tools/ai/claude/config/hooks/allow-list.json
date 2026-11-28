@@ -126,6 +126,8 @@
   "dirname",
   "disown",
   "djlint",
+  "dl",
+  "dl-list",
   "dmesg",
   "docker history",
   "docker ps",
