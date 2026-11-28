@@ -1,0 +1,20 @@
+# Check if a path lives on a remote mount (cifs, nfs, sshfs)
+# Usage:
+# $ path-is-mount ~/local/mount/hylea/_unsorted   # exit 0 (remote)
+# $ path-is-mount ~/local/www                     # exit 1 (local disk)
+setopt local_options err_return
+
+REMOTE_FS_TYPES=(cifs smb3 nfs nfs4 fuse.sshfs)
+
+local inputPath="$1"
+
+# Nothing to check
+[[ "$inputPath" == "" ]] && return 1
+
+local fsType="$(findmnt \
+  --target "${inputPath:a}" \
+  --noheadings \
+  --output FSTYPE)"
+
+# Exact match of the filesystem type against the remote ones
+(( ${REMOTE_FS_TYPES[(Ie)$fsType]} ))

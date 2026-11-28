@@ -1,0 +1,14 @@
+# Print the remote source a path is mounted from
+# Usage:
+# $ path-mount-source ~/local/mount/hylea/_unsorted   # //hylea/media
+setopt local_options err_return
+
+local inputPath="$1"
+
+# Local paths have no remote source
+path-is-mount "$inputPath" || return 1
+
+findmnt \
+  --target "${inputPath:a}" \
+  --noheadings \
+  --output SOURCE

@@ -1,0 +1,14 @@
+# Print the local folder where a path's remote mount is attached
+# Usage:
+# $ path-mount-root ~/local/mount/hylea/_unsorted   # /home/tim/local/mount/hylea
+setopt local_options err_return
+
+local inputPath="$1"
+
+# Local paths have no mount root
+path-is-mount "$inputPath" || return 1
+
+findmnt \
+  --target "${inputPath:a}" \
+  --noheadings \
+  --output TARGET
