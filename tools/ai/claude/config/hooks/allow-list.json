@@ -224,6 +224,7 @@
   "git fsck",
   "git grep",
   "git hash-object",
+  "git lfs",
   "git log",
   "git ls-files",
   "git ls-tree",
