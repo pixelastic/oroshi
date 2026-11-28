@@ -241,6 +241,9 @@ hl("@keyword.modifier.rust", "variable-type")
 hl("shOption", "symbol")
 hl("shVarAssign", "punctuation")
 -- }}}
+-- ssh {{{
+hl("@character.ssh_config", "symbol")
+-- }}}
 -- Toml {{{
 hl("@property.toml", "none")
 hl("tomlDotInKey", "punctuation")

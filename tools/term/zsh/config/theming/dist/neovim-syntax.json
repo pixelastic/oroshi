@@ -503,6 +503,11 @@
       "color": "punctuation"
     }
   },
+  "ssh": {
+    "@character.ssh_config": {
+      "color": "symbol"
+    }
+  },
   "toml": {
     "tomlDotInKey": {
       "color": "punctuation"

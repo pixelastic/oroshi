@@ -407,6 +407,7 @@
   "job-add",
   "job-list",
   "job-list-raw",
+  "job-log",
   "job-pause",
   "job-remove",
   "job-resume",
