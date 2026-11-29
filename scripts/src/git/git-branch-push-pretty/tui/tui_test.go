@@ -162,3 +162,23 @@ func TestSummaryNoProgressBarContent(t *testing.T) {
 	assert.NotContains(t, summary, "Writing objects")
 	assert.NotContains(t, summary, "75%")
 }
+
+// --- Preparing spinner ---
+
+func TestSummaryModelShowsPreparingSpinnerBeforeAnyProgress(t *testing.T) {
+	m := NewWithSummary(Config{BranchName: "main", RemoteName: "origin"})
+	assert.Contains(t, m.View(), "Preparing push…")
+}
+
+func TestSummaryModelInitStartsSpinner(t *testing.T) {
+	m := NewWithSummary(Config{BranchName: "main", RemoteName: "origin"})
+	assert.NotNil(t, m.Init())
+}
+
+func TestSpinnerTickReachesProgressModel(t *testing.T) {
+	m := NewWithSummary(Config{BranchName: "main", RemoteName: "origin"})
+	require.NotNil(t, m.Init())
+	before := m.View()
+	updated, _ := m.Update(m.Init()())
+	assert.NotEqual(t, before, updated.(Model).View())
+}

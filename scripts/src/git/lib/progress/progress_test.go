@@ -218,3 +218,41 @@ func TestLineDoesNotExceedTerminalWidth(t *testing.T) {
 	m := update(New(42), tea.WindowSizeMsg{Width: 80, Height: 40}, PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"})
 	assert.LessOrEqual(t, lipgloss.Width(m.View()), 80)
 }
+
+// --- Preparing spinner ---
+
+func TestViewShowsSpinnerAndLabelBeforeAnyPhase(t *testing.T) {
+	m := New(42).WithPreparing("Preparing push…")
+	assert.Contains(t, m.View(), "Preparing push…")
+}
+
+func TestViewHidesSpinnerAtFirstPhase(t *testing.T) {
+	m := update(New(42).WithPreparing("Preparing push…"), PhaseMsg{Phase: "Writing objects", Percentage: 10})
+	view := m.View()
+	assert.NotContains(t, view, "Preparing push…")
+	assert.Contains(t, view, "Writing objects")
+}
+
+func TestViewEmptyAfterDoneWhilePreparing(t *testing.T) {
+	m := update(New(42).WithPreparing("Preparing push…"), DoneMsg{})
+	assert.Empty(t, m.View())
+}
+
+func TestSpinnerTickAdvancesFrame(t *testing.T) {
+	m := New(42).WithPreparing("Preparing push…")
+	require.NotNil(t, m.Init())
+	before := m.View()
+	m = update(m, m.Init()())
+	assert.NotEqual(t, before, m.View())
+}
+
+func TestSpinnerTickKeepsBarState(t *testing.T) {
+	m := update(New(42).WithPreparing("Preparing push…"), PhaseMsg{Phase: "Writing objects", Percentage: 30})
+	before := m.View()
+	m = update(m, m.Init()())
+	assert.Equal(t, before, m.View())
+}
+
+func TestInitReturnsNilWithoutPreparingLabel(t *testing.T) {
+	assert.Nil(t, New(42).Init())
+}

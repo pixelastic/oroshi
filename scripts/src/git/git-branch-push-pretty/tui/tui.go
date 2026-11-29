@@ -75,7 +75,7 @@ func New(ansiColor int) Model {
 // NewWithSummary creates a TUI model with full summary configuration.
 func NewWithSummary(cfg Config) Model {
 	return Model{
-		progress:    progress.New(7),
+		progress:    progress.New(7).WithPreparing("Preparing push…"),
 		branchName:  cfg.BranchName,
 		remoteName:  cfg.RemoteName,
 		branchColor: cfg.BranchColor,
@@ -85,7 +85,7 @@ func NewWithSummary(cfg Config) Model {
 
 // Init implements tea.Model.
 func (m Model) Init() tea.Cmd {
-	return nil
+	return m.progress.Init()
 }
 
 // Update implements tea.Model.

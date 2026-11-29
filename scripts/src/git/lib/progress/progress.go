@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	bubbleprogress "github.com/charmbracelet/bubbles/progress"
+	"github.com/charmbracelet/bubbles/spinner"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/stream"
@@ -39,6 +40,8 @@ type Model struct {
 	percentage int
 	started    bool
 	bar        bubbleprogress.Model
+	spinner    spinner.Model
+	preparing  string
 	errors     []string
 	exitCode   int
 	done       bool
@@ -90,9 +93,21 @@ func New(ansiColor int) Model {
 	return Model{bar: bar}
 }
 
-// Init implements tea.Model.
+// WithPreparing shows an animated spinner followed by the label until the first
+// PhaseMsg arrives. An empty label disables the spinner. The parent model must
+// return Init from its own Init and forward spinner.TickMsg to Update.
+func (m Model) WithPreparing(label string) Model {
+	m.spinner = spinner.New(spinner.WithSpinner(spinner.Dot))
+	m.preparing = label
+	return m
+}
+
+// Init implements tea.Model. It starts the spinner when a preparing label is set.
 func (m Model) Init() tea.Cmd {
-	return nil
+	if m.preparing == "" {
+		return nil
+	}
+	return m.spinner.Tick
 }
 
 // Update handles the messages of the progress bar and ignores the others.
@@ -111,6 +126,13 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 		m.detail = msg.Detail
 		m.percentage = msg.Percentage
 		m.started = true
+	case spinner.TickMsg:
+		if m.started || m.preparing == "" {
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.spinner, cmd = m.spinner.Update(msg)
+		return m, cmd
 	case ErrorMsg:
 		m.errors = append(m.errors, msg.Raw)
 	case stream.LineMsg:
@@ -156,14 +178,17 @@ func (m Model) barWidth() int {
 	return width
 }
 
-// View renders the bar, and the raw panel when open. It is empty until the
-// first PhaseMsg and after DoneMsg.
+// View renders the bar, and the raw panel when open. Until the first PhaseMsg it
+// renders the preparing spinner, if any. It is empty after DoneMsg.
 func (m Model) View() string {
 	if m.done {
 		return ""
 	}
 	if !m.started {
-		return ""
+		if m.preparing == "" {
+			return ""
+		}
+		return m.spinner.View() + " " + m.preparing
 	}
 	m.bar.Width = m.barWidth()
 	line := fmt.Sprintf("%s  %3d%%  %s", m.bar.ViewAs(float64(m.percentage)/100.0), m.percentage, m.phase)
