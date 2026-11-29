@@ -1,0 +1,52 @@
+# Stop a running Download and its child processes
+# Usage:
+# $ dl-cancel 20260101-0930-a1f
+# Kills the whole process group, then sets the state to cancelled. The partial
+# file stays, so running the same URL again resumes it.
+# Never kills a pid whose command line does not contain the URL of the Download.
+# Fails on an unknown id, on a Download that has ended, and on a pid that does
+# not match.
+setopt local_options err_return
+
+local libFolder="${functions_source[$0]:A:h}/__lib"
+source "$libFolder/meta.zsh"
+source "$libFolder/killer.zsh"
+
+local id="$1"
+
+# An id is required
+if [[ "$id" == "" ]]; then
+  echoerr "Usage: dl-cancel <id>"
+  return 1
+fi
+
+# The id must name a Download folder
+if [[ ! -f "$(dl-meta-folder "$id")/meta.json" ]]; then
+  echoerr "No Download with id $id"
+  return 1
+fi
+
+# Only a running Download can be cancelled
+local state="$(dl-meta-read "$id" state)"
+if [[ "$state" != "running" ]]; then
+  echoerr "Download $id already ended ($state)"
+  return 1
+fi
+
+# A Download that has not started has no process to stop
+local pid="$(dl-meta-read "$id" pid)"
+if [[ "$pid" == "" ]]; then
+  echoerr "Download $id has no process, not killed"
+  return 1
+fi
+
+# The URL is not printed, because its query string can hold a token
+if ! dl-killer-kill "$(dl-meta-read "$id" host)" "$pid" "$(dl-meta-read "$id" source)"; then
+  echoerr "Process $pid is not the process of Download $id, not killed"
+  return 1
+fi
+
+# The bytes done stay as the last refresh read them
+local bytesDone="$(dl-meta-read "$id" bytesDone)"
+dl-meta-freeze "$id" cancelled "${bytesDone:-null}"
+echo "Cancelled Download $id"

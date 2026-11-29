@@ -1,6 +1,6 @@
 # List the Downloads, one per line, newest first, for other scripts
 # Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime
-# State is running, done, failed or ended. Bytes and percent are empty when unknown
+# State is running, done, failed, ended or cancelled. Bytes and percent are empty when unknown
 # Usage:
 # $ dl-list-raw
 # Computes the state of each running Download now: a process check, the size of

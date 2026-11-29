@@ -26,7 +26,7 @@ for rawDownload in ${(f)rawDownloads}; do
   local percent="${fields[9]}"
   local startTime="${${fields[10]%%[+Z]*}/T/ }"
 
-  # Running is live, done succeeded, failed broke, and ended has no verdict
+  # Running is live, done succeeded, failed broke, and ended or cancelled have no verdict
   local stateColor="comment"
   [[ "$state" == "running" ]] && stateColor="yellow"
   [[ "$state" == "done" ]] && stateColor="git-check-success"

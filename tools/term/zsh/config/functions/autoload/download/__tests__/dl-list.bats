@@ -50,3 +50,20 @@ setup() {
   [[ "$output" != *"secret"* ]]
   [[ "$output" != *"oauth_token"* ]]
 }
+
+@test "shows a cancelled Download as cancelled" {
+  bats_run_zsh "$sourcePrefix && dl-meta-create \
+    --id 20260101-0930-aaa \
+    --title file.bin \
+    --source 'https://example.com/file.bin' \
+    --engine wget \
+    --host local \
+    --destination /tmp/work \
+    --total 100 \
+    --pid 999999 \
+    && dl-meta-freeze 20260101-0930-aaa cancelled 40"
+
+  bats_run_zsh "dl-list"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$stripped" == *"cancelled"* ]]
+}
