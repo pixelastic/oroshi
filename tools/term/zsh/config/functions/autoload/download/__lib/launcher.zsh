@@ -75,6 +75,7 @@ function dl-launch-is-alive() {
   [[ ! -r "/proc/$pid/cmdline" ]] && return 1
 
   # A reused pid belongs to another command
+  # A launched script holds the URL in its quoted form, a foreground command holds it as is
   local cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline")"
-  [[ "$cmdline" == *"$url"* ]]
+  [[ "$cmdline" == *"$url"* || "$cmdline" == *"${(qq)url}"* ]]
 }

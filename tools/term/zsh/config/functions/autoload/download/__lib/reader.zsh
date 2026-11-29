@@ -60,7 +60,7 @@ function dl-reader-remote-script() {
   cat <<'SCRIPT'
 check() {
   alive=0
-  if [ -r "/proc/$2/cmdline" ] && tr '\0' ' ' <"/proc/$2/cmdline" | grep -qF -- "$3"; then alive=1; fi
+  if [ -r "/proc/$2/cmdline" ] && tr '\0' ' ' <"/proc/$2/cmdline" | grep -qF -e "$3" -e "$7"; then alive=1; fi
   bytes=0
   [ -f "$4/$5" ] && bytes=$(wc -c <"$4/$5" | tr -d ' ')
   code=
@@ -77,7 +77,8 @@ SCRIPT
       "${(qq)$(dl-meta-read "$id" source)}" \
       "${(qq)$(dl-meta-read "$id" destination)}" \
       "${(qq)$(dl-meta-read "$id" title)}" \
-      "${(qq)stateFolder}/$id"
+      "${(qq)stateFolder}/$id" \
+      "${(qq)${(qq)$(dl-meta-read "$id" source)}}"
   done
 }
 

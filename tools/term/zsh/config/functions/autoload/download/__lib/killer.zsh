@@ -34,7 +34,9 @@ function dl-killer-remote-script() {
   local url="$2"
 
   echo "[ -r /proc/$pid/cmdline ] || exit 1"
-  print -r -- "tr '\\0' ' ' </proc/$pid/cmdline | grep -qF -- ${(qq)url} || exit 1"
+  # A launched script holds the URL in its quoted form, a foreground command holds it as is
+  local patterns="-e ${(qq)url} -e ${(qq)${(qq)url}}"
+  print -r -- "tr '\\0' ' ' </proc/$pid/cmdline | grep -qF $patterns || exit 1"
   echo "kill -- -$pid"
 }
 
