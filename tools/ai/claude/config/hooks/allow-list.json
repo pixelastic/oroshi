@@ -768,6 +768,7 @@
   "video-stream-remove",
   "vitals",
   "vmstat",
+  "vtracer",
   "wait",
   "wc",
   "whatis",
