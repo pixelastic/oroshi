@@ -23,6 +23,7 @@ type Event struct {
 	Type       EventType
 	Phase      string
 	Detail     string
+	Bytes      int64
 	Current    int
 	Total      int
 	Percentage int
@@ -39,9 +40,11 @@ var (
 	refUpdateRe   = regexp.MustCompile(`^\s+\+?\s*([0-9a-f]+)\.{2,3}([0-9a-f]+)\s+(\S+)\s+->\s+\S+`)
 	destinationRe = regexp.MustCompile(`^To\s+(.+)$`)
 	lfsSizeRe     = regexp.MustCompile(`\)\s*,\s+(\d+(?:\.\d+)?\s*[KMGT]?B)\s*\|`)
+	sizeRe        = regexp.MustCompile(`^(\d+(?:\.\d+)?)\s*([KMGT]?)B$`)
 )
 
-const lfsPhase = "Uploading LFS objects"
+// LFSPhase is the phase name Git LFS gives its upload progress.
+const LFSPhase = "Uploading LFS objects"
 
 // ParseLine classifies a single git push stderr line into a typed Event.
 func ParseLine(line string) Event {
@@ -93,13 +96,14 @@ func parseProgress(m []string, line string) Event {
 	percentage, _ := strconv.Atoi(m[2])
 	current, _ := strconv.Atoi(m[3])
 	total, _ := strconv.Atoi(m[4])
-	return Event{Type: Progress, Phase: m[1], Detail: lfsDetail(m[1], line), Percentage: percentage, Current: current, Total: total}
+	detail := lfsDetail(m[1], line)
+	return Event{Type: Progress, Phase: m[1], Detail: detail, Bytes: parseSize(detail), Percentage: percentage, Current: current, Total: total}
 }
 
 // lfsDetail returns the uploaded size of a Git LFS progress line, and nothing
 // for the phases of git itself.
 func lfsDetail(phase, line string) string {
-	if phase != lfsPhase {
+	if phase != LFSPhase {
 		return ""
 	}
 	m := lfsSizeRe.FindStringSubmatch(line)
@@ -107,4 +111,18 @@ func lfsDetail(phase, line string) string {
 		return ""
 	}
 	return m[1]
+}
+
+// sizeMultipliers maps a Git LFS size unit to its decimal byte count.
+var sizeMultipliers = map[string]float64{"": 1, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}
+
+// parseSize converts a Git LFS size such as "2.3 MB" to bytes, or 0 when it is
+// not a size.
+func parseSize(size string) int64 {
+	m := sizeRe.FindStringSubmatch(size)
+	if m == nil {
+		return 0
+	}
+	value, _ := strconv.ParseFloat(m[1], 64)
+	return int64(value * sizeMultipliers[m[2]])
 }

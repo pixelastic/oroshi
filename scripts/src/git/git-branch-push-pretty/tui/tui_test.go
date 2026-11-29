@@ -182,3 +182,13 @@ func TestSpinnerTickReachesProgressModel(t *testing.T) {
 	updated, _ := m.Update(m.Init()())
 	assert.NotEqual(t, before, updated.(Model).View())
 }
+
+func TestSummaryEmptyAfterCtrlC(t *testing.T) {
+	m1, _ := newOriginModel().Update(tea.KeyMsg{Type: tea.KeyCtrlC})
+	assert.Empty(t, m1.(Model).Summary())
+}
+
+func TestSummaryEmptyWhenPushFailed(t *testing.T) {
+	m1, _ := newOriginModel().Update(progress.DoneMsg{ExitCode: 1})
+	assert.Empty(t, m1.(Model).Summary())
+}

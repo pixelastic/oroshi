@@ -46,7 +46,7 @@ func TestFlushesLastSegmentWithoutDelimiter(t *testing.T) {
 func TestIgnoresEmptySegments(t *testing.T) {
 	messages := collect("\n\r\nfirst\r\n\n", ignoreLine)
 	assert.Equal(t, []tea.Msg{
-		LineMsg{Line: "first", Overwrite: true},
+		LineMsg{Line: "first"},
 	}, messages)
 }
 
@@ -72,4 +72,20 @@ func TestHandlesFlushedLastSegment(t *testing.T) {
 	}
 	collect("first\nlast", handleLine)
 	assert.Equal(t, []string{"first", "last"}, handled)
+}
+
+func TestTreatsCarriageReturnLineFeedAsOneNewline(t *testing.T) {
+	messages := collect("first\r\nsecond\r\n", ignoreLine)
+	assert.Equal(t, []tea.Msg{
+		LineMsg{Line: "first"},
+		LineMsg{Line: "second"},
+	}, messages)
+}
+
+func TestKeepsCarriageReturnAloneAsOverwrite(t *testing.T) {
+	messages := collect("first\rsecond\r\n", ignoreLine)
+	assert.Equal(t, []tea.Msg{
+		LineMsg{Line: "first", Overwrite: true},
+		LineMsg{Line: "second"},
+	}, messages)
 }

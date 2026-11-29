@@ -1,6 +1,9 @@
 package runner
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -308,7 +311,7 @@ func TestStreamOutputSendsNoTypedMessageForTrackingNoise(t *testing.T) {
 
 func collectMessages(input string) []tea.Msg {
 	var messages []tea.Msg
-	StreamOutput(strings.NewReader(input), func(msg tea.Msg) { messages = append(messages, msg) })
+	StreamOutput(strings.NewReader(input), func(msg tea.Msg) { messages = append(messages, msg) }, 0)
 	return messages
 }
 
@@ -332,4 +335,96 @@ func mockRunner(responses map[string]string) func(string, ...string) (string, er
 		}
 		return "", nil
 	}
+}
+
+// --- LFS byte progress ---
+
+func lfsEvent(percentage int, bytes int64) parser.Event {
+	return parser.Event{Type: parser.Progress, Phase: "Uploading LFS objects", Percentage: percentage, Bytes: bytes}
+}
+
+func TestWeightLFSProgressUsesUploadedBytesOverTotal(t *testing.T) {
+	event := WeightLFSProgress(lfsEvent(0, 150_000_000), 300_000_000)
+	assert.Equal(t, 50, event.Percentage)
+}
+
+func TestWeightLFSProgressStaysBelowFullUntilDone(t *testing.T) {
+	event := WeightLFSProgress(lfsEvent(0, 301_000_000), 300_000_000)
+	assert.Equal(t, 99, event.Percentage)
+}
+
+func TestWeightLFSProgressKeepsFinalLine(t *testing.T) {
+	event := WeightLFSProgress(lfsEvent(100, 84_000_000), 300_000_000)
+	assert.Equal(t, 100, event.Percentage)
+}
+
+func TestWeightLFSProgressKeepsPercentageWithoutTotal(t *testing.T) {
+	event := WeightLFSProgress(lfsEvent(40, 150_000_000), 0)
+	assert.Equal(t, 40, event.Percentage)
+}
+
+func TestWeightLFSProgressIgnoresGitPhases(t *testing.T) {
+	event := parser.Event{Type: parser.Progress, Phase: "Writing objects", Percentage: 30}
+	assert.Equal(t, 30, WeightLFSProgress(event, 300_000_000).Percentage)
+}
+
+func TestStreamOutputWeightsLFSProgressByBytes(t *testing.T) {
+	var messages []tea.Msg
+	input := "Uploading LFS objects:   0% (0/1), 150 MB | 5 MB/s\n"
+	StreamOutput(strings.NewReader(input), func(msg tea.Msg) { messages = append(messages, msg) }, 300_000_000)
+	assert.Equal(t, 50, findPhaseMsg(t, messages).Percentage)
+}
+
+func TestLFSTotalBytesSumsObjectSizes(t *testing.T) {
+	dir := t.TempDir()
+	oidA := strings.Repeat("a", 64)
+	oidB := strings.Repeat("b", 64)
+	for oid, size := range map[string]int{oidA: 10, oidB: 25} {
+		path := filepath.Join(dir, oid[0:2], oid[2:4])
+		require.NoError(t, os.MkdirAll(path, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(path, oid), make([]byte, size), 0o644))
+	}
+	run := func(name string, args ...string) (string, error) {
+		if args[0] == "rev-parse" {
+			return dir + "\n", nil
+		}
+		return "push " + oidA + " => a.bin\npush " + oidB + " => b.bin\n", nil
+	}
+	assert.Equal(t, int64(35), LFSTotalBytes(run, "feature", "origin"))
+}
+
+func TestLFSTotalBytesIsZeroWhenGitFails(t *testing.T) {
+	run := func(string, ...string) (string, error) { return "", errors.New("boom") }
+	assert.Zero(t, LFSTotalBytes(run, "feature", "origin"))
+}
+
+func TestWeightLFSProgressAppendsTotalToDetail(t *testing.T) {
+	event := lfsEvent(0, 150_000_000)
+	event.Detail = "150 MB"
+	assert.Equal(t, "150 MB / 300 MB", WeightLFSProgress(event, 300_000_000).Detail)
+}
+
+func TestWeightLFSProgressAppendsTotalOnFinalLine(t *testing.T) {
+	event := lfsEvent(100, 300_000_000)
+	event.Detail = "300 MB"
+	assert.Equal(t, "300 MB / 300 MB", WeightLFSProgress(event, 300_000_000).Detail)
+}
+
+func TestWeightLFSProgressFormatsTotalLikeGitLFS(t *testing.T) {
+	cases := map[int64]string{
+		512:           "512 B",
+		2_300:         "2.3 KB",
+		33_000_000:    "33 MB",
+		1_500_000_000: "1.5 GB",
+	}
+	for total, expected := range cases {
+		event := lfsEvent(0, 1)
+		event.Detail = "1 B"
+		assert.Equal(t, "1 B / "+expected, WeightLFSProgress(event, total).Detail)
+	}
+}
+
+func TestWeightLFSProgressSkipsTotalWithoutUploadedSize(t *testing.T) {
+	event := WeightLFSProgress(lfsEvent(0, 0), 300_000_000)
+	assert.Empty(t, event.Detail)
 }

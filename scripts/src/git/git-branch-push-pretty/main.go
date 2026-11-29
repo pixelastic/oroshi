@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"syscall"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/creack/pty"
 	"github.com/pixelastic/oroshi/scripts/src/git/git-branch-push-pretty/runner"
 	"github.com/pixelastic/oroshi/scripts/src/git/git-branch-push-pretty/tui"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/progress"
@@ -69,29 +71,27 @@ func main() {
 	p := tea.NewProgram(model)
 
 	go func() {
+		// Measured before the push starts, while the preparing spinner shows.
+		lfsTotalBytes := runner.LFSTotalBytes(cmdRunner, branch, remote)
+
 		cmd := exec.CommandContext(ctx, "bin-zsh", append([]string{"git-branch-push"}, pushArgs...)...)
+		// The pseudo-terminal makes the command a session leader, so signaling the
+		// whole process group stops git and git-lfs with it.
+		cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM) }
 		// Git LFS writes its progress on stdout, git writes its own on stderr.
-		// Sharing one pipe keeps lines in write order for a single reader.
-		pipeReader, pipeWriter, err := os.Pipe()
+		// Git LFS only reports progress live to a terminal, so the push runs in a
+		// pseudo-terminal. It also merges both streams in write order for a single
+		// reader. The wide window keeps progress lines from wrapping.
+		terminal, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: 50, Cols: 200})
 		if err != nil {
 			p.Send(progress.ErrorMsg{Raw: err.Error()})
 			p.Send(progress.DoneMsg{ExitCode: 1})
 			return
 		}
-		defer func() { _ = pipeReader.Close() }()
-		cmd.Stdout = pipeWriter
-		cmd.Stderr = pipeWriter
+		defer func() { _ = terminal.Close() }()
 
-		err = cmd.Start()
-		// The child holds its own copy; closing ours lets the reader see EOF.
-		_ = pipeWriter.Close()
-		if err != nil {
-			p.Send(progress.ErrorMsg{Raw: err.Error()})
-			p.Send(progress.DoneMsg{ExitCode: 1})
-			return
-		}
-
-		runner.StreamOutput(pipeReader, p.Send)
+		// Reading a closed pseudo-terminal fails with EIO, which ends the stream.
+		runner.StreamOutput(terminal, p.Send, lfsTotalBytes)
 
 		exitCode := 0
 		if err := cmd.Wait(); err != nil {

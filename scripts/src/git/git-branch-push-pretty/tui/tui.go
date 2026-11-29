@@ -110,7 +110,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 // Summary returns the styled summary line for the caller to print after p.Run().
 // BubbleTea clears its render area on exit, so the summary must be printed externally.
+// It is empty when the push failed or was interrupted.
 func (m Model) Summary() string {
+	if m.ExitCode() != 0 {
+		return ""
+	}
 	return m.viewSummary()
 }
 

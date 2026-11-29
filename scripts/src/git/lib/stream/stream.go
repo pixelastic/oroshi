@@ -43,7 +43,13 @@ func Read(reader io.Reader, send func(tea.Msg), handleLine func(line string) tea
 		}
 		line := string(current)
 		current = current[:0]
-		emit(line, b == '\r', send, handleLine)
+		overwrite := b == '\r'
+		// A terminal ends its lines with \r\n, which is a plain newline.
+		if next, err := br.Peek(1); overwrite && err == nil && next[0] == '\n' {
+			_, _ = br.Discard(1)
+			overwrite = false
+		}
+		emit(line, overwrite, send, handleLine)
 	}
 }
 

@@ -256,3 +256,9 @@ func TestSpinnerTickKeepsBarState(t *testing.T) {
 func TestInitReturnsNilWithoutPreparingLabel(t *testing.T) {
 	assert.Nil(t, New(42).Init())
 }
+
+func TestCtrlCMarksRunAsInterrupted(t *testing.T) {
+	m := update(New(42), tea.KeyMsg{Type: tea.KeyCtrlC})
+	assert.Equal(t, 130, m.ExitCode())
+	assert.Empty(t, m.View())
+}

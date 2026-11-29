@@ -16,6 +16,9 @@ import (
 
 const rawSeparator = "───────────────────────────────────────"
 
+// interruptedExitCode is the shell convention for a process stopped by Ctrl+C.
+const interruptedExitCode = 130
+
 // PhaseMsg carries progress data from parsed git stderr events.
 type PhaseMsg struct {
 	Phase      string
@@ -116,6 +119,8 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		if msg.Type == tea.KeyCtrlC {
+			m.exitCode = interruptedExitCode
+			m.done = true
 			return m, tea.Quit
 		}
 		if msg.Type == tea.KeyCtrlO {

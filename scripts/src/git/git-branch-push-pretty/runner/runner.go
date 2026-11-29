@@ -1,7 +1,10 @@
 package runner
 
 import (
+	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -93,11 +96,76 @@ func EventToMsg(event parser.Event) tea.Msg {
 	}
 }
 
+// WeightLFSProgress replaces the percentage of an LFS upload event, which Git
+// LFS counts in files, with the uploaded bytes over the total. The result stays
+// below 100 until Git LFS reports its final line. It also appends the total to
+// the uploaded size. Other events, and any event without a known total, are
+// returned unchanged.
+func WeightLFSProgress(event parser.Event, totalBytes int64) parser.Event {
+	if event.Type != parser.Progress || event.Phase != parser.LFSPhase || totalBytes <= 0 {
+		return event
+	}
+	if event.Percentage < 100 {
+		event.Percentage = int(min(event.Bytes*100/totalBytes, 99))
+	}
+	if event.Detail != "" {
+		event.Detail += " / " + formatSize(totalBytes)
+	}
+	return event
+}
+
+// LFSTotalBytes returns the size of the LFS objects the push will upload, or 0
+// when it cannot tell.
+func LFSTotalBytes(run func(string, ...string) (string, error), branch, remote string) int64 {
+	pending, err := run("git", "lfs", "push", "--dry-run", remote, branch)
+	if err != nil {
+		return 0
+	}
+	objectsDir, err := run("git", "rev-parse", "--git-path", "lfs/objects")
+	if err != nil {
+		return 0
+	}
+	objectsDir = strings.TrimSpace(objectsDir)
+
+	var total int64
+	for _, line := range strings.Split(pending, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || fields[0] != "push" || len(fields[1]) < 4 {
+			continue
+		}
+		oid := fields[1]
+		info, err := os.Stat(filepath.Join(objectsDir, oid[0:2], oid[2:4], oid))
+		if err != nil {
+			continue
+		}
+		total += info.Size()
+	}
+	return total
+}
+
 // StreamOutput reads the merged stdout and stderr of the push from a reader,
 // splits it into lines, parses each line, and sends resulting TUI messages via
-// the send function.
-func StreamOutput(reader io.Reader, send func(tea.Msg)) {
+// the send function. A positive lfsTotalBytes makes the LFS upload progress
+// follow bytes instead of files.
+func StreamOutput(reader io.Reader, send func(tea.Msg), lfsTotalBytes int64) {
 	stream.Read(reader, send, func(line string) tea.Msg {
-		return EventToMsg(parser.ParseLine(line))
+		return EventToMsg(WeightLFSProgress(parser.ParseLine(line), lfsTotalBytes))
 	})
+}
+
+var sizeUnits = []string{"B", "KB", "MB", "GB", "TB"}
+
+// formatSize writes a byte count like Git LFS does: decimal units, with one
+// decimal below 10.
+func formatSize(bytes int64) string {
+	value := float64(bytes)
+	unit := 0
+	for value >= 1000 && unit < len(sizeUnits)-1 {
+		value /= 1000
+		unit++
+	}
+	if unit > 0 && value < 10 {
+		return fmt.Sprintf("%.1f %s", value, sizeUnits[unit])
+	}
+	return fmt.Sprintf("%.0f %s", value, sizeUnits[unit])
 }

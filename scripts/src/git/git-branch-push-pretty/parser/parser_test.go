@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -147,4 +148,29 @@ func TestHandlesEmbeddedCarriageReturn(t *testing.T) {
 	assert.Equal(t, 100, e.Percentage)
 	assert.Equal(t, 10, e.Current)
 	assert.Equal(t, 10, e.Total)
+}
+
+func TestParsesLFSLineWithTerminalPadding(t *testing.T) {
+	e := ParseLine("Uploading LFS objects:   0% (0/1), 2.3 MB | 3.6 MB/s" + strings.Repeat(" ", 80))
+	assert.Equal(t, Progress, e.Type)
+	assert.Equal(t, "Uploading LFS objects", e.Phase)
+	assert.Equal(t, "2.3 MB", e.Detail)
+}
+
+func TestParsesLFSUploadedBytes(t *testing.T) {
+	cases := map[string]int64{
+		"Uploading LFS objects:   0% (0/1), 0 B | 0 B/s":            0,
+		"Uploading LFS objects:   0% (0/1), 33 KB | 0 B/s":          33_000,
+		"Uploading LFS objects:   0% (0/1), 2.3 MB | 3 MB/s":        2_300_000,
+		"Uploading LFS objects:   0% (0/1), 112 MB | 3 MB/s":        112_000_000,
+		"Uploading LFS objects: 100% (1/1), 1.5 GB | 8 MB/s, done.": 1_500_000_000,
+	}
+	for line, expected := range cases {
+		assert.Equal(t, expected, ParseLine(line).Bytes, line)
+	}
+}
+
+func TestGitPhasesHaveNoBytes(t *testing.T) {
+	e := ParseLine("Writing objects: 100% (5/5), 710 bytes | 710.00 KiB/s, done.")
+	assert.Zero(t, e.Bytes)
 }
