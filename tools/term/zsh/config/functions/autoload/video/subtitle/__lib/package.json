@@ -6,6 +6,7 @@
   "description": "Dependencies of the video-subtitle-* ZSH helpers",
   "license": "MIT",
   "dependencies": {
+    "firost": "5.12.0",
     "golgoth": "3.1.0"
   }
 }

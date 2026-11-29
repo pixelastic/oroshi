@@ -1,0 +1,28 @@
+# Shift every cue of an SRT file, and rewrite the file
+# Usage:
+# $ subtitle-delay ./movie.srt --delay 1.5    # 1.5 seconds later
+# $ subtitle-delay ./movie.srt --delay -0.5   # 0.5 seconds earlier
+# A cue pushed before zero is clamped to zero. A cue that ends before zero is
+# dropped.
+setopt local_options err_return
+
+local srt="$1"
+shift
+
+zparseopts -E -D -delay:=flagDelay
+
+local delay="${flagDelay[2]}"
+
+# Abort if there is no delay to apply
+if [[ "$delay" == "" ]]; then
+  print -u2 -- "subtitle-delay: --delay is required"
+  return 1
+fi
+
+# Abort if the delay is not a number
+if [[ ! "$delay" =~ '^-?[0-9]+(\.[0-9]+)?$' ]]; then
+  print -u2 -- "subtitle-delay: --delay must be a number of seconds"
+  return 1
+fi
+
+node "${functions_source[$0]:A:h}/__lib/subtitle-delay.js" "$srt" "$delay"
