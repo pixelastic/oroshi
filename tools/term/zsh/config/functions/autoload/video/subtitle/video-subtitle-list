@@ -1,0 +1,14 @@
+# List the subtitle tracks of a video, as JSON
+# Usage:
+# $ video-subtitle-list ./video.mkv    # [{"index":0,"language":"fre","title":"Français","codec":"subrip"}]
+setopt local_options err_return
+
+local input="$1"
+
+# Abort if the video does not exist
+if [[ ! -f "$input" ]]; then
+  print -u2 -- "video-subtitle-list: cannot find $input"
+  return 1
+fi
+
+video-info "$input" | node "${functions_source[$0]:A:h}/__lib/video-subtitle-list.js"
