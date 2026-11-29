@@ -30,6 +30,7 @@ local -A CONVERTERS=(
   avif:png magick
   webp:png magick
   tif:jpg magick
+  mp4:gif mp4-to-gif
 )
 local libFolder="${functions_source[$0]:A:h}/__lib"
 

@@ -1,34 +1,6 @@
 # Convert mp4 files into gif files
 # Usage:
-# $ img-convert ./*.mp4        # Convert all mp4 files to gif
-# $ img-convert -f ./*.mp4     # Overwrites existing destinations
+# $ mp42gif ./*.mp4        # Convert all mp4 files to gif
+# $ mp42gif -f ./*.mp4     # Overwrites existing destinations
 setopt local_options err_return
-zparseopts -E -D \
-	f=flagForce \
-	-force=flagForce
-
-local isForce=${#flagForce}
-
-local inputs=($@)
-
-for input in $inputs; do
-	echo $input
-	local inputPath=${input:a}
-
-	# Skip missing files
-	[[ ! -f $inputPath ]] && continue
-
-	local outputPath="${inputPath:r}.gif"
-
-	# Skip if output already exists (unless --force)
-	if [[ -r $outputPath ]] && [[ $isForce == "0" ]]; then
-		echo "✘ $outputPath already exists. Pass --force / -f to overwrite"
-		continue
-	fi
-
-	ffmpeg \
-		-i $inputPath \
-		-y \
-		-vf "fps=15,scale=320:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
-		$outputPath
-done
+img-convert --from mp4 --to gif "$@"
