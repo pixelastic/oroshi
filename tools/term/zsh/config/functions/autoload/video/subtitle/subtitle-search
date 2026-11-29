@@ -1,0 +1,46 @@
+# List the subtitle candidates of a video, ranked by score, as JSON
+# Wraps subliminal. Candidates come from its Python API, not its CLI.
+# Usage:
+# $ subtitle-search ./video.mkv                          # English candidates
+# $ subtitle-search ./video.mkv --language fr            # French candidates
+# $ subtitle-search ./video.mkv --download ./candidates  # Also save them as SRT
+# Prints [] when nothing is found. Fails when subliminal fails.
+setopt local_options err_return
+
+zparseopts -E -D \
+  -language:=flagLanguage \
+  -download:=flagDownload
+
+local video="$1"
+local language="${flagLanguage[2]:-en}"
+local downloadDir="${flagDownload[2]}"
+
+# Abort if the video does not exist
+if [[ ! -f "$video" ]]; then
+  print -u2 -- "subtitle-search: cannot find $video"
+  return 1
+fi
+
+# The subliminal CLI cannot list candidates, so run its API with the Python
+# interpreter of the install (the shebang of the subliminal command)
+local subliminalCommand="$(whence -p subliminal)"
+local python="${SUBTITLE_SEARCH_PYTHON:-$(head --lines 1 "$subliminalCommand")}"
+python="${python#\#!}"
+
+local scriptArgs=("${functions_source[$0]:A:h}/__lib/subtitle-search.py" "$video" --language "$language")
+if [[ "$downloadDir" != "" ]]; then
+  mkdir --parents "$downloadDir"
+  scriptArgs+=(--download "$downloadDir")
+fi
+
+local errorFile="$(mktemp)"
+local candidates
+if ! candidates="$("$python" "${scriptArgs[@]}" 2>"$errorFile")"; then
+  print -u2 -- "subtitle-search: subliminal failed"
+  cat "$errorFile" >&2
+  rm --force "$errorFile"
+  return 1
+fi
+rm --force "$errorFile"
+
+jq 'sort_by(-.score)' <<<"$candidates"
