@@ -27,3 +27,6 @@ sudo apt-get install \
 
 # GIF
 "${0:h}/gifsicle/install"
+
+# SVG tracing
+"${0:h}/vtracer/install"
