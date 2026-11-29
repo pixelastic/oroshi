@@ -22,6 +22,7 @@ const (
 type Event struct {
 	Type       EventType
 	Phase      string
+	Detail     string
 	Current    int
 	Total      int
 	Percentage int
@@ -37,7 +38,10 @@ var (
 	progressRe    = regexp.MustCompile(`^(.+?):\s+(\d+)%\s+\((\d+)/(\d+)\)`)
 	refUpdateRe   = regexp.MustCompile(`^\s+\+?\s*([0-9a-f]+)\.{2,3}([0-9a-f]+)\s+(\S+)\s+->\s+\S+`)
 	destinationRe = regexp.MustCompile(`^To\s+(.+)$`)
+	lfsSizeRe     = regexp.MustCompile(`\)\s*,\s+(\d+(?:\.\d+)?\s*[KMGT]?B)\s*\|`)
 )
+
+const lfsPhase = "Uploading LFS objects"
 
 // ParseLine classifies a single git push stderr line into a typed Event.
 func ParseLine(line string) Event {
@@ -50,7 +54,7 @@ func ParseLine(line string) Event {
 	if strings.HasPrefix(line, "remote: ") {
 		inner := strings.TrimPrefix(line, "remote: ")
 		if m := progressRe.FindStringSubmatch(inner); m != nil {
-			return parseProgress(m)
+			return parseProgress(m, inner)
 		}
 		return Event{Type: RemoteMessage, Raw: inner}
 	}
@@ -70,7 +74,7 @@ func ParseLine(line string) Event {
 	}
 
 	if m := progressRe.FindStringSubmatch(line); m != nil {
-		return parseProgress(m)
+		return parseProgress(m, line)
 	}
 
 	if m := destinationRe.FindStringSubmatch(line); m != nil {
@@ -85,9 +89,22 @@ func ParseLine(line string) Event {
 	return Event{Type: Noise}
 }
 
-func parseProgress(m []string) Event {
+func parseProgress(m []string, line string) Event {
 	percentage, _ := strconv.Atoi(m[2])
 	current, _ := strconv.Atoi(m[3])
 	total, _ := strconv.Atoi(m[4])
-	return Event{Type: Progress, Phase: m[1], Percentage: percentage, Current: current, Total: total}
+	return Event{Type: Progress, Phase: m[1], Detail: lfsDetail(m[1], line), Percentage: percentage, Current: current, Total: total}
+}
+
+// lfsDetail returns the uploaded size of a Git LFS progress line, and nothing
+// for the phases of git itself.
+func lfsDetail(phase, line string) string {
+	if phase != lfsPhase {
+		return ""
+	}
+	m := lfsSizeRe.FindStringSubmatch(line)
+	if m == nil {
+		return ""
+	}
+	return m[1]
 }

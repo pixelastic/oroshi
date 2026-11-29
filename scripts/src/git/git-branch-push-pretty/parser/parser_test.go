@@ -35,6 +35,25 @@ func TestParsesWritingObjectsWithSpeed(t *testing.T) {
 	assert.Equal(t, 106, e.Total)
 }
 
+// --- Detail parsing ---
+
+func TestParsesLFSUploadedSizeAsDetail(t *testing.T) {
+	e := ParseLine("Uploading LFS objects:  64% (5024/7809), 256 MB | 642 KB/s")
+	assert.Equal(t, Progress, e.Type)
+	assert.Equal(t, "Uploading LFS objects", e.Phase)
+	assert.Equal(t, "256 MB", e.Detail)
+}
+
+func TestParsesFinalLFSUploadedSizeAsDetail(t *testing.T) {
+	e := ParseLine("Uploading LFS objects: 100% (40/40), 84 MB | 8.4 MB/s, done.")
+	assert.Equal(t, "84 MB", e.Detail)
+}
+
+func TestGitPhaseHasEmptyDetail(t *testing.T) {
+	e := ParseLine("Writing objects: 100% (106/106), 18.40 KiB | 3.68 MiB/s, done.")
+	assert.Empty(t, e.Detail)
+}
+
 // --- Ref update parsing ---
 
 func TestParsesRemote(t *testing.T) {

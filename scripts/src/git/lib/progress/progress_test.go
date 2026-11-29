@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/pixelastic/oroshi/scripts/src/git/lib/stream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -184,4 +185,36 @@ func TestBarWidthCapsAtMaxOnWideTerminal(t *testing.T) {
 func TestBarWidthHasMinimum(t *testing.T) {
 	m := update(New(42), tea.WindowSizeMsg{Width: 20, Height: 10})
 	assert.GreaterOrEqual(t, m.barWidth(), 10)
+}
+
+// --- Detail suffix ---
+
+func TestViewShowsDetailAfterPhase(t *testing.T) {
+	m := update(New(42), PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"})
+	assert.Contains(t, m.View(), "Uploading LFS objects  256 MB")
+}
+
+func TestViewShowsNoSuffixWithoutDetail(t *testing.T) {
+	m := update(New(42), PhaseMsg{Phase: "Writing objects", Percentage: 64})
+	assert.Contains(t, m.View(), "Writing objects  ")
+	assert.NotContains(t, m.View(), "Writing objects    ")
+}
+
+func TestDetailIsClearedByPhaseWithoutDetail(t *testing.T) {
+	m := update(New(42),
+		PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"},
+		PhaseMsg{Phase: "Writing objects", Percentage: 10},
+	)
+	assert.NotContains(t, m.View(), "256 MB")
+}
+
+func TestBarShrinksToFitDetail(t *testing.T) {
+	withoutDetail := update(New(42), tea.WindowSizeMsg{Width: 80, Height: 40}, PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64})
+	withDetail := update(New(42), tea.WindowSizeMsg{Width: 80, Height: 40}, PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"})
+	assert.Less(t, withDetail.barWidth(), withoutDetail.barWidth())
+}
+
+func TestLineDoesNotExceedTerminalWidth(t *testing.T) {
+	m := update(New(42), tea.WindowSizeMsg{Width: 80, Height: 40}, PhaseMsg{Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"})
+	assert.LessOrEqual(t, lipgloss.Width(m.View()), 80)
 }

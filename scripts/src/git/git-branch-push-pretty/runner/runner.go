@@ -74,7 +74,7 @@ func ParseArgs(args []string, runner func(string, ...string) (string, error)) (s
 func EventToMsg(event parser.Event) tea.Msg {
 	switch event.Type {
 	case parser.Progress:
-		return progress.PhaseMsg{Phase: event.Phase, Percentage: event.Percentage}
+		return progress.PhaseMsg{Phase: event.Phase, Percentage: event.Percentage, Detail: event.Detail}
 	case parser.Error:
 		return progress.ErrorMsg{Raw: event.Raw}
 	case parser.UpToDate:

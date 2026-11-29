@@ -187,6 +187,13 @@ func TestEventToMsgConvertsProgress(t *testing.T) {
 	assert.Equal(t, 50, pm.Percentage)
 }
 
+func TestEventToMsgForwardsProgressDetail(t *testing.T) {
+	event := parser.Event{Type: parser.Progress, Phase: "Uploading LFS objects", Percentage: 64, Detail: "256 MB"}
+	pm, ok := EventToMsg(event).(progress.PhaseMsg)
+	require.True(t, ok)
+	assert.Equal(t, "256 MB", pm.Detail)
+}
+
 func TestEventToMsgConvertsError(t *testing.T) {
 	event := parser.Event{Type: parser.Error, Raw: "rejected"}
 	msg := EventToMsg(event)

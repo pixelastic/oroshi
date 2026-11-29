@@ -19,6 +19,7 @@ const rawSeparator = "───────────────────�
 type PhaseMsg struct {
 	Phase      string
 	Percentage int
+	Detail     string
 }
 
 // DoneMsg signals the subprocess has exited.
@@ -34,6 +35,7 @@ type ErrorMsg struct {
 // Model is the bubbletea model for the progress bar.
 type Model struct {
 	phase      string
+	detail     string
 	percentage int
 	started    bool
 	bar        bubbleprogress.Model
@@ -106,6 +108,7 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 		}
 	case PhaseMsg:
 		m.phase = msg.Phase
+		m.detail = msg.Detail
 		m.percentage = msg.Percentage
 		m.started = true
 	case ErrorMsg:
@@ -139,6 +142,10 @@ func (m Model) barWidth() int {
 	}
 	// "  " + pct (4 chars max "100%") + "  " + phase + "  " + hint (14 chars)
 	suffix := 2 + 4 + 2 + len(m.phase) + 2 + 14
+	if m.detail != "" {
+		// "  " + detail
+		suffix += 2 + len(m.detail)
+	}
 	width := m.termWidth - suffix
 	if width > maxBarWidth {
 		width = maxBarWidth
@@ -160,9 +167,12 @@ func (m Model) View() string {
 	}
 	m.bar.Width = m.barWidth()
 	line := fmt.Sprintf("%s  %3d%%  %s", m.bar.ViewAs(float64(m.percentage)/100.0), m.percentage, m.phase)
+	faint := lipgloss.NewStyle().Faint(true)
+	if m.detail != "" {
+		line += "  " + faint.Render(m.detail)
+	}
 	if !m.showRaw {
-		hint := lipgloss.NewStyle().Faint(true).Render("ctrl+o raw log")
-		line += "  " + hint
+		line += "  " + faint.Render("ctrl+o raw log")
 	}
 	if m.showRaw && len(m.rawLines) > 0 {
 		line += "\n" + rawSeparator + "\n" + strings.Join(m.rawLines, "\n")
