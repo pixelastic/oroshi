@@ -128,6 +128,7 @@
   "djlint",
   "dl",
   "dl-list",
+  "dl-list-raw",
   "dmesg",
   "docker history",
   "docker ps",
