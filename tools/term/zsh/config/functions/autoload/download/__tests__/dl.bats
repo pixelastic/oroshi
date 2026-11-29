@@ -215,6 +215,55 @@ https://example.com/b.bin 2/2" ]]
   [[ ! -d "$BATS_TMP_DIR/state/dl" ]]
 }
 
+@test "downloads every URL of an existing file given as argument, in order" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://example.com/b.bin"
+
+  run_dl "'$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/a.bin
+wget https://example.com/b.bin" ]]
+}
+
+@test "ignores empty lines and comments in a file given as argument" {
+  setup_batch \
+    "# my downloads" \
+    "" \
+    "https://example.com/a.bin" \
+    "  # https://example.com/skipped.bin"
+
+  run_dl "'$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(wc --lines <"$BATS_TMP_DIR/calls")" == "1" ]]
+}
+
+@test "exits non-zero when a URL of a file given as argument fails" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://example.com/bad.bin"
+
+  run_dl "'$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -ne 0 ]]
+  [[ -f "$BATS_TMP_DIR/work/a.bin" ]]
+  [[ "$output" == *"https://example.com/bad.bin"* ]]
+}
+
+@test "treats an argument that is not a file as a URL" {
+  setup_batch "https://example.com/a.bin"
+
+  run_dl "https://example.com/other.bin"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/other.bin" ]]
+}
+
+@test "fails on an argument that is neither a file nor an http(s) URL" {
+  run_dl "'$BATS_TMP_DIR/missing.txt'"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"missing.txt"* ]]
+  [[ ! -d "$BATS_TMP_DIR/state/dl" ]]
+}
+
 @test "hides the query string of a failed URL in the output" {
   setup_batch \
     "https://example.com/bad.bin?token=secret123" \

@@ -2,13 +2,15 @@
 # Usage:
 # $ dl https://example.com/file.bin       # Direct file, fetched with wget
 # $ dl https://www.scribd.com/ZZZ         # Downloads from scribd
-# $ dl --list urls.txt                    # Downloads every URL of the file, one by one
+# $ dl urls.txt                           # Downloads every URL of the file, one by one
+# $ dl --list urls.txt                    # Same as above, with an explicit flag
 # $ dl --detach https://example.com/f.bin # Runs in the background, prints the id
 # $ dl --detach --list urls.txt           # One background process, prints one id per URL
 # $ cd ~/local/mount/hylea/dir; dl <url>  # The NAS downloads in the share folder, detached
 # $ dl --attach <url>                     # In a mount, downloads on the laptop, in the foreground
 # Downloads in the current folder, and keeps a folder with meta.json,
 # output.log and exit-code.txt in $OROSHI_FOLDER_STATE/dl/<id>
+# An argument that is an existing file is a list file. Any other argument is a URL.
 # A list file holds one URL per line. Empty lines and # comments are ignored.
 # A failing URL does not stop the Batch, but makes dl exit non-zero at the end
 # Fails on a URL without an http(s) scheme
@@ -32,6 +34,9 @@ zparseopts -E -D \
   -batch-size:=flagBatchSize
 
 source "${functions_source[$0]:A:h}/__lib/host.zsh"
+
+# An existing file as first argument is a list file, like --list
+[[ "${#flagList}" == "0" && -f "$1" ]] && flagList=(--list "$1")
 
 local isDetach=${#flagDetach}
 local isAttach=${#flagAttach}
