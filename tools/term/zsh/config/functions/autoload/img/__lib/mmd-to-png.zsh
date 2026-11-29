@@ -7,13 +7,13 @@ function mmd-to-png() {
   source "$libFolder/svg-to-png.zsh"
 
   # Render the svg in a temp folder so an svg next to the source is never touched
-  local tmpDir="$(mktemp --directory)"
-  local tmpSvg="$tmpDir/diagram.svg"
+  local temporaryDirectory="$(mktemp --directory)"
+  local temporarySvg="$temporaryDirectory/diagram.svg"
 
-  mmd-to-svg "$1" $tmpSvg &&
-  svg-to-png $tmpSvg "$2"
+  mmd-to-svg "$1" "$temporarySvg" &&
+  svg-to-png "$temporarySvg" "$2"
   local exitCode=$?
 
-  rm --recursive --force $tmpDir
+  rm --recursive --force "$temporaryDirectory"
   return $exitCode
 }
