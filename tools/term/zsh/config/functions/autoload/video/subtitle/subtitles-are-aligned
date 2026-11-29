@@ -1,0 +1,19 @@
+# Tell whether a candidate SRT file has the same cue timings as a reference
+# Usage:
+# $ subtitles-are-aligned ./movie.fr.srt ./movie.en.srt
+# Prints a JSON verdict: level (aligned, misaligned or unsure), ratio of cues
+# matching within 1.5 seconds, and the scale and offset (seconds) fitted so that
+# reference ~ candidate * scale + offset.
+# Exits 0 when aligned, 1 otherwise (misaligned, unsure or error).
+setopt local_options err_return
+
+local candidate="$1"
+local reference="$2"
+
+# Abort if one of the files is missing from the arguments
+if [[ "$candidate" == "" || "$reference" == "" ]]; then
+  print -u2 -- "Usage: subtitles-are-aligned <candidate.srt> <reference.srt>"
+  return 1
+fi
+
+node "${functions_source[$0]:A:h}/__lib/subtitles-are-aligned.js" "$candidate" "$reference"
