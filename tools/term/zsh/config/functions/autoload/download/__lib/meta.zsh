@@ -10,7 +10,14 @@
 # $ dl-meta-freeze $id done 1024                   # Final state and bytes
 # $ dl-meta-read $id source                        # One field of meta.json
 # $ dl-meta-set-pid $id 4242                        # The process of a detached Download
+# $ dl-meta-set-progress $id 512                   # Bytes done of a running Download
 # An empty --total or bytes means the size is unknown, and is stored as null
+
+# The percent is unknown without bytes done or without a total
+# shellcheck disable=SC2016 # $bytesDone is a jq variable, not a shell one
+PERCENT_FILTER='if $bytesDone != null and (.bytesTotal // 0) > 0
+    then ($bytesDone * 100 / .bytesTotal | floor)
+    else null end'
 
 # Print the folder of a Download
 function dl-meta-folder() {
@@ -103,10 +110,25 @@ function dl-meta-freeze() {
       | .updatedAt = $now
       | .percent = (
           if $state == "done" then 100
-          elif $bytesDone != null and (.bytesTotal // 0) > 0
-            then ($bytesDone * 100 / .bytesTotal | floor)
-          else null end
+          else '"$PERCENT_FILTER"' end
         )
+    ' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}
+
+# Store the bytes done of a running Download, with their percent of the total
+function dl-meta-set-progress() {
+  setopt local_options err_return
+
+  local metaFile="$(dl-meta-folder "$1")/meta.json"
+
+  jq \
+    --argjson bytesDone "${2:-null}" \
+    --arg now "$(date --iso-8601=seconds)" \
+  '
+      .bytesDone = $bytesDone
+      | .updatedAt = $now
+      | .percent = ('"$PERCENT_FILTER"')
     ' "$metaFile" >"$metaFile.tmp"
   mv "$metaFile.tmp" "$metaFile"
 }

@@ -1,0 +1,41 @@
+# List the Downloads, one per line, newest first, for other scripts
+# Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime
+# State is running, done, failed or ended. Bytes and percent are empty when unknown
+# Usage:
+# $ dl-list-raw
+# Computes the state of each running Download now: a process check, the size of
+# the partial file and the exit code. A Download that has ended is frozen in its
+# meta.json, so it costs nothing at the next call.
+# Prints nothing when no Download exists
+setopt local_options err_return
+# Claude Code starts zsh without bare glob qualifiers, so (N) would read as text
+setopt local_options bare_glob_qual
+
+local libFolder="${functions_source[$0]:A:h}/__lib"
+source "$libFolder/meta.zsh"
+source "$libFolder/state.zsh"
+
+local metaFiles=("$OROSHI_FOLDER_STATE"/dl/*/meta.json(N))
+
+# Nothing to display if there is no Download
+(( ${#metaFiles} == 0 )) && return 0
+
+local metaFile
+for metaFile in "${metaFiles[@]}"; do
+  dl-state-refresh "${metaFile:h:t}"
+done
+
+# Unknown values are empty
+# The id breaks ties between Downloads of the same second
+jq \
+  --slurp \
+  --raw-output \
+'
+    sort_by([.startedAt, .id])
+    | reverse
+    | .[]
+    | [.id, .title, .engine, .host, .destination, .state,
+       .bytesDone, .bytesTotal, .percent, .startedAt]
+    | map((. // "") | tostring)
+    | join("▮")
+  ' "${metaFiles[@]}"

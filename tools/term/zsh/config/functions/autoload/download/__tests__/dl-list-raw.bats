@@ -1,0 +1,139 @@
+bats_load_library 'helper'
+
+setup() {
+  bats_tmp_dir
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  bats_disable_worktree_aware
+  mkdir -p "$BATS_TMP_DIR/work"
+  sourcePrefix="source '${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/download/__lib/meta.zsh'"
+  livePids=()
+}
+
+teardown() {
+  local pid
+  for pid in "${livePids[@]}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+}
+
+# Create a Download folder with its meta.json
+# $1 id, $2 title, $3 start time, $4 pid, $5 total bytes
+create_download() {
+  bats_run_zsh "$sourcePrefix && dl-meta-create \
+    --id '$1' \
+    --title '$2' \
+    --source 'https://example.com/$2?token=secret' \
+    --engine wget \
+    --host local \
+    --destination '$BATS_TMP_DIR/work' \
+    --total '$5' \
+    --pid '$4'"
+
+  local meta="$BATS_TMP_DIR/state/dl/$1/meta.json"
+  jq --arg start "$3" '.startedAt = $start' "$meta" >"$meta.tmp"
+  mv "$meta.tmp" "$meta"
+}
+
+# Start a process whose command line contains the URL of the Download
+start_live_process() {
+  sh -c 'sleep 30 # https://example.com/'"$1"'?token=secret' &
+  livePids+=("$!")
+  livePid=$!
+}
+
+list_raw() {
+  bats_run_zsh "dl-list-raw"
+}
+
+@test "lists a running Download with bytes done from the partial file size" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" 100
+  printf '%040d' 0 >"$BATS_TMP_DIR/work/file.bin"
+
+  list_raw
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮$BATS_TMP_DIR/work▮running▮40▮100▮40▮2026-01-01T09:30:00+00:00" ]]
+}
+
+@test "shows done for a Download with exit code 0" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  printf '%0100d' 0 >"$BATS_TMP_DIR/work/file.bin"
+  echo 0 >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/exit-code.txt"
+
+  list_raw
+  [[ "$output" == *"▮done▮100▮100▮100▮"* ]]
+}
+
+@test "shows failed for an exit code other than 0" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  printf '%020d' 0 >"$BATS_TMP_DIR/work/file.bin"
+  echo 8 >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/exit-code.txt"
+
+  list_raw
+  [[ "$output" == *"▮failed▮20▮100▮20▮"* ]]
+}
+
+@test "shows failed for a vanished process, without exit code, below the total" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  printf '%020d' 0 >"$BATS_TMP_DIR/work/file.bin"
+
+  list_raw
+  [[ "$output" == *"▮failed▮20▮100▮20▮"* ]]
+}
+
+@test "shows done for a vanished process, without exit code, with a complete file" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  printf '%0100d' 0 >"$BATS_TMP_DIR/work/file.bin"
+
+  list_raw
+  [[ "$output" == *"▮done▮100▮100▮100▮"* ]]
+}
+
+@test "shows ended for a vanished process with an unknown total" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 ''
+  printf '%020d' 0 >"$BATS_TMP_DIR/work/file.bin"
+
+  list_raw
+  [[ "$output" == *"▮ended▮20▮▮▮"* ]]
+}
+
+@test "freezes the final state so the next call reads only meta.json" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  printf '%0100d' 0 >"$BATS_TMP_DIR/work/file.bin"
+  local folder="$BATS_TMP_DIR/state/dl/20260101-0930-aaa"
+  echo 0 >"$folder/exit-code.txt"
+  list_raw
+
+  # Without the exit code and the file, a fresh read would say failed
+  rm "$folder/exit-code.txt" "$BATS_TMP_DIR/work/file.bin"
+  list_raw
+
+  [[ "$(jq --raw-output '.state' "$folder/meta.json")" == "done" ]]
+  [[ "$output" == *"▮done▮100▮100▮100▮"* ]]
+}
+
+@test "prints nothing, and exits 0, when no Download exists" {
+  list_raw
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "sorts Downloads newest first" {
+  create_download 20260101-0930-aaa old.bin 2026-01-01T09:30:00+00:00 999999 ''
+  create_download 20260102-0930-bbb new.bin 2026-01-02T09:30:00+00:00 999999 ''
+  create_download 20260101-1030-ccc middle.bin 2026-01-01T10:30:00+00:00 999999 ''
+
+  list_raw
+  local lines=()
+  mapfile -t lines <<<"$output"
+  [[ "${lines[0]}" == 20260102-0930-bbb▮* ]]
+  [[ "${lines[1]}" == 20260101-1030-ccc▮* ]]
+  [[ "${lines[2]}" == 20260101-0930-aaa▮* ]]
+}
+
+@test "keeps a Download without pid running, because it has not started yet" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 '' 100
+
+  list_raw
+  [[ "$output" == *"▮running▮0▮100▮0▮"* ]]
+}

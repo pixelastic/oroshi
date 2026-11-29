@@ -1,0 +1,53 @@
+# List the Downloads as a table: state, title, engine, host, destination, progress, start
+# For machine consumption, use dl-list-raw
+# Usage:
+# $ dl-list
+# The newest Download comes first. The URL of a Download is never shown, because
+# its query string can hold a token
+setopt local_options err_return
+
+local rawDownloads="$(dl-list-raw)"
+
+# Nothing to display if there is no Download
+[[ "$rawDownloads" == "" ]] && return 0
+
+local rows=()
+local rawDownload
+for rawDownload in ${(f)rawDownloads}; do
+  local fields=("${(@ps/▮/)rawDownload}")
+
+  local title="${fields[2]}"
+  local engine="${fields[3]}"
+  local host="${fields[4]}"
+  local destination="${fields[5]}"
+  local state="${fields[6]}"
+  local bytesDone="${fields[7]}"
+  local bytesTotal="${fields[8]}"
+  local percent="${fields[9]}"
+  local startTime="${${fields[10]%%[+Z]*}/T/ }"
+
+  # Running is live, done succeeded, failed broke, and ended has no verdict
+  local stateColor="comment"
+  [[ "$state" == "running" ]] && stateColor="yellow"
+  [[ "$state" == "done" ]] && stateColor="git-check-success"
+  [[ "$state" == "failed" ]] && stateColor="git-check-failure"
+
+  # The progress shows what is known: bytes done, then the total and the percent
+  local progress="-"
+  [[ "$bytesDone" != "" ]] && progress="$(numfmt --to=iec "$bytesDone")"
+  [[ "$bytesDone" != "" && "$bytesTotal" != "" ]] && progress+="/$(numfmt --to=iec "$bytesTotal")"
+  [[ "$percent" != "" ]] && progress+=" ${percent}%"
+
+  local columns=(
+    "$(colorize "$state" "$stateColor")"
+    "$(colorize "$title" orange)"
+    "$engine"
+    "$(colorize "$host" yellow)"
+    "$(colorize "${destination/#$HOME/~}" 244)"
+    "$progress"
+    "$(colorize "${startTime:0:16}" 244)"
+  )
+  rows+=("${(j:▮:)columns}")
+done
+
+table "${(F)rows}"

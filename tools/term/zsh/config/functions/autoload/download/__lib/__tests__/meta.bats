@@ -57,6 +57,27 @@ create_download() {
   [[ "$(jq '.pid' "$meta")" == "null" ]]
 }
 
+@test "sets the progress of a running Download and keeps it running" {
+  create_download 200
+  bats_run_zsh "$sourcePrefix && dl-meta-set-progress 20260101-0930-abc 50"
+  [[ "$status" -eq 0 ]]
+
+  local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
+  [[ "$(jq --raw-output '.state' "$meta")" == "running" ]]
+  [[ "$(jq '.bytesDone' "$meta")" == "50" ]]
+  [[ "$(jq '.percent' "$meta")" == "25" ]]
+  [[ "$(jq '.pid' "$meta")" == "4242" ]]
+}
+
+@test "sets an unknown percent when the total is unknown" {
+  create_download ""
+  bats_run_zsh "$sourcePrefix && dl-meta-set-progress 20260101-0930-abc 50"
+
+  local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
+  [[ "$(jq '.bytesDone' "$meta")" == "50" ]]
+  [[ "$(jq '.percent' "$meta")" == "null" ]]
+}
+
 @test "freezes a done Download at 100 percent even when the total is unknown" {
   create_download ""
   bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0930-abc done 80"
