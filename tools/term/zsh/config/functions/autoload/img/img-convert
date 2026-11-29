@@ -31,6 +31,8 @@ local -A CONVERTERS=(
   webp:png magick
   tif:jpg magick
   mp4:gif mp4-to-gif
+  mmd:svg mmd-to-svg
+  mmd:png mmd-to-png
 )
 local libFolder="${functions_source[$0]:A:h}/__lib"
 

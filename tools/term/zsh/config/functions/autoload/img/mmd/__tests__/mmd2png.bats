@@ -26,10 +26,10 @@ setup() {
   [[ -f "$BATS_TMP_DIR/a.png" ]]
 }
 
-@test "refuses to overwrite an existing png and hints about --force" {
+@test "skips an existing png with exit 0 and hints about --force" {
   echo "original" >"$BATS_TMP_DIR/a.png"
   bats_run_zsh "mmd2png $BATS_TMP_DIR/a.mmd"
-  [[ "$status" -ne 0 ]]
+  [[ "$status" -eq 0 ]]
   [[ "$output" == *"--force"* ]]
   [[ "$(<"$BATS_TMP_DIR/a.png")" == "original" ]]
 }
@@ -58,7 +58,7 @@ setup() {
 
 @test "fails on a missing source file" {
   bats_run_zsh "mmd2png $BATS_TMP_DIR/missing.mmd"
-  [[ "$status" -ne 0 ]]
+  [[ "$status" -eq 1 ]]
   [[ "$output" == *"missing.mmd"* ]]
   [[ ! -e "$BATS_TMP_DIR/missing.png" ]]
 }
@@ -79,4 +79,10 @@ setup() {
   bats_run_zsh "mmd2png $BATS_TMP_DIR/a.mmd"
   [[ "$status" -eq 0 ]]
   [[ ! -e "$BATS_TMP_DIR/opened" ]]
+}
+
+@test "converts nothing when one input is missing" {
+  bats_run_zsh "mmd2png $BATS_TMP_DIR/a.mmd $BATS_TMP_DIR/missing.mmd"
+  [[ "$status" -eq 1 ]]
+  [[ ! -e "$BATS_TMP_DIR/a.png" ]]
 }
