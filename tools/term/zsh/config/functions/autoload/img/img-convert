@@ -1,35 +1,132 @@
-# Convert images to a specific extension
+# Convert images from one format to another
+# Every input and every pair is validated before the first conversion
+# An existing output is skipped, unless --force. The first failure stops
+# the batch, and leaves no partial output
 # Usage:
-# $ img-convert ./*.jpg ./*.svg png    # Convert all jpg and svg files to png
-# $ img-convert -f ./*.svg png         # Overwrites existing destinations
+# $ img-convert --to png ./*.jpg ./*.svg          # Convert each file next to its source
+# $ img-convert --from png --to jpg a.png b.png   # Assert the input format
+# $ img-convert --output out.jpg a.png            # Choose the output path (one input)
+# $ img-convert --force --to png ./*.svg          # Overwrite existing outputs
 setopt local_options err_return
+
+# Supported conversions, as from:to pairs.
+# magick is called inline. Any other name is a function, defined in
+# __lib/<name>.zsh, receiving <input> <output>
+local -A CONVERTERS=(
+  png:jpg magick
+  png:gif magick
+  png:bmp magick
+  png:ico magick
+  jpg:png magick
+  jpg:gif magick
+  jpg:bmp magick
+  gif:png magick
+  gif:jpg magick
+  gif:bmp magick
+  svg:jpg magick
+  svg:gif magick
+  avif:png magick
+  webp:png magick
+  tif:jpg magick
+)
+local libFolder="${functions_source[$0]:A:h}/__lib"
 
 zparseopts -E -D \
   f=flagForce \
-  -force=flagForce
+  -force=flagForce \
+  -from:=flagFrom \
+  -to:=flagTo \
+  -output:=flagOutput
 
 local isForce=${#flagForce}
+local fromFormat=${(L)flagFrom[2]}
+local toFormat=${(L)flagTo[2]}
+local output=${flagOutput[2]}
+local inputs=("$@")
 
-# Inputs are all the arguments, except the last one which is the new type
-local inputs=(${@[@]:1:-1})
-local newExtension=${@[-1]}
+# Nothing to convert
+if [[ ${#inputs} == 0 ]]; then
+  echoerr "✘ No input given"
+  return 1
+fi
+
+# One output path cannot hold the result of several inputs
+if [[ $output != "" ]] && [[ ${#inputs} -gt 1 ]]; then
+  echoerr "✘ --output only works with one input"
+  return 1
+fi
+
+# Without --to, the output extension tells the target format
+[[ $toFormat == "" ]] && toFormat=${(L)output:e}
+if [[ $toFormat == "" ]]; then
+  echoerr "✘ Cannot infer the target format. Pass --to or --output"
+  return 1
+fi
+
+# --output must match the target format
+if [[ $output != "" ]] && [[ ${(L)output:e} != "$toFormat" ]]; then
+  echoerr "✘ $output does not have the .$toFormat extension"
+  return 1
+fi
+
+# Validate every input and its pair before converting anything
+for input in $inputs; do
+  # Missing input
+  if [[ ! -f $input ]]; then
+    echoerr "✘ $input does not exist"
+    return 1
+  fi
+
+  local inputFormat=${(L)input:e}
+  # Input does not match --from
+  if [[ $fromFormat != "" ]] && [[ $inputFormat != "$fromFormat" ]]; then
+    echoerr "✘ $input is not a .$fromFormat file"
+    return 1
+  fi
+
+  # No extension to infer the format from
+  if [[ $inputFormat == "" ]]; then
+    echoerr "✘ Cannot infer the format of $input. Pass --from"
+    return 1
+  fi
+
+  # Pair is not in CONVERTERS
+  if [[ ${CONVERTERS[$inputFormat:$toFormat]} == "" ]]; then
+    echoerr "✘ Unsupported conversion $inputFormat:$toFormat"
+    return 1
+  fi
+done
 
 for input in $inputs; do
   local inputPath=${input:a}
-
-  # Skip missing files
-  [[ ! -f $inputPath ]] && continue
-
-  local outputPath="${inputPath:r}.${newExtension}"
+  local inputFormat=${(L)input:e}
+  local converter=${CONVERTERS[$inputFormat:$toFormat]}
+  local outputPath=${output:a}
+  [[ $output == "" ]] && outputPath="${inputPath:r}.${toFormat}"
 
   # Skip if output already exists (unless --force)
-  if [[ -r $outputPath ]] && [[ $isForce == "0" ]]; then
-    echo "✘ $outputPath already exists. Pass --force / -f to overwrite"
+  if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
+    echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
     continue
   fi
 
-  magick \
-    -background none \
-    $inputPath \
-    $outputPath
+  # Convert into a temporary file, so a failure never leaves a partial output.
+  # It keeps the target extension because converters pick the format from it
+  local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.${toFormat}"
+
+  local convertCommand=($converter $inputPath $tempPath)
+  if [[ $converter == "magick" ]]; then
+    convertCommand=(magick -background none $inputPath $tempPath)
+  else
+    source "$libFolder/$converter.zsh"
+  fi
+
+  # Remove the partial output, then stop the batch
+  if ! $convertCommand; then
+    rm --force $tempPath
+    echoerr "✘ Failed to convert $input"
+    return 1
+  fi
+
+  mv --force $tempPath $outputPath
 done
