@@ -70,20 +70,28 @@ func main() {
 
 	go func() {
 		cmd := exec.CommandContext(ctx, "bin-zsh", append([]string{"git-branch-push"}, pushArgs...)...)
-		stderr, err := cmd.StderrPipe()
+		// Git LFS writes its progress on stdout, git writes its own on stderr.
+		// Sharing one pipe keeps lines in write order for a single reader.
+		pipeReader, pipeWriter, err := os.Pipe()
+		if err != nil {
+			p.Send(progress.ErrorMsg{Raw: err.Error()})
+			p.Send(progress.DoneMsg{ExitCode: 1})
+			return
+		}
+		defer func() { _ = pipeReader.Close() }()
+		cmd.Stdout = pipeWriter
+		cmd.Stderr = pipeWriter
+
+		err = cmd.Start()
+		// The child holds its own copy; closing ours lets the reader see EOF.
+		_ = pipeWriter.Close()
 		if err != nil {
 			p.Send(progress.ErrorMsg{Raw: err.Error()})
 			p.Send(progress.DoneMsg{ExitCode: 1})
 			return
 		}
 
-		if err := cmd.Start(); err != nil {
-			p.Send(progress.ErrorMsg{Raw: err.Error()})
-			p.Send(progress.DoneMsg{ExitCode: 1})
-			return
-		}
-
-		runner.StreamStderr(stderr, p.Send)
+		runner.StreamOutput(pipeReader, p.Send)
 
 		exitCode := 0
 		if err := cmd.Wait(); err != nil {

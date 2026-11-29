@@ -281,6 +281,7 @@
   "git-is-submodule",
   "git-label-list",
   "git-label-list-raw",
+  "git-lfs",
   "git-pullrequest-list",
   "git-pullrequest-list-raw",
   "git-pullrequest-read",

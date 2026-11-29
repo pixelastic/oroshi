@@ -93,9 +93,10 @@ func EventToMsg(event parser.Event) tea.Msg {
 	}
 }
 
-// StreamStderr reads from a reader, splits it into lines, parses each line,
-// and sends resulting TUI messages via the send function.
-func StreamStderr(reader io.Reader, send func(tea.Msg)) {
+// StreamOutput reads the merged stdout and stderr of the push from a reader,
+// splits it into lines, parses each line, and sends resulting TUI messages via
+// the send function.
+func StreamOutput(reader io.Reader, send func(tea.Msg)) {
 	stream.Read(reader, send, func(line string) tea.Msg {
 		return EventToMsg(parser.ParseLine(line))
 	})

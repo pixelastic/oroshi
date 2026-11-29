@@ -230,14 +230,11 @@ func TestEventToMsgSkipsRefUpdateDestination(t *testing.T) {
 	assert.Nil(t, msg)
 }
 
-// --- Stderr streaming ---
+// --- Output streaming ---
 
-func TestStreamStderrSendsProgressMessages(t *testing.T) {
+func TestStreamOutputSendsProgressMessages(t *testing.T) {
 	input := "Counting objects: 100% (5/5), done.\n"
-	reader := strings.NewReader(input)
-	var messages []tea.Msg
-	send := func(msg tea.Msg) { messages = append(messages, msg) }
-	StreamStderr(reader, send)
+	messages := collectMessages(input)
 	// LineMsg + PhaseMsg
 	require.Len(t, messages, 2)
 	raw, ok := messages[0].(stream.LineMsg)
@@ -246,12 +243,9 @@ func TestStreamStderrSendsProgressMessages(t *testing.T) {
 	assert.IsType(t, progress.PhaseMsg{}, messages[1])
 }
 
-func TestStreamStderrSendsRawLineForNoise(t *testing.T) {
+func TestStreamOutputSendsRawLineForNoise(t *testing.T) {
 	input := "Delta compression using up to 18 threads\n"
-	reader := strings.NewReader(input)
-	var messages []tea.Msg
-	send := func(msg tea.Msg) { messages = append(messages, msg) }
-	StreamStderr(reader, send)
+	messages := collectMessages(input)
 	// LineMsg only (noise produces no typed message)
 	require.Len(t, messages, 1)
 	raw, ok := messages[0].(stream.LineMsg)
@@ -259,12 +253,9 @@ func TestStreamStderrSendsRawLineForNoise(t *testing.T) {
 	assert.Equal(t, "Delta compression using up to 18 threads", raw.Line)
 }
 
-func TestStreamStderrSplitsOnCarriageReturn(t *testing.T) {
+func TestStreamOutputSplitsOnCarriageReturn(t *testing.T) {
 	input := "Counting objects: 50% (5/10)\rCounting objects: 100% (10/10)\n"
-	reader := strings.NewReader(input)
-	var messages []tea.Msg
-	send := func(msg tea.Msg) { messages = append(messages, msg) }
-	StreamStderr(reader, send)
+	messages := collectMessages(input)
 	// 2x (LineMsg + PhaseMsg) = 4 messages
 	require.Len(t, messages, 4)
 	// CR-terminated line should have Overwrite=true
@@ -279,7 +270,51 @@ func TestStreamStderrSplitsOnCarriageReturn(t *testing.T) {
 	assert.Equal(t, 100, last.Percentage)
 }
 
+func TestStreamOutputSendsPhaseMessage(t *testing.T) {
+	tests := []struct {
+		name       string
+		input      string
+		phase      string
+		percentage int
+	}{
+		{"LFS progress", "Uploading LFS objects:  64% (5024/7809), 256 MB | 642 KB/s\n", "Uploading LFS objects", 64},
+		{"LFS done", "Uploading LFS objects: 100% (40/40), 84 MB | 8.4 MB/s, done.\n", "Uploading LFS objects", 100},
+		{"git phase", "Writing objects:  50% (5/10), 1.00 KiB | 1.00 MiB/s\n", "Writing objects", 50},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			phase := findPhaseMsg(t, collectMessages(tt.input))
+			assert.Equal(t, tt.phase, phase.Phase)
+			assert.Equal(t, tt.percentage, phase.Percentage)
+		})
+	}
+}
+
+func TestStreamOutputSendsNoTypedMessageForTrackingNoise(t *testing.T) {
+	input := "branch 'x' set up to track 'origin/x'.\n"
+	messages := collectMessages(input)
+	require.Len(t, messages, 1)
+	assert.IsType(t, stream.LineMsg{}, messages[0])
+}
+
 // --- helpers ---
+
+func collectMessages(input string) []tea.Msg {
+	var messages []tea.Msg
+	StreamOutput(strings.NewReader(input), func(msg tea.Msg) { messages = append(messages, msg) })
+	return messages
+}
+
+func findPhaseMsg(t *testing.T, messages []tea.Msg) progress.PhaseMsg {
+	t.Helper()
+	for _, msg := range messages {
+		if phase, ok := msg.(progress.PhaseMsg); ok {
+			return phase
+		}
+	}
+	require.Fail(t, "no PhaseMsg found", "messages: %v", messages)
+	return progress.PhaseMsg{}
+}
 
 func mockRunner(responses map[string]string) func(string, ...string) (string, error) {
 	return func(name string, args ...string) (string, error) {
