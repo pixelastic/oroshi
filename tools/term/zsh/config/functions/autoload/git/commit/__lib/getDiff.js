@@ -10,6 +10,7 @@ export let __;
  * 100%-similarity renames get a "Files renamed:" fallback block instead of a diff.
  * @param {string[]} excludedFiles - Files to exclude from the diff
  * When the content diff exceeds MAX_DIFF_CHARS, returns the getDiffStat summary instead.
+ * Files not yet diffed at that point are skipped.
  * @returns {Promise<string>} Diff output with optional rename/binary fallback blocks, or the stat summary
  */
 export async function getDiff(excludedFiles) {
@@ -31,17 +32,29 @@ export async function getDiff(excludedFiles) {
     diffable.push(file);
   });
 
-  // Diff non-rename files
-  const arrayDiff = await pMap(diffable, async (file) => {
-    return repo.run([
-      'diff',
-      '--cached',
-      '--no-textconv',
-      '-M',
-      '--',
-      file.name,
-    ]);
-  });
+  // Diff non-rename files, skipping the rest once the limit is passed
+  let totalChars = 0;
+  const arrayDiff = await pMap(
+    diffable,
+    async (file) => {
+      if (totalChars > MAX_DIFF_CHARS) {
+        return undefined;
+      }
+      const diff = await repo.run([
+        'diff',
+        '--cached',
+        '--no-textconv',
+        '-M',
+        '--',
+        file.name,
+      ]);
+      if (!__.isBinaryDiff(diff)) {
+        totalChars += diff.length;
+      }
+      return diff;
+    },
+    { concurrency: 8 },
+  );
   const contentDiff = _.chain(arrayDiff)
     .reject(__.isBinaryDiff)
     .join('\n')
@@ -57,7 +70,7 @@ export async function getDiff(excludedFiles) {
   });
 
   // Fall back to a stat summary when the diff is too large
-  if (contentDiff.length > MAX_DIFF_CHARS) {
+  if (totalChars > MAX_DIFF_CHARS || contentDiff.length > MAX_DIFF_CHARS) {
     return redactSecrets(await __.getDiffStat(excludedFiles));
   }
 

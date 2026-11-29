@@ -228,6 +228,49 @@ describe('getDiff', () => {
 
       expect(actual).not.toContain(secret);
     });
+
+    describe('with many files', () => {
+      const manyFiles = (count) => {
+        return Array.from({ length: count }, (_value, index) => {
+          return { name: `src/file-${index}.js`, status: 'modified' };
+        });
+      };
+      const diffedNames = () => {
+        return mockRun.mock.calls.map((call) => call[0].at(-1));
+      };
+
+      it('stops diffing later files once the limit is passed', async () => {
+        mockStagedFilesWithStatus.mockReturnValue(manyFiles(30));
+        mockRun.mockReturnValue(diffOfLength(2000));
+
+        await getDiff([]);
+
+        // 8 diffs to pass the limit, plus at most 8 already in flight
+        expect(mockRun.mock.calls.length).toBeLessThanOrEqual(16);
+        expect(diffedNames()).not.toContain('src/file-29.js');
+      });
+
+      it('returns the stat fallback after stopping early', async () => {
+        mockStagedFilesWithStatus.mockReturnValue(manyFiles(30));
+        mockRun.mockReturnValue(diffOfLength(2000));
+
+        const actual = await getDiff(['yarn.lock']);
+
+        expect(actual).toEqual('NOTE\n\n src/app.js | 9 +');
+        expect(__.getDiffStat).toHaveBeenCalledWith(['yarn.lock']);
+      });
+
+      it('diffs every file when the total stays under the limit', async () => {
+        mockStagedFilesWithStatus.mockReturnValue(manyFiles(30));
+        mockRun.mockReturnValue(diffOfLength(100));
+
+        const actual = await getDiff([]);
+
+        expect(mockRun).toHaveBeenCalledTimes(30);
+        expect(__.getDiffStat).not.toHaveBeenCalled();
+        expect(actual).toEqual(Array(30).fill(diffOfLength(100)).join('\n'));
+      });
+    });
   });
 
   describe('filtering', () => {
