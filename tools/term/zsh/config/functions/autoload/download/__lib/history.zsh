@@ -1,0 +1,35 @@
+# Remove the Downloads that have ended from the history
+# Sourced by helpers, never called from the shell.
+# Usage:
+# $ source history.zsh
+# $ dl-history-clear
+# Removes the folder of every Download whose state is neither running nor
+# unreachable, because those two may still have a process. Does nothing when the
+# history is empty.
+
+source "${${(%):-%x}:A:h}/meta.zsh"
+
+# Remove the folder of each Download that has ended
+function dl-history-clear() {
+  setopt local_options err_return
+
+  local rawDownloads="$(dl-list-raw)"
+
+  # Nothing to clear if there is no Download
+  [[ "$rawDownloads" == "" ]] && return 0
+
+  local rawDownload
+  for rawDownload in ${(f)rawDownloads}; do
+    local fields=("${(@ps/▮/)rawDownload}")
+    local id="${fields[1]}"
+    local state="${fields[6]}"
+
+    # A running or unreachable Download may still have a process
+    [[ "$state" == "running" || "$state" == "unreachable" ]] && continue
+
+    rm \
+      --recursive \
+      --force \
+      "$(dl-meta-folder "$id")"
+  done
+}

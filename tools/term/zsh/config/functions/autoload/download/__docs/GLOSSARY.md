@@ -126,15 +126,17 @@ _Avoid_: status, phase, stopped, finished, error, offline
 Four commands are public, autoloaded and in the PATH:
 
 - `dl` — start a **Download** or a **Batch**
-- `dl-list` — show the **Downloads** as a table
+- `dl-list` — show the **Downloads** as a table (alias `dll`). With `--clear`
+  (alias `dllc`), first remove the **Downloads** that are neither `running` nor
+  `unreachable`
 - `dl-list-raw` — print the **Downloads** one per line, separated by `▮`, for
   other scripts
 - `dl-cancel` — stop a running **Download**, by id or from a picker
 
 Every other part of `dl` is a file sourced from `__lib/`, never autoloaded and
-never called from the shell: `detach`, `host`, `icon`, `killer`, `launcher`,
-`meta`, `preview`, `reader`, `router`, `state`, `url` and one `engine-<name>`
-file per **Engine**.
+never called from the shell: `detach`, `history`, `host`, `icon`, `killer`,
+`launcher`, `meta`, `preview`, `reader`, `router`, `state`, `url` and one
+`engine-<name>` file per **Engine**.
 
 Three autoloaded functions sit beside them, outside `dl`. `scribd-pdf-download`
 is the script that the `scribd` **Engine** runs. `website-download` lives in the

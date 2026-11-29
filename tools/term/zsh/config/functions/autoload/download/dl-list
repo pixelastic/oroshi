@@ -2,12 +2,23 @@
 # For machine consumption, use dl-list-raw
 # Usage:
 # $ dl-list
+# $ dl-list --clear
+# With --clear, removes the Downloads that have ended from the history (all but
+# the running and unreachable ones), then shows the table of what remains.
 # The newest Download comes first. The host shows for a remote Download only.
 # The destination is not shown. The URL of a Download is never shown, because
 # its query string can hold a token
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/icon.zsh"
+source "${functions_source[$0]:A:h}/__lib/history.zsh"
+
+zparseopts -E -D -clear=flagClear
+
+local isClear=${#flagClear}
+
+# The history is cleared before the table is built, so it shows what remains
+[[ $isClear != "0" ]] && dl-history-clear
 
 local rawDownloads="$(dl-list-raw)"
 

@@ -142,3 +142,64 @@ setup() {
   local stripped="$(bats_strip_ansi "$output")"
   [[ "$stripped" != *"cancelled"* ]]
 }
+
+# Create a Download in the given state. A running Download has no pid, so it has not started yet
+create_download() {
+  local id="$1"
+  local title="$2"
+  local state="$3"
+  bats_run_zsh "$sourcePrefix && dl-meta-create \
+    --id $id \
+    --title $title \
+    --source 'https://example.com/$title' \
+    --engine wget \
+    --host local \
+    --destination /tmp/work \
+    --total 100"
+  [[ "$state" == "unreachable" ]] && bats_run_zsh "$sourcePrefix && dl-meta-set-unreachable $id"
+  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$sourcePrefix && dl-meta-freeze $id $state 100"
+  return 0
+}
+
+@test "--clear removes the finished Downloads and keeps the running and unreachable ones" {
+  create_download 20260101-0930-aaa done.bin 'done'
+  create_download 20260101-0930-bbb failed.bin failed
+  create_download 20260101-0930-ccc ended.bin ended
+  create_download 20260101-0930-ddd cancelled.bin cancelled
+  create_download 20260101-0930-eee running.bin running
+  create_download 20260101-0930-fff unreachable.bin unreachable
+
+  bats_run_zsh "dl-list --clear"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-aaa" ]]
+  [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-bbb" ]]
+  [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-ccc" ]]
+  [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-ddd" ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-eee/meta.json" ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-fff/meta.json" ]]
+}
+
+@test "--clear prints only the remaining Downloads" {
+  create_download 20260101-0930-aaa done.bin 'done'
+  create_download 20260101-0930-eee running.bin running
+
+  bats_run_zsh "dl-list --clear"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$status" -eq 0 ]]
+  [[ "$stripped" == *"running.bin"* ]]
+  [[ "$stripped" != *"done.bin"* ]]
+}
+
+@test "--clear prints nothing, and exits 0, when no Download remains" {
+  create_download 20260101-0930-aaa done.bin 'done'
+
+  bats_run_zsh "dl-list --clear"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "--clear exits 0 when the history is already empty" {
+  bats_run_zsh "dl-list --clear"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
