@@ -1,5 +1,5 @@
 # Convert gif files to bmp
 # Usage:
-# $ gif2bmp ./*.jpg
+# $ gif2bmp ./*.gif
 setopt local_options err_return
-img-convert $1 bmp
+img-convert --from gif --to bmp "$@"

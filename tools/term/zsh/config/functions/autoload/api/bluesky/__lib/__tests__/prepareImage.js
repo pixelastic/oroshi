@@ -63,7 +63,13 @@ describe('prepareImage', () => {
 
     expect(commands).toEqual([
       ['zsh', '-ic', 'img-min "$@"', 'zsh', '/tmp/work/cat.png'],
-      ['zsh', '-ic', 'img-convert -f "$@"', 'zsh', '/tmp/work/cat.png', 'jpg'],
+      [
+        'zsh',
+        '-ic',
+        'img-convert --force --to jpg "$@"',
+        'zsh',
+        '/tmp/work/cat.png',
+      ],
       ['zsh', '-ic', 'img-min "$@"', 'zsh', '/tmp/work/cat.jpg'],
     ]);
     expect(actual).toEqual({

@@ -1,5 +1,5 @@
 # Convert png files to ico
 # Usage:
-# $ png2ico ./file.png
+# $ png2ico ./*.png
 setopt local_options err_return
-img-convert $1 ico
+img-convert --from png --to ico "$@"

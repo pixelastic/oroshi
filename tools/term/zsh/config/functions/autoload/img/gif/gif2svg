@@ -1,5 +1,0 @@
-# Convert gif files to svg
-# Usage:
-# $ gif2svg ./*.gif
-setopt local_options err_return
-img-convert $1 svg

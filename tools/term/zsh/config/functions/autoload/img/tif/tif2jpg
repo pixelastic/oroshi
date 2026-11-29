@@ -1,5 +1,5 @@
 # Convert tif files to jpg
 # Usage:
-# $ tif2jpg ./file.tif
+# $ tif2jpg ./*.tif
 setopt local_options err_return
-img-convert $1 jpg
+img-convert --from tif --to jpg "$@"

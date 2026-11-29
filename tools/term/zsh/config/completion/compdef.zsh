@@ -171,13 +171,11 @@ compdef "_files -g '*.{jpg,jpeg}'" \
   jpg2bmp \
   jpg2gif \
   jpg2png \
-  jpg2svg \
   jpg-min
 compdef "_files -g '*.gif'" \
   gif2bmp \
   gif2jpg \
   gif2png \
-  gif2svg \
   gif-min \
   gif-is-animated \
   gif-is-looping

@@ -2,4 +2,4 @@
 # Usage:
 # $ svg2jpg ./*.svg
 setopt local_options err_return
-img-convert $1 jpg
+img-convert --from svg --to jpg "$@"

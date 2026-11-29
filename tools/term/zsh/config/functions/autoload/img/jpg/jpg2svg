@@ -1,5 +1,0 @@
-# Convert jpg files to svg
-# Usage:
-# $ jpg2svg ./*.jpg
-setopt local_options err_return
-img-convert $1 svg

@@ -1,5 +1,5 @@
 # Convert png files to bmp
 # Usage:
-# $ png2bmp ./*.jpg
+# $ png2bmp ./*.png
 setopt local_options err_return
-img-convert $1 bmp
+img-convert --from png --to bmp "$@"

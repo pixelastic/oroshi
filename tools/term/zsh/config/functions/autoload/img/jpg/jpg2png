@@ -2,4 +2,4 @@
 # Usage:
 # $ jpg2png ./*.jpg
 setopt local_options err_return
-img-convert $1 png
+img-convert --from jpg --to png "$@"
