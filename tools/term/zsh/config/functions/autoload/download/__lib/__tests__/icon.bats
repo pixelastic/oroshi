@@ -1,0 +1,42 @@
+bats_load_library 'helper'
+
+setup() {
+  bats_tmp_dir
+  bats_disable_worktree_aware
+  sourcePrefix="source '${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/download/__lib/icon.zsh'"
+}
+
+@test "returns a distinct icon for each state" {
+  local states=(running 'done' failed cancelled ended unreachable)
+  local seen=()
+  local state
+  for state in "${states[@]}"; do
+    bats_run_zsh "$sourcePrefix && dl-icon-state $state"
+    [[ "$status" -eq 0 ]]
+    local icon="$(bats_strip_ansi "$output")"
+    [[ "$icon" != "" ]]
+    [[ "$icon" != "$state" ]]
+    [[ " ${seen[*]} " != *" $icon "* ]]
+    seen+=("$icon")
+  done
+}
+
+@test "returns a distinct icon for each known Engine" {
+  local engines=(wget scribd youtube anyflip)
+  local seen=()
+  local engine
+  for engine in "${engines[@]}"; do
+    bats_run_zsh "$sourcePrefix && dl-icon-engine $engine"
+    [[ "$status" -eq 0 ]]
+    [[ "$output" != "" ]]
+    [[ "$output" != "$engine" ]]
+    [[ " ${seen[*]} " != *" $output "* ]]
+    seen+=("$output")
+  done
+}
+
+@test "falls back to the Engine name when the Engine has no icon" {
+  bats_run_zsh "$sourcePrefix && dl-icon-engine mystery"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "mystery" ]]
+}

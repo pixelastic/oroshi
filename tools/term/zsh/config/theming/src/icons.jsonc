@@ -29,6 +29,20 @@
     "never":     "󱃓"
   },
 
+  // Download
+  "dl": {
+    "running":       "󰐊",
+    "done":          "󰄬",
+    "failed":        "󰅙",
+    "cancelled":     "󰜺",
+    "ended":         "󰏤",
+    "unreachable":   "󰖪",
+    "engine-wget":    "󰇚",
+    "engine-scribd":  "󰈙",
+    "engine-youtube": "󰗃",
+    "engine-anyflip": "󰂺"
+  },
+
   // Zsh
   "badge-separator": "",
   "zsh-prompt": "❯",

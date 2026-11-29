@@ -1,10 +1,13 @@
-# List the Downloads as a table: state, title, engine, host, destination, progress, start
+# List the Downloads as a table: state icon, title, engine icon, host, progress, start
 # For machine consumption, use dl-list-raw
 # Usage:
 # $ dl-list
-# The newest Download comes first. The URL of a Download is never shown, because
+# The newest Download comes first. The host shows for a remote Download only.
+# The destination is not shown. The URL of a Download is never shown, because
 # its query string can hold a token
 setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/icon.zsh"
 
 local rawDownloads="$(dl-list-raw)"
 
@@ -19,19 +22,14 @@ for rawDownload in ${(f)rawDownloads}; do
   local title="${fields[2]}"
   local engine="${fields[3]}"
   local host="${fields[4]}"
-  local destination="${fields[5]}"
   local state="${fields[6]}"
   local bytesDone="${fields[7]}"
   local bytesTotal="${fields[8]}"
   local percent="${fields[9]}"
   local startTime="${${fields[10]%%[+Z]*}/T/ }"
 
-  # Running is live, done succeeded, failed and unreachable broke, and ended or cancelled have no verdict
-  local stateColor="comment"
-  [[ "$state" == "running" ]] && stateColor="yellow"
-  [[ "$state" == "done" ]] && stateColor="git-check-success"
-  [[ "$state" == "failed" ]] && stateColor="git-check-failure"
-  [[ "$state" == "unreachable" ]] && stateColor="git-check-failure"
+  # A local Download has no host to point at
+  [[ "$host" == "local" ]] && host=""
 
   # The progress shows what is known: bytes done, then the total and the percent
   local progress="-"
@@ -40,13 +38,12 @@ for rawDownload in ${(f)rawDownloads}; do
   [[ "$percent" != "" ]] && progress+=" ${percent}%"
 
   local columns=(
-    "$(colorize "$state" "$stateColor")"
+    "$(dl-icon-state "$state")"
     "$(colorize "$title" orange)"
-    "$engine"
+    "$(dl-icon-engine "$engine")"
     "$(colorize "$host" yellow)"
-    "$(colorize "${destination/#$HOME/~}" 244)"
     "$progress"
-    "$(colorize "${startTime:0:16}" 244)"
+    "$(colorize "${startTime:0:16}" date)"
   )
   rows+=("${(j:▮:)columns}")
 done
