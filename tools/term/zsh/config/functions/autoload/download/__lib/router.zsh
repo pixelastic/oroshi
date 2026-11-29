@@ -23,7 +23,7 @@ function dl-route() {
 
   # Stop on a URL without an http(s) scheme
   if [[ "$url" != http://* && "$url" != https://* ]]; then
-    print -u 2 "Unsupported URL, expected http:// or https://: $url"
+    print -u 2 "Unsupported URL, expected http:// or https://: ${url%%[?#]*}"
     return 1
   fi
 

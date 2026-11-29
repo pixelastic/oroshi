@@ -109,3 +109,120 @@ meta_file() {
   [[ "$output" == *"example.com/file.bin"* ]]
   [[ ! -d "$BATS_TMP_DIR/state/dl" ]]
 }
+
+# Writes the given lines to a list file, and mocks wget and scribd-pdf-download
+# to log the URL of each call. A wget URL containing "bad" fails.
+setup_batch() {
+  printf '%s\n' "$@" >"$BATS_TMP_DIR/list.txt"
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+
+  wget() {
+    local url="" arg
+    for arg in "$@"; do url="$arg"; done
+    [[ " $* " == *" --spider "* ]] && return 0
+    echo "wget $url" >>"$BATS_TMP_DIR/calls"
+    [[ "$url" == *bad* ]] && return 8
+    local name="${url%%\?*}"
+    printf 'hello' >"${name##*/}"
+  }
+  bats_mock wget
+
+  scribd-pdf-download() { echo "scribd $1" >>"$BATS_TMP_DIR/calls"; }
+  bats_mock scribd-pdf-download
+}
+
+@test "downloads each URL of a list file, in order" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://example.com/b.bin" \
+    "https://example.com/c.bin"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/a.bin
+wget https://example.com/b.bin
+wget https://example.com/c.bin" ]]
+  [[ -f "$BATS_TMP_DIR/work/c.bin" ]]
+}
+
+@test "ignores empty lines and comment lines" {
+  setup_batch \
+    "# my downloads" \
+    "" \
+    "https://example.com/a.bin" \
+    "   " \
+    "  # https://example.com/skipped.bin" \
+    "https://example.com/b.bin"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(wc --lines <"$BATS_TMP_DIR/calls")" == "2" ]]
+  [[ ! -f "$BATS_TMP_DIR/work/skipped.bin" ]]
+}
+
+@test "routes each URL to its own engine in a mixed list" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://www.scribd.com/document/123/Title" \
+    "https://example.com/b.bin"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/a.bin
+scribd https://www.scribd.com/document/123/Title
+wget https://example.com/b.bin" ]]
+}
+
+@test "continues after a failing URL and exits non-zero at the end" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://example.com/bad.bin" \
+    "https://example.com/c.bin"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -ne 0 ]]
+  [[ -f "$BATS_TMP_DIR/work/a.bin" ]]
+  [[ -f "$BATS_TMP_DIR/work/c.bin" ]]
+  [[ "$output" == *"https://example.com/bad.bin"* ]]
+}
+
+@test "stores index and Batch size in each meta.json" {
+  setup_batch \
+    "https://example.com/a.bin" \
+    "https://example.com/b.bin"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+
+  local summary="$(jq --slurp --raw-output \
+    'sort_by(.batchIndex) | map("\(.source) \(.batchIndex)/\(.batchSize)") | .[]' \
+    "$BATS_TMP_DIR"/state/dl/*/meta.json)"
+  [[ "$summary" == "https://example.com/a.bin 1/2
+https://example.com/b.bin 2/2" ]]
+}
+
+@test "stores no Batch fields for a single Download" {
+  run_dl "https://example.com/file.bin"
+
+  local meta="$(meta_file)"
+  [[ "$(jq '.batchIndex' "$meta")" == "null" ]]
+  [[ "$(jq '.batchSize' "$meta")" == "null" ]]
+}
+
+@test "fails with a message when the list file does not exist" {
+  run_dl "--list '$BATS_TMP_DIR/missing.txt'"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"missing.txt"* ]]
+  [[ ! -d "$BATS_TMP_DIR/state/dl" ]]
+}
+
+@test "hides the query string of a failed URL in the output" {
+  setup_batch \
+    "https://example.com/bad.bin?token=secret123" \
+    "example.com/file.bin?token=secret456"
+
+  run_dl "--list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"https://example.com/bad.bin"* ]]
+  [[ "$output" != *"secret123"* ]]
+  [[ "$output" != *"secret456"* ]]
+}

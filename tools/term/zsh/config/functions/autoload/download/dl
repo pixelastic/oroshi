@@ -2,10 +2,56 @@
 # Usage:
 # $ dl https://example.com/file.bin       # Direct file, fetched with wget
 # $ dl https://www.scribd.com/ZZZ         # Downloads from scribd
+# $ dl --list urls.txt                    # Downloads every URL of the file, one by one
 # Downloads in the current folder, and keeps a folder with meta.json,
 # output.log and exit-code.txt in $OROSHI_FOLDER_STATE/dl/<id>
+# A list file holds one URL per line. Empty lines and # comments are ignored.
+# A failing URL does not stop the Batch, but makes dl exit non-zero at the end
 # Fails on a URL without an http(s) scheme
-setopt local_options err_return pipe_fail
+# --batch-index and --batch-size are internal: dl --list sets them on each URL
+setopt local_options err_return pipe_fail extended_glob
+
+zparseopts -E -D \
+  -list:=flagList \
+  -batch-index:=flagBatchIndex \
+  -batch-size:=flagBatchSize
+
+local listFile="${flagList[2]}"
+local batchIndex="${flagBatchIndex[2]}"
+local batchSize="${flagBatchSize[2]}"
+
+# Download every URL of the list file, each one as its own Download
+if [[ "${#flagList}" != "0" ]]; then
+  # Stop on a list file that cannot be read
+  if [[ ! -f "$listFile" ]]; then
+    print -u 2 "List file not found: $listFile"
+    return 1
+  fi
+
+  # Keep only the lines that hold a URL, without surrounding spaces
+  local urls=()
+  local line
+  for line in "${(@f)$(<"$listFile")}"; do
+    line="${${line##[[:space:]]#}%%[[:space:]]#}"
+    [[ "$line" == "" || "$line" == \#* ]] && continue
+    urls+=("$line")
+  done
+
+  # The query string can hold a token, so the report never shows it
+  local failed=()
+  local index=0
+  local batchUrl
+  for batchUrl in "${urls[@]}"; do
+    (( ++index ))
+    dl --batch-index "$index" --batch-size "${#urls}" "$batchUrl" || failed+=("${batchUrl%%[?#]*}")
+  done
+
+  local failedUrl
+  for failedUrl in "${failed[@]}"; do
+    print -u 2 "Failed: $failedUrl"
+  done
+  return $(( ${#failed} > 0 ))
+fi
 
 local libFolder="${functions_source[$0]:A:h}/__lib"
 source "$libFolder/router.zsh"
@@ -40,7 +86,9 @@ dl-meta-create \
   --host local \
   --destination "$PWD" \
   --total "$total" \
-  --pid $$
+  --pid $$ \
+  --batch-index "$batchIndex" \
+  --batch-size "$batchSize"
 
 # pipe_fail makes the pipe report the failure of the engine, not the success of tee
 local exitCode=0

@@ -6,6 +6,7 @@
 # $ dl-meta-folder 20260101-0930-a1f               # $OROSHI_FOLDER_STATE/dl/20260101-0930-a1f
 # $ dl-meta-create --id $id --title file.bin --source $url --engine wget \
   #     --host local --destination $PWD --total 1024 --pid $$
+# $ dl-meta-create ... --batch-index 2 --batch-size 5   # A Download of a Batch
 # $ dl-meta-freeze $id done 1024                   # Final state and bytes
 # An empty --total or bytes means the size is unknown, and is stored as null
 
@@ -40,7 +41,9 @@ function dl-meta-create() {
     -host:=flagHost \
     -destination:=flagDestination \
     -total:=flagTotal \
-    -pid:=flagPid
+    -pid:=flagPid \
+    -batch-index:=flagBatchIndex \
+    -batch-size:=flagBatchSize
 
   local id="${flagId[2]}"
   local folder="$(dl-meta-folder "$id")"
@@ -56,6 +59,8 @@ function dl-meta-create() {
     --arg destination "${flagDestination[2]}" \
     --argjson bytesTotal "${flagTotal[2]:-null}" \
     --argjson pid "${flagPid[2]:-null}" \
+    --argjson batchIndex "${flagBatchIndex[2]:-null}" \
+    --argjson batchSize "${flagBatchSize[2]:-null}" \
     --arg now "$(date --iso-8601=seconds)" \
   '{
       id: $id,
@@ -69,6 +74,8 @@ function dl-meta-create() {
       bytesTotal: $bytesTotal,
       percent: 0,
       pid: $pid,
+      batchIndex: $batchIndex,
+      batchSize: $batchSize,
       startedAt: $now,
       updatedAt: $now
     }' >"$folder/meta.json"

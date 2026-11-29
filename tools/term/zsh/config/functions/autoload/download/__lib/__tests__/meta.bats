@@ -65,3 +65,22 @@ create_download() {
   [[ "$(jq --raw-output '.state' "$meta")" == "done" ]]
   [[ "$(jq '.percent' "$meta")" == "100" ]]
 }
+
+@test "writes the index and the size of the Batch when given" {
+  bats_run_zsh "$sourcePrefix && dl-meta-create \
+    --id 20260101-0930-abc \
+    --title file.bin \
+    --source https://example.com/file.bin \
+    --engine wget \
+    --host local \
+    --destination /tmp/work \
+    --total '' \
+    --pid 4242 \
+    --batch-index 2 \
+    --batch-size 5"
+  [[ "$status" -eq 0 ]]
+
+  local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
+  [[ "$(jq '.batchIndex' "$meta")" == "2" ]]
+  [[ "$(jq '.batchSize' "$meta")" == "5" ]]
+}
