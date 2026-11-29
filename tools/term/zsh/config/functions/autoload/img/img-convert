@@ -24,6 +24,7 @@ local -A CONVERTERS=(
   gif:png magick
   gif:jpg magick
   gif:bmp magick
+  svg:png svg-to-png
   svg:jpg magick
   svg:gif magick
   avif:png magick

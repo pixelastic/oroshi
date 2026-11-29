@@ -2,6 +2,4 @@
 # Usage:
 # $ svg2png ./*.svg
 setopt local_options err_return
-for svg in "$@"; do
-  rsvg-convert "$svg" -o "${svg:r}.png"
-done
+img-convert --from svg --to png "$@"
