@@ -1,5 +1,7 @@
 import Gilmore from 'gilmore';
 
+export const MAX_DIFF_CHARS = 15000;
+
 let repoPath;
 let repo;
 

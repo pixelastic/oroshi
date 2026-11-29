@@ -1,11 +1,9 @@
 import { _, pMap } from 'golgoth';
-import { getRepo } from './config.js';
+import { MAX_DIFF_CHARS, getRepo } from './config.js';
 import { getDiffStat } from './getDiffStat.js';
 import { redactSecrets } from './redactSecrets.js';
 
 export let __;
-
-const MAX_DIFF_CHARS = 15000;
 
 /**
  * Returns git diff of staged files, excluding specified files.
