@@ -31,16 +31,16 @@
 
   // Download
   "dl": {
-    "running":       "󰐊",
-    "done":          "󰄬",
-    "failed":        "󰅙",
-    "cancelled":     "󰜺",
-    "ended":         "󰏤",
-    "unreachable":   "󰖪",
-    "engine-wget":    "󰇚",
-    "engine-scribd":  "󰈙",
-    "engine-youtube": "󰗃",
-    "engine-anyflip": "󰂺"
+    "state-running":     "󰐊",
+    "state-done":        "󰄬",
+    "state-failed":      "󰅙",
+    "state-cancelled":   "󰜺",
+    "state-ended":       "󰏤",
+    "state-unreachable": "󰖪",
+    "engine-wget":       "󰇚",
+    "engine-scribd":     "󰈙",
+    "engine-youtube":    "󰗃",
+    "engine-anyflip":    "󰂺"
   },
 
   // Zsh

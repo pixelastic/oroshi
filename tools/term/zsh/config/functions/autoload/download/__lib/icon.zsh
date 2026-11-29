@@ -21,7 +21,7 @@ function dl-icon-state() {
   [[ "$state" == "unreachable" ]] && color="git-check-failure"
 
   # A State without an icon shows its own name
-  local icon="${ICONS[dl-$state]:-$state}"
+  local icon="${ICONS[dl-state-$state]:-$state}"
   colorize "$icon" "$color"
 }
 

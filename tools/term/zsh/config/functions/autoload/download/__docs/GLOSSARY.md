@@ -104,6 +104,22 @@ All values but `running` and `unreachable` are frozen in `meta.json`.
 
 _Avoid_: status, phase, stopped, finished, error, offline
 
+**History**:
+
+The set of **Downloads** that `dl-list` shows, finished or not. Each
+**Download** stays in the **History** until a **Clear** removes it.
+
+_Avoid_: log, archive, record
+
+**Clear**:
+
+The removal of every **Download** whose **State** is neither `running` nor
+`unreachable`, because those two may still have a process. `dl-list --clear`
+(alias `dllc`) does it, then lists what remains. A **Clear** deletes the folder
+of each **Download**, but never the downloaded files.
+
+_Avoid_: purge, prune, clean, delete
+
 ## Relationships
 
 - A **Download** has exactly one **Engine**, one **Host**, one **Destination**
