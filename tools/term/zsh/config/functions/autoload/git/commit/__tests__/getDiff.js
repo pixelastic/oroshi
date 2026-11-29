@@ -187,6 +187,49 @@ describe('getDiff', () => {
     });
   });
 
+  describe('size limit', () => {
+    // Spaced words, so redactSecrets leaves the diff untouched
+    const diffOfLength = (length) => {
+      return `${'a '.repeat(length).slice(0, length - 1)}a`;
+    };
+
+    beforeEach(() => {
+      mockStagedFilesWithStatus.mockReturnValue([
+        { name: 'src/app.js', status: 'modified' },
+      ]);
+      vi.spyOn(__, 'getDiffStat').mockReturnValue('NOTE\n\n src/app.js | 9 +');
+    });
+
+    it('returns the full diff when it is under the limit', async () => {
+      const diff = diffOfLength(15000);
+      mockRun.mockReturnValue(diff);
+
+      const actual = await getDiff(['yarn.lock']);
+
+      expect(actual).toEqual(diff);
+      expect(__.getDiffStat).not.toHaveBeenCalled();
+    });
+
+    it('returns the stat summary when the diff is over the limit', async () => {
+      mockRun.mockReturnValue(diffOfLength(15001));
+
+      const actual = await getDiff(['yarn.lock']);
+
+      expect(actual).toEqual('NOTE\n\n src/app.js | 9 +');
+      expect(__.getDiffStat).toHaveBeenCalledWith(['yarn.lock']);
+    });
+
+    it('redacts secrets in the stat summary', async () => {
+      mockRun.mockReturnValue(diffOfLength(15001));
+      const secret = 'a'.repeat(40);
+      __.getDiffStat.mockReturnValue(`NOTE ${secret}`);
+
+      const actual = await getDiff([]);
+
+      expect(actual).not.toContain(secret);
+    });
+  });
+
   describe('filtering', () => {
     it('excludes files from all categories', async () => {
       mockStagedFilesWithStatus.mockReturnValue([

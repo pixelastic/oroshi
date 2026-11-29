@@ -1,14 +1,18 @@
 import { _, pMap } from 'golgoth';
 import { getRepo } from './config.js';
+import { getDiffStat } from './getDiffStat.js';
 import { redactSecrets } from './redactSecrets.js';
 
 export let __;
+
+const MAX_DIFF_CHARS = 15000;
 
 /**
  * Returns git diff of staged files, excluding specified files.
  * 100%-similarity renames get a "Files renamed:" fallback block instead of a diff.
  * @param {string[]} excludedFiles - Files to exclude from the diff
- * @returns {Promise<string>} Diff output with optional rename/binary fallback blocks
+ * When the content diff exceeds MAX_DIFF_CHARS, returns the getDiffStat summary instead.
+ * @returns {Promise<string>} Diff output with optional rename/binary fallback blocks, or the stat summary
  */
 export async function getDiff(excludedFiles) {
   const repo = __.getRepo();
@@ -54,6 +58,11 @@ export async function getDiff(excludedFiles) {
     }
   });
 
+  // Fall back to a stat summary when the diff is too large
+  if (contentDiff.length > MAX_DIFF_CHARS) {
+    return redactSecrets(await __.getDiffStat(excludedFiles));
+  }
+
   // Assemble blocks: content, renames, binaries
   const blocks = [];
 
@@ -91,4 +100,5 @@ __ = {
     return !diff?.trim() || /^Binary files /m.test(diff);
   },
   getRepo,
+  getDiffStat,
 };
