@@ -105,3 +105,21 @@ create_download() {
   [[ "$(jq '.batchIndex' "$meta")" == "2" ]]
   [[ "$(jq '.batchSize' "$meta")" == "5" ]]
 }
+
+@test "writes the work folder when given, and null otherwise" {
+  create_download 1024
+  local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
+  [[ "$(jq '.workFolder' "$meta")" == "null" ]]
+
+  bats_run_zsh "$sourcePrefix && dl-meta-create \
+    --id 20260101-0930-def \
+    --title file.bin \
+    --source https://example.com/file.bin \
+    --engine anyflip \
+    --host local \
+    --destination /mnt/sub \
+    --work-folder /tmp/work/files \
+    --total '' \
+    --pid ''"
+  [[ "$(jq --raw-output '.workFolder' "$BATS_TMP_DIR/state/dl/20260101-0930-def/meta.json")" == "/tmp/work/files" ]]
+}

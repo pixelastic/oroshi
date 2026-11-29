@@ -4,6 +4,7 @@
 # $ source engine-wget.zsh
 # $ dl-engine-wget-run "https://example.com/file.bin"        # Download in the current folder
 # $ dl-engine-wget-command "https://example.com/file.bin"    # wget --continue 'https://example.com/file.bin'
+# $ dl-engine-wget-can-run-remote                            # Succeeds: plain wget runs on the NAS
 # $ dl-engine-wget-probe "https://example.com/file.bin"      # file.bin▮1024
 # $ dl-engine-wget-progress /path/to/folder file.bin         # 512
 # --continue resumes a partial file, so the same URL can run again after a cancel
@@ -57,4 +58,9 @@ function dl-engine-wget-progress() {
   fi
 
   stat --format '%s' "$file"
+}
+
+# Succeed: wget exists on the NAS, so the engine can run on a remote host
+function dl-engine-wget-can-run-remote() {
+  return 0
 }

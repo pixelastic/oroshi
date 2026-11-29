@@ -32,6 +32,20 @@ function dl-detach-folder() {
   echo "$(dl-host-state-folder "$host")/$id"
 }
 
+# Print the sh command that runs the engine, then moves the files of the work folder into the destination
+# A failed move exits non-zero, and its message in the log says where the files stay
+function dl-detach-move-command() {
+  setopt local_options err_return
+
+  local command="$1"
+  local workFolder="$2"
+  local destination="$3"
+
+  local message="Move failed, the files stay in $workFolder"
+  local report="echo ${(qq)message} 1>&2; false"
+  echo "$command && { if ! mv -- ./* ${(qq)destination}/; then $report; fi; }"
+}
+
 # Start the Downloads in one process per host, and store its pid in their meta.json
 function dl-detach() {
   setopt local_options err_return
@@ -53,12 +67,18 @@ function dl-detach() {
       local engine="$(dl-meta-read "$id" engine)"
       local url="$(dl-meta-read "$id" source)"
       local folder="$(dl-detach-folder "$host" "$id")"
+      local destination="$(dl-meta-read "$id" destination)"
+      local workFolder="$(dl-meta-read "$id" workFolder)"
+      local command="$(dl-engine-$engine-command "$url")"
+
+      # A Download with a work folder runs there, then moves its files to its destination
+      if [[ "$workFolder" != "" ]]; then
+        command="$(dl-detach-move-command "$command" "$workFolder" "$destination")"
+        destination="$workFolder"
+      fi
+
       hostIds+=("$id")
-      triples+=(
-        "$folder"
-        "$(dl-meta-read "$id" destination)"
-        "$(dl-engine-$engine-command "$url")"
-      )
+      triples+=("$folder" "$destination" "$command")
     done
 
     local pid="$(dl-launch-on "$host" "${triples[@]}")"

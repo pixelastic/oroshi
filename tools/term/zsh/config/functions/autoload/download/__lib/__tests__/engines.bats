@@ -29,3 +29,16 @@ setup() {
   bats_run_zsh "source '$libFolder/engine-youtube.zsh' && dl-engine-youtube-command 'https://www.youtube.com/watch?v=abc'"
   [[ "$output" == "zsh -ic 'youtube-video-download '\\''https://www.youtube.com/watch?v=abc'\\'''" ]]
 }
+
+@test "wget can run on a remote host" {
+  bats_run_zsh "source '$libFolder/engine-wget.zsh' && dl-engine-wget-can-run-remote"
+  [[ "$status" -eq 0 ]]
+}
+
+@test "the site engines cannot run on a remote host" {
+  local engine
+  for engine in scribd youtube anyflip; do
+    bats_run_zsh "source '$libFolder/engine-$engine.zsh' && dl-engine-$engine-can-run-remote"
+    [[ "$status" -ne 0 ]]
+  done
+}

@@ -7,6 +7,7 @@
 # $ dl-meta-create --id $id --title file.bin --source $url --engine wget \
   #     --host local --destination $PWD --total 1024 --pid $$
 # $ dl-meta-create ... --batch-index 2 --batch-size 5   # A Download of a Batch
+# $ dl-meta-create ... --work-folder $folder/files      # Downloads there, then moves into the destination
 # $ dl-meta-freeze $id done 1024                   # Final state and bytes
 # $ dl-meta-read $id source                        # One field of meta.json
 # $ dl-meta-set-pid $id 4242                        # The process of a detached Download
@@ -53,7 +54,8 @@ function dl-meta-create() {
     -total:=flagTotal \
     -pid:=flagPid \
     -batch-index:=flagBatchIndex \
-    -batch-size:=flagBatchSize
+    -batch-size:=flagBatchSize \
+    -work-folder:=flagWorkFolder
 
   local id="${flagId[2]}"
   local folder="$(dl-meta-folder "$id")"
@@ -67,6 +69,7 @@ function dl-meta-create() {
     --arg engine "${flagEngine[2]}" \
     --arg host "${flagHost[2]}" \
     --arg destination "${flagDestination[2]}" \
+    --arg workFolder "${flagWorkFolder[2]}" \
     --argjson bytesTotal "${flagTotal[2]:-null}" \
     --argjson pid "${flagPid[2]:-null}" \
     --argjson batchIndex "${flagBatchIndex[2]:-null}" \
@@ -79,6 +82,7 @@ function dl-meta-create() {
       engine: $engine,
       host: $host,
       destination: $destination,
+      workFolder: (if $workFolder == "" then null else $workFolder end),
       state: "running",
       bytesDone: 0,
       bytesTotal: $bytesTotal,

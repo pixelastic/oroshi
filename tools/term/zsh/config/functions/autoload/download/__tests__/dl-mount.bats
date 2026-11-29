@@ -289,3 +289,98 @@ remote_state_folder() {
   [[ "$output" == *"unreachable"* ]]
   [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/aaa/meta.json")" == "running" ]]
 }
+
+# Installs a fake anyflip-downloader in the PATH, because the detached process runs in plain sh.
+# It records its folder, then writes 4 bytes named after the URL.
+setup_site_engine() {
+  mkdir -p "$BATS_TMP_DIR/bin"
+  cat >"$BATS_TMP_DIR/bin/anyflip-downloader" <<'SCRIPT'
+#!/bin/sh
+pwd >>"$BATS_TMP_DIR/site-folder"
+printf 'book' >"${1##*/}.pdf"
+SCRIPT
+  chmod +x "$BATS_TMP_DIR/bin/anyflip-downloader"
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+  bats_mock_env PATH "$BATS_TMP_DIR/bin:$PATH"
+}
+
+@test "dl --list from a mount sends only the direct URLs through ssh" {
+  mock_ssh_launch
+  setup_site_engine
+  printf 'https://example.com/a.bin\nhttps://anyflip.com/abc/book\nhttps://example.com/b.bin\n' >"$BATS_TMP_DIR/urls.txt"
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl --list '$BATS_TMP_DIR/urls.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(echo "$output" | wc --lines)" == "3" ]]
+  [[ "$(ssh_call_count)" == "1" ]]
+  [[ "$(cat "$BATS_TMP_DIR/ssh.log")" == *"a.bin"*"b.bin"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/ssh.log")" != *"anyflip"* ]]
+}
+
+@test "dl from a mount downloads a site URL in a local folder, outside the mount" {
+  mock_ssh_launch
+  setup_site_engine
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl https://anyflip.com/abc/book"
+  [[ "$status" -eq 0 ]]
+  local id="$output"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/$id/exit-code.txt"
+
+  [[ "$(ssh_call_count)" == "0" ]]
+  [[ "$(cat "$BATS_TMP_DIR/site-folder")" == "$BATS_TMP_DIR/state/dl/$id/"* ]]
+}
+
+@test "dl from a mount moves the result of a site URL into the mounted folder" {
+  mock_ssh_launch
+  setup_site_engine
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl https://anyflip.com/abc/book"
+  local id="$output"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/$id/exit-code.txt"
+
+  [[ "$(cat "$BATS_TMP_DIR/state/dl/$id/exit-code.txt")" == "0" ]]
+  [[ "$(cat "$BATS_TMP_DIR/mount/sub/book.pdf")" == "book" ]]
+  [[ -z "$(ls -A "$(cat "$BATS_TMP_DIR/site-folder")")" ]]
+}
+
+@test "dl from a mount stores the laptop, the work folder and the mounted destination in meta.json" {
+  mock_ssh_launch
+  setup_site_engine
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl https://anyflip.com/abc/book"
+  local meta="$(meta_file)"
+  [[ "$(jq --raw-output '.host' "$meta")" == "local" ]]
+  [[ "$(jq --raw-output '.destination' "$meta")" == "$BATS_TMP_DIR/mount/sub" ]]
+  [[ "$(jq --raw-output '.workFolder' "$meta")" == "$BATS_TMP_DIR/state/dl/$output/"* ]]
+}
+
+@test "dl from a mount marks a Download failed when the move fails, and says where the file is" {
+  mock_ssh_launch
+  setup_site_engine
+  chmod 500 "$BATS_TMP_DIR/mount/sub"
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl https://anyflip.com/abc/book"
+  local id="$output"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/$id/exit-code.txt"
+  chmod 700 "$BATS_TMP_DIR/mount/sub"
+
+  [[ "$(cat "$BATS_TMP_DIR/state/dl/$id/exit-code.txt")" != "0" ]]
+  [[ ! -e "$BATS_TMP_DIR/mount/sub/book.pdf" ]]
+  local workFolder="$(jq --raw-output '.workFolder' "$BATS_TMP_DIR/state/dl/$id/meta.json")"
+  [[ "$(cat "$workFolder/book.pdf")" == "book" ]]
+  grep --quiet --fixed-strings "$workFolder" "$BATS_TMP_DIR/state/dl/$id/output.log"
+
+  bats_run_zsh "dl-list-raw"
+  [[ "$output" == *"▮failed▮"* ]]
+}
+
+@test "dl-list-raw shows the requested destination of a moved Download" {
+  mock_ssh_launch
+  setup_site_engine
+
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl https://anyflip.com/abc/book"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/$output/exit-code.txt"
+
+  bats_run_zsh "dl-list-raw"
+  [[ "$output" == *"▮anyflip▮local▮$BATS_TMP_DIR/mount/sub▮done▮"* ]]
+}

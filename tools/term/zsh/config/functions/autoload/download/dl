@@ -15,7 +15,10 @@
 # A detached Download survives the terminal, and writes its output.log and exit-code.txt
 # From a folder of a remote mount (//host/share), a wget Download runs on the NAS
 # over ssh, detached. Its meta.json stays on the laptop, with the NAS as host. The
-# NAS holds the output.log and exit-code.txt only. Other engines run on the laptop.
+# NAS holds the output.log and exit-code.txt only.
+# The other engines run on the laptop, detached, in the folder files/ of the
+# Download. When they succeed, their files move into the folder of the mount. A
+# failed move leaves the files in files/, and its log tells where they are.
 # --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
 # --prepare only creates the Download, prints its id and does not run it
 setopt local_options err_return pipe_fail extended_glob
@@ -126,10 +129,10 @@ fi
 local pid="$$"
 [[ "$isDetach" == "1" || "$isPrepare" == "1" ]] && pid=""
 
-# Only wget can run on the NAS, the other engines stay on the laptop
+# Only the engines that can run remotely go to the NAS, the others stay on the laptop
 local host="local"
 local destination="$PWD"
-if [[ "$isRemote" == "1" && "$engine" == "wget" ]]; then
+if [[ "$isRemote" == "1" ]] && dl-engine-$engine-can-run-remote; then
   local resolved="$(dl-host-resolve "$PWD")"
 
   # A mount that cannot be resolved must not silently download on the laptop
@@ -142,6 +145,11 @@ fi
 
 local id="$(dl-meta-new-id)"
 local folder="$(dl-meta-folder "$id")"
+
+# A laptop engine started from a mount downloads in a folder of the laptop, then moves its files into the mount
+local workFolder=""
+[[ "$isRemote" == "1" && "$host" == "local" ]] && workFolder="$folder/files"
+
 dl-meta-create \
   --id "$id" \
   --title "$title" \
@@ -149,10 +157,12 @@ dl-meta-create \
   --engine "$engine" \
   --host "$host" \
   --destination "$destination" \
+  --work-folder "$workFolder" \
   --total "$total" \
   --pid "$pid" \
   --batch-index "$batchIndex" \
   --batch-size "$batchSize"
+[[ "$workFolder" != "" ]] && mkdir -p "$workFolder"
 
 # Print the id, and leave the run to the caller
 if [[ "$isPrepare" == "1" ]]; then
