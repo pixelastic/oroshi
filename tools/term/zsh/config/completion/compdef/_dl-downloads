@@ -1,0 +1,7 @@
+#compdef
+
+# Suggest the running Downloads
+function _dl-downloads() {
+  local suggestions=(${(f)"$(complete-dl-downloads)"})
+  _describe -V "Downloads running" suggestions
+}

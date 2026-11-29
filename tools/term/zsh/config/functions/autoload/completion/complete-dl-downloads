@@ -1,0 +1,21 @@
+# List the running Downloads as id:title percent
+# Usage:
+# $ complete-dl-downloads
+setopt local_options err_return
+
+local rawDownloads="$(dl-list-raw)"
+
+# Nothing to complete if there is no Download
+[[ "$rawDownloads" == "" ]] && return 0
+
+local rawDownload
+for rawDownload in ${(f)rawDownloads}; do
+  local fields=("${(@ps/▮/)rawDownload}")
+
+  # Only a running Download can be cancelled
+  [[ "${fields[6]}" != "running" ]] && continue
+
+  local suggestion="${fields[1]}:${fields[2]}"
+  [[ "${fields[9]}" != "" ]] && suggestion+=" ${fields[9]}%"
+  echo "$suggestion"
+done

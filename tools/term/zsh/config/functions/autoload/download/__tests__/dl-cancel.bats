@@ -140,3 +140,112 @@ is_stopped() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+# Installs a fake fzf executable in the PATH. It records its arguments and its
+# input, then prints the input lines that match $FZF_PICK, or aborts when it is empty.
+setup_fzf() {
+  mkdir -p "$BATS_TMP_DIR/bin"
+  cat >"$BATS_TMP_DIR/bin/fzf" <<'SCRIPT'
+#!/usr/bin/env bash
+echo "$*" >"$BATS_TMP_DIR/fzf-args"
+cat >"$BATS_TMP_DIR/fzf-input"
+[[ -z "$FZF_PICK" ]] && exit 130
+grep -E "$FZF_PICK" "$BATS_TMP_DIR/fzf-input"
+SCRIPT
+  chmod +x "$BATS_TMP_DIR/bin/fzf"
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+  bats_mock_env PATH "$BATS_TMP_DIR/bin:$PATH"
+}
+
+# Run a zsh command in a pseudo terminal, because the picker needs one
+# $1 command, without single quotes
+run_in_terminal() {
+  bats_run_zsh "script --quiet --return --command \"zsh -c '$1'\" /dev/null"
+}
+
+@test "cancels the Download chosen in fzf" {
+  setup_fzf
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+  bats_mock_env FZF_PICK "20260101-0930-aaa"
+
+  run_in_terminal "dl-cancel"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Cancelled Download 20260101-0930-aaa"* ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
+}
+
+@test "cancels each Download when several are chosen" {
+  setup_fzf
+  start_process_group
+  local firstPid="$livePid"
+  create_download 20260101-0930-aaa "$firstPid"
+  childPidFile="$BATS_TMP_DIR/child2.pid"
+  start_process_group
+  create_download 20260101-0931-bbb "$livePid"
+  bats_mock_env FZF_PICK "aaa|bbb"
+
+  run_in_terminal "dl-cancel"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0931-bbb/meta.json")" == "cancelled" ]]
+}
+
+@test "cancels nothing when fzf is aborted" {
+  setup_fzf
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+  bats_mock_env FZF_PICK ""
+
+  run_in_terminal "dl-cancel"
+  [[ "$status" -eq 0 ]]
+  is_running "$livePid"
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "running" ]]
+}
+
+@test "offers only running Downloads to fzf" {
+  setup_fzf
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+  create_download 20260101-0931-bbb 999999
+  bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0931-bbb done 100"
+  bats_mock_env FZF_PICK ""
+
+  run_in_terminal "dl-cancel"
+  [[ "$(<"$BATS_TMP_DIR/fzf-input")" == "20260101-0930-aaa:file.bin"* ]]
+  [[ "$(<"$BATS_TMP_DIR/fzf-input")" != *"bbb"* ]]
+}
+
+@test "fails with a usage message when there is no terminal and no id" {
+  setup_fzf
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+
+  bats_run_zsh "dl-cancel"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Usage"* ]]
+  [[ ! -f "$BATS_TMP_DIR/fzf-args" ]]
+}
+
+@test "the preview shows the metadata and the last lines of the log" {
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+  seq 1 40 | sed 's/^/log line /' >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/output.log"
+
+  bats_run_zsh "dl-cancel --preview 20260101-0930-aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"https://example.com/file.bin"* ]]
+  [[ "$output" == *"wget"* ]]
+  [[ "$output" == *"local"* ]]
+  [[ "$output" == *"$BATS_TMP_DIR/work"* ]]
+  [[ "$output" == *"running"* ]]
+  [[ "$output" == *"log line 40"* ]]
+  [[ "$output" != *"log line 1"$'\n'* ]]
+}
+
+@test "the preview does not print the query string of the URL" {
+  create_download 20260101-0930-aaa 999999
+
+  bats_run_zsh "dl-cancel --preview 20260101-0930-aaa"
+  [[ "$output" != *"token=secret"* ]]
+}

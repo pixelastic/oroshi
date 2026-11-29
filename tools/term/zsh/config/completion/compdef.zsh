@@ -239,6 +239,10 @@ compdef "_files -g '*.mp4'" \
 compdef "_files -g '*.mkv'" \
   mkv2mp4
 # }}}
+# ⬇️ Downloads {{{
+compdef _dl-downloads \
+  dl-cancel
+# }}}
 # 🧑‍💻 SSH {{{
 compdef _ssh-known-hosts ssh
 # }}}

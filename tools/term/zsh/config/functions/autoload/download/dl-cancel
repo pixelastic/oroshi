@@ -6,18 +6,58 @@
 # Never kills a pid whose command line does not contain the URL of the Download.
 # Fails on an unknown id, on a Download that has ended, and on a pid that does
 # not match.
+# $ dl-cancel
+# In a terminal, picks the running Downloads in fzf, with a preview of each
+# Download, then cancels every pick. Without a terminal, an id is required.
+# $ dl-cancel --preview 20260101-0930-a1f
+# Prints the metadata and the log tail of a Download.
 setopt local_options err_return
 
 local libFolder="${functions_source[$0]:A:h}/__lib"
 source "$libFolder/meta.zsh"
 source "$libFolder/killer.zsh"
+source "$libFolder/preview.zsh"
 
+zparseopts -E -D -preview=flagPreview
+
+local isPreview=${#flagPreview}
 local id="$1"
 
-# An id is required
-if [[ "$id" == "" ]]; then
+# The preview shows a Download without changing it
+if [[ $isPreview != "0" ]]; then
+  dl-preview-print "$id"
+  return 0
+fi
+
+# Without an id, a terminal can pick the Downloads, and any other caller needs the id
+if [[ "$id" == "" && ! -t 1 ]]; then
   echoerr "Usage: dl-cancel <id>"
   return 1
+fi
+
+if [[ "$id" == "" ]]; then
+  local suggestions="$(complete-dl-downloads)"
+
+  # Nothing to pick if no Download runs
+  if [[ "$suggestions" == "" ]]; then
+    echoerr "No running Download"
+    return 1
+  fi
+
+  local picks="$(echo "$suggestions" | fzf \
+    --multi \
+    --delimiter ':' \
+    --preview 'bin-zsh dl-cancel --preview {1}')"
+
+  # An aborted picker prints nothing, so nothing is cancelled
+  [[ "$picks" == "" ]] && return 0
+
+  local exitCode=0
+  local pick
+  for pick in ${(f)picks}; do
+    dl-cancel "${pick%%:*}" || exitCode=1
+  done
+  return $exitCode
 fi
 
 # The id must name a Download folder
