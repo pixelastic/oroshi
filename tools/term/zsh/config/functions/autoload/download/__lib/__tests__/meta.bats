@@ -24,6 +24,15 @@ create_download() {
   [[ "$output" =~ ^[0-9]{8}-[0-9]{4}-[0-9a-f]{3}$ ]]
 }
 
+@test "creates a new id at once when Downloads of the same minute exist" {
+  local start=$SECONDS
+  bats_run_zsh "$sourcePrefix && for ignored in 1 2 3 4 5 6; do id=\$(dl-meta-new-id) && mkdir -p \"\$(dl-meta-folder \$id)\" && echo \$id; done"
+  [[ "$status" -eq 0 ]]
+  [[ "$(echo "$output" | sort --unique | wc --lines)" == "6" ]]
+  # Waiting for the next minute is the bug
+  (( SECONDS - start < 10 ))
+}
+
 @test "writes the static fields of a Download" {
   create_download 100
   [[ "$status" -eq 0 ]]

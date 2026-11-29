@@ -3,7 +3,7 @@
 # Usage:
 # $ source engine-wget.zsh
 # $ dl-engine-wget-run "https://example.com/file.bin"        # Download in the current folder
-# $ dl-engine-wget-command "https://example.com/file.bin"    # wget --continue 'https://example.com/file.bin'
+# $ dl-engine-wget-command "https://example.com/file.bin"    # wget --continue --output-document 'file.bin' 'https://example.com/file.bin'
 # $ dl-engine-wget-can-run-remote                            # Succeeds: plain wget runs on the NAS
 # $ dl-engine-wget-probe "https://example.com/file.bin"      # file.bin▮1024
 # $ dl-engine-wget-progress /path/to/folder file.bin         # 512
@@ -15,7 +15,12 @@ source "${${(%):-%x}:A:h}/url.zsh"
 function dl-engine-wget-command() {
   setopt local_options err_return
 
-  echo "wget --continue ${(qq)1}"
+  # wget would name the file after the query string, token included
+  local filename="$(dl-url-filename "$1")"
+  local outputOption=""
+  [[ "$filename" != "" ]] && outputOption="--output-document ${(qq)filename} "
+
+  echo "wget --continue ${outputOption}${(qq)1}"
 }
 
 # Download the URL in the current folder

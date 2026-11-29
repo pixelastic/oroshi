@@ -33,8 +33,12 @@ function dl-meta-new-id() {
   setopt local_options err_return
 
   local id
+  local suffix
+  local prefix="$(date +%Y%m%d-%H%M)"
   while true; do
-    id="$(date +%Y%m%d-%H%M)-$(printf '%03x' $((RANDOM % 4096)))"
+    # A command substitution forks, so RANDOM would never advance in this shell
+    printf -v suffix '%03x' $((RANDOM % 4096))
+    id="$prefix-$suffix"
     [[ ! -e "$(dl-meta-folder "$id")" ]] && break
   done
   echo "$id"

@@ -7,12 +7,22 @@ setup() {
 @test "wget prints a command line that resumes a partial file" {
   bats_run_zsh "source '$libFolder/engine-wget.zsh' && dl-engine-wget-command 'https://example.com/file.bin'"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "wget --continue 'https://example.com/file.bin'" ]]
+  [[ "$output" == "wget --continue --output-document 'file.bin' 'https://example.com/file.bin'" ]]
 }
 
 @test "wget keeps a quote of the URL out of the shell syntax" {
   bats_run_zsh "source '$libFolder/engine-wget.zsh' && dl-engine-wget-command \"https://example.com/it's.bin\""
-  [[ "$output" == "wget --continue 'https://example.com/it'\\''s.bin'" ]]
+  [[ "$output" == "wget --continue --output-document 'it'\\''s.bin' 'https://example.com/it'\\''s.bin'" ]]
+}
+
+@test "wget names the file without the query string of the URL" {
+  bats_run_zsh "source '$libFolder/engine-wget.zsh' && dl-engine-wget-command 'https://example.com/file.bin?token=secret'"
+  [[ "$output" == "wget --continue --output-document 'file.bin' 'https://example.com/file.bin?token=secret'" ]]
+}
+
+@test "wget lets the server name the file when the URL has no filename" {
+  bats_run_zsh "source '$libFolder/engine-wget.zsh' && dl-engine-wget-command 'https://example.com/'"
+  [[ "$output" == "wget --continue 'https://example.com/'" ]]
 }
 
 @test "anyflip prints a plain command line" {

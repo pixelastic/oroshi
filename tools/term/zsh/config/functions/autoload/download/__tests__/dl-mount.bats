@@ -115,7 +115,7 @@ remote_state_folder() {
   bats_run_zsh "source '$libFolder/launcher.zsh' && dl-launch-command \
     '/var/services/homes/tim/local/tmp/oroshi/dl/$id' \
     '/volume2/media/sub' \
-    \"wget --continue 'https://example.com/file.bin'\""
+    \"wget --continue --output-document 'file.bin' 'https://example.com/file.bin'\""
   local expected="hylea $output"
   [[ "$(cat "$BATS_TMP_DIR/ssh.log")" == "$expected" ]]
 }
