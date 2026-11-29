@@ -1,0 +1,64 @@
+# Replace the content of an existing subtitle track of an MKV, keeping every other track
+# Usage:
+# $ video-subtitle-replace ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr
+# $ video-subtitle-replace ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr --subtitleName "Français (forcés)"
+# Fails if the track does not exist
+setopt local_options err_return
+
+local video="$1"
+shift
+
+# Abort if the video does not exist
+if [[ ! -f "$video" ]]; then
+  print -u2 -- "video-subtitle-replace: cannot find $video"
+  return 1
+fi
+
+local options="$(node "${functions_source[$0]:A:h}/__lib/video-subtitle-options.js" "$@")"
+
+# Abort if node failed, it already printed the error
+[[ "$options" == "" ]] && return 1
+
+local subtitlePath="$(jq --raw-output '.path // empty' <<<"$options")"
+local tag="$(jq --raw-output '.tag // empty' <<<"$options")"
+local title="$(jq --raw-output '.title // empty' <<<"$options")"
+
+# Abort if the subtitle file or its language is missing
+if [[ ! -f "$subtitlePath" || "$tag" == "" ]]; then
+  print -u2 -- "video-subtitle-replace: --subtitlePath and --subtitleLang are required"
+  return 1
+fi
+
+# Abort if the track does not exist
+local index="$(video-subtitle-find "$video" "$@")"
+if [[ "$index" == "" ]]; then
+  print -u2 -- "video-subtitle-replace: no such subtitle track: $tag \"$title\" in $video"
+  return 1
+fi
+
+local trackCount="$(video-subtitle-list "$video" | jq 'length')"
+local tmpFile="${video:r}.tmp.${video:e}"
+
+# Map every subtitle track in its original order, with the new file in place of
+# the replaced one
+local mapArgs=(-map 0 -map -0:s)
+local trackIndex
+for trackIndex in {0..$((trackCount - 1))}; do
+  [[ "$trackIndex" == "$index" ]] && mapArgs+=(-map 1:0) || mapArgs+=(-map 0:s:$trackIndex)
+done
+
+if ! ffmpeg \
+  -loglevel error \
+  -y \
+  -i "$video" \
+  -i "$subtitlePath" \
+  "${mapArgs[@]}" \
+  -c copy \
+  -metadata:s:s:$index language="$tag" \
+  -metadata:s:s:$index title="$title" \
+  "$tmpFile"; then
+  rm --force "$tmpFile"
+  return 1
+fi
+
+mv --force "$tmpFile" "$video"

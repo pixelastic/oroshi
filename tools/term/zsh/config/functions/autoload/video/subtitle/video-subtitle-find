@@ -1,0 +1,40 @@
+# Print the index of the subtitle track matching a language and name
+# Usage:
+# $ video-subtitle-find ./video.mkv --subtitleLang fr                         # 0
+# $ video-subtitle-find ./video.mkv --subtitleLang fr --subtitleName Forcés   # 1
+# Fails, and prints nothing, when no track matches
+setopt local_options err_return
+
+local video="$1"
+shift
+
+# Abort if the video does not exist
+if [[ ! -f "$video" ]]; then
+  print -u2 -- "video-subtitle-find: cannot find $video"
+  return 1
+fi
+
+local options="$(node "${functions_source[$0]:A:h}/__lib/video-subtitle-options.js" "$@")"
+
+# Abort if node failed, it already printed the error
+[[ "$options" == "" ]] && return 1
+
+local tag="$(jq --raw-output '.tag // empty' <<<"$options")"
+local title="$(jq --raw-output '.title // empty' <<<"$options")"
+
+# Abort if there is no language to look for
+if [[ "$tag" == "" ]]; then
+  print -u2 -- "video-subtitle-find: --subtitleLang is required"
+  return 1
+fi
+
+local index="$(video-subtitle-list "$video" | jq \
+  --raw-output \
+  --arg tag "$tag" \
+  --arg title "$title" \
+  'map(select(.language == $tag and .title == $title))[0].index // empty')"
+
+# Nothing matches
+[[ "$index" == "" ]] && return 1
+
+print -- "$index"

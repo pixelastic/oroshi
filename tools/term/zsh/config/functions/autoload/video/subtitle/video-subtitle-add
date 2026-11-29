@@ -1,0 +1,57 @@
+# Embed an SRT as a new subtitle track of an MKV, keeping every other track
+# Usage:
+# $ video-subtitle-add ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr
+# $ video-subtitle-add ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr --subtitleName "Français (forcés)"
+# Fails before starting if a track with the same language and name exists
+setopt local_options err_return
+
+local video="$1"
+shift
+
+# Abort if the video does not exist
+if [[ ! -f "$video" ]]; then
+  print -u2 -- "video-subtitle-add: cannot find $video"
+  return 1
+fi
+
+local options="$(node "${functions_source[$0]:A:h}/__lib/video-subtitle-options.js" "$@")"
+
+# Abort if node failed, it already printed the error
+[[ "$options" == "" ]] && return 1
+
+local subtitlePath="$(jq --raw-output '.path // empty' <<<"$options")"
+local tag="$(jq --raw-output '.tag // empty' <<<"$options")"
+local title="$(jq --raw-output '.title // empty' <<<"$options")"
+
+# Abort if the subtitle file or its language is missing
+if [[ ! -f "$subtitlePath" || "$tag" == "" ]]; then
+  print -u2 -- "video-subtitle-add: --subtitlePath and --subtitleLang are required"
+  return 1
+fi
+
+# Abort if the track already exists
+if video-subtitle-find "$video" "$@" >/dev/null; then
+  print -u2 -- "video-subtitle-add: track $tag \"$title\" already exists in $video"
+  return 1
+fi
+
+local trackCount="$(video-subtitle-list "$video" | jq 'length')"
+local tmpFile="${video:r}.tmp.${video:e}"
+
+# Keep every stream, and append the new subtitle as the last subtitle track
+if ! ffmpeg \
+  -loglevel error \
+  -y \
+  -i "$video" \
+  -i "$subtitlePath" \
+  -map 0 \
+  -map 1:0 \
+  -c copy \
+  -metadata:s:s:$trackCount language="$tag" \
+  -metadata:s:s:$trackCount title="$title" \
+  "$tmpFile"; then
+  rm --force "$tmpFile"
+  return 1
+fi
+
+mv --force "$tmpFile" "$video"

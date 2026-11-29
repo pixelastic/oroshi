@@ -1,0 +1,38 @@
+# Remove a subtitle track from an MKV, keeping every other track
+# Usage:
+# $ video-subtitle-remove ./video.mkv --subtitleLang fr
+# $ video-subtitle-remove ./video.mkv --subtitleLang fr --subtitleName "Français (forcés)"
+# Fails if the track does not exist
+setopt local_options err_return
+
+local video="$1"
+shift
+
+# Abort if the video does not exist
+if [[ ! -f "$video" ]]; then
+  print -u2 -- "video-subtitle-remove: cannot find $video"
+  return 1
+fi
+
+# Abort if the track does not exist
+local index="$(video-subtitle-find "$video" "$@")"
+if [[ "$index" == "" ]]; then
+  print -u2 -- "video-subtitle-remove: no such subtitle track in $video"
+  return 1
+fi
+
+local tmpFile="${video:r}.tmp.${video:e}"
+
+if ! ffmpeg \
+  -loglevel error \
+  -y \
+  -i "$video" \
+  -map 0 \
+  -map -0:s:$index \
+  -c copy \
+  "$tmpFile"; then
+  rm --force "$tmpFile"
+  return 1
+fi
+
+mv --force "$tmpFile" "$video"
