@@ -1,0 +1,39 @@
+# Print the sync score of an SRT file against the audio of its video
+# Usage:
+# $ subtitle-sync-score ./movie.srt                       # 1234.567
+# $ subtitle-sync-score ./movie.srt --video ./other.mkv
+# Does not rewrite the SRT. Fails, and prints nothing, when ffsubsync fails
+setopt local_options err_return
+
+local srt="$1"
+
+local video="$(subtitle-sync-video "$@")"
+
+# Abort if no video was resolved, the helper already printed the error
+[[ "$video" == "" ]] && return 1
+
+# ffsubsync only logs the score while writing a synced file, so write it aside
+local tmpFile="${srt:r}.score-${RANDOM}.srt"
+
+local log
+if ! log="$(ffs \
+  "$video" \
+  --srtin "$srt" \
+  --srtout "$tmpFile" \
+  2>&1 >/dev/null)"; then
+  rm --force "$tmpFile"
+  print -u2 -- "subtitle-sync-score: ffs failed on $srt"
+  return 1
+fi
+rm --force "$tmpFile"
+
+local score=""
+[[ "$log" =~ 'score: (-?[0-9.]+)' ]] && score="${match[1]}"
+
+# Abort if ffsubsync did not log a score
+if [[ "$score" == "" ]]; then
+  print -u2 -- "subtitle-sync-score: no score found for $srt"
+  return 1
+fi
+
+print -- "$score"

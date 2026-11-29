@@ -1,0 +1,28 @@
+# Re-sync an SRT file against the audio of its video, and rewrite the file
+# Usage:
+# $ subtitle-sync ./movie.srt                       # Uses ./movie.mkv
+# $ subtitle-sync ./movie.srt --video ./other.mkv
+# The SRT is rewritten only when ffsubsync succeeds
+setopt local_options err_return
+
+local srt="$1"
+
+local video="$(subtitle-sync-video "$@")"
+
+# Abort if no video was resolved, the helper already printed the error
+[[ "$video" == "" ]] && return 1
+
+# The temporary file lives next to the SRT, so the final move stays atomic
+local tmpFile="${srt:r}.sync-${RANDOM}.srt"
+
+if ! ffs \
+  "$video" \
+  --srtin "$srt" \
+  --srtout "$tmpFile" \
+  >/dev/null 2>&1; then
+  rm --force "$tmpFile"
+  print -u2 -- "subtitle-sync: ffs failed on $srt"
+  return 1
+fi
+
+mv --force "$tmpFile" "$srt"

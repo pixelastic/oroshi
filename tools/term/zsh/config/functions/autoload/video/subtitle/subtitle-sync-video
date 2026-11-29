@@ -1,0 +1,50 @@
+# Print the video to sync an SRT file against
+# Usage:
+# $ subtitle-sync-video ./movie.srt                       # ./movie.mkv
+# $ subtitle-sync-video ./movie.srt --video ./other.mkv   # ./other.mkv
+# Without --video, looks for a video with the same base name (mkv, mp4, avi).
+# Fails, and prints nothing, when the SRT or the video is invalid
+setopt local_options err_return
+
+local srt="$1"
+shift
+
+zparseopts -E -D -video:=flagVideo
+
+local video="${flagVideo[2]}"
+
+# Abort if the SRT does not exist
+if [[ ! -f "$srt" ]]; then
+  print -u2 -- "subtitle-sync: Subtitle file not found: $srt"
+  return 1
+fi
+
+# Abort if the file is not an SRT
+if [[ "$srt" != *.srt ]]; then
+  print -u2 -- "subtitle-sync: File must be an SRT file: $srt"
+  return 1
+fi
+
+# Explicit video wins, but it must exist
+if [[ "$video" != "" ]]; then
+  if [[ ! -f "$video" ]]; then
+    print -u2 -- "subtitle-sync: Video file not found: $video"
+    return 1
+  fi
+  print -- "$video"
+  return 0
+fi
+
+# Look for a video with the same base name
+local baseName="${srt:r}"
+[[ -f "${baseName}.avi" ]] && video="${baseName}.avi"
+[[ -f "${baseName}.mp4" ]] && video="${baseName}.mp4"
+[[ -f "${baseName}.mkv" ]] && video="${baseName}.mkv"
+
+# Abort if there is no sibling video
+if [[ "$video" == "" ]]; then
+  print -u2 -- "subtitle-sync: No video file found matching: ${baseName}.*"
+  return 1
+fi
+
+print -- "$video"
