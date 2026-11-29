@@ -11,6 +11,7 @@
 # $ dl-meta-read $id source                        # One field of meta.json
 # $ dl-meta-set-pid $id 4242                        # The process of a detached Download
 # $ dl-meta-set-progress $id 512                   # Bytes done of a running Download
+# $ dl-meta-set-unreachable $id                    # The host does not answer, until the next progress
 # An empty --total or bytes means the size is unknown, and is stored as null
 
 # The percent is unknown without bytes done or without a total
@@ -127,9 +128,20 @@ function dl-meta-set-progress() {
     --arg now "$(date --iso-8601=seconds)" \
   '
       .bytesDone = $bytesDone
+      | .state = "running"
       | .updatedAt = $now
       | .percent = ('"$PERCENT_FILTER"')
     ' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}
+
+# Mark a Download whose host does not answer, and keep its last known numbers
+function dl-meta-set-unreachable() {
+  setopt local_options err_return
+
+  local metaFile="$(dl-meta-folder "$1")/meta.json"
+
+  jq '.state = "unreachable"' "$metaFile" >"$metaFile.tmp"
   mv "$metaFile.tmp" "$metaFile"
 }
 

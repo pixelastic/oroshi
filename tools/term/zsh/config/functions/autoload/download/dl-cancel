@@ -4,8 +4,9 @@
 # Kills the whole process group, then sets the state to cancelled. The partial
 # file stays, so running the same URL again resumes it.
 # Never kills a pid whose command line does not contain the URL of the Download.
-# Fails on an unknown id, on a Download that has ended, and on a pid that does
-# not match.
+# A Download of the NAS is killed through ssh, with the same check on the NAS.
+# Fails on an unknown id, on a Download that has ended, on a pid that does
+# not match, and on a host that does not answer.
 # $ dl-cancel
 # In a terminal, picks the running Downloads in fzf, with a preview of each
 # Download, then cancels every pick. Without a terminal, an id is required.
@@ -66,9 +67,9 @@ if [[ ! -f "$(dl-meta-folder "$id")/meta.json" ]]; then
   return 1
 fi
 
-# Only a running Download can be cancelled
+# Only a running Download can be cancelled, and an unreachable one may still run
 local state="$(dl-meta-read "$id" state)"
-if [[ "$state" != "running" ]]; then
+if [[ "$state" != "running" && "$state" != "unreachable" ]]; then
   echoerr "Download $id already ended ($state)"
   return 1
 fi
@@ -81,7 +82,17 @@ if [[ "$pid" == "" ]]; then
 fi
 
 # The URL is not printed, because its query string can hold a token
-if ! dl-killer-kill "$(dl-meta-read "$id" host)" "$pid" "$(dl-meta-read "$id" source)"; then
+local host="$(dl-meta-read "$id" host)"
+local killExitCode=0
+dl-killer-kill "$host" "$pid" "$(dl-meta-read "$id" source)" || killExitCode=$?
+
+# ssh exits with 255 when it cannot reach the host
+if [[ "$killExitCode" == "255" ]]; then
+  echoerr "Host $host is unreachable, Download $id not killed"
+  return 1
+fi
+
+if [[ "$killExitCode" != "0" ]]; then
   echoerr "Process $pid is not the process of Download $id, not killed"
   return 1
 fi

@@ -5,11 +5,14 @@
 # $ dl-launch-command $folder $destination "wget --continue 'https://example.com/file.bin'"
 # $ dl-launch-detached $folder $destination "wget --continue 'https://example.com/file.bin'"   # 4242
 # $ dl-launch-detached $folder1 $dest1 $command1 $folder2 $dest2 $command2   # Run in sequence
+# $ dl-launch-on hylea $folder $destination "wget --continue 'https://example.com/file.bin'"   # 4242, through ssh
 # $ dl-launch-is-alive 4242 "https://example.com/file.bin"
 # Each command runs in its destination. Its output goes to <folder>/output.log,
-# and its exit code to <folder>/exit-code.txt when it ends.
+# and its exit code to <folder>/exit-code.txt when it ends. The folder is created.
 # The command is plain sh, with no zsh syntax: the NAS has no zsh when a launch
 # starts. A remote launch runs the same command through a prefix (ssh <host>).
+
+source "${${(%):-%x}:A:h}/host.zsh"
 
 # Print the sh script that runs each (folder, destination, command) triple in sequence
 function dl-launch-script() {
@@ -19,6 +22,7 @@ function dl-launch-script() {
   local destination
   local command
   for folder destination command in "$@"; do
+    echo "mkdir -p ${(qq)folder}"
     echo "( cd ${(qq)destination} && $command ) >${(qq)folder}/output.log 2>&1"
     echo "echo \$? >${(qq)folder}/exit-code.txt"
   done
@@ -40,6 +44,24 @@ function dl-launch-detached() {
 
   local command="$(dl-launch-command "$@")"
   sh -c "$command"
+}
+
+# Start the triples on a host, and print the pid of the process
+# The remote folder of the output is created by the script, because the NAS has none yet
+function dl-launch-on() {
+  setopt local_options err_return
+
+  local host="$1"
+  shift
+
+  # The local host starts the process itself
+  if [[ "$host" == "local" ]]; then
+    dl-launch-detached "$@"
+    return 0
+  fi
+
+  local command="$(dl-launch-command "$@")"
+  dl-host-ssh "$host" "$command"
 }
 
 # Succeed if the pid is a live process, and its command line contains the URL

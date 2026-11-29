@@ -1,11 +1,13 @@
 # List the Downloads, one per line, newest first, for other scripts
 # Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime
-# State is running, done, failed, ended or cancelled. Bytes and percent are empty when unknown
+# State is running, done, failed, ended, cancelled or unreachable. Bytes and percent are empty when unknown
+# A Download is unreachable when its host does not answer. It keeps its last known bytes
 # Usage:
 # $ dl-list-raw
 # Computes the state of each running Download now: a process check, the size of
 # the partial file and the exit code. A Download that has ended is frozen in its
 # meta.json, so it costs nothing at the next call.
+# The running Downloads of a remote host are read in one ssh call.
 # Prints nothing when no Download exists
 setopt local_options err_return
 # Claude Code starts zsh without bare glob qualifiers, so (N) would read as text
@@ -19,6 +21,9 @@ local metaFiles=("$OROSHI_FOLDER_STATE"/dl/*/meta.json(N))
 
 # Nothing to display if there is no Download
 (( ${#metaFiles} == 0 )) && return 0
+
+# One ssh call per remote host, for all its running Downloads
+dl-reader-prefetch "${metaFiles[@]:h:t}"
 
 local metaFile
 for metaFile in "${metaFiles[@]}"; do

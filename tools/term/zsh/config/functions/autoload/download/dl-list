@@ -26,11 +26,12 @@ for rawDownload in ${(f)rawDownloads}; do
   local percent="${fields[9]}"
   local startTime="${${fields[10]%%[+Z]*}/T/ }"
 
-  # Running is live, done succeeded, failed broke, and ended or cancelled have no verdict
+  # Running is live, done succeeded, failed and unreachable broke, and ended or cancelled have no verdict
   local stateColor="comment"
   [[ "$state" == "running" ]] && stateColor="yellow"
   [[ "$state" == "done" ]] && stateColor="git-check-success"
   [[ "$state" == "failed" ]] && stateColor="git-check-failure"
+  [[ "$state" == "unreachable" ]] && stateColor="git-check-failure"
 
   # The progress shows what is known: bytes done, then the total and the percent
   local progress="-"

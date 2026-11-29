@@ -5,28 +5,46 @@
 # $ dl --list urls.txt                    # Downloads every URL of the file, one by one
 # $ dl --detach https://example.com/f.bin # Runs in the background, prints the id
 # $ dl --detach --list urls.txt           # One background process, prints one id per URL
+# $ cd ~/local/mount/hylea/dir; dl <url>  # The NAS downloads in the share folder, detached
+# $ dl --attach <url>                     # In a mount, downloads on the laptop, in the foreground
 # Downloads in the current folder, and keeps a folder with meta.json,
 # output.log and exit-code.txt in $OROSHI_FOLDER_STATE/dl/<id>
 # A list file holds one URL per line. Empty lines and # comments are ignored.
 # A failing URL does not stop the Batch, but makes dl exit non-zero at the end
 # Fails on a URL without an http(s) scheme
 # A detached Download survives the terminal, and writes its output.log and exit-code.txt
+# From a folder of a remote mount (//host/share), a wget Download runs on the NAS
+# over ssh, detached. Its meta.json stays on the laptop, with the NAS as host. The
+# NAS holds the output.log and exit-code.txt only. Other engines run on the laptop.
 # --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
 # --prepare only creates the Download, prints its id and does not run it
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \
   -detach=flagDetach \
+  -attach=flagAttach \
   -prepare=flagPrepare \
   -list:=flagList \
   -batch-index:=flagBatchIndex \
   -batch-size:=flagBatchSize
 
+source "${functions_source[$0]:A:h}/__lib/host.zsh"
+
 local isDetach=${#flagDetach}
+local isAttach=${#flagAttach}
 local isPrepare=${#flagPrepare}
 local listFile="${flagList[2]}"
 local batchIndex="${flagBatchIndex[2]}"
 local batchSize="${flagBatchSize[2]}"
+
+# --attach keeps the Download on the laptop, in the foreground, also in a mount
+local isRemote=0
+if [[ "$isAttach" == "0" ]] && dl-host-is-remote "$PWD"; then
+  isRemote=1
+fi
+
+# A folder on a remote mount detaches by default
+[[ "$isRemote" == "1" ]] && isDetach=1
 
 # Download every URL of the list file, each one as its own Download
 if [[ "${#flagList}" != "0" ]]; then
@@ -60,7 +78,11 @@ if [[ "${#flagList}" != "0" ]]; then
       continue
     fi
 
-    dl --batch-index "$index" --batch-size "${#urls}" "$batchUrl" || failed+=("${batchUrl%%[?#]*}")
+    dl \
+      "${flagAttach[@]}" \
+      --batch-index "$index" \
+      --batch-size "${#urls}" \
+      "$batchUrl" || failed+=("${batchUrl%%[?#]*}")
   done
 
   if (( ${#ids} > 0 )); then
@@ -104,6 +126,20 @@ fi
 local pid="$$"
 [[ "$isDetach" == "1" || "$isPrepare" == "1" ]] && pid=""
 
+# Only wget can run on the NAS, the other engines stay on the laptop
+local host="local"
+local destination="$PWD"
+if [[ "$isRemote" == "1" && "$engine" == "wget" ]]; then
+  local resolved="$(dl-host-resolve "$PWD")"
+
+  # A mount that cannot be resolved must not silently download on the laptop
+  [[ "$resolved" == "" ]] && return 1
+
+  local hostAndFolder=("${(@ps/▮/)resolved}")
+  host="${hostAndFolder[1]}"
+  destination="${hostAndFolder[2]}"
+fi
+
 local id="$(dl-meta-new-id)"
 local folder="$(dl-meta-folder "$id")"
 dl-meta-create \
@@ -111,8 +147,8 @@ dl-meta-create \
   --title "$title" \
   --source "$url" \
   --engine "$engine" \
-  --host local \
-  --destination "$PWD" \
+  --host "$host" \
+  --destination "$destination" \
   --total "$total" \
   --pid "$pid" \
   --batch-index "$batchIndex" \

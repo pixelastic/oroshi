@@ -5,6 +5,8 @@
 # $ dl-state-refresh 20260101-0930-a1f
 # A running Download gets its bytes done. A Download that has ended gets its
 # final state frozen, so the next call reads meta.json only.
+# A Download whose host does not answer becomes unreachable, with its last known
+# numbers, and is read again at the next call.
 # - exit code 0: done, any other exit code: failed
 # - process gone without exit code: done when the file is complete, failed when
 #   it is incomplete, ended when the total or the bytes are unknown
@@ -18,14 +20,18 @@ function dl-state-refresh() {
   local id="$1"
 
   # A frozen Download costs no process or size check
-  [[ "$(dl-meta-read "$id" state)" != "running" ]] && return 0
+  local currentState="$(dl-meta-read "$id" state)"
+  [[ "$currentState" != "running" && "$currentState" != "unreachable" ]] && return 0
 
   # A Download that has no pid has not started yet
   [[ "$(dl-meta-read "$id" pid)" == "" ]] && return 0
 
   # An unreachable host keeps the last known numbers
   local reading=""
-  reading="$(dl-reader-read "$(dl-meta-read "$id" host)" "$id")" || return 0
+  if ! reading="$(dl-reader-read "$(dl-meta-read "$id" host)" "$id")"; then
+    dl-meta-set-unreachable "$id"
+    return 0
+  fi
 
   local fields=("${(@ps/▮/)reading}")
   local isAlive="${fields[1]}"
