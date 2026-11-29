@@ -226,3 +226,108 @@ https://example.com/b.bin 2/2" ]]
   [[ "$output" != *"secret123"* ]]
   [[ "$output" != *"secret456"* ]]
 }
+
+# Installs a fake wget and setsid executable in the PATH, because the detached
+# process runs in plain sh, where the zsh function mocks do not exist.
+# The fake wget waits for the "release" file, then writes 5 bytes named after the URL.
+setup_detach() {
+  mkdir -p "$BATS_TMP_DIR/bin"
+  cat >"$BATS_TMP_DIR/bin/wget" <<'SCRIPT'
+#!/bin/sh
+for url; do :; done
+echo "wget $url" >>"$BATS_TMP_DIR/calls"
+echo "fetching $url"
+attempts=0
+while [ ! -f "$BATS_TMP_DIR/release" ] && [ "$attempts" -lt 50 ]; do
+  attempts=$((attempts + 1))
+  sleep 0.1
+done
+printf 'hello' >"${url##*/}"
+SCRIPT
+  cat >"$BATS_TMP_DIR/bin/setsid" <<'SCRIPT'
+#!/bin/sh
+echo "setsid $*" >>"$BATS_TMP_DIR/setsid-calls"
+exec "$@"
+SCRIPT
+  chmod +x "$BATS_TMP_DIR/bin/wget" "$BATS_TMP_DIR/bin/setsid"
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+  bats_mock_env PATH "$BATS_TMP_DIR/bin:$PATH"
+}
+
+@test "--detach returns at once and prints the id" {
+  setup_detach
+
+  run_dl "--detach https://example.com/file.bin"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ ^[0-9]{8}-[0-9]{4}-[0-9a-f]{3}$ ]]
+
+  # The download is still running
+  local folder="$BATS_TMP_DIR/state/dl/$output"
+  [[ -f "$folder/meta.json" ]]
+  [[ ! -f "$folder/exit-code.txt" ]]
+  [[ "$(jq --raw-output '.state' "$folder/meta.json")" == "running" ]]
+  touch "$BATS_TMP_DIR/release"
+}
+
+@test "--detach starts the engine with setsid" {
+  setup_detach
+  touch "$BATS_TMP_DIR/release"
+
+  run_dl "--detach https://example.com/file.bin"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/$output/exit-code.txt"
+  grep --quiet "^setsid sh" "$BATS_TMP_DIR/setsid-calls"
+}
+
+@test "--detach writes the pid of the process to meta.json" {
+  setup_detach
+
+  run_dl "--detach https://example.com/file.bin"
+  local pid="$(jq '.pid' "$BATS_TMP_DIR/state/dl/$output/meta.json")"
+  [[ "$pid" =~ ^[0-9]+$ ]]
+  [[ "$pid" != "$$" ]]
+  tr '\0' ' ' <"/proc/$pid/cmdline" | grep --quiet "https://example.com/file.bin"
+  touch "$BATS_TMP_DIR/release"
+}
+
+@test "--detach writes output.log and exit-code.txt when the process ends" {
+  setup_detach
+  touch "$BATS_TMP_DIR/release"
+
+  run_dl "--detach https://example.com/file.bin"
+  local folder="$BATS_TMP_DIR/state/dl/$output"
+  bats_wait_for_file "$folder/exit-code.txt"
+  sleep 0.2
+  [[ "$(cat "$folder/exit-code.txt")" == "0" ]]
+  [[ "$(cat "$folder/output.log")" == "fetching https://example.com/file.bin" ]]
+  [[ "$(cat "$BATS_TMP_DIR/work/file.bin")" == "hello" ]]
+}
+
+@test "--detach downloads a Batch in order, in one process" {
+  setup_detach
+  printf '%s\n' "https://example.com/a.bin" "https://example.com/b.bin" "https://example.com/c.bin" \
+    >"$BATS_TMP_DIR/list.txt"
+
+  run_dl "--detach --list '$BATS_TMP_DIR/list.txt'"
+  [[ "$status" -eq 0 ]]
+  local ids
+  mapfile -t ids <<<"$output"
+  [[ "${#ids[@]}" -eq 3 ]]
+
+  touch "$BATS_TMP_DIR/release"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/${ids[2]}/exit-code.txt"
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/a.bin
+wget https://example.com/b.bin
+wget https://example.com/c.bin" ]]
+
+  # Every Download of the Batch has the same pid
+  local pids="$(jq '.pid' "$BATS_TMP_DIR"/state/dl/*/meta.json | sort --unique | wc --lines)"
+  [[ "$pids" == "1" ]]
+}
+
+@test "--detach fails on an unsupported URL, and starts nothing" {
+  setup_detach
+
+  run_dl "--detach example.com/file.bin"
+  [[ "$status" -ne 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/setsid-calls" ]]
+}

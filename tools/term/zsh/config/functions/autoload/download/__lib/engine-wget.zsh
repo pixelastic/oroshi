@@ -3,19 +3,27 @@
 # Usage:
 # $ source engine-wget.zsh
 # $ dl-engine-wget-run "https://example.com/file.bin"        # Download in the current folder
+# $ dl-engine-wget-command "https://example.com/file.bin"    # wget --continue 'https://example.com/file.bin'
 # $ dl-engine-wget-probe "https://example.com/file.bin"      # file.bin▮1024
 # $ dl-engine-wget-progress /path/to/folder file.bin         # 512
 # --continue resumes a partial file, so the same URL can run again after a cancel
 
 source "${${(%):-%x}:A:h}/url.zsh"
 
+# Print the sh command line that downloads the URL in the current folder
+function dl-engine-wget-command() {
+  setopt local_options err_return
+
+  echo "wget --continue ${(qq)1}"
+}
+
 # Download the URL in the current folder
 function dl-engine-wget-run() {
   setopt local_options err_return
 
-  wget \
-    --continue \
-    "$1"
+  local command="$(dl-engine-wget-command "$1")"
+  # Split the command line like the shell does, then remove its quotes
+  "${(@Q)${(@z)command}}"
 }
 
 # Print the title and the total size in bytes, the size is empty when unknown

@@ -166,6 +166,18 @@ bats_mock_env() {
   echo "export $1=\"$2\"" >>"$MOCK_OVERRIDE"
 }
 
+# bats_wait_for_file <path>
+# Waits up to 5 seconds for a file to exist, fails when it does not
+# Usage: bats_wait_for_file "$BATS_TMP_DIR/exit-code.txt"
+bats_wait_for_file() {
+  local attempt
+  for attempt in {1..50}; do
+    [[ -f "$1" ]] && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
 # bats_disable_worktree_aware
 # Disables automatic OROSHI_ROOT re-detection and PATH/fpath reload in all zsh
 # subprocesses spawned during this test. Binaries resolve from the inherited

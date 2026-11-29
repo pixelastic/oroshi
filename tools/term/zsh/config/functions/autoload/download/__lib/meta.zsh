@@ -8,6 +8,8 @@
   #     --host local --destination $PWD --total 1024 --pid $$
 # $ dl-meta-create ... --batch-index 2 --batch-size 5   # A Download of a Batch
 # $ dl-meta-freeze $id done 1024                   # Final state and bytes
+# $ dl-meta-read $id source                        # One field of meta.json
+# $ dl-meta-set-pid $id 4242                        # The process of a detached Download
 # An empty --total or bytes means the size is unknown, and is stored as null
 
 # Print the folder of a Download
@@ -106,5 +108,27 @@ function dl-meta-freeze() {
           else null end
         )
     ' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}
+
+# Print one field of the meta.json of a Download, empty when the field is null
+function dl-meta-read() {
+  setopt local_options err_return
+
+  jq \
+    --raw-output \
+    --arg field "$2" \
+    '.[$field] // empty' "$(dl-meta-folder "$1")/meta.json"
+}
+
+# Store the pid of the process that runs a Download
+function dl-meta-set-pid() {
+  setopt local_options err_return
+
+  local metaFile="$(dl-meta-folder "$1")/meta.json"
+
+  jq \
+    --argjson pid "$2" \
+    '.pid = $pid' "$metaFile" >"$metaFile.tmp"
   mv "$metaFile.tmp" "$metaFile"
 }

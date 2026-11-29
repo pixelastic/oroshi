@@ -3,19 +3,27 @@
 # $ dl https://example.com/file.bin       # Direct file, fetched with wget
 # $ dl https://www.scribd.com/ZZZ         # Downloads from scribd
 # $ dl --list urls.txt                    # Downloads every URL of the file, one by one
+# $ dl --detach https://example.com/f.bin # Runs in the background, prints the id
+# $ dl --detach --list urls.txt           # One background process, prints one id per URL
 # Downloads in the current folder, and keeps a folder with meta.json,
 # output.log and exit-code.txt in $OROSHI_FOLDER_STATE/dl/<id>
 # A list file holds one URL per line. Empty lines and # comments are ignored.
 # A failing URL does not stop the Batch, but makes dl exit non-zero at the end
 # Fails on a URL without an http(s) scheme
-# --batch-index and --batch-size are internal: dl --list sets them on each URL
+# A detached Download survives the terminal, and writes its output.log and exit-code.txt
+# --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
+# --prepare only creates the Download, prints its id and does not run it
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \
+  -detach=flagDetach \
+  -prepare=flagPrepare \
   -list:=flagList \
   -batch-index:=flagBatchIndex \
   -batch-size:=flagBatchSize
 
+local isDetach=${#flagDetach}
+local isPrepare=${#flagPrepare}
 local listFile="${flagList[2]}"
 local batchIndex="${flagBatchIndex[2]}"
 local batchSize="${flagBatchSize[2]}"
@@ -41,10 +49,25 @@ if [[ "${#flagList}" != "0" ]]; then
   local failed=()
   local index=0
   local batchUrl
+  local ids=()
+  local id
   for batchUrl in "${urls[@]}"; do
     (( ++index ))
+
+    # A detached Batch creates every Download first, then runs them in one process
+    if [[ "$isDetach" == "1" ]]; then
+      id="$(dl --prepare --batch-index "$index" --batch-size "${#urls}" "$batchUrl")" && ids+=("$id") || failed+=("${batchUrl%%[?#]*}")
+      continue
+    fi
+
     dl --batch-index "$index" --batch-size "${#urls}" "$batchUrl" || failed+=("${batchUrl%%[?#]*}")
   done
+
+  if (( ${#ids} > 0 )); then
+    source "${functions_source[$0]:A:h}/__lib/detach.zsh"
+    dl-detach "${ids[@]}"
+    print -l "${ids[@]}"
+  fi
 
   local failedUrl
   for failedUrl in "${failed[@]}"; do
@@ -56,6 +79,7 @@ fi
 local libFolder="${functions_source[$0]:A:h}/__lib"
 source "$libFolder/router.zsh"
 source "$libFolder/meta.zsh"
+source "$libFolder/detach.zsh"
 source "$libFolder/engine-wget.zsh"
 source "$libFolder/engine-scribd.zsh"
 source "$libFolder/engine-youtube.zsh"
@@ -76,6 +100,10 @@ if (( $+functions[dl-engine-$engine-probe] )); then
   total="${probe[2]}"
 fi
 
+# A detached Download gets its pid when it starts
+local pid="$$"
+[[ "$isDetach" == "1" || "$isPrepare" == "1" ]] && pid=""
+
 local id="$(dl-meta-new-id)"
 local folder="$(dl-meta-folder "$id")"
 dl-meta-create \
@@ -86,9 +114,22 @@ dl-meta-create \
   --host local \
   --destination "$PWD" \
   --total "$total" \
-  --pid $$ \
+  --pid "$pid" \
   --batch-index "$batchIndex" \
   --batch-size "$batchSize"
+
+# Print the id, and leave the run to the caller
+if [[ "$isPrepare" == "1" ]]; then
+  echo "$id"
+  return 0
+fi
+
+# Return as soon as the process runs
+if [[ "$isDetach" == "1" ]]; then
+  dl-detach "$id"
+  echo "$id"
+  return 0
+fi
 
 # pipe_fail makes the pipe report the failure of the engine, not the success of tee
 local exitCode=0

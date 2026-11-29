@@ -3,6 +3,14 @@
 # Usage:
 # $ source engine-anyflip.zsh
 # $ dl-engine-anyflip-run "https://anyflip.com/abc/def"
+# $ dl-engine-anyflip-command "https://anyflip.com/abc/def"   # anyflip-downloader 'https://anyflip.com/abc/def'
+
+# Print the command line that runs the engine in a background process
+function dl-engine-anyflip-command() {
+  setopt local_options err_return
+
+  echo "anyflip-downloader ${(qq)1}"
+}
 
 # Download the book in the current folder
 function dl-engine-anyflip-run() {
