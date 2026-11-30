@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude usage</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f6f8;
+    --text: #1a202c;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --project: #2f9e5f;
+    --worktree: #ea580c;
+    --session: #3182ce;
+    --output: #8b5cf6;
+    --input: #64748b;
+    --cache-write: #14b8a6;
+    --cache-read: #cbd5e1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f19;
+      --surface: #131a28;
+      --text: #e2e8f0;
+      --muted: #8b98ad;
+      --line: #243047;
+      --cache-read: #334155;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f19;
+    --surface: #131a28;
+    --text: #e2e8f0;
+    --muted: #8b98ad;
+    --line: #243047;
+    --cache-read: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 32px 0 10px; }
+  .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .chip {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  label.toggle { display: flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+  .kpi { background: var(--surface); border-radius: 10px; padding: 12px 14px; border-left: 4px solid var(--c); }
+  .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  .crumbs { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); }
+  .crumbs button { border-radius: 6px; }
+  .crumbs button.current { font-weight: 600; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+  .rows { display: grid; gap: 4px; }
+  .row {
+    display: grid; grid-template-columns: minmax(120px, 240px) 1fr 110px 80px;
+    gap: 12px; align-items: center; padding: 5px 8px; border-radius: 6px;
+    background: none; border: 0; text-align: left; width: 100%;
+  }
+  .row.click:hover { background: var(--surface); }
+  .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--c); }
+  .row .bar { height: 14px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+  .row .bar > i { display: block; height: 100%; background: var(--c); }
+  .row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .row .sub { text-align: right; color: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; cursor: pointer; white-space: nowrap; }
+  td.title { color: var(--session); max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: 12px 8px; }
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 1fr 90px; }
+    .row .bar, .row .sub { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Claude usage</h1>
+    <div class="controls">
+      <span id="ranges"></span>
+      <label class="toggle"><input type="checkbox" id="cache"> include cache reads</label>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="crumbs" id="crumbs"></div>
+
+  <h2>Per day</h2>
+  <div id="chart"></div>
+  <div class="legend" id="legend"></div>
+
+  <h2 id="listTitle"></h2>
+  <div id="list"></div>
+
+  <h2>Tools that filled the context</h2>
+  <div id="tools"></div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const TYPES = [
+  { key: 'output', label: 'Output', color: 'var(--output)', hint: 'Tokens Claude wrote' },
+  { key: 'input', label: 'Input', color: 'var(--input)', hint: 'New tokens sent, not cached' },
+  { key: 'cacheWrite', label: 'Cache write', color: 'var(--cache-write)', hint: 'Tokens stored in the cache' },
+  { key: 'cacheRead', label: 'Cache read', color: 'var(--cache-read)', hint: 'Cached tokens re-read at each turn. Cheap, but huge' },
+];
+const RANGES = [
+  { label: '7 days', days: 7 },
+  { label: '30 days', days: 30 },
+  { label: '90 days', days: 90 },
+  { label: 'All', days: 0 },
+];
+const state = { days: 30, cache: false, project: null, worktree: null, sort: 'total', desc: true };
+const fmt = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const lastDay = DATA.daily.length ? DATA.daily[DATA.daily.length - 1].day : new Date().toISOString().slice(0, 10);
+const since = () => {
+  if (!state.days) return '';
+  const date = new Date(lastDay + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() - state.days + 1);
+  return date.toISOString().slice(0, 10);
+};
+const total = (row) => row.output + row.input + row.cacheWrite + (state.cache ? row.cacheRead : 0);
+const sum = (rows) => rows.reduce((acc, row) => {
+  TYPES.forEach(({ key }) => { acc[key] += row[key]; });
+  return acc;
+}, { output: 0, input: 0, cacheWrite: 0, cacheRead: 0 });
+
+// Daily rows of the current range and selection
+const dailyRows = () => DATA.daily.filter((row) =>
+  row.day >= since() &&
+  (!state.project || row.project === state.project) &&
+  (!state.worktree || row.worktree === state.worktree));
+
+const sessionRows = () => DATA.sessions.filter((session) =>
+  session.last.slice(0, 10) >= since() &&
+  (!state.project || session.project === state.project) &&
+  (!state.worktree || session.worktree === state.worktree));
+
+function renderControls() {
+  el('ranges').innerHTML = RANGES.map((range) =>
+    `<button data-days="${range.days}" aria-pressed="${state.days === range.days}">${range.label}</button>`).join(' ');
+  el('ranges').querySelectorAll('button').forEach((button) => {
+    button.onclick = () => { state.days = Number(button.dataset.days); render(); };
+  });
+  el('cache').checked = state.cache;
+  el('cache').onchange = (event) => { state.cache = event.target.checked; render(); };
+}
+
+function renderKpis(rows) {
+  const totals = sum(rows);
+  el('kpis').innerHTML = TYPES.map((type) =>
+    `<div class="kpi" style="--c:${type.color}" title="${esc(type.hint)}"><b>${fmt(totals[type.key])}</b><span>${type.label} · ${esc(type.hint)}</span></div>`).join('');
+}
+
+function renderCrumbs() {
+  const parts = [{ label: 'All projects', set: () => { state.project = null; state.worktree = null; } }];
+  if (state.project) parts.push({ label: state.project, color: 'var(--project)', set: () => { state.worktree = null; } });
+  if (state.worktree) parts.push({ label: state.worktree, color: 'var(--worktree)', set: () => {} });
+  el('crumbs').innerHTML = '';
+  parts.forEach((part, index) => {
+    if (index) el('crumbs').append(' › ');
+    const button = document.createElement('button');
+    button.textContent = part.label;
+    if (part.color) button.style.color = part.color;
+    if (index === parts.length - 1) button.className = 'current';
+    button.onclick = () => { part.set(); render(); };
+    el('crumbs').append(button);
+  });
+}
+
+function renderChart(rows) {
+  const types = TYPES.filter((type) => state.cache || type.key !== 'cacheRead');
+  const byDay = new Map();
+  rows.forEach((row) => {
+    const day = byDay.get(row.day) || { output: 0, input: 0, cacheWrite: 0, cacheRead: 0 };
+    TYPES.forEach(({ key }) => { day[key] += row[key]; });
+    byDay.set(row.day, day);
+  });
+  // Fill the gaps, so empty days show as empty
+  const days = [];
+  const first = rows.length ? rows[0].day : lastDay;
+  for (let d = new Date(first + 'T00:00:00Z'); d.toISOString().slice(0, 10) <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
+    days.push(d.toISOString().slice(0, 10));
+  }
+  const W = 1000, H = 240, L = 48, B = 22, T = 8;
+  const max = Math.max(1, ...days.map((day) => types.reduce((acc, type) => acc + (byDay.get(day)?.[type.key] || 0), 0)));
+  const step = (W - L) / Math.max(days.length, 1);
+  const barWidth = Math.max(1, step * 0.78);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tokens per day">`;
+  [0, .5, 1].forEach((fraction) => {
+    const y = T + (H - B - T) * (1 - fraction);
+    svg += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${fmt(max * fraction)}</text>`;
+  });
+  days.forEach((day, index) => {
+    const x = L + index * step + (step - barWidth) / 2;
+    let y = H - B;
+    types.slice().reverse().forEach((type) => {
+      const value = byDay.get(day)?.[type.key] || 0;
+      const height = (value / max) * (H - B - T);
+      y -= height;
+      if (height > 0) svg += `<rect x="${x}" y="${y}" width="${barWidth}" height="${height}" fill="${type.color}"><title>${day} · ${type.label}: ${fmt(value)}</title></rect>`;
+    });
+    if (index % Math.ceil(days.length / 8) === 0) svg += `<text x="${x}" y="${H - 6}">${day.slice(5)}</text>`;
+  });
+  el('chart').innerHTML = svg + '</svg>';
+  el('legend').innerHTML = types.map((type) => `<span><i style="--c:${type.color}"></i>${type.label}</span>`).join('');
+}
+
+function groupRows(rows, field) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    const group = groups.get(row[field]) || { name: row[field], output: 0, input: 0, cacheWrite: 0, cacheRead: 0 };
+    TYPES.forEach(({ key }) => { group[key] += row[key]; });
+    groups.set(row[field], group);
+  });
+  return [...groups.values()].sort((a, b) => total(b) - total(a));
+}
+
+function renderGroups(rows, field, color, noun) {
+  const groups = groupRows(rows, field);
+  const max = Math.max(1, ...groups.map(total));
+  if (!groups.length) { el('list').innerHTML = '<div class="empty">No usage in this range.</div>'; return; }
+  el('list').innerHTML = '<div class="rows">' + groups.map((group) =>
+    `<button class="row click" style="--c:${color}" data-name="${esc(group.name)}">
+      <span class="name">${esc(group.name)}</span>
+      <span class="bar"><i style="width:${(total(group) / max) * 100}%"></i></span>
+      <span class="num">${fmt(total(group))}</span>
+      <span class="sub">${fmt(group.output)} out</span>
+    </button>`).join('') + '</div>';
+  el('list').querySelectorAll('button').forEach((button) => {
+    button.onclick = () => {
+      state[field] = button.dataset.name;
+      render();
+    };
+  });
+  el('listTitle').textContent = noun;
+}
+
+function renderSessions() {
+  const rows = sessionRows().map((session) => ({ ...session, total: total(session) }));
+  const key = state.sort;
+  rows.sort((a, b) => (typeof a[key] === 'string' ? a[key].localeCompare(b[key]) : a[key] - b[key]) * (state.desc ? -1 : 1));
+  const columns = [['title', 'Session'], ['last', 'Last activity'], ['output', 'Output'], ['input', 'Input'], ['cacheWrite', 'Cache write'], ['cacheRead', 'Cache read'], ['total', 'Total']];
+  el('listTitle').textContent = `Sessions of ${state.worktree}`;
+  el('list').innerHTML = rows.length
+    ? `<table><thead><tr>${columns.map(([k, label]) => `<th data-key="${k}">${label}${state.sort === k ? (state.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map((row) =>
+      `<tr><td class="title" title="${esc(row.title)}">${esc(row.title || row.id)}</td><td class="muted">${esc(row.last.slice(0, 16).replace('T', ' '))}</td><td>${fmt(row.output)}</td><td>${fmt(row.input)}</td><td>${fmt(row.cacheWrite)}</td><td>${fmt(row.cacheRead)}</td><td><b>${fmt(row.total)}</b></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">No session in this range.</div>';
+  el('list').querySelectorAll('th').forEach((th) => {
+    th.onclick = () => {
+      state.desc = state.sort === th.dataset.key ? !state.desc : true;
+      state.sort = th.dataset.key;
+      renderSessions();
+    };
+  });
+}
+
+function renderTools() {
+  const tools = new Map();
+  sessionRows().forEach((session) => session.tools.forEach(([name, calls, tokens]) => {
+    const tool = tools.get(name) || { name, calls: 0, tokens: 0 };
+    tool.calls += calls;
+    tool.tokens += tokens;
+    tools.set(name, tool);
+  }));
+  const rows = [...tools.values()].sort((a, b) => b.tokens - a.tokens).slice(0, 12);
+  const max = Math.max(1, ...rows.map((row) => row.tokens));
+  el('tools').innerHTML = rows.length
+    ? '<div class="rows">' + rows.map((row) =>
+      `<div class="row" style="--c:var(--text)"><span class="name">${esc(row.name)}</span><span class="bar"><i style="width:${(row.tokens / max) * 100}%"></i></span><span class="num">~${fmt(row.tokens)}</span><span class="sub">${row.calls} calls</span></div>`).join('') + '</div>'
+    : '<div class="empty">No tool call in this range.</div>';
+}
+
+function render() {
+  const rows = dailyRows();
+  renderControls();
+  renderKpis(rows);
+  renderCrumbs();
+  renderChart(rows);
+  if (!state.project) renderGroups(rows, 'project', 'var(--project)', 'Projects');
+  else if (!state.worktree) renderGroups(rows, 'worktree', 'var(--worktree)', `Worktrees of ${state.project}`);
+  else renderSessions();
+  renderTools();
+}
+render();
+</script>
+</body>
+</html>

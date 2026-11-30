@@ -1,0 +1,33 @@
+# Visualize the Claude token usage of all projects in an HTML page
+# The raw usage goes into a SQLite file, where only the session files that
+# changed since the last run are read again. The page is built from that file.
+# Usage:
+# $ claude-usage-report             # Update the SQLite file, build the page and open it
+# $ claude-usage-report --no-open   # Do not open the page
+# $ claude-usage-report --path      # Print the path of the page, without updating it
+setopt local_options err_return
+
+zparseopts -E -D -- -no-open=flagNoOpen -path=flagPath
+
+local isNoOpen=${#flagNoOpen}
+local isPath=${#flagPath}
+
+local folder="$OROSHI_FOLDER_STATE/claude-usage"
+local databasePath="$folder/usage.sqlite"
+local htmlPath="$folder/usage.html"
+
+# Only print where the page is
+if [[ $isPath == 1 ]]; then
+  echo "$htmlPath"
+  return 0
+fi
+
+node --no-warnings ${functions_source[$0]:A:h}/__lib/claude-usage-report.js \
+  "$databasePath" \
+  "$htmlPath"
+
+# Only the page path goes to the output
+echo "$htmlPath"
+[[ $isNoOpen == 1 ]] && return 0
+
+xdg-open "$htmlPath" > /dev/null 2>&1

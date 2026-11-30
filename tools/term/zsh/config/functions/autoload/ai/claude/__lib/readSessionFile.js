@@ -8,7 +8,8 @@ export let __;
  * Streaming avoids loading files larger than the max string length.
  * A message streamed on several lines is kept once, with its highest output.
  * @param {string} file - Absolute path to a JSONL session file
- * @returns {object[]} One entry per message: key and usage
+ * @returns {object[]} One entry per message: key, usage, and when it was sent
+ * (at), by which model, from which directory (cwd) and Git branch
  */
 export async function readSessionFile(file) {
   const messages = [];
@@ -38,13 +39,18 @@ __ = {
     }
 
     const line = parseLine(raw);
-    const { id, usage } = line?.message || {};
+    const message = line?.message || {};
+    const { id, usage } = message;
     if (!id || !usage) {
       return null;
     }
 
     return {
       key: `${id}:${line.requestId}`,
+      at: line.timestamp,
+      model: message.model,
+      cwd: line.cwd,
+      branch: line.gitBranch,
       usage: {
         input: usage.input_tokens || 0,
         output: usage.output_tokens || 0,
