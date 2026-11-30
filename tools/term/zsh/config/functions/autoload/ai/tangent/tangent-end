@@ -24,6 +24,33 @@ fi
 # The files are final at closed, so the main session may read them during the tab closing
 tangentSetStatus "$directory" closed
 
+# Succeed only when the main window shows an empty input prompt
+# Fails on a missing window, a permission prompt or a half-typed message
+function tangentMainIsIdle() {
+  local windowId="$1"
+  [[ "$windowId" == "" ]] && return 1
+
+  # A gone window prints nothing, which counts as not idle
+  local text="$(kitty-window-text "$windowId" 2>/dev/null)"
+  [[ "$text" == "" ]] && return 1
+
+  # The input line is the last one that starts with the prompt mark
+  local promptLines=(${(M)${(f)text}:#❯*})
+  [[ ${#promptLines} -eq 0 ]] && return 1
+
+  # Claude Code pads the mark with a no-break space
+  local typed="${promptLines[-1]#❯}"
+  typed="${typed//[[:space:]$'\u00a0']/}"
+  [[ "$typed" == "" ]]
+}
+
+# Tell the main session to update, unless that would answer a prompt or erase typed text
+local mainWindowId=""
+[[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
+if tangentMainIsIdle "$mainWindowId"; then
+  kitty-window-send-text "$mainWindowId" '/tangent-update\r'
+fi
+
 # Queue the tab close for the zsh that takes over, then stop Claude
 zsh-queue-write "tangent-close-tab"
 claude-stop
