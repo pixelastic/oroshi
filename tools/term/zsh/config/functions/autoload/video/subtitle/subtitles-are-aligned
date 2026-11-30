@@ -12,7 +12,7 @@ local reference="$2"
 
 # Abort if one of the files is missing from the arguments
 if [[ "$candidate" == "" || "$reference" == "" ]]; then
-  print -u2 -- "Usage: subtitles-are-aligned <candidate.srt> <reference.srt>"
+  echoerr "Usage: subtitles-are-aligned <candidate.srt> <reference.srt>"
   return 1
 fi
 

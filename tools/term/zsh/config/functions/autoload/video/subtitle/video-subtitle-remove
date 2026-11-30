@@ -10,14 +10,14 @@ shift
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
-  print -u2 -- "video-subtitle-remove: cannot find $video"
+  echoerr "video-subtitle-remove: cannot find $video"
   return 1
 fi
 
 # Abort if the track does not exist
 local index="$(video-subtitle-find "$video" "$@")"
 if [[ "$index" == "" ]]; then
-  print -u2 -- "video-subtitle-remove: no such subtitle track in $video"
+  echoerr "video-subtitle-remove: no such subtitle track in $video"
   return 1
 fi
 

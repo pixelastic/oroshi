@@ -7,7 +7,7 @@ local input="$1"
 
 # Abort if the video does not exist
 if [[ ! -f "$input" ]]; then
-  print -u2 -- "video-subtitle-list: cannot find $input"
+  echoerr "video-subtitle-list: cannot find $input"
   return 1
 fi
 

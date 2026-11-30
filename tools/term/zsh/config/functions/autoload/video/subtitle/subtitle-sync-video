@@ -15,22 +15,22 @@ local video="${flagVideo[2]}"
 
 # Abort if the SRT does not exist
 if [[ ! -f "$srt" ]]; then
-  print -u2 -- "subtitle-sync: Subtitle file not found: $srt"
+  echoerr "subtitle-sync-video: Subtitle file not found: $srt"
   return 1
 fi
 
 # Abort if the file is not an SRT
 if [[ "$srt" != *.srt ]]; then
-  print -u2 -- "subtitle-sync: File must be an SRT file: $srt"
+  echoerr "subtitle-sync-video: File must be an SRT file: $srt"
   return 1
 fi
 
 # Explicit video wins, but it must exist
+if [[ "$video" != "" && ! -f "$video" ]]; then
+  echoerr "subtitle-sync-video: Video file not found: $video"
+  return 1
+fi
 if [[ "$video" != "" ]]; then
-  if [[ ! -f "$video" ]]; then
-    print -u2 -- "subtitle-sync: Video file not found: $video"
-    return 1
-  fi
   print -- "$video"
   return 0
 fi
@@ -43,7 +43,7 @@ local baseName="${srt:r}"
 
 # Abort if there is no sibling video
 if [[ "$video" == "" ]]; then
-  print -u2 -- "subtitle-sync: No video file found matching: ${baseName}.*"
+  echoerr "subtitle-sync-video: No video file found matching: ${baseName}.*"
   return 1
 fi
 

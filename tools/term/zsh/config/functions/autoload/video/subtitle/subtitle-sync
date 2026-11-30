@@ -21,7 +21,7 @@ if ! ffs \
   --srtout "$tmpFile" \
   >/dev/null 2>&1; then
   rm --force "$tmpFile"
-  print -u2 -- "subtitle-sync: ffs failed on $srt"
+  echoerr "subtitle-sync: ffs failed on $srt"
   return 1
 fi
 

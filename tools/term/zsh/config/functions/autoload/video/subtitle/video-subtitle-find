@@ -10,7 +10,7 @@ shift
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
-  print -u2 -- "video-subtitle-find: cannot find $video"
+  echoerr "video-subtitle-find: cannot find $video"
   return 1
 fi
 
@@ -24,7 +24,7 @@ local title="$(jq --raw-output '.title // empty' <<<"$options")"
 
 # Abort if there is no language to look for
 if [[ "$tag" == "" ]]; then
-  print -u2 -- "video-subtitle-find: --subtitleLang is required"
+  echoerr "video-subtitle-find: --subtitleLang is required"
   return 1
 fi
 

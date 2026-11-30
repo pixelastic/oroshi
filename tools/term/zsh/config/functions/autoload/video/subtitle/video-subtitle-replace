@@ -10,7 +10,7 @@ shift
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
-  print -u2 -- "video-subtitle-replace: cannot find $video"
+  echoerr "video-subtitle-replace: cannot find $video"
   return 1
 fi
 
@@ -25,14 +25,14 @@ local title="$(jq --raw-output '.title // empty' <<<"$options")"
 
 # Abort if the subtitle file or its language is missing
 if [[ ! -f "$subtitlePath" || "$tag" == "" ]]; then
-  print -u2 -- "video-subtitle-replace: --subtitlePath and --subtitleLang are required"
+  echoerr "video-subtitle-replace: --subtitlePath and --subtitleLang are required"
   return 1
 fi
 
 # Abort if the track does not exist
 local index="$(video-subtitle-find "$video" "$@")"
 if [[ "$index" == "" ]]; then
-  print -u2 -- "video-subtitle-replace: no such subtitle track: $tag \"$title\" in $video"
+  echoerr "video-subtitle-replace: no such subtitle track: $tag \"$title\" in $video"
   return 1
 fi
 

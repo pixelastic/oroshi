@@ -22,7 +22,7 @@ if ! log="$(ffs \
   --srtout "$tmpFile" \
   2>&1 >/dev/null)"; then
   rm --force "$tmpFile"
-  print -u2 -- "subtitle-sync-score: ffs failed on $srt"
+  echoerr "subtitle-sync-score: ffs failed on $srt"
   return 1
 fi
 rm --force "$tmpFile"
@@ -32,7 +32,7 @@ local score=""
 
 # Abort if ffsubsync did not log a score
 if [[ "$score" == "" ]]; then
-  print -u2 -- "subtitle-sync-score: no score found for $srt"
+  echoerr "subtitle-sync-score: no score found for $srt"
   return 1
 fi
 

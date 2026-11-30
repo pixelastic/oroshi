@@ -15,13 +15,13 @@ local delay="${flagDelay[2]}"
 
 # Abort if there is no delay to apply
 if [[ "$delay" == "" ]]; then
-  print -u2 -- "subtitle-delay: --delay is required"
+  echoerr "subtitle-delay: --delay is required"
   return 1
 fi
 
 # Abort if the delay is not a number
 if [[ ! "$delay" =~ '^-?[0-9]+(\.[0-9]+)?$' ]]; then
-  print -u2 -- "subtitle-delay: --delay must be a number of seconds"
+  echoerr "subtitle-delay: --delay must be a number of seconds"
   return 1
 fi
 

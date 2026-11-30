@@ -10,7 +10,7 @@ shift
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
-  print -u2 -- "video-subtitle-add: cannot find $video"
+  echoerr "video-subtitle-add: cannot find $video"
   return 1
 fi
 
@@ -25,13 +25,13 @@ local title="$(jq --raw-output '.title // empty' <<<"$options")"
 
 # Abort if the subtitle file or its language is missing
 if [[ ! -f "$subtitlePath" || "$tag" == "" ]]; then
-  print -u2 -- "video-subtitle-add: --subtitlePath and --subtitleLang are required"
+  echoerr "video-subtitle-add: --subtitlePath and --subtitleLang are required"
   return 1
 fi
 
 # Abort if the track already exists
 if video-subtitle-find "$video" "$@" >/dev/null; then
-  print -u2 -- "video-subtitle-add: track $tag \"$title\" already exists in $video"
+  echoerr "video-subtitle-add: track $tag \"$title\" already exists in $video"
   return 1
 fi
 

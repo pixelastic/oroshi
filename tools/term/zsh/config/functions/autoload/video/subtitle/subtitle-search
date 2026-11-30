@@ -17,7 +17,7 @@ local downloadDir="${flagDownload[2]}"
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
-  print -u2 -- "subtitle-search: cannot find $video"
+  echoerr "subtitle-search: cannot find $video"
   return 1
 fi
 
@@ -36,7 +36,7 @@ fi
 local errorFile="$(mktemp)"
 local candidates
 if ! candidates="$("$python" "${scriptArgs[@]}" 2>"$errorFile")"; then
-  print -u2 -- "subtitle-search: subliminal failed"
+  echoerr "subtitle-search: subliminal failed"
   cat "$errorFile" >&2
   rm --force "$errorFile"
   return 1
