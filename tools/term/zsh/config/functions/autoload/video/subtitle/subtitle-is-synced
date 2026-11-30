@@ -1,0 +1,28 @@
+# Tell whether an SRT file is in sync with the audio of its video
+# Usage:
+# $ subtitle-is-synced ./movie.srt                       # exit 0 if synced
+# $ subtitle-is-synced ./movie.srt --video ./other.mkv
+# Exits 0 when the sync score is strictly above the threshold, 1 otherwise
+# (including a score equal to the threshold). Prints nothing on success.
+# Also fails when the SRT, the video or the score is unavailable.
+setopt local_options err_return
+
+# Minimum sync score. ffsubsync does not normalize the score magnitude, but its
+# sign is meaningful: a score of 0 or less is anti-correlated or empty. It is
+# also the default of ffsubsync's --min-score. First guess, refine with real
+# samples.
+MIN_SYNC_SCORE=0
+
+local srt="$1"
+
+local video="$(subtitle-sync-video "$@")"
+
+# Abort if no video was resolved, because the helper already printed the error
+[[ "$video" == "" ]] && return 1
+
+local score="$(subtitle-sync-score "$srt" --video "$video")"
+
+# Abort if no score was computed, because the helper already printed the error
+[[ "$score" == "" ]] && return 1
+
+(( score > MIN_SYNC_SCORE ))
