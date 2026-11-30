@@ -38,6 +38,7 @@ def _make_tab_data():
         "fg": 0x112233,
         "bg": 0x445566,
         "title": "my-tab",
+        "tangentMarker": "",
         "notificationMarker": "",
         "separatorBg": 0x778899,
         "separatorFg": 0xAABBCC,
@@ -138,3 +139,34 @@ def test_returns_screen_cursor_x(mocker):
     result, _ = _call_second_pass(screen=screen)
 
     assert result == 42
+
+
+# --- draw_tab_item — tangent marker ---
+
+
+def test_draw_tab_item_draws_tangent_marker_before_title(mocker):
+    mocker.patch(
+        "lib.tabs_second_pass.tab_data._colors", {"tangent-open": {"ansi": 45}}
+    )
+    mocker.patch("lib.tabs_second_pass.ansi_to_kitty", return_value=0xD69E2E)
+    screen = _make_screen_tracking()
+    tab_item = _make_tab_data()
+    tab_item["title"] = " my-tab "
+    tab_item["tangentMarker"] = "T "
+    draw_tab_item(tab_item, screen)
+    drawn = [call.args[0] for call in screen.draw.call_args_list]
+    assert drawn[:3] == [" ", "T ", "my-tab "]
+
+
+def test_draw_tab_item_colors_tangent_marker_then_restores_fg(mocker):
+    mocker.patch(
+        "lib.tabs_second_pass.tab_data._colors", {"tangent-open": {"ansi": 45}}
+    )
+    mocker.patch("lib.tabs_second_pass.ansi_to_kitty", return_value=0xD69E2E)
+    screen = _make_screen_tracking()
+    tab_item = _make_tab_data()
+    tab_item["title"] = " my-tab "
+    tab_item["tangentMarker"] = "T "
+    draw_tab_item(tab_item, screen)
+    fgs = [value for name, value in screen.cursor._assignments if name == "fg"]
+    assert fgs[:3] == [tab_item["fg"], 0xD69E2E, tab_item["fg"]]

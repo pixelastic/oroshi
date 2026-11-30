@@ -48,7 +48,10 @@ function tangentMainIsIdle() {
 local mainWindowId=""
 [[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
 if tangentMainIsIdle "$mainWindowId"; then
-  kitty-window-send-text "$mainWindowId" '/tangent-update\r'
+  kitty-window-send-text "$mainWindowId" '/tangent-update'
+  # Claude Code ignores an Enter that arrives in the same burst as the text
+  sleep 0.50
+  kitty-window-send-text "$mainWindowId" '\r'
 fi
 
 # Queue the tab close for the zsh that takes over, then stop Claude

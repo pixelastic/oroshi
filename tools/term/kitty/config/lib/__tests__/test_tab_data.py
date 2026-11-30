@@ -280,3 +280,48 @@ def test_separator_bg_equals_default_bg(mocker):
     mocker.patch("lib.tab_data.projects.get", return_value={})
     result = tab_data.build_tab_data(_make_tab(), _make_draw(default_bg=100))
     assert result["separatorBg"] == 100
+
+
+# --- is_tangent / tangentMarker ---
+
+
+def _make_boss(mocker, windows_user_vars, tab_id=7):
+    tab = MagicMock()
+    tab.windows = [MagicMock(user_vars=user_vars) for user_vars in windows_user_vars]
+    tab_manager = MagicMock()
+    tab_manager.tab_for_id.side_effect = lambda id: tab if id == tab_id else None
+    boss = MagicMock()
+    boss.all_tab_managers = [tab_manager]
+    mocker.patch("lib.tab_data.get_boss", return_value=boss)
+
+
+def test_is_tangent_true_when_a_window_has_the_tangent_variable(mocker):
+    _make_boss(mocker, [{"tangent": "1"}])
+    assert tab_data.is_tangent(7) is True
+
+
+def test_is_tangent_false_when_no_window_has_the_tangent_variable(mocker):
+    _make_boss(mocker, [{}, {"other": "1"}])
+    assert tab_data.is_tangent(7) is False
+
+
+def test_is_tangent_false_when_the_tab_is_unknown(mocker):
+    _make_boss(mocker, [{"tangent": "1"}])
+    assert tab_data.is_tangent(99) is False
+
+
+def test_build_tab_data_tangent_marker_for_tangent(mocker):
+    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
+    mocker.patch("lib.tab_data.projects.get", return_value={})
+    mocker.patch("lib.tab_data.is_tangent", return_value=True)
+    tab_data._icons = {"tangent": "T "}
+    result = tab_data.build_tab_data(_make_tab(), _make_draw())
+    assert result["tangentMarker"] == "T "
+
+
+def test_build_tab_data_no_tangent_marker_otherwise(mocker):
+    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
+    mocker.patch("lib.tab_data.projects.get", return_value={})
+    mocker.patch("lib.tab_data.is_tangent", return_value=False)
+    result = tab_data.build_tab_data(_make_tab(), _make_draw())
+    assert result["tangentMarker"] == ""

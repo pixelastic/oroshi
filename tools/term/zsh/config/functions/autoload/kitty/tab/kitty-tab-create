@@ -4,12 +4,14 @@
 # $ kitty-tab-create "Tab Name" --focus                      # Create and switch to new tab
 # $ kitty-tab-create "Tab Name" --cwd /some/path             # Create in specific directory
 # $ kitty-tab-create "Tab Name" --cmd "kitty-helper-claude-start @/tmp/file.md"  # Custom command
+# $ kitty-tab-create "Tab Name" --var tangent=1              # Set a kitty user variable (repeatable)
 setopt local_options err_return
 
 zparseopts -E -D \
   -focus=flagFocus \
   -cwd:=flagCwd \
-  -cmd:=flagCmd
+  -cmd:=flagCmd \
+  -var+:=flagVar
 
 local tabName="$1"
 local cwd=${flagCwd[2]:-current}
@@ -22,7 +24,8 @@ local launchCmd=(zsh)
 [[ "$cmd" != "" ]] && launchCmd=(bin-zsh ${(Q)${(z)cmd}})
 
 if [[ "$tabName" == "" ]]; then
-  echo "Usage: kitty-tab-create <tab-name> [--focus] [--cwd <path>] [--cmd <command>]"
+  echo "Usage: kitty-tab-create <tab-name> [--focus] [--cwd <path>]" \
+    "[--cmd <command>] [--var <name=value>]"
   return 2
 fi
 
@@ -36,5 +39,6 @@ kitty-remote launch \
   --location=after \
   $focusFlag \
   --cwd "$cwd" \
+  "${flagVar[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null

@@ -58,4 +58,5 @@ print -r -- "$(kitty-window-id)" >| "$directory/window.txt"
 kitty-tab-create \
   "$slug" \
   --cwd "$PWD" \
+  --var tangent=1 \
   --cmd "kitty-helper-claude-start @$directory/brief.md"

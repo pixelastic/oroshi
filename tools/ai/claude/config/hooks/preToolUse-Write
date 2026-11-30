@@ -21,9 +21,8 @@ local filePath="$(inputKeyRead '.tool_input.file_path')"
 
 # Check the path against the allowlist (glob patterns)
 local -a allowList=(
-  "${OROSHI_FOLDER_CACHE}/claude/**"
-  "${OROSHI_FOLDER_STATE}/claude/**"
-  "${OROSHI_FOLDER_STATE}/git-file-watch/**"
+  "${OROSHI_FOLDER_CACHE}/**"
+  "${OROSHI_FOLDER_STATE}/**"
   "${OROSHI_PLANS_DIR}/**"
   "$HOME/.oroshi/todo.txt"
 )

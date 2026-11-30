@@ -43,3 +43,25 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$(tail -n 2 "$BATS_TMP_DIR/kitty-args")" == $'kitty-helper-claude-start\n/ralph /tmp/it\'s plan' ]]
 }
+
+@test "--var: passes each user variable to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --var tangent=1 --var other=2"
+
+  [[ "$status" -eq 0 ]]
+  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "tangent=1" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "other=2" "$BATS_TMP_DIR/kitty-args"
+}
+
+@test "no --var: passes no user variable to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
+}

@@ -35,7 +35,16 @@ def draw_tab_item(tab_item, screen):
     # Draw tab
     screen.cursor.fg = tab_item["fg"]
     screen.cursor.bg = tab_item["bg"]
-    screen.draw(tab_item["title"])
+
+    # Draw tangent marker in its open color, in place of the title leading space
+    title = tab_item["title"]
+    if tab_item["tangentMarker"]:
+        screen.draw(" ")
+        screen.cursor.fg = ansi_to_kitty(tab_data._colors["tangent-open"]["ansi"])
+        screen.draw(tab_item["tangentMarker"])
+        screen.cursor.fg = tab_item["fg"]
+        title = title[1:]
+    screen.draw(title)
 
     # Draw notification marker in ai color
     if tab_item["notificationMarker"]:

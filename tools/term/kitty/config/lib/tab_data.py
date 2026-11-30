@@ -1,4 +1,6 @@
+from kitty.boss import get_boss
 from kitty.tab_bar import DrawData, TabBarData, as_rgb
+
 from lib import files, projects
 from lib.state import tabState
 
@@ -12,6 +14,17 @@ def init():
     global _icons, _colors
     _icons = files.read_json(_ICONS_PATH)
     _colors = files.read_json(_COLORS_PATH)
+
+
+# Check if the tab is a tangent. tangent-start sets the "tangent" user variable
+# on the window it launches, so renaming the tab does not change the answer
+def is_tangent(tab_id):
+    for tab_manager in get_boss().all_tab_managers:
+        tab = tab_manager.tab_for_id(tab_id)
+        if tab is None:
+            continue
+        return any("tangent" in window.user_vars for window in tab.windows)
+    return False
 
 
 # Parses raw data about the tab, as returned by kitty, into a flat object
@@ -46,10 +59,16 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     if isNotification:
         notificationMarker = _icons["kitty-tab-marker-notification"]
 
+    # Tangent marker drawn separately, before the title, with its own color
+    tangentMarker = ""
+    if is_tangent(id):
+        tangentMarker = _icons["tangent"]
+
     tabData = {
         "id": id,
         "name": name,
         "title": title,
+        "tangentMarker": tangentMarker,
         "notificationMarker": notificationMarker,
         "isFullscreen": isFullscreen,
         "icon": icon,

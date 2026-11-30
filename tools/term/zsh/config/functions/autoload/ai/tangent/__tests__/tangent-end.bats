@@ -86,7 +86,8 @@ fakeMainWindow() {
   export MAIN_TEXT="$1"
   kitty-window-text() { print -r -- "$MAIN_TEXT"; }
   kitty-window-send-text() { print -r -- "send $*" >>"$CALLS"; }
-  bats_mock kitty-window-text kitty-window-send-text
+  sleep() { :; }
+  bats_mock kitty-window-text kitty-window-send-text sleep
 }
 
 @test "sends /tangent-update to the main window when its prompt is empty" {
@@ -94,14 +95,14 @@ fakeMainWindow() {
 
   bats_run_zsh "tangent-end"
   [[ "$status" -eq 0 ]]
-  [[ "$(head -n 1 "$CALLS")" == 'send 42 /tangent-update\r' ]]
+  [[ "$(head -n 2 "$CALLS")" == $'send 42 /tangent-update\nsend 42 \\r' ]]
 }
 
 @test "sends the update before it queues the close" {
   fakeMainWindow "$EMPTY_PROMPT"
 
   bats_run_zsh "tangent-end"
-  [[ "$(cat "$CALLS")" == $'send 42 /tangent-update\\r\nqueue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'send 42 /tangent-update\nsend 42 \\r\nqueue: tangent-close-tab\nstop' ]]
 }
 
 @test "sends nothing when the main window shows a permission prompt" {

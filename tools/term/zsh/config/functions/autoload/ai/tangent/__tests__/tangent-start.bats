@@ -79,3 +79,9 @@ setup() {
   [[ "$(cat "$STATE_DIR/cache-question/brief.md")" == *"Should we cache the list?"* ]]
   [[ "$(find "$STATE_DIR" -name brief.md | wc -l)" -eq 2 ]]
 }
+
+@test "marks the tab with the tangent user variable" {
+  bats_run_zsh "cd $BATS_TMP_DIR && tangent-start $BATS_TMP_DIR/cache-question.md"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--var tangent=1"* ]]
+}

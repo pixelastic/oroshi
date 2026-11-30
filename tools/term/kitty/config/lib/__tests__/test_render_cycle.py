@@ -40,6 +40,7 @@ def patch_paths(mocker, tmp_path):
             "fg": 0,
             "bg": 0,
             "title": f"tab-{tab.tab_id}",
+            "tangentMarker": "",
             "notificationMarker": "",
             "separatorBg": 0,
             "separatorFg": 0,
