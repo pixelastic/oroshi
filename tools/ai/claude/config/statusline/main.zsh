@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline with context, cost, model, sub-agent, mcp, plan and ralph auto badges
+# Render the Claude Code statusline with context, cost, model, sub-agent, mcp, plan, ralph auto and tangent badges
 # The mcp badge lists the servers connected in the session, read from the transcript at `transcript_path`
 # Usage:
 # $ statusline < status.json  # Render from the Claude Code statusLine JSON
@@ -12,7 +12,7 @@ colors-load-definitions
 
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
-for segmentName in context cost model subagent mcp ralph; do
+for segmentName in context cost model subagent mcp ralph tangent; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -73,6 +73,10 @@ getMcpSegment "$transcriptPath"
 
 # Ralph plan progress and auto mode
 getRalphSegment "$currentDir"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Tangents: one icon per open tangent of the session
+getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Join the non-empty segments with a no-break space

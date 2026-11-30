@@ -204,3 +204,25 @@ mock_mcp_badge() {
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" != *"AUTO"* ]]
 }
+
+@test "tangent: yellow icon for an open tangent of the session, after the ralph segment" {
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  mkdir -p "$BATS_TMP_DIR/state/tangent/my-session/naming"
+  echo "open" >"$BATS_TMP_DIR/state/tangent/my-session/naming/status.txt"
+  plan-directory() { echo "/some/plan/dir"; }
+  plan-badge() { echo "PLAN_BADGE"; }
+  colors-load-definitions() {
+    typeset -gA COLORS
+    COLORS[tangent-open]=226
+  }
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[tangent]="TAN"
+  }
+  bats_mock plan-directory plan-badge colors-load-definitions icons-load-definitions
+
+  statusline_run "/some/dir" 0 0 "my-session"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == *"PLAN_BADGE${NBSP}TAN" ]]
+  [[ "$output" == *$'\e[38;5;226m'"TAN"* ]]
+}

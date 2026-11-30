@@ -115,6 +115,11 @@
   // Ralph
   "ralph-auto": "yellow",
 
+  // Tangent
+  "tangent": {
+    "open": "yellow"
+  },
+
   // Confluence
   "confluence": {
     "page-id": "orange"

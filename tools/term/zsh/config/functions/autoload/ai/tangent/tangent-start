@@ -1,0 +1,61 @@
+# Open a tangent: a side discussion in a new Kitty tab, in the current directory
+# Usage:
+# $ tangent-start <brief>   # Open a tangent from a brief file, with no worktree
+# Keeps brief.md, status.txt and window.txt in
+# $OROSHI_FOLDER_STATE/tangent/<main-session-id>/<slug>/
+# The slug comes from the brief filename. A taken slug gets a -2, -3 suffix.
+# The brief tells the tangent to write its own session id in session.txt first.
+# Call once per brief to open several tangents.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentSetStatus.zsh"
+
+local briefPath="$1"
+
+# Require a brief argument
+if [[ "$briefPath" == "" ]]; then
+  echoerr "tangent-start: brief required"
+  return 1
+fi
+
+# Require the brief to exist
+if [[ ! -f "$briefPath" ]]; then
+  echoerr "tangent-start: brief not found: $briefPath"
+  return 1
+fi
+
+# The main session is the one that runs this script
+local mainSessionId="$CLAUDE_CODE_SESSION_ID"
+if [[ "$mainSessionId" == "" ]]; then
+  echoerr "tangent-start: not in a Claude session"
+  return 1
+fi
+
+# Derive the slug from the brief filename, and keep tangents of one session apart
+local baseSlug="${${briefPath:t}:r}"
+local slug="$baseSlug"
+local counter=2
+while [[ -e "$(tangentGetDirectory "$mainSessionId" "$slug")" ]]; do
+  slug="$baseSlug-$counter"
+  (( counter++ ))
+done
+
+local directory="$(tangentGetDirectory "$mainSessionId" "$slug")"
+mkdir -p "$directory"
+
+# The tangent records its own session id first, so scripts can find its folder
+{
+  print -r -- "First action: record your session id, before anything else:"
+  print -r -- "\`print -r -- \"\$CLAUDE_CODE_SESSION_ID\" >| ${(q)directory}/session.txt\`"
+  print
+  cat "$briefPath"
+} >| "$directory/brief.md"
+
+tangentSetStatus "$directory" open
+print -r -- "$(kitty-window-id)" >| "$directory/window.txt"
+
+kitty-tab-create \
+  "$slug" \
+  --cwd "$PWD" \
+  --cmd "kitty-helper-claude-start @$directory/brief.md"
