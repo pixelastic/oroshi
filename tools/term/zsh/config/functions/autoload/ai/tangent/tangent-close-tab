@@ -1,0 +1,24 @@
+# Close the tab of the tangent that runs this script, after focusing the main window
+# Usage:
+# $ tangent-close-tab   # Takes no argument, finds its folder from its own session id
+# Skips the focus when the main window no longer exists, so closing never fails on it.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/tangentFindDirectory.zsh"
+
+local directory="$(tangentFindDirectory "$CLAUDE_CODE_SESSION_ID")"
+local mainWindowId=""
+[[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
+
+# Focus the main window first, so Kitty does not flash through an unrelated tab
+if [[ "$mainWindowId" != "" ]]; then
+  local windowIds=()
+  for rawLine in ${(f)"$(kitty-window-list-raw)"}; do
+    local fields=(${(@ps/▮/)rawLine})
+    windowIds+=($fields[1])
+  done
+  [[ ${windowIds[(Ie)$mainWindowId]} -gt 0 ]] && kitty-window-focus "$mainWindowId"
+fi
+
+local ownTabId="$(kitty-window-tab-id)"
+kitty-remote close-tab --match "id:$ownTabId"

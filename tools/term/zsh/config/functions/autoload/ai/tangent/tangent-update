@@ -1,0 +1,29 @@
+# Read the conclusions of the tangents of the current main session
+# Usage:
+# $ tangent-update                  # Print the conclusion paths of closed tangents, mark them acknowledged
+# $ tangent-update --acknowledged   # Print the conclusion paths of acknowledged tangents again
+# Keeps the brief and the conclusion on disk. Prints nothing when there is nothing to read.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/tangentListByStatus.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentSetStatus.zsh"
+
+# The -- keeps zparseopts from reading -acknowledged as its own -a option
+zparseopts -E -D -- \
+  -acknowledged=flagAcknowledged
+
+# The main session is the one that runs this script
+local mainSessionId="$CLAUDE_CODE_SESSION_ID"
+if [[ "$mainSessionId" == "" ]]; then
+  echoerr "tangent-update: not in a Claude session"
+  return 1
+fi
+
+# The flag re-reads what a previous run already acknowledged
+local wantedStatus=closed
+[[ ${#flagAcknowledged} -gt 0 ]] && wantedStatus=acknowledged
+
+for directory in ${(f)"$(tangentListByStatus "$mainSessionId" "$wantedStatus")"}; do
+  print -r -- "$directory/conclusion.md"
+  tangentSetStatus "$directory" acknowledged
+done

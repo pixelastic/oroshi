@@ -1567,6 +1567,10 @@
     "ansi": 105,
     "hex": "#ea580c"
   },
+  "tangent-closed": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
   "tangent-open": {
     "ansi": 45,
     "hex": "#d69e2e"

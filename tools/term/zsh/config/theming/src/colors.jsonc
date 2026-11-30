@@ -117,7 +117,8 @@
 
   // Tangent
   "tangent": {
-    "open": "yellow"
+    "open": "yellow",
+    "closed": "green"
   },
 
   // Confluence

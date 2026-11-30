@@ -1,0 +1,29 @@
+# Conclude the tangent that runs this script: close it, close its tab, stop Claude
+# Usage:
+# $ tangent-end   # Takes no argument, finds its folder from its own session id
+# Requires a non-empty conclusion.md. Closing Claude without this script changes no state.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/tangentFindDirectory.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentSetStatus.zsh"
+
+local directory="$(tangentFindDirectory "$CLAUDE_CODE_SESSION_ID")"
+
+# Require a tangent that matches this session
+if [[ "$directory" == "" ]]; then
+  echoerr "tangent-end: tangent not found for this session"
+  return 1
+fi
+
+# Require a written conclusion, so the main session has something to read
+if [[ ! -s "$directory/conclusion.md" ]]; then
+  echoerr "tangent-end: write $directory/conclusion.md first"
+  return 1
+fi
+
+# The files are final at closed, so the main session may read them during the tab closing
+tangentSetStatus "$directory" closed
+
+# Queue the tab close for the zsh that takes over, then stop Claude
+zsh-queue-write "tangent-close-tab"
+claude-stop

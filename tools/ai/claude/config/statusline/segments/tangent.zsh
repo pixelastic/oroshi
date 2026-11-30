@@ -1,6 +1,7 @@
-# Statusline tangent segment: one yellow icon per open tangent of a Claude session
+# Statusline tangent segment: one icon per open (yellow) or closed (green) tangent of a Claude session
 # Reads the status.txt of each tangent folder of the main session
-# REPLY is empty when the session has no open tangent
+# An acknowledged tangent shows nothing
+# REPLY is empty when the session has no tangent to show
 # Usage:
 # $ getTangentSegment abc-123  # REPLY holds the icons for main session abc-123
 TANGENT_FUNCTIONS="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/ai/tangent"
@@ -19,11 +20,12 @@ function getTangentSegment() {
   # No session: no tangents to show
   [[ "$sessionDirectory" == "" ]] && return 0
 
-  # One icon per tangent whose status is open
+  # One icon per tangent that is open or closed, colored by its status
   local icons=""
   for statusFile in "$sessionDirectory"/*/status.txt(N); do
-    [[ "$(<"$statusFile")" != "open" ]] && continue
-    colorize --reply "$ICONS[tangent]" "tangent-open"
+    local tangentStatus="$(<"$statusFile")"
+    [[ "$tangentStatus" != (open|closed) ]] && continue
+    colorize --reply "$ICONS[tangent]" "tangent-$tangentStatus"
     icons+="$REPLY"
   done
   REPLY="$icons"
