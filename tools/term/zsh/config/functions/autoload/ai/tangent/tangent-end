@@ -24,8 +24,8 @@ fi
 # The files are final at closed, so the main session may read them during the tab closing
 tangentSetStatus "$directory" closed
 
-# Succeed only when the main window shows an empty input prompt
-# Fails on a missing window, a permission prompt or a half-typed message
+# Succeed only when the main window shows its input prompt, empty or not
+# Fails on a missing window or a multiple-choice dialog
 function tangentMainIsIdle() {
   local windowId="$1"
   [[ "$windowId" == "" ]] && return 1
@@ -35,16 +35,17 @@ function tangentMainIsIdle() {
   [[ "$text" == "" ]] && return 1
 
   # The input line is the last one that starts with the prompt mark
-  local promptLines=(${(M)${(f)text}:#❯*})
-  [[ ${#promptLines} -eq 0 ]] && return 1
+  # Its content does not matter: typed text and the dim suggestion both look like text
+  local lines=(${(f)text})
+  local promptIndex=${lines[(I)❯*]}
+  [[ $promptIndex -eq 0 ]] && return 1
 
-  # Claude Code pads the mark with a no-break space
-  local typed="${promptLines[-1]#❯}"
-  typed="${typed//[[:space:]$'\u00a0']/}"
-  [[ "$typed" == "" ]]
+  # The input box closes with a rule right under the input line
+  # A multiple-choice dialog also uses the mark, but its options follow with no rule
+  [[ "${lines[promptIndex+1]}" == ─* ]]
 }
 
-# Tell the main session to update, unless that would answer a prompt or erase typed text
+# Tell the main session to update, unless that would answer a multiple-choice dialog
 local mainWindowId=""
 [[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
 if tangentMainIsIdle "$mainWindowId"; then

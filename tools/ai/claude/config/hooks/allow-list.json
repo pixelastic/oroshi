@@ -461,6 +461,7 @@
   "kitty-window-highlight",
   "kitty-window-highlight-reset",
   "kitty-window-id",
+  "kitty-window-send-text",
   "kitty-window-text",
   "last",
   "ln",

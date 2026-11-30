@@ -112,11 +112,11 @@ fakeMainWindow() {
   [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
 }
 
-@test "sends nothing when the main window shows a half-typed message" {
+@test "sends /tangent-update when the main window shows a half-typed message" {
   fakeMainWindow "$HALF_TYPED_PROMPT"
 
   bats_run_zsh "tangent-end"
-  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
+  [[ "$(head -n 2 "$CALLS")" == $'send 42 /tangent-update\nsend 42 \\r' ]]
 }
 
 @test "sends nothing and still concludes when the main window is gone" {
