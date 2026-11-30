@@ -45,12 +45,21 @@ run_this_rule() {
   expect_clean
 }
 
-@test "clean — not an autoloaded function" {
+@test "flags — sourced .zsh file inside autoload (__lib)" {
+  local -a input=( '# My lib' 'for file in ~/dir/*/status.txt(N); do echo "$file"; done' )
   bats_tmp_dir
   bats_mock_env "OROSHI_ROOT" "$BATS_TMP_DIR"
-  local -a input=( '#compdef' 'local files=(~/dir/*(N))' )
-  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-bare-glob-qual.zsh" "zshLintRule_missingBareGlobQual" "test" "${input[@]}"
-  expect_clean
+  mkdir -p "$BATS_TMP_DIR/tools/term/zsh/config/functions/autoload/ai/__lib"
+  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-bare-glob-qual.zsh" "zshLintRule_missingBareGlobQual" "tools/term/zsh/config/functions/autoload/ai/__lib/lib.zsh" "${input[@]}"
+  expect_rule_violation missingBareGlobQual 1
+}
+
+@test "flags — .zsh file outside autoload" {
+  local -a input=( '# My segment' 'local files=(~/dir/*(N))' )
+  bats_tmp_dir
+  bats_mock_env "OROSHI_ROOT" "$BATS_TMP_DIR"
+  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-bare-glob-qual.zsh" "zshLintRule_missingBareGlobQual" "test.zsh" "${input[@]}"
+  expect_rule_violation missingBareGlobQual 1
 }
 
 @test "clean — no glob qualifier" {

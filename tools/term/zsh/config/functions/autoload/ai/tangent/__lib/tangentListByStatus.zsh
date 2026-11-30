@@ -7,7 +7,7 @@
 source "${${(%):-%x}:A:h}/tangentGetDirectory.zsh"
 
 function tangentListByStatus() {
-  setopt local_options err_return
+  setopt local_options err_return bare_glob_qual
 
   local mainSessionId="$1"
   local wantedStatus="$2"

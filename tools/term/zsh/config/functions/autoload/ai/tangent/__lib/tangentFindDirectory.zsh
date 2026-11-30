@@ -5,7 +5,7 @@
 # $ tangentFindDirectory abc-123   # $OROSHI_FOLDER_STATE/tangent/<main-session-id>/<slug>
 # Searches the session.txt files of all tangents. Fails when none matches.
 function tangentFindDirectory() {
-  setopt local_options err_return
+  setopt local_options err_return bare_glob_qual
 
   local sessionId="$1"
 
