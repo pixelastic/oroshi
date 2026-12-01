@@ -76,6 +76,24 @@ write_mcp_transcript() {
   jo type=attachment attachment="$(jo type=deferred_tools_delta addedNames="$(jo -a mcp__context7__query-docs)" removedNames="$(jo -a)")" >"$BATS_TMP_DIR/transcript.jsonl"
 }
 
+# Write a transcript at $BATS_TMP_DIR/transcript.jsonl: calls before a compaction, then calls after it
+# Every call is stored as two assistant entries sharing a request identifier
+# Usage: write_compacted_transcript <callsBefore> <callsAfter>
+write_compacted_transcript() {
+  local callsBefore="$1"
+  local callsAfter="$2"
+  local transcript="$BATS_TMP_DIR/transcript.jsonl"
+  : >"$transcript"
+  for n in $(seq 1 "$callsBefore"); do
+    jo type=assistant requestId="before-$n" >>"$transcript"
+  done
+  jo type=system subtype=compact_boundary >>"$transcript"
+  for n in $(seq 1 "$callsAfter"); do
+    jo type=assistant requestId="after-$n" >>"$transcript"
+    jo type=assistant requestId="after-$n" >>"$transcript"
+  done
+}
+
 @test "renders badge, tokens, cost, and model" {
   statusline_run "/some/dir" 51000 0.05 "abc-123"
   [[ "$status" -eq 0 ]]
@@ -160,6 +178,35 @@ write_mcp_transcript() {
   statusline_run "/some/dir" 51000 0.05 "x"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" != *"CACHE"* ]]
+}
+
+@test "end to end: tokens, messages and cache in the alert color on a cold cache" {
+  write_compacted_transcript 30 120
+  statusline_run "/some/dir" 200000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl" false
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg${NBSP}CACHE" ]]
+  [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
+  [[ "$output" == *$'\e[38;5;1m'"120msg"* ]]
+  [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
+}
+
+@test "end to end: tokens, messages and cache in the normal color on a warm cache" {
+  write_compacted_transcript 300 40
+  statusline_run "/some/dir" 51000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl" true
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}test${NBSP}40msg${NBSP}CACHE" ]]
+  [[ "$output" == *$'\e[38;5;8m'"51k"* ]]
+  [[ "$output" == *$'\e[38;5;8m'"40msg"* ]]
+  [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
+}
+
+@test "end to end: no cache indicator, alert tokens and messages when the cache field is missing" {
+  write_compacted_transcript 30 120
+  statusline_run "/some/dir" 200000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg" ]]
+  [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
+  [[ "$output" == *$'\e[38;5;1m'"120msg"* ]]
 }
 
 @test "plan progress: badge included when plan active" {

@@ -23,6 +23,7 @@ setup() {
   icons-load-definitions() {
     typeset -gA ICONS
     ICONS[ralph-auto]="AUTO"
+    ICONS[claude-cache]="CACHE"
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }
@@ -68,5 +69,5 @@ EOF
 @test "supports --dry-run" {
   bats_run_zsh "${INDEX} --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6${NBSP}CACHE" ]]
 }
