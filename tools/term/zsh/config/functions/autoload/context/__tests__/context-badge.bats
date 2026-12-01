@@ -7,8 +7,8 @@ setup() {
     typeset -gA COLORS
     COLORS[git-worktree]=42
     COLORS[git-worktree-foreground]=99
-    COLORS[tangent-badge]=226
-    COLORS[tangent-badge-foreground]=16
+    COLORS[claude-tangent-badge]=226
+    COLORS[claude-tangent-badge-foreground]=16
   }
   # Default: simple project, no worktree branch
   context-raw() { REPLY="my-project▮▮/repos/my-project"; }

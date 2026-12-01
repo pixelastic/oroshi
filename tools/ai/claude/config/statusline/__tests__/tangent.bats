@@ -11,8 +11,8 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[tangent-open]=226
-    COLORS[tangent-closed]=46
+    COLORS[claude-tangent-open]=226
+    COLORS[claude-tangent-closed]=46
   }
   icons-load-definitions() {
     typeset -gA ICONS

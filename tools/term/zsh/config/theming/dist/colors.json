@@ -207,6 +207,26 @@
     "ansi": 146,
     "hex": "#b45309"
   },
+  "claude-tangent-badge": {
+    "ansi": 44,
+    "hex": "#ecc94b"
+  },
+  "claude-tangent-badge-foreground": {
+    "ansi": 49,
+    "hex": "#422006"
+  },
+  "claude-tangent-badge-inactive": {
+    "ansi": 40,
+    "hex": "#1a1a0f"
+  },
+  "claude-tangent-closed": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
+  "claude-tangent-open": {
+    "ansi": 44,
+    "hex": "#ecc94b"
+  },
   "claude-text": {
     "ansi": 201,
     "hex": "#ffffff"
@@ -1562,22 +1582,6 @@
   "symbol": {
     "ansi": 105,
     "hex": "#ea580c"
-  },
-  "tangent-badge": {
-    "ansi": 46,
-    "hex": "#b7791f"
-  },
-  "tangent-badge-foreground": {
-    "ansi": 41,
-    "hex": "#fefcbf"
-  },
-  "tangent-closed": {
-    "ansi": 35,
-    "hex": "#38a169"
-  },
-  "tangent-open": {
-    "ansi": 45,
-    "hex": "#d69e2e"
   },
   "teal": {
     "ansi": 135,

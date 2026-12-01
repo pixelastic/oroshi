@@ -27,6 +27,11 @@ def is_tangent(tab_id):
     return False
 
 
+# Kitty RGB value of a named theme color, from its hex
+def theme_color(name):
+    return as_rgb(int(_colors[name]["hex"].lstrip("#"), 16))
+
+
 # Parses raw data about the tab, as returned by kitty, into a flat object
 def build_tab_data(tab: TabBarData, draw_data: DrawData):
     # Quick fail if no tab
@@ -49,6 +54,11 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     # Check notification state from tabState (populated once per render cycle)
     isNotification = str(id) in tabState["notificationIds"]
 
+    # A tangent tab shows the tangent icon in place of a project icon
+    isTangent = is_tangent(id)
+    if isTangent:
+        icon = _icons["tangent"]
+
     # Build the title with icon, name, and fullscreen suffix
     title = f" {icon}{name} "
     if isFullscreen:
@@ -59,16 +69,10 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     if isNotification:
         notificationMarker = _icons["kitty-tab-marker-notification"]
 
-    # Tangent marker drawn separately, before the title, with its own color
-    tangentMarker = ""
-    if is_tangent(id):
-        tangentMarker = _icons["tangent"]
-
     tabData = {
         "id": id,
         "name": name,
         "title": title,
-        "tangentMarker": tangentMarker,
         "notificationMarker": notificationMarker,
         "isFullscreen": isFullscreen,
         "icon": icon,
@@ -91,6 +95,16 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
 
         tabData["bg"] = projectData.get("bgInactive", defaultInactiveBg)
         tabData["fg"] = projectData.get("bg", defaultInactiveFg)
+
+    # Tangent tabs follow the project logic: full badge colors when active,
+    # dark background with badge-colored text when inactive
+    if isTangent:
+        if isActive:
+            tabData["fg"] = theme_color("claude-tangent-badge-foreground")
+            tabData["bg"] = theme_color("claude-tangent-badge")
+        else:
+            tabData["fg"] = theme_color("claude-tangent-badge")
+            tabData["bg"] = theme_color("claude-tangent-badge-inactive")
 
     # Separator color is the same as background color
     tabData["separatorFg"] = tabData["bg"]

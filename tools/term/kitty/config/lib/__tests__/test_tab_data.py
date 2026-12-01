@@ -310,18 +310,34 @@ def test_is_tangent_false_when_the_tab_is_unknown(mocker):
     assert tab_data.is_tangent(99) is False
 
 
-def test_build_tab_data_tangent_marker_for_tangent(mocker):
+def _build_tangent_tab(mocker, isTangent, isActive=True):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
-    mocker.patch("lib.tab_data.is_tangent", return_value=True)
+    mocker.patch("lib.tab_data.is_tangent", return_value=isTangent)
     tab_data._icons = {"tangent": "T "}
-    result = tab_data.build_tab_data(_make_tab(), _make_draw())
-    assert result["tangentMarker"] == "T "
+    tab_data._colors = {
+        "claude-tangent-badge": {"hex": "#f6e05e"},
+        "claude-tangent-badge-foreground": {"hex": "#422006"},
+        "claude-tangent-badge-inactive": {"hex": "#1a1a0f"},
+    }
+    return tab_data.build_tab_data(_make_tab(is_active=isActive), _make_draw())
 
 
-def test_build_tab_data_no_tangent_marker_otherwise(mocker):
-    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
-    mocker.patch("lib.tab_data.projects.get", return_value={})
-    mocker.patch("lib.tab_data.is_tangent", return_value=False)
-    result = tab_data.build_tab_data(_make_tab(), _make_draw())
-    assert result["tangentMarker"] == ""
+def test_build_tab_data_tangent_title_has_icon_and_slug(mocker):
+    result = _build_tangent_tab(mocker, True)
+    assert result["title"] == f" T {result['name']} "
+
+
+def test_build_tab_data_active_tangent_uses_badge_colors(mocker):
+    result = _build_tangent_tab(mocker, True, isActive=True)
+    assert (result["bg"], result["fg"]) == (0xF6E05E, 0x422006)
+
+
+def test_build_tab_data_inactive_tangent_uses_dim_colors(mocker):
+    result = _build_tangent_tab(mocker, True, isActive=False)
+    assert (result["bg"], result["fg"]) == (0x1A1A0F, 0xF6E05E)
+
+
+def test_build_tab_data_non_tangent_keeps_its_title(mocker):
+    result = _build_tangent_tab(mocker, False)
+    assert result["title"] == f" {result['name']} "

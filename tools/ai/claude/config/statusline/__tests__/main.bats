@@ -294,7 +294,7 @@ write_compacted_transcript() {
   plan-badge() { echo "PLAN_BADGE"; }
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[tangent-open]=226
+    COLORS[claude-tangent-open]=226
   }
   icons-load-definitions() {
     typeset -gA ICONS
