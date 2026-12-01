@@ -57,23 +57,24 @@ other's context. Run a Haiku shadow of each axis to compare its quality with
 Sonnet.
 
 **Exit criterion:** The two Sonnet sub-agents have returned their reports. The
-two shadow sub-agents have returned `done`.
+two shadow sub-agents have returned the fixed reply.
 
 Send a single message with four `Agent` tool calls. Use the `general-purpose`
 subagent for all four.
 
-| Agent                | Brief                      | Description          | `model` | Report file               |
-| -------------------- | -------------------------- | -------------------- | ------- | ------------------------- |
-| Code Review          | `references/code-agent.md` | `Code review`        | (unset) | `<shadow>/sonnet-code.md` |
-| Spec Review          | `references/spec-agent.md` | `Spec review`        | (unset) | `<shadow>/sonnet-spec.md` |
-| Code Review (shadow) | `references/code-agent.md` | `Code review shadow` | `haiku` | `<shadow>/haiku-code.md`  |
-| Spec Review (shadow) | `references/spec-agent.md` | `Spec review shadow` | `haiku` | `<shadow>/haiku-spec.md`  |
+| Agent                | Brief                             | Description          | `model` | Report file               |
+| -------------------- | --------------------------------- | -------------------- | ------- | ------------------------- |
+| Code Review          | `references/code-agent.md`        | `Code review`        | (unset) | `<shadow>/sonnet-code.md` |
+| Spec Review          | `references/spec-agent.md`        | `Spec review`        | (unset) | `<shadow>/sonnet-spec.md` |
+| Code Review (shadow) | `references/code-agent-shadow.md` | `Code review shadow` | `haiku` | `<shadow>/haiku-code.md`  |
+| Spec Review (shadow) | `references/spec-agent-shadow.md` | `Spec review shadow` | `haiku` | `<shadow>/haiku-spec.md`  |
 
 Every prompt follows its brief and adds: "Write your final report to
 `<report file>`."
 
-Each shadow prompt also adds: "Reply with the single word `done`. Do not return
-the report."
+The shadow briefs forbid any repo modification and end with a fixed reply
+(`No relevant output. Use the output from the <axis> Review agent.`), which
+tells the caller to use the Sonnet report instead.
 
 The shadow reports are for later comparison only. Never read them, display them
 or act on them.

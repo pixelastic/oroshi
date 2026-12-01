@@ -14,7 +14,7 @@ function tangentFindDirectory() {
 
   local markers=("$OROSHI_FOLDER_STATE"/tangent/*/*/session-${sessionId}(N[1]))
   # No marker file: no tangent has this session id
-  [[ ${#markers} == 0 ]] && return 1
+  [[ "${#markers}" == 0 ]] && return 1
 
   print -r -- "${markers[1]:h}"
 }
