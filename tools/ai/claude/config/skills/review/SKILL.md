@@ -9,7 +9,8 @@ description: Use when the user wants to review a branch, a PR, work-in-progress 
 
 Two-axis review of the diff between `HEAD` and a fixed point. Both axes run as
 parallel sub-agents so they don't pollute each other's context, then this skill
-aggregates their findings.
+aggregates their findings. A Haiku shadow of each axis runs alongside and saves
+its report to disk, so Haiku can be compared with Sonnet later.
 
 ## Core Workflow
 
@@ -37,20 +38,47 @@ aggregates their findings.
 If `spec:` or `ref:` is absent and cannot be inferred from context, ask the user
 — do not silently infer.
 
-### Step 2 — Spawn sub-agents
+### Step 2 — Snapshot the inputs
+
+**Goal:** Keep the diff and the spec, so the review can be replayed later.
+
+**Exit criterion:** The shadow directory holds `diff.txt` and the spec copy.
+
+1. Set `shadow` to
+   `$OROSHI_FOLDER_STATE/review-shadow/<YYYY-MM-DDTHHMMSS>-<worktree>`, where
+   `<worktree>` is `basename "$(git rev-parse --show-toplevel)"`. Create it.
+2. Run `review-diff <args> > <shadow>/diff.txt` via Bash. Do not read the file.
+3. Copy the `spec:` file to `<shadow>/spec.md`.
+
+### Step 3 — Spawn sub-agents
 
 **Goal:** Run Code Review and Spec Review in parallel without polluting each
-other's context.
+other's context. Run a Haiku shadow of each axis to compare its quality with
+Sonnet.
 
-**Exit criterion:** Both sub-agents have returned their reports.
+**Exit criterion:** The two Sonnet sub-agents have returned their reports. The
+two shadow sub-agents have returned `done`.
 
-Send a single message with two `Agent` tool calls. Use the `general-purpose`
-subagent for both.
+Send a single message with four `Agent` tool calls. Use the `general-purpose`
+subagent for all four.
 
-- **Code Review agent:** read `references/code-agent.md` for the full brief;
-- **Spec Review agent:** read `references/spec-agent.md` for the full brief;
+| Agent                | Brief                      | Description          | `model` | Report file               |
+| -------------------- | -------------------------- | -------------------- | ------- | ------------------------- |
+| Code Review          | `references/code-agent.md` | `Code review`        | (unset) | `<shadow>/sonnet-code.md` |
+| Spec Review          | `references/spec-agent.md` | `Spec review`        | (unset) | `<shadow>/sonnet-spec.md` |
+| Code Review (shadow) | `references/code-agent.md` | `Code review shadow` | `haiku` | `<shadow>/haiku-code.md`  |
+| Spec Review (shadow) | `references/spec-agent.md` | `Spec review shadow` | `haiku` | `<shadow>/haiku-spec.md`  |
 
-### Step 3 — Aggregate
+Every prompt follows its brief and adds: "Write your final report to
+`<report file>`."
+
+Each shadow prompt also adds: "Reply with the single word `done`. Do not return
+the report."
+
+The shadow reports are for later comparison only. Never read them, display them
+or act on them.
+
+### Step 4 — Aggregate
 
 **Goal:** Present both reports side by side without merging or reranking.
 
@@ -63,7 +91,7 @@ are deliberately separate.
 End with a one-line summary: total findings per axis, and the worst single issue
 (if any) flagged.
 
-### Step 4 — Handback
+### Step 5 — Handback
 
 **Goal:** Return control to the calling context.
 
@@ -77,16 +105,20 @@ End with a one-line summary: total findings per axis, and the worst single issue
 
 ## Common Rationalizations
 
-| Rationalization                                             | Reality                                                                  |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| "The two findings overlap, I'll merge them into one report" | Merged reports hide which axis a finding belongs to. Keep them separate. |
-| "Spec findings are minor, not worth reporting"              | Spec drift compounds. Report everything; let the user dismiss.           |
+| Rationalization                                             | Reality                                                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| "The two findings overlap, I'll merge them into one report" | Merged reports hide which axis a finding belongs to. Keep them separate.   |
+| "Spec findings are minor, not worth reporting"              | Spec drift compounds. Report everything; let the user dismiss.             |
+| "The Haiku shadow found something, I'll fix it too"         | Shadow reports are unproven. Never read them, display them or act on them. |
 
 ## Checklist
 
 - [ ] Args determined from user intent
-- [ ] Both sub-agents spawned in a single parallel message
+- [ ] `diff.txt` and `spec.md` saved in the shadow directory
+- [ ] Four sub-agents spawned in a single parallel message (two Sonnet, two
+      Haiku shadows)
 - [ ] Each sub-agent ran `review-diff` itself — no diff pasted inline
+- [ ] Shadow reports not read, displayed or acted on
 - [ ] Reports presented under separate `## Code Review` and `## Spec Review`
       headings
 - [ ] One-line summary at the end
