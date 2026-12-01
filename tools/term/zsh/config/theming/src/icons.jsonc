@@ -79,6 +79,7 @@
 
   // Claude
   "claude": "●",
+  "claude-cache": "◆",
   "claude-mcp-context7": "󰼕\u2002",
   "claude-mcp-claude_ai_Claude_Docs": "",
   "claude-mcp-claude_ai_Slack": "",

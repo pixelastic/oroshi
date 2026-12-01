@@ -3,6 +3,7 @@ typeset -gA ICONS
 ICONS[badge-separator]=""
 ICONS[bats]="󰭟"
 ICONS[claude]="●"
+ICONS[claude-cache]="◆"
 ICONS[claude-mcp-claude_ai_Claude_Docs]=""
 ICONS[claude-mcp-claude_ai_Slack]=""
 ICONS[claude-mcp-context7]="󰼕 "

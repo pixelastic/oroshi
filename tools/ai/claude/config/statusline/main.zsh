@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline with context, cost, model, sub-agent, messages, mcp, plan, ralph auto and tangent badges
+# Render the Claude Code statusline with context, cost, model, sub-agent, messages, cache, mcp, plan, ralph auto and tangent badges
 # The messages count and the mcp badge are read from the transcript at `transcript_path`
+# The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
 # Usage:
 # $ statusline < status.json  # Render from the Claude Code statusLine JSON
@@ -13,7 +14,7 @@ colors-load-definitions
 
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
-for segmentName in context cost model subagent messages mcp ralph tangent; do
+for segmentName in context cost model subagent messages cache mcp ralph tangent; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -25,6 +26,7 @@ if [[ "$1" == "--dry-run" ]]; then
   local totalTokens=51000
   local sessionId=""
   local transcriptPath=""
+  local cacheWarm="true"
 else
   local stdinData=$(cat)
   local currentDir=$(echo "$stdinData" | jq -r '.workspace.current_dir')
@@ -33,6 +35,7 @@ else
   local totalTokens=$(echo "$stdinData" | jq -r '.context_window.current_usage | (.input_tokens + .output_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)')
   local sessionId=$(echo "$stdinData" | jq -r '.session_id // ""')
   local transcriptPath=$(echo "$stdinData" | jq -r '.transcript_path // ""')
+  local cacheWarm=$(echo "$stdinData" | jq -r '.prompt_cache.warm | if . == null then "" else tostring end')
 fi
 
 local statusline=()
@@ -67,6 +70,10 @@ getSubagentSegment "$sessionId"
 
 # Messages since the last compaction
 getMessagesSegment "$transcriptPath"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Prompt cache state
+getCacheSegment "$cacheWarm"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # MCP Servers

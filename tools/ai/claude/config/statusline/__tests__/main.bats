@@ -22,6 +22,7 @@ setup() {
   icons-load-definitions() {
     typeset -gA ICONS
     ICONS[ralph-auto]="AUTO"
+    ICONS[claude-cache]="CACHE"
     ICONS[claude-mcp-context7]="MCP"
     ICONS[claude-subagent]=$'DOT '
   }
@@ -38,11 +39,15 @@ statusline_json() {
   local session="${4:-test-session}"
   local contextPercentage="${5:-0}"
   local transcript="${6:-}"
+  local cacheWarm="${7:-}"
   local transcriptField=""
   [[ "$transcript" != "" ]] && transcriptField="\"transcript_path\": \"$transcript\","
+  local cacheField=""
+  [[ "$cacheWarm" != "" ]] && cacheField="\"prompt_cache\": { \"warm\": $cacheWarm },"
   cat <<EOF
 {
   $transcriptField
+  $cacheField
   "workspace": { "current_dir": "$dir" },
   "model": { "display_name": "test" },
   "cost": { "total_cost_usd": $cost },
@@ -134,7 +139,27 @@ write_mcp_transcript() {
 @test "mcp badge: --dry-run renders without a transcript" {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6${NBSP}CACHE" ]]
+}
+
+@test "cache: indicator in the normal color when the input says the cache is warm" {
+  statusline_run "/some/dir" 51000 0.05 "x" 0 "" true
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
+  [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
+}
+
+@test "cache: indicator in the alert color when the input says the cache is cold" {
+  statusline_run "/some/dir" 51000 0.05 "x" 0 "" false
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
+  [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
+}
+
+@test "cache: no indicator when the input has no prompt_cache field" {
+  statusline_run "/some/dir" 51000 0.05 "x"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" != *"CACHE"* ]]
 }
 
 @test "plan progress: badge included when plan active" {
