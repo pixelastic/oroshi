@@ -7,10 +7,16 @@ setup() {
 
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-costLow]=6
-    COLORS[claude-costHigh]=3
+    COLORS[claude-alert]=1
+    COLORS[claude-contextNormal]=8
+    COLORS[claude-thresholdLow]=7
+    COLORS[claude-thresholdMedium]=3
   }
-  bats_mock colors-load-definitions
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[claude-cost]="COST"
+  }
+  bats_mock colors-load-definitions icons-load-definitions
 }
 
 # Source the segment, call it with the given cost and print the REPLY
@@ -18,16 +24,45 @@ cost_segment() {
   bats_run_zsh "colors-load-definitions; source '$SEGMENT'; getCostSegment $1; print -r -- \$REPLY"
 }
 
-@test "formats a cost below one dollar in cents" {
+@test "puts the cost icon before the cost in dollars" {
   cost_segment 0.05
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "5¢" ]]
-  [[ "$output" == *$'\e[38;5;6m'* ]]
+  [[ "$(bats_strip_ansi "$output")" == "COST0.05" ]]
 }
 
-@test "formats a cost of one dollar or more in dollars" {
+@test "drops the trailing zeros" {
+  cost_segment 0
+  [[ "$(bats_strip_ansi "$output")" == "COST0" ]]
+
   cost_segment 1.5
-  [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == '$1.50' ]]
+  [[ "$(bats_strip_ansi "$output")" == "COST1.5" ]]
+
+  cost_segment 10
+  [[ "$(bats_strip_ansi "$output")" == "COST10" ]]
+}
+
+@test "colors gray below 2.5 dollars" {
+  cost_segment 2.49
+  [[ "$output" == *$'\e[38;5;8m'* ]]
+}
+
+@test "colors white from 2.5 dollars" {
+  cost_segment 2.5
+  [[ "$output" == *$'\e[38;5;7m'* ]]
+}
+
+@test "colors yellow from 3.75 dollars" {
+  cost_segment 3.74
+  [[ "$output" == *$'\e[38;5;7m'* ]]
+
+  cost_segment 3.75
   [[ "$output" == *$'\e[38;5;3m'* ]]
+}
+
+@test "colors red from 5 dollars" {
+  cost_segment 4.99
+  [[ "$output" == *$'\e[38;5;3m'* ]]
+
+  cost_segment 5
+  [[ "$output" == *$'\e[38;5;1m'* ]]
 }

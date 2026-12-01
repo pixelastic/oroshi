@@ -1,0 +1,45 @@
+bats_load_library 'helper'
+
+setup() {
+  SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/threshold.zsh"
+
+  colors-load-definitions() {
+    typeset -gA COLORS
+    COLORS[claude-alert]=1
+    COLORS[claude-contextNormal]=8
+    COLORS[claude-thresholdLow]=7
+    COLORS[claude-thresholdMedium]=3
+  }
+  bats_mock colors-load-definitions
+}
+
+# Source the helper, call it with a value and the three thresholds and print the REPLY
+# Usage: threshold_color <value> <low> <medium> <high>
+threshold_color() {
+  bats_run_zsh "source '$SEGMENT'; getThresholdColor $1 $2 $3 $4; print -r -- \$REPLY"
+}
+
+@test "gray below the low threshold" {
+  threshold_color 49 50 75 100
+  [[ "$output" == "8" ]]
+}
+
+@test "white from the low threshold" {
+  threshold_color 50 50 75 100
+  [[ "$output" == "7" ]]
+}
+
+@test "yellow from the medium threshold" {
+  threshold_color 75 50 75 100
+  [[ "$output" == "3" ]]
+}
+
+@test "red from the high threshold" {
+  threshold_color 100 50 75 100
+  [[ "$output" == "1" ]]
+}
+
+@test "compares decimals" {
+  threshold_color 3.75 2.5 3.75 5
+  [[ "$output" == "3" ]]
+}

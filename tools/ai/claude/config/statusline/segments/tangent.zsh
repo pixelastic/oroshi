@@ -4,6 +4,7 @@
 # REPLY is empty when the session has no tangent to show
 # Usage:
 # $ getTangentSegment abc-123  # REPLY holds the icons for main session abc-123
+setopt local_options bare_glob_qual
 TANGENT_FUNCTIONS="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/ai/tangent"
 source "$TANGENT_FUNCTIONS/__lib/tangentGetDirectory.zsh"
 

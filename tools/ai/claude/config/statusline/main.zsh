@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline with context, cost, model, sub-agent, messages, cache, mcp, plan, ralph auto and tangent badges
+# Render the Claude Code statusline with context, messages, tokens, cost, cache, model, tangent, sub-agent, mcp, plan and ralph auto badges
 # The messages count and the mcp badge are read from the transcript at `transcript_path`
 # The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
@@ -14,7 +14,7 @@ colors-load-definitions
 
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
-for segmentName in context cost model subagent messages cache mcp ralph tangent; do
+for segmentName in context messages tokens cost cache model tangent subagent mcp ralph; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -46,18 +46,32 @@ local statusline=()
 # local effortLevel=$(jq -r '.effortLevel // "medium"' "$settingsFile")
 # }}}
 
-# Context (badge and token budget)
-getContextSegment \
-  --total-tokens "$totalTokens" \
-  --current-dir "$currentDir"
+# Context (badge of the project and workflow)
+getContextSegment "$currentDir"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Messages since the last compaction
+getMessagesSegment "$transcriptPath"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Tokens used
+getTokensSegment "$totalTokens"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Cost
 getCostSegment "$totalCost"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
+# Prompt cache state
+getCacheSegment "$cacheWarm"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
 # Model
 getModelSegment "$modelName"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Tangents: one icon per open tangent of the session
+getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Sub-agent dots
@@ -68,24 +82,12 @@ getSubagentSegment "$sessionId"
 # local displaySession="$(colorize "[${sessionId}]" $COLORS[claude-sessionId])"
 # statusline+=("$displaySession")
 
-# Messages since the last compaction
-getMessagesSegment "$transcriptPath"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
-# Prompt cache state
-getCacheSegment "$cacheWarm"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
 # MCP Servers
 getMcpSegment "$transcriptPath"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Ralph plan progress and auto mode
 getRalphSegment "$currentDir"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
-# Tangents: one icon per open tangent of the session
-getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Join the non-empty segments with a no-break space

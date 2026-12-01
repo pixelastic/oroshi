@@ -1,7 +1,11 @@
-# Statusline messages segment: the model calls since the last compaction, in the alert color above 100
+# Statusline messages segment: the messages icon followed by the model calls since the last compaction
+# The color follows the thresholds below, in messages
 # Usage:
 # $ getMessagesSegment ~/.claude/projects/foo/abc.jsonl
-ALERT_MESSAGES=100
+source "${0:A:h}/threshold.zsh"
+MESSAGES_LOW=50
+MESSAGES_MEDIUM=75
+MESSAGES_HIGH=100
 
 # Print the number of model calls since the last compaction of a Claude transcript
 # One model call is stored as several assistant entries sharing a request identifier, so they are counted once
@@ -30,20 +34,20 @@ function _getMessageCount() {
     '
 }
 
-# REPLY holds the count, empty when there is no message
+# REPLY holds the count, 0 included, and is empty when the transcript is missing or unreadable
 function getMessagesSegment() {
   local transcriptPath="$1"
 
   REPLY=""
 
-  colors-load-definitions
+  icons-load-definitions
+
+  # No readable transcript: no segment
+  [[ ! -f "$transcriptPath" || ! -r "$transcriptPath" ]] && return 0
 
   local count="$(_getMessageCount "$transcriptPath")"
 
-  # No message: no segment
-  ((count == 0)) && return 0
-
-  local messagesColor=$COLORS[claude-contextNormal]
-  ((count > ALERT_MESSAGES)) && messagesColor=$COLORS[claude-alert]
-  REPLY="$(colorize "${count}msg" $messagesColor)"
+  # A count of 0, as right after a compaction, still shows
+  getThresholdColor "$count" $MESSAGES_LOW $MESSAGES_MEDIUM $MESSAGES_HIGH
+  REPLY="$(colorize "$ICONS[claude-messages]${count}" $REPLY)"
 }

@@ -5,6 +5,7 @@ setup() {
   export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
 
   NBSP=$'\u00a0'
+  EN_SPACE=$'\u2002'
 
   INDEX="${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh"
 
@@ -13,8 +14,8 @@ setup() {
     typeset -gA COLORS
     COLORS[claude-alert]=1
     COLORS[claude-contextNormal]=8
-    COLORS[claude-costLow]=6
-    COLORS[claude-costHigh]=3
+    COLORS[claude-thresholdLow]=7
+    COLORS[claude-thresholdMedium]=3
     COLORS[claude-model]=146
     COLORS[claude-mcp]=6
     COLORS[ralph-auto]=226
@@ -24,6 +25,9 @@ setup() {
     typeset -gA ICONS
     ICONS[ralph-auto]="AUTO"
     ICONS[claude-cache]="CACHE"
+    ICONS[claude-cost]="COST"
+    ICONS[claude-messages]="MSG"$'\u2002'
+    ICONS[claude-tokens]="TOK"$'\u2002'
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }
@@ -51,7 +55,7 @@ setup() {
 EOF
   bats_run_zsh "${INDEX} < '${BATS_TMP_DIR}/input.json'"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
 }
 
 @test "sources the main.zsh of the current OROSHI_ROOT" {
@@ -69,5 +73,5 @@ EOF
 @test "supports --dry-run" {
   bats_run_zsh "${INDEX} --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6${NBSP}CACHE" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
 }

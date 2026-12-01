@@ -80,10 +80,13 @@
   // Claude
   "claude": "●",
   "claude-cache": "◆",
+  "claude-cost": "",
   "claude-mcp-context7": "󰼕\u2002",
   "claude-mcp-claude_ai_Claude_Docs": "",
   "claude-mcp-claude_ai_Slack": "",
+  "claude-messages": "\u2002",
   "claude-subagent": "󱪂\u2002",
+  "claude-tokens": "󰆼\u2002",
 
   // Ralph
   "ralph-auto": "󰠠\u2002",

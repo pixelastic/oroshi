@@ -175,14 +175,6 @@
     "ansi": 205,
     "hex": "#6b7280"
   },
-  "claude-costHigh": {
-    "ansi": 45,
-    "hex": "#d69e2e"
-  },
-  "claude-costLow": {
-    "ansi": 136,
-    "hex": "#0f766e"
-  },
   "claude-default": {
     "ansi": 146,
     "hex": "#b45309"
@@ -218,6 +210,14 @@
   "claude-text": {
     "ansi": 201,
     "hex": "#ffffff"
+  },
+  "claude-thresholdLow": {
+    "ansi": 203,
+    "hex": "#d1d5db"
+  },
+  "claude-thresholdMedium": {
+    "ansi": 45,
+    "hex": "#d69e2e"
   },
   "code": {
     "ansi": 114,

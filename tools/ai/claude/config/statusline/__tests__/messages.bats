@@ -10,8 +10,14 @@ setup() {
     typeset -gA COLORS
     COLORS[claude-alert]=1
     COLORS[claude-contextNormal]=8
+    COLORS[claude-thresholdLow]=7
+    COLORS[claude-thresholdMedium]=3
   }
-  bats_mock colors-load-definitions
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[claude-messages]="MSG"$'\u2002'
+  }
+  bats_mock colors-load-definitions icons-load-definitions
 }
 
 # Write an assistant transcript entry for the given request identifier
@@ -103,22 +109,43 @@ run_segment() {
   [[ "$output" == "0" ]]
 }
 
-@test "shows the count in the normal color at 100 messages" {
-  add_calls call 100
-
-  run_segment "$TRANSCRIPT"
-  [[ "$output" == $'\e[38;5;8m100msg\e[0m' ]]
-}
-
-@test "shows the count in the alert color at 101 messages" {
-  add_calls call 101
-
-  run_segment "$TRANSCRIPT"
-  [[ "$output" == $'\e[38;5;1m101msg\e[0m' ]]
-}
-
-@test "shows nothing when there is no message" {
+@test "shows nothing when the transcript is missing" {
   run_segment "$BATS_TMP_DIR/missing.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
+}
+
+@test "shows 0 right after a compaction" {
+  add_calls before 3
+  add_boundary
+
+  run_segment "$TRANSCRIPT"
+  [[ "$output" == $'\e[38;5;8mMSG'$' '$'0\e[0m' ]]
+}
+
+# Assert that the given number of calls renders in the given color code
+# Usage: assert_count_color <count> <color>
+assert_count_color() {
+  : >"$TRANSCRIPT"
+  add_calls call "$1"
+  run_segment "$TRANSCRIPT"
+  [[ "$output" == $'\e[38;5;'"$2"$'mMSG '"$1"$'\e[0m' ]]
+}
+
+@test "colors gray below 50 messages" {
+  assert_count_color 49 8
+}
+
+@test "colors white from 50 messages" {
+  assert_count_color 50 7
+}
+
+@test "colors yellow from 75 messages" {
+  assert_count_color 74 7
+  assert_count_color 75 3
+}
+
+@test "colors red from 100 messages" {
+  assert_count_color 99 3
+  assert_count_color 100 1
 }

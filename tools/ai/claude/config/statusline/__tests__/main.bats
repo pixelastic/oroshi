@@ -12,8 +12,8 @@ setup() {
     COLORS[claude-subagent-running]=2
     COLORS[claude-alert]=1
     COLORS[claude-contextNormal]=8
-    COLORS[claude-costLow]=6
-    COLORS[claude-costHigh]=3
+    COLORS[claude-thresholdLow]=7
+    COLORS[claude-thresholdMedium]=3
     COLORS[claude-model]=146
     COLORS[claude-mcp]=6
     COLORS[ralph-auto]=226
@@ -23,6 +23,9 @@ setup() {
     typeset -gA ICONS
     ICONS[ralph-auto]="AUTO"
     ICONS[claude-cache]="CACHE"
+    ICONS[claude-cost]="COST"
+    ICONS[claude-messages]="MSG"$'\u2002'
+    ICONS[claude-tokens]="TOK"$'\u2002'
     ICONS[claude-mcp-context7]="MCP"
     ICONS[claude-subagent]=$'DOT '
   }
@@ -96,13 +99,13 @@ write_compacted_transcript() {
 @test "renders badge, tokens, cost, and model" {
   statusline_run "/some/dir" 51000 0.05 "abc-123"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
 }
 
 @test "separator: joins non-empty segments with a no-break space" {
   write_mcp_transcript
   statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}MCP" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test${NBSP}MCP" ]]
 }
 
 @test "separator: leaves no trailing separator" {
@@ -115,7 +118,7 @@ write_compacted_transcript() {
   context-badge() { echo ""; }
   bats_mock context-badge
   statusline_run "/some/dir" 51000 0.05 "x"
-  [[ "$(bats_strip_ansi "$output")" == "51k${NBSP}5¢${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" == "TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
 }
 
 @test "messages: rendered from the transcript path" {
@@ -123,7 +126,7 @@ write_compacted_transcript() {
   jo type=assistant requestId=req-2 >>"$BATS_TMP_DIR/transcript.jsonl"
   statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}2msg" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}MSG${EN_SPACE}2${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
 }
 
 @test "mcp badge: rendered from the transcript path" {
@@ -138,7 +141,7 @@ write_compacted_transcript() {
   statusline_run "/some/dir" 0 0 "x"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" != *"MCP"* ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}0k${NBSP}0¢${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}0k${NBSP}COST0${NBSP}test" ]]
 }
 
 @test "mcp badge: never reads ~/.claude.json" {
@@ -156,20 +159,20 @@ write_compacted_transcript() {
 @test "mcp badge: --dry-run renders without a transcript" {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}Sonnet 4.6${NBSP}CACHE" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
 }
 
 @test "cache: indicator in the normal color when the input says the cache is warm" {
   statusline_run "/some/dir" 51000 0.05 "x" "" true
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
 @test "cache: indicator in the alert color when the input says the cache is cold" {
   statusline_run "/some/dir" 51000 0.05 "x" "" false
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
 }
 
@@ -183,9 +186,9 @@ write_compacted_transcript() {
   write_compacted_transcript 30 120
   statusline_run "/some/dir" 200000 0 "x" "$BATS_TMP_DIR/transcript.jsonl" false
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg${NBSP}CACHE" ]]
-  [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
-  [[ "$output" == *$'\e[38;5;1m'"120msg"* ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}MSG${EN_SPACE}120${NBSP}TOK${EN_SPACE}200k${NBSP}COST0${NBSP}CACHE${NBSP}test" ]]
+  [[ "$output" == *$'\e[38;5;1m'"TOK${EN_SPACE}200k"* ]]
+  [[ "$output" == *$'\e[38;5;1m'"MSG${EN_SPACE}120"* ]]
   [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
 }
 
@@ -193,9 +196,9 @@ write_compacted_transcript() {
   write_compacted_transcript 300 40
   statusline_run "/some/dir" 51000 0 "x" "$BATS_TMP_DIR/transcript.jsonl" true
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}test${NBSP}40msg${NBSP}CACHE" ]]
-  [[ "$output" == *$'\e[38;5;8m'"51k"* ]]
-  [[ "$output" == *$'\e[38;5;8m'"40msg"* ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}MSG${EN_SPACE}40${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}test" ]]
+  [[ "$output" == *$'\e[38;5;8m'"TOK${EN_SPACE}51k"* ]]
+  [[ "$output" == *$'\e[38;5;8m'"MSG${EN_SPACE}40"* ]]
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
@@ -203,9 +206,9 @@ write_compacted_transcript() {
   write_compacted_transcript 30 120
   statusline_run "/some/dir" 200000 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg" ]]
-  [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
-  [[ "$output" == *$'\e[38;5;1m'"120msg"* ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}MSG${EN_SPACE}120${NBSP}TOK${EN_SPACE}200k${NBSP}COST0${NBSP}test" ]]
+  [[ "$output" == *$'\e[38;5;1m'"TOK${EN_SPACE}200k"* ]]
+  [[ "$output" == *$'\e[38;5;1m'"MSG${EN_SPACE}120"* ]]
 }
 
 @test "plan progress: badge included when plan active" {
@@ -278,7 +281,7 @@ write_compacted_transcript() {
   [[ "$(bats_strip_ansi "$output")" != *"AUTO"* ]]
 }
 
-@test "tangent: yellow icon for an open tangent of the session, after the ralph segment" {
+@test "tangent: yellow icon for an open tangent of the session, before the sub-agent dots" {
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   mkdir -p "$BATS_TMP_DIR/state/tangent/my-session/naming"
   echo "open" >"$BATS_TMP_DIR/state/tangent/my-session/naming/status.txt"
@@ -296,6 +299,6 @@ write_compacted_transcript() {
 
   statusline_run "/some/dir" 0 0 "my-session"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == *"PLAN_BADGE${NBSP}TAN" ]]
+  [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}TAN${NBSP}PLAN_BADGE" ]]
   [[ "$output" == *$'\e[38;5;226m'"TAN"* ]]
 }
