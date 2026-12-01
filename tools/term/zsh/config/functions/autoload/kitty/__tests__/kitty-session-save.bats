@@ -92,6 +92,33 @@ setup() {
 	[[ "$(grep --count '^launch zsh$' "$dump")" -eq 3 ]]
 }
 
+@test "strips window commands but keeps unserialize data and cwd" {
+	kitty-remote() {
+		[[ "$*" == *save_as_session* ]] && cat > "${@[-1]}" <<-'EOF'
+			new_tab one
+			cd /home/tim/one
+			launch 'kitty-unserialize-data={"id": 1}'
+			launch 'kitty-unserialize-data={"id": 2}' --cwd=/home/tim/two
+			launch 'kitty-unserialize-data={"id": 3}' /bin/bin-zsh kitty-helper-claude-start @/tmp/a.md
+			launch 'kitty-unserialize-data={"id": 4}' /bin/bin-zsh zsh -ic 'ralph --auto; exec zsh'
+			launch 'kitty-unserialize-data={"id": 5}' --cwd=/home/tim/five nvim file.txt
+		EOF
+		return 0
+	}
+	bats_mock kitty-remote
+
+	bats_run_zsh "kitty-session-save"
+
+	[[ "$status" -eq 0 ]]
+	local dump="$BATS_TMP_DIR/kitty/session.kitty-session"
+	[[ "$(grep '"id": 1}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 1}'" ]]
+	[[ "$(grep '"id": 2}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 2}' --cwd=/home/tim/two" ]]
+	[[ "$(grep '"id": 3}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 3}'" ]]
+	[[ "$(grep '"id": 4}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 4}'" ]]
+	[[ "$(grep '"id": 5}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 5}' --cwd=/home/tim/five" ]]
+	[[ "$(grep --count '^cd /home/tim/one$' "$dump")" -eq 1 ]]
+}
+
 @test "default run does not flash" {
 	bats_run_zsh "kitty-session-save"
 

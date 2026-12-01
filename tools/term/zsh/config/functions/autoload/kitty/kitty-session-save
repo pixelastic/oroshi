@@ -36,6 +36,14 @@ sed \
   --expression '/^set_layout_state /{/"class": "Splits"/!d}' \
   "$tmpPath"
 
+# Never save window commands, they would be re-run on restore. Keep only the
+# unserialize data and the optional cwd.
+sed \
+  --in-place \
+  --regexp-extended \
+  --expression "s/^(launch '[^']*')( --cwd=[^ ]+)?.*\$/\1\2/" \
+  "$tmpPath"
+
 mv "$tmpPath" "$dumpPath"
 
 # Reset colors
