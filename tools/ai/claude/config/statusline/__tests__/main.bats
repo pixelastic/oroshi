@@ -96,6 +96,14 @@ write_mcp_transcript() {
   [[ "$(bats_strip_ansi "$output")" == "51k${NBSP}5¢${NBSP}test" ]]
 }
 
+@test "messages: rendered from the transcript path" {
+  jo type=assistant requestId=req-1 >"$BATS_TMP_DIR/transcript.jsonl"
+  jo type=assistant requestId=req-2 >>"$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 51000 0.05 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}2msg" ]]
+}
+
 @test "mcp badge: rendered from the transcript path" {
   write_mcp_transcript
   statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"

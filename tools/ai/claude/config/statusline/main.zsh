@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline with context, cost, model, sub-agent, mcp, plan, ralph auto and tangent badges
-# The mcp badge lists the servers connected in the session, read from the transcript at `transcript_path`
+# Render the Claude Code statusline with context, cost, model, sub-agent, messages, mcp, plan, ralph auto and tangent badges
+# The messages count and the mcp badge are read from the transcript at `transcript_path`
+# The mcp badge lists the servers connected in the session
 # Usage:
 # $ statusline < status.json  # Render from the Claude Code statusLine JSON
 # $ statusline --dry-run      # Render with fake session data
@@ -12,7 +13,7 @@ colors-load-definitions
 
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
-for segmentName in context cost model subagent mcp ralph tangent; do
+for segmentName in context cost model subagent messages mcp ralph tangent; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -63,6 +64,10 @@ getSubagentSegment "$sessionId"
 # Session ID
 # local displaySession="$(colorize "[${sessionId}]" $COLORS[claude-sessionId])"
 # statusline+=("$displaySession")
+
+# Messages since the last compaction
+getMessagesSegment "$transcriptPath"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # MCP Servers
 getMcpSegment "$transcriptPath"
