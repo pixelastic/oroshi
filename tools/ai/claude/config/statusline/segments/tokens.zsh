@@ -13,5 +13,5 @@ function getTokensSegment() {
   local tokensK="${tokensKRaw%\.0}k"
 
   getThresholdColor "$totalTokens" $TOKENS_LOW $TOKENS_MEDIUM $TOKENS_HIGH
-  REPLY="$(colorize "$ICONS[claude-tokens]${tokensK}" $REPLY)"
+  REPLY="$(colorize "$ICONS[claude-threshold-tokens]${tokensK}" $REPLY)"
 }

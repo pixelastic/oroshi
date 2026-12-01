@@ -78,21 +78,25 @@
   },
 
   // Claude
-  "claude": "●",
-  "claude-cache": "◆",
-  "claude-cost": "",
-  "claude-mcp-context7": "󰼕\u2002",
-  "claude-mcp-claude_ai_Claude_Docs": "",
-  "claude-mcp-claude_ai_Slack": "",
-  "claude-messages": "\u2002",
-  "claude-subagent": "󱪂\u2002",
-  "claude-tokens": "󰆼\u2002",
-
-  // Ralph
-  "ralph-auto": "󰠠\u2002",
-
-  // Tangent
-  "tangent": "󰍩 ",
+  "claude": {
+    "default": "●",
+    "mcp": {
+      "context7": "󰼕\u2002",
+      "claude_ai_Claude_Docs": "",
+      "claude_ai_Slack": ""
+    },
+    "ralph": {
+      "auto": "󰠠\u2002"
+    },
+    "subagent": "󱪂\u2002",
+    "tangent": "󰍩 ",
+    "threshold": {
+      "cache": "\u2002",
+      "cost": "$",
+      "messages": "\u2002",
+      "tokens": "󰆼\u2002"
+    }
+  },
 
   // Tools / Languages
   "bats":   "󰭟",
@@ -160,17 +164,23 @@
   },
 
   // Node
-  "node":                     "",
-  "node-version-current":     "",
-  "node-install-in-progress": "",
-  "node-package":             "",
-  "node-monorepo":            "",
-  "node-link":                "",
-  "node-js":                  "",
+  "node": {
+    "default": "",
+    "version": {
+      "current": ""
+    },
+    "install-in-progress": "",
+    "package": "",
+    "monorepo": "",
+    "link": "",
+    "js": ""
+  },
 
   // Ruby
-  "ruby":                   "",
-  "ruby-install-in-progress": "",
+  "ruby": {
+    "default": "",
+    "install-in-progress": ""
+  },
 
   // Process
   "process-current": "󰜱",

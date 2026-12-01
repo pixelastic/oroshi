@@ -10,23 +10,26 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[claude-subagent-running]=2
-    COLORS[claude-alert]=1
-    COLORS[claude-contextNormal]=8
-    COLORS[claude-text]=15
-    COLORS[claude-thresholdLow]=7
-    COLORS[claude-thresholdMedium]=3
+    COLORS[claude-threshold-high]=1
+    COLORS[claude-threshold-normal]=8
+    COLORS[claude-cache-warm]=8
+    COLORS[claude-cache-low]=15
+    COLORS[claude-cache-medium]=3
+    COLORS[claude-cache-high]=1
+    COLORS[claude-threshold-low]=7
+    COLORS[claude-threshold-medium]=3
     COLORS[claude-model]=146
     COLORS[claude-mcp]=6
-    COLORS[ralph-auto]=226
+    COLORS[claude-ralph-auto]=226
   }
   context-badge() { echo "BADGE"; }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[ralph-auto]="AUTO"
-    ICONS[claude-cache]="CACHE"
-    ICONS[claude-cost]="COST"
-    ICONS[claude-messages]="MSG"$'\u2002'
-    ICONS[claude-tokens]="TOK"$'\u2002'
+    ICONS[claude-ralph-auto]="AUTO"
+    ICONS[claude-threshold-cache]="CACHE"
+    ICONS[claude-threshold-cost]="COST"
+    ICONS[claude-threshold-messages]="MSG"$'\u2002'
+    ICONS[claude-threshold-tokens]="TOK"$'\u2002'
     ICONS[claude-mcp-context7]="MCP"
     ICONS[claude-subagent]=$'DOT '
   }
@@ -311,7 +314,7 @@ write_compacted_transcript() {
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[tangent]="TAN"
+    ICONS[claude-tangent]="TAN"
   }
   bats_mock plan-directory plan-badge colors-load-definitions icons-load-definitions
 

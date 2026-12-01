@@ -163,17 +163,25 @@
     "ansi": 146,
     "hex": "#b45309"
   },
-  "claude-alert": {
+  "claude-cache-high": {
     "ansi": 25,
     "hex": "#dc2626"
+  },
+  "claude-cache-low": {
+    "ansi": 201,
+    "hex": "#ffffff"
+  },
+  "claude-cache-medium": {
+    "ansi": 45,
+    "hex": "#d69e2e"
+  },
+  "claude-cache-warm": {
+    "ansi": 205,
+    "hex": "#6b7280"
   },
   "claude-commandMode": {
     "ansi": 136,
     "hex": "#0f766e"
-  },
-  "claude-contextNormal": {
-    "ansi": 205,
-    "hex": "#6b7280"
   },
   "claude-default": {
     "ansi": 146,
@@ -186,6 +194,10 @@
   "claude-model": {
     "ansi": 146,
     "hex": "#b45309"
+  },
+  "claude-ralph-auto": {
+    "ansi": 45,
+    "hex": "#d69e2e"
   },
   "claude-sessionId": {
     "ansi": 149,
@@ -231,13 +243,21 @@
     "ansi": 201,
     "hex": "#ffffff"
   },
-  "claude-thresholdLow": {
+  "claude-threshold-high": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "claude-threshold-low": {
     "ansi": 203,
     "hex": "#d1d5db"
   },
-  "claude-thresholdMedium": {
+  "claude-threshold-medium": {
     "ansi": 45,
     "hex": "#d69e2e"
+  },
+  "claude-threshold-normal": {
+    "ansi": 205,
+    "hex": "#6b7280"
   },
   "code": {
     "ansi": 114,
@@ -1342,10 +1362,6 @@
   "purple-dark": {
     "ansi": 60,
     "hex": "#201325"
-  },
-  "ralph-auto": {
-    "ansi": 45,
-    "hex": "#d69e2e"
   },
   "red": {
     "ansi": 25,

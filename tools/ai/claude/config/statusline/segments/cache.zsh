@@ -20,13 +20,14 @@ function getCacheSegment() {
   colors-load-definitions
   icons-load-definitions
 
+  # Missing or non-numeric tokens count as 0
   [[ "$totalTokens" =~ ^[0-9]+$ ]] || totalTokens=0
 
-  local cacheColor=$COLORS[claude-contextNormal]
+  local cacheColor=$COLORS[claude-cache-warm]
   if [[ "$cacheWarm" == "false" ]]; then
-    cacheColor=$COLORS[claude-text]
-    ((totalTokens >= TOKENS_LOW)) && cacheColor=$COLORS[claude-thresholdMedium]
-    ((totalTokens >= TOKENS_MEDIUM)) && cacheColor=$COLORS[claude-alert]
+    cacheColor=$COLORS[claude-cache-low]
+    ((totalTokens >= TOKENS_LOW)) && cacheColor=$COLORS[claude-cache-medium]
+    ((totalTokens >= TOKENS_MEDIUM)) && cacheColor=$COLORS[claude-cache-high]
   fi
-  REPLY="$(colorize "$ICONS[claude-cache]" $cacheColor)"
+  REPLY="$(colorize "$ICONS[claude-threshold-cache]" $cacheColor)"
 }

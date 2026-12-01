@@ -23,10 +23,10 @@ function getThresholdColor() {
 
   colors-load-definitions
 
-  REPLY=$COLORS[claude-contextNormal]
-  ((value >= low)) && REPLY=$COLORS[claude-thresholdLow]
-  ((value >= medium)) && REPLY=$COLORS[claude-thresholdMedium]
-  ((value >= high)) && REPLY=$COLORS[claude-alert]
+  REPLY=$COLORS[claude-threshold-normal]
+  ((value >= low)) && REPLY=$COLORS[claude-threshold-low]
+  ((value >= medium)) && REPLY=$COLORS[claude-threshold-medium]
+  ((value >= high)) && REPLY=$COLORS[claude-threshold-high]
 
   # A false comparison above must not fail the caller
   return 0

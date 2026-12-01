@@ -7,14 +7,14 @@ setup() {
 
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-alert]=1
-    COLORS[claude-contextNormal]=8
-    COLORS[claude-text]=15
-    COLORS[claude-thresholdMedium]=3
+    COLORS[claude-cache-high]=1
+    COLORS[claude-cache-warm]=8
+    COLORS[claude-cache-low]=15
+    COLORS[claude-cache-medium]=3
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-cache]="CACHE"
+    ICONS[claude-threshold-cache]="CACHE"
   }
   bats_mock colors-load-definitions icons-load-definitions
 }

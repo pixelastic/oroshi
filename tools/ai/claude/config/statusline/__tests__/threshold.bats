@@ -5,10 +5,10 @@ setup() {
 
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-alert]=1
-    COLORS[claude-contextNormal]=8
-    COLORS[claude-thresholdLow]=7
-    COLORS[claude-thresholdMedium]=3
+    COLORS[claude-threshold-high]=1
+    COLORS[claude-threshold-normal]=8
+    COLORS[claude-threshold-low]=7
+    COLORS[claude-threshold-medium]=3
   }
   bats_mock colors-load-definitions
 }

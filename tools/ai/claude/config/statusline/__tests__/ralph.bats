@@ -9,12 +9,12 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[ralph-auto]=226
+    COLORS[claude-ralph-auto]=226
   }
 
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[ralph-auto]="AUTO"
+    ICONS[claude-ralph-auto]="AUTO"
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }

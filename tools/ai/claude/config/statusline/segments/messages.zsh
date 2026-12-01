@@ -43,5 +43,5 @@ function getMessagesSegment() {
 
   # A count of 0, as in a new session or right after a compaction, still shows
   getThresholdColor "$count" $MESSAGES_LOW $MESSAGES_MEDIUM $MESSAGES_HIGH
-  REPLY="$(colorize "$ICONS[claude-messages]${count}" $REPLY)"
+  REPLY="$(colorize "$ICONS[claude-threshold-messages]${count}" $REPLY)"
 }

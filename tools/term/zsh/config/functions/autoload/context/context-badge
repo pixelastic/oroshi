@@ -75,7 +75,7 @@ fi
 # Tangent badge
 if [[ "$tangentName" != "" ]]; then
   _colorize "${separatorIcon}" $lastBackground $tangentBackground
-  _colorize " ${ICONS[tangent]}${tangentName} " $tangentForeground $tangentBackground
+  _colorize " ${ICONS[claude-tangent]}${tangentName} " $tangentForeground $tangentBackground
   lastBackground=$tangentBackground
 fi
 

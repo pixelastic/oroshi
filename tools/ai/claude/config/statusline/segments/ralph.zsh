@@ -26,6 +26,6 @@ function getRalphSegment() {
   # Only the auto mode adds an icon
   [[ "$(ralph-mode "$planDirectory")" != "auto" ]] && return 0
 
-  colorize --reply "$ICONS[ralph-auto]" "ralph-auto"
+  colorize --reply "$ICONS[claude-ralph-auto]" "claude-ralph-auto"
   REPLY="$planBadge"$'\u00a0'"$REPLY"
 }

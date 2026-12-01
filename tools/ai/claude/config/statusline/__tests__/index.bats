@@ -12,23 +12,26 @@ setup() {
   # Stub every external helper of main.zsh so the output only depends on the JSON input
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-alert]=1
-    COLORS[claude-contextNormal]=8
-    COLORS[claude-text]=15
-    COLORS[claude-thresholdLow]=7
-    COLORS[claude-thresholdMedium]=3
+    COLORS[claude-threshold-high]=1
+    COLORS[claude-threshold-normal]=8
+    COLORS[claude-cache-warm]=8
+    COLORS[claude-cache-low]=15
+    COLORS[claude-cache-medium]=3
+    COLORS[claude-cache-high]=1
+    COLORS[claude-threshold-low]=7
+    COLORS[claude-threshold-medium]=3
     COLORS[claude-model]=146
     COLORS[claude-mcp]=6
-    COLORS[ralph-auto]=226
+    COLORS[claude-ralph-auto]=226
   }
   context-badge() { echo "BADGE"; }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[ralph-auto]="AUTO"
-    ICONS[claude-cache]="CACHE"
-    ICONS[claude-cost]="COST"
-    ICONS[claude-messages]="MSG"$'\u2002'
-    ICONS[claude-tokens]="TOK"$'\u2002'
+    ICONS[claude-ralph-auto]="AUTO"
+    ICONS[claude-threshold-cache]="CACHE"
+    ICONS[claude-threshold-cost]="COST"
+    ICONS[claude-threshold-messages]="MSG"$'\u2002'
+    ICONS[claude-threshold-tokens]="TOK"$'\u2002'
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }

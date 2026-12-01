@@ -16,7 +16,7 @@ setup() {
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[tangent]="TAN"
+    ICONS[claude-tangent]="TAN"
   }
   bats_mock colors-load-definitions icons-load-definitions
 }

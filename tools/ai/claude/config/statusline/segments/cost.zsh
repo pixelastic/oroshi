@@ -17,5 +17,5 @@ function getCostSegment() {
   cost="${cost%.}"
 
   getThresholdColor "$totalCost" $COST_LOW $COST_MEDIUM $COST_HIGH
-  REPLY="$(colorize "$ICONS[claude-cost]${cost}" $REPLY)"
+  REPLY="$(colorize "$ICONS[claude-threshold-cost]${cost}" $REPLY)"
 }

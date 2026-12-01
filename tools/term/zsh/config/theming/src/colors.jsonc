@@ -96,19 +96,42 @@
   // Claude AI
   "claude": {
     "default":        "amber-6",
-    "alert":          "red",
-    "contextNormal":  "gray",
-    "thresholdLow":   "gray-3",
-    "thresholdMedium": "yellow",
     "model":          "amber-6",
     "sessionId":      "amber-9",
     "mcp":            "cyan-7",
     "commandMode":    "teal-6",
-    "subagent-pending": "gray",
-    "subagent-running": "amber-6",
-    "subagent-review-code": "yellow",
-    "subagent-review-spec": "blue",
     "text":           "white",
+
+    // Statusline segments colored by value (cost, messages, tokens)
+    "threshold": {
+      "normal": "gray",
+      "low":    "gray-3",
+      "medium": "yellow",
+      "high":   "red"
+    },
+
+    // Statusline cache icon: warm, then cold by token count
+    "cache": {
+      "warm":   "gray",
+      "low":    "white",
+      "medium": "yellow",
+      "high":   "red"
+    },
+
+    // Sub-agent dots in the statusline
+    "subagent": {
+      "pending": "gray",
+      "running": "amber-6",
+      "review": {
+        "code": "yellow",
+        "spec": "blue"
+      }
+    },
+
+    // Ralph
+    "ralph": {
+      "auto": "yellow"
+    },
 
     // Tangent
     "tangent": {
@@ -119,9 +142,6 @@
       "badge-inactive": "yellow-dark"
     }
   },
-
-  // Ralph
-  "ralph-auto": "yellow",
 
   // Confluence
   "confluence": {
