@@ -1,12 +1,14 @@
 # Close the tab of the tangent that runs this script, after focusing the main window
 # Usage:
-# $ tangent-close-tab   # Takes no argument, finds its folder from its own session id
-# Skips the focus when the main window no longer exists, so closing never fails on it.
+# $ tangent-close-tab <main-session-id>/<slug>   # The tangent id that tangent-end queues
+# Runs in the zsh that takes over after Claude stops, where CLAUDE_CODE_SESSION_ID is unset.
+# Skips the focus when the tangent or the main window no longer exists, so closing never fails on it.
 setopt local_options err_return
 
-source "${functions_source[$0]:A:h}/__lib/tangentFindDirectory.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"
 
-local directory="$(tangentFindDirectory "$CLAUDE_CODE_SESSION_ID")"
+local tangentId="$1"
+local directory="$(tangentGetDirectory "${tangentId:h}" "${tangentId:t}")"
 local mainWindowId=""
 [[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
 

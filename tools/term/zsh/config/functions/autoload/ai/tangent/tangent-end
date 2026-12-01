@@ -56,5 +56,6 @@ if tangentMainIsIdle "$mainWindowId"; then
 fi
 
 # Queue the tab close for the zsh that takes over, then stop Claude
-zsh-queue-write "tangent-close-tab"
+# The queued zsh has no session id, so it gets the tangent id: <main-session-id>/<slug>
+zsh-queue-write "tangent-close-tab ${(q)directory#$OROSHI_FOLDER_STATE/tangent/}"
 claude-stop

@@ -70,7 +70,7 @@ setup() {
 
 @test "queues tangent-close-tab, then stops Claude, in that order" {
   bats_run_zsh "tangent-end"
-  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab main-1/cache-question\nstop' ]]
 }
 
 @test "sets closed before it queues the close" {
@@ -102,14 +102,14 @@ fakeMainWindow() {
   fakeMainWindow "$EMPTY_PROMPT"
 
   bats_run_zsh "tangent-end"
-  [[ "$(cat "$CALLS")" == $'send 42 /tangent-update\nsend 42 \\r\nqueue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'send 42 /tangent-update\nsend 42 \\r\nqueue: tangent-close-tab main-1/cache-question\nstop' ]]
 }
 
 @test "sends nothing when the main window shows a permission prompt" {
   fakeMainWindow "$PERMISSION_PROMPT"
 
   bats_run_zsh "tangent-end"
-  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab main-1/cache-question\nstop' ]]
 }
 
 @test "sends /tangent-update when the main window shows a half-typed message" {
@@ -126,7 +126,7 @@ fakeMainWindow() {
   bats_run_zsh "tangent-end"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$DIRECTORY/status.txt")" == "closed" ]]
-  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab main-1/cache-question\nstop' ]]
 }
 
 @test "sends nothing and still concludes when window.txt is missing" {
@@ -135,5 +135,5 @@ fakeMainWindow() {
 
   bats_run_zsh "tangent-end"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: tangent-close-tab main-1/cache-question\nstop' ]]
 }

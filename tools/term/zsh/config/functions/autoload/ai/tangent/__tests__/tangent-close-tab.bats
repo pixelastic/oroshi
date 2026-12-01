@@ -3,7 +3,6 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
-  bats_mock_env CLAUDE_CODE_SESSION_ID "tangent-a"
   bats_mock_env KITTY_WINDOW_ID "77"
   bats_disable_worktree_aware
 
@@ -22,7 +21,7 @@ setup() {
 }
 
 @test "focuses the main window before it closes its own tab" {
-  bats_run_zsh "tangent-close-tab"
+  bats_run_zsh "tangent-close-tab main-1/cache-question"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == $'focus 42\nremote close-tab --match id:2' ]]
 }
@@ -31,7 +30,7 @@ setup() {
   kitty-window-list-raw() { printf '77▮2▮tangent▮\n'; }
   bats_mock kitty-window-list-raw
 
-  bats_run_zsh "tangent-close-tab"
+  bats_run_zsh "tangent-close-tab main-1/cache-question"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
 }
@@ -39,7 +38,7 @@ setup() {
 @test "closes its own tab when window.txt is missing" {
   rm "$DIRECTORY/window.txt"
 
-  bats_run_zsh "tangent-close-tab"
+  bats_run_zsh "tangent-close-tab main-1/cache-question"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
 }
@@ -47,6 +46,18 @@ setup() {
 @test "does not mistake a window id that only starts with the same digits" {
   echo "4" >"$DIRECTORY/window.txt"
 
+  bats_run_zsh "tangent-close-tab main-1/cache-question"
+  [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
+}
+
+@test "closes its own tab without focus when called with no tangent id" {
   bats_run_zsh "tangent-close-tab"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
+}
+
+@test "closes its own tab without focus when the tangent folder is unknown" {
+  bats_run_zsh "tangent-close-tab main-1/unknown"
+  [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
 }
