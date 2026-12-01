@@ -49,7 +49,7 @@ local statusline=()
 # }}}
 
 # Context (badge of the project and workflow)
-getContextSegment "$currentDir"
+getContextSegment "$currentDir" "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Messages since the last compaction

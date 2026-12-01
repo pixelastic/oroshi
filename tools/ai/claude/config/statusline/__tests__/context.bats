@@ -1,16 +1,41 @@
 bats_load_library 'helper'
 
 setup() {
-  SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/context.zsh"
+  bats_tmp_dir
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  bats_disable_worktree_aware
 
-  context-badge() { [[ "$1" == "/some/dir" ]] && echo "BADGE"; }
-  bats_mock context-badge
+  SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/context.zsh"
+  export KITTY_CALLS="$BATS_TMP_DIR/kitty-calls.txt"
+
+  context-badge() {
+    [[ "$1" != "/some/dir" ]] && return 0
+    [[ "$2" == "--tangent" ]] && echo "BADGE[$3]" || echo "BADGE"
+  }
+  kitty-tab-title() {
+    echo called >>"$KITTY_CALLS"
+    echo "my-tab"
+  }
+  bats_mock context-badge kitty-tab-title
 }
 
-# Source the segment, call it with the given directory and print the REPLY
-# Usage: context_segment [currentDir]
+# Mark the session as a tangent session
+# Usage: make_marker <sessionId>
+make_marker() {
+  mkdir -p "$BATS_TMP_DIR/state/tangent/main-1/some-slug"
+  touch "$BATS_TMP_DIR/state/tangent/main-1/some-slug/session-$1"
+}
+
+# Source the segment, call it with the given directory and session id and print the REPLY
+# Usage: context_segment [currentDir] [sessionId]
 context_segment() {
-  bats_run_zsh "source '$SEGMENT'; getContextSegment '${1:-/other/dir}'; print -r -- \$REPLY"
+  bats_run_zsh "source '$SEGMENT'; getContextSegment '${1:-/other/dir}' '$2'; print -r -- \$REPLY"
+}
+
+# Source the segment, call the guard with the given session id
+# Usage: session_is_tangent <sessionId>
+session_is_tangent() {
+  bats_run_zsh "source '$SEGMENT'; sessionIsTangent '$1'"
 }
 
 @test "writes the context badge when the directory belongs to a project" {
@@ -23,4 +48,51 @@ context_segment() {
   context_segment /other/dir
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
+}
+
+@test "writes the tangent badge with the tab title when the session has a marker" {
+  make_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "BADGE[my-tab]" ]]
+  [[ -e "$KITTY_CALLS" ]]
+}
+
+@test "writes the plain badge when the session has no marker" {
+  make_marker other-session
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "BADGE" ]]
+}
+
+@test "does not call kitty when the session has no marker" {
+  make_marker other-session
+  context_segment /some/dir abc-123
+  [[ ! -e "$KITTY_CALLS" ]]
+}
+
+@test "writes the plain badge when the session id is empty" {
+  make_marker abc-123
+  context_segment /some/dir ""
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "BADGE" ]]
+  [[ ! -e "$KITTY_CALLS" ]]
+}
+
+@test "sessionIsTangent succeeds when the session has a marker" {
+  make_marker abc-123
+  session_is_tangent abc-123
+  [[ "$status" -eq 0 ]]
+}
+
+@test "sessionIsTangent fails when the session has no marker" {
+  make_marker other-session
+  session_is_tangent abc-123
+  [[ "$status" -eq 1 ]]
+}
+
+@test "sessionIsTangent fails when the session id is empty" {
+  make_marker abc-123
+  session_is_tangent ""
+  [[ "$status" -eq 1 ]]
 }

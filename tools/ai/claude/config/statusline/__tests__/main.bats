@@ -331,3 +331,24 @@ write_compacted_transcript() {
   local plain="$(bats_strip_ansi "$output")"
   [[ "${#plain}" -eq 152 ]]
 }
+
+@test "context: tangent session passes its tab title to the badge" {
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  mkdir -p "$BATS_TMP_DIR/state/tangent/main-1/some-slug"
+  touch "$BATS_TMP_DIR/state/tangent/main-1/some-slug/session-tangent-1"
+  context-badge() { [[ "$2" == "--tangent" ]] && echo "BADGE[$3]" || echo "BADGE"; }
+  kitty-tab-title() { echo "my-tab"; }
+  bats_mock context-badge kitty-tab-title
+  statusline_run "/some/dir" 0 0 "tangent-1"
+  [[ "$status" -eq 0 ]]
+  [[ "$(plain_output)" == "BADGE[my-tab]"* ]]
+}
+
+@test "context: normal session shows the plain badge" {
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  context-badge() { [[ "$2" == "--tangent" ]] && echo "BADGE[$3]" || echo "BADGE"; }
+  bats_mock context-badge
+  statusline_run "/some/dir" 0 0 "normal-1"
+  [[ "$status" -eq 0 ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}"* ]]
+}
