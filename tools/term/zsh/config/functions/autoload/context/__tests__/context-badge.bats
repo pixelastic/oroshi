@@ -7,6 +7,8 @@ setup() {
     typeset -gA COLORS
     COLORS[git-worktree]=42
     COLORS[git-worktree-foreground]=99
+    COLORS[tangent-badge]=226
+    COLORS[tangent-badge-foreground]=16
   }
   # Default: simple project, no worktree branch
   context-raw() { REPLY="my-project▮▮/repos/my-project"; }
@@ -98,6 +100,62 @@ setup() {
   bats_mock context-raw
 
   bats_run_zsh "context-badge /tmp/random"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+# --- Tangent ---
+
+@test "tangent: project and tangent badges when no worktree" {
+  bats_run_zsh "context-badge /some/path --tangent my-tangent"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S my-tangent S" ]]
+}
+
+@test "tangent: project, worktree and tangent badges inside a worktree" {
+  context-raw() { REPLY="my-project▮fix/bug▮/worktrees/my-project--fix_bug"; }
+  bats_mock context-raw
+
+  bats_run_zsh "context-badge /some/path --tangent my-tangent"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S fix/bug S my-tangent S" ]]
+}
+
+@test "tangent: badge uses the tangent background" {
+  bats_run_zsh "context-badge /some/path --tangent my-tangent"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"48;5;226"* ]]
+}
+
+@test "tangent: output without the flag is unchanged" {
+  bats_run_zsh "context-badge /some/path"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S" ]]
+  [[ "$output" != *"48;5;226"* ]]
+}
+
+@test "tangent: works with the --zsh flag" {
+  bats_run_zsh "context-badge /some/path --zsh --tangent my-tangent"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"%K{226}"* ]]
+  [[ "$output" == *"my-tangent"* ]]
+  [[ "$output" != *$'\e['* ]]
+}
+
+@test "tangent: empty output when no project, even with the flag" {
+  context-raw() { REPLY="▮▮"; }
+  bats_mock context-raw
+
+  bats_run_zsh "context-badge /tmp/random --tangent my-tangent"
+
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }

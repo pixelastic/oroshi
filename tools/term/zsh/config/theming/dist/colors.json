@@ -1563,6 +1563,14 @@
     "ansi": 105,
     "hex": "#ea580c"
   },
+  "tangent-badge": {
+    "ansi": 46,
+    "hex": "#b7791f"
+  },
+  "tangent-badge-foreground": {
+    "ansi": 41,
+    "hex": "#fefcbf"
+  },
   "tangent-closed": {
     "ansi": 35,
     "hex": "#38a169"

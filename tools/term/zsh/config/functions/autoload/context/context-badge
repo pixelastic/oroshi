@@ -1,10 +1,12 @@
 # Render a Context Badge for a path or project name
 # Project Badge always; Worktree Badge appended when inside a linked worktree
+# Tangent Badge appended last when --tangent is given
 # Output: raw ANSI escape sequences; use --zsh for zsh prompt %K{ codes
 # Usage:
 # $ context-badge /path/inside/project
 # $ context-badge my-project-name
 # $ context-badge /path/inside/project --zsh
+# $ context-badge /path/inside/project --tangent my-tangent
 # $ context-badge /path/outside/all    # empty output
 setopt local_options err_return
 
@@ -13,8 +15,10 @@ icons-load-definitions
 projects-load-definitions
 
 zparseopts -E -D \
-  -zsh=flagZsh
+  -zsh=flagZsh \
+  -tangent:=flagTangent
 local isZsh=${#flagZsh}
+local tangentName="${flagTangent[2]}"
 
 local reference="${1:-$PWD}"
 
@@ -43,6 +47,10 @@ local separatorIcon="$ICONS[badge-separator]"
 local worktreeForeground=$COLORS[git-worktree-foreground]
 local worktreeBackground=$COLORS[git-worktree]
 
+# tangent info
+local tangentForeground=$COLORS[tangent-badge-foreground]
+local tangentBackground=$COLORS[tangent-badge]
+
 # Colorize either in ANSI or %F{color} format depending on the --zsh flag
 function _colorize() {
   local zshFlag=()
@@ -54,13 +62,22 @@ function _colorize() {
 # Project badge
 _colorize "${projectDisplay} " $projectForeground $projectBackground
 
-# Final separator if no worktree
-if [[ "$worktreeBranch" == "" ]]; then
-  _colorize "${separatorIcon}" $projectBackground
-  return 0
-fi
+# Background of the last badge drawn, used to chain separators
+local lastBackground=$projectBackground
 
 # Worktree badge
-_colorize "${separatorIcon}" $projectBackground $worktreeBackground
-_colorize " ${worktreeBranch} " $worktreeForeground $worktreeBackground
-_colorize "${separatorIcon}" $worktreeBackground
+if [[ "$worktreeBranch" != "" ]]; then
+  _colorize "${separatorIcon}" $lastBackground $worktreeBackground
+  _colorize " ${worktreeBranch} " $worktreeForeground $worktreeBackground
+  lastBackground=$worktreeBackground
+fi
+
+# Tangent badge
+if [[ "$tangentName" != "" ]]; then
+  _colorize "${separatorIcon}" $lastBackground $tangentBackground
+  _colorize " ${tangentName} " $tangentForeground $tangentBackground
+  lastBackground=$tangentBackground
+fi
+
+# Final separator
+_colorize "${separatorIcon}" $lastBackground
