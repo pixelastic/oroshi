@@ -36,8 +36,9 @@ cache_segment() {
   [[ "$output" == *$'\e[38;5;1m'* ]]
 }
 
-@test "shows nothing when the cache field is missing" {
+@test "shows the indicator in the normal color when the cache field is missing" {
   cache_segment ""
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "" ]]
+  [[ "$(bats_strip_ansi "$output")" == "CACHE" ]]
+  [[ "$output" == *$'\e[38;5;8m'* ]]
 }

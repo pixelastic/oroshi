@@ -34,7 +34,7 @@ function _getMessageCount() {
     '
 }
 
-# REPLY holds the count, 0 included, and is empty when the transcript is missing or unreadable
+# REPLY holds the count, 0 included, also when the transcript is missing or unreadable, as in a new session
 function getMessagesSegment() {
   local transcriptPath="$1"
 
@@ -42,12 +42,9 @@ function getMessagesSegment() {
 
   icons-load-definitions
 
-  # No readable transcript: no segment
-  [[ ! -f "$transcriptPath" || ! -r "$transcriptPath" ]] && return 0
-
   local count="$(_getMessageCount "$transcriptPath")"
 
-  # A count of 0, as right after a compaction, still shows
+  # A count of 0, as in a new session or right after a compaction, still shows
   getThresholdColor "$count" $MESSAGES_LOW $MESSAGES_MEDIUM $MESSAGES_HIGH
   REPLY="$(colorize "$ICONS[claude-messages]${count}" $REPLY)"
 }

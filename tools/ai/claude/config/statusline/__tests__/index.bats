@@ -55,7 +55,7 @@ setup() {
 EOF
   bats_run_zsh "${INDEX} < '${BATS_TMP_DIR}/input.json'"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" =~ ^BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0\.05${NBSP}CACHE${NBSP}(${NBSP})+test$ ]]
 }
 
 @test "sources the main.zsh of the current OROSHI_ROOT" {
@@ -73,5 +73,5 @@ EOF
 @test "supports --dry-run" {
   bats_run_zsh "${INDEX} --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
+  [[ "$(bats_strip_ansi "$output")" =~ ^BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}(${NBSP})+Sonnet\ 4\.6$ ]]
 }

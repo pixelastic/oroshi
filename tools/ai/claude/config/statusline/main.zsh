@@ -4,6 +4,7 @@
 # The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
 # The right part is padded with no-break spaces up to a fixed full-screen width, so a smaller window crops it
+# Before the first message, with no transcript yet, the width is the real screen width
 # Usage:
 # $ statusline < status.json  # Render from the Claude Code statusLine JSON
 # $ statusline --dry-run      # Render with fake session data
@@ -104,6 +105,8 @@ local right="${(pj:$separator:)rightSegments}"
 # Claude Code counts each nerd font glyph (private use area) as 2 columns
 setopt extended_glob
 local availableWidth=152
+# Before the first message there is no transcript yet, and Claude Code then crops the line at the real screen width
+[[ ! -r "$transcriptPath" ]] && availableWidth=149
 local visibleLeft="${left//$'\e'\[[0-9;]#m/}"
 local visibleRight="${right//$'\e'\[[0-9;]#m/}"
 local leftGlyphs="${visibleLeft//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"

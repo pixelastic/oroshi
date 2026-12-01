@@ -109,10 +109,10 @@ run_segment() {
   [[ "$output" == "0" ]]
 }
 
-@test "shows nothing when the transcript is missing" {
+@test "shows 0 when the transcript is missing" {
   run_segment "$BATS_TMP_DIR/missing.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "" ]]
+  [[ "$output" == $'\e[38;5;8mMSG'$'\u2002'0$'\e[0m' ]]
 }
 
 @test "shows 0 right after a compaction" {

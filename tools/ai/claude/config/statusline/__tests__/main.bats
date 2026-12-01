@@ -104,13 +104,13 @@ write_compacted_transcript() {
 @test "renders badge, tokens, cost, and model" {
   statusline_run "/some/dir" 51000 0.05 "abc-123"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
 }
 
 @test "separator: joins non-empty segments with a no-break space" {
   write_mcp_transcript
   statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
-  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}MCP${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}MCP${NBSP}test" ]]
 }
 
 @test "separator: leaves no trailing separator" {
@@ -123,7 +123,7 @@ write_compacted_transcript() {
   context-badge() { echo ""; }
   bats_mock context-badge
   statusline_run "/some/dir" 51000 0.05 "x"
-  [[ "$(plain_output)" == "TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
+  [[ "$(plain_output)" == "MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
 }
 
 @test "messages: rendered from the transcript path" {
@@ -131,7 +131,7 @@ write_compacted_transcript() {
   jo type=assistant requestId=req-2 >>"$BATS_TMP_DIR/transcript.jsonl"
   statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}2${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}2${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
 }
 
 @test "mcp badge: rendered from the transcript path" {
@@ -146,7 +146,7 @@ write_compacted_transcript() {
   statusline_run "/some/dir" 0 0 "x"
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" != *"MCP"* ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}TOK${EN_SPACE}0k${NBSP}COST0${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}0k${NBSP}COST0${NBSP}CACHE${NBSP}test" ]]
 }
 
 @test "mcp badge: never reads ~/.claude.json" {
@@ -164,27 +164,27 @@ write_compacted_transcript() {
 @test "mcp badge: --dry-run renders without a transcript" {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
 }
 
 @test "cache: indicator in the normal color when the input says the cache is warm" {
   statusline_run "/some/dir" 51000 0.05 "x" "" true
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
 @test "cache: indicator in the alert color when the input says the cache is cold" {
   statusline_run "/some/dir" 51000 0.05 "x" "" false
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
 }
 
-@test "cache: no indicator when the input has no prompt_cache field" {
+@test "cache: indicator in the normal color when the input has no prompt_cache field" {
   statusline_run "/some/dir" 51000 0.05 "x"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" != *"CACHE"* ]]
+  [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
 @test "end to end: tokens, messages and cache in the alert color on a cold cache" {
@@ -207,11 +207,11 @@ write_compacted_transcript() {
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
-@test "end to end: no cache indicator, alert tokens and messages when the cache field is missing" {
+@test "end to end: normal cache, alert tokens and messages when the cache field is missing" {
   write_compacted_transcript 30 120
   statusline_run "/some/dir" 200000 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}120${NBSP}TOK${EN_SPACE}200k${NBSP}COST0${NBSP}test" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}120${NBSP}TOK${EN_SPACE}200k${NBSP}COST0${NBSP}CACHE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;1m'"TOK${EN_SPACE}200k"* ]]
   [[ "$output" == *$'\e[38;5;1m'"MSG${EN_SPACE}120"* ]]
 }
@@ -313,7 +313,14 @@ write_compacted_transcript() {
   [[ "$status" -eq 0 ]]
   local plain="$(bats_strip_ansi "$output")"
   [[ "${#plain}" -eq 152 ]]
-  [[ "$plain" =~ ^BADGE.*COST0\.05(${NBSP}){2,}MCP${NBSP}test$ ]]
+  [[ "$plain" =~ ^BADGE.*COST0\.05${NBSP}CACHE(${NBSP}){2,}MCP${NBSP}test$ ]]
+}
+
+@test "right alignment: pads to the real screen width before the first message" {
+  statusline_run "/some/dir" 51000 0.05 "x"
+  [[ "$status" -eq 0 ]]
+  local plain="$(bats_strip_ansi "$output")"
+  [[ "${#plain}" -eq 149 ]]
 }
 
 @test "right alignment: ignores COLUMNS" {
