@@ -1,6 +1,6 @@
 ---
 name: tangent
-description: Use when user asks to open a tangent, or to discuss one question on the side without bloating the current session. Writes a short brief and opens a new Kitty tab with its own Claude session, which ends with a written conclusion.
+description: Use when user asks to open a tangent, or to discuss one question on the side without bloating the current session. Writes a short brief with a Purpose and opens a new Kitty tab with its own Claude session, which starts a grill-me interview and ends with a written conclusion.
 ---
 
 # Tangent
@@ -8,8 +8,9 @@ description: Use when user asks to open a tangent, or to discuss one question on
 ## Overview
 
 Open a focused side discussion in a new Kitty tab, in the current directory,
-with no worktree. The tangent ends with a short conclusion that the main session
-reads through `/tangent-update`.
+with no worktree. The tangent shows a Purpose and the question, then starts
+`/grill-me noMenu`. It ends with a short conclusion that the main session reads
+through `/tangent-update`.
 
 A tangent is not a sidequest. A sidequest is code work in a new worktree. A
 tangent is a discussion with a conclusion.
@@ -29,6 +30,8 @@ tangent is a discussion with a conclusion.
 - Follow `references/template.md`.
 - Copy **[VERBATIM]** sections word-for-word; fill in **[DYNAMIC]** sections
   from the conversation.
+- Write the **Purpose** in one or two sentences: why the tangent exists. The
+  tangent agent prints it before the question.
 - Reference files by path. Never copy their content.
 
 ### Step 2 — Start the tangent
@@ -58,7 +61,8 @@ opened in tab `<slug>`".
 - [ ] Slug derived (at most 2 words, kebab-case)
 - [ ] Brief at `~/local/tmp/oroshi/claude/tangents/<slug>.md`
 - [ ] `## Agent Instructions` section is verbatim and first in the brief
-- [ ] Brief holds one question, no copied history
+- [ ] Brief holds a Purpose (one or two sentences) and one question, no copied
+      history
 - [ ] Files referenced by path, not duplicated
 - [ ] `tangent-start <filepath>` run once per brief
 - [ ] Output "Tangent opened in tab `<slug>`"
