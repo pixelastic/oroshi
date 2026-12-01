@@ -1,0 +1,19 @@
+# Print the title of the current Kitty tab or of a given tab
+# Usage:
+# $ kitty-tab-title       # Title of the tab holding $KITTY_WINDOW_ID
+# $ kitty-tab-title 123   # Title of the tab with ID 123
+# Returns: 1 if the tab does not exist
+setopt local_options err_return
+
+local tabId="${1:-$(kitty-window-tab-id)}"
+
+local title="$(kitty-remote ls | jq -r --arg tabId "$tabId" '
+  .[0].tabs[]
+  | select(.id == ($tabId|tonumber))
+  | .title
+')"
+
+# Unknown tab: print nothing and fail
+[[ "$title" == "" ]] && return 1
+
+echo "$title"
