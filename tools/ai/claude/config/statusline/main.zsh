@@ -1,8 +1,9 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline with context, messages, tokens, cost, cache, model, tangent, sub-agent, mcp, plan and ralph auto badges
+# Render the Claude Code statusline: context, messages, tokens, cost, cache, tangent, sub-agent and ralph badges on the left, mcp then model aligned to the right
 # The messages count and the mcp badge are read from the transcript at `transcript_path`
 # The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
+# The right part is padded with no-break spaces up to a fixed full-screen width, so a smaller window crops it
 # Usage:
 # $ statusline < status.json  # Render from the Claude Code statusLine JSON
 # $ statusline --dry-run      # Render with fake session data
@@ -66,10 +67,6 @@ getCostSegment "$totalCost"
 getCacheSegment "$cacheWarm"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
-# Model
-getModelSegment "$modelName"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
 # Tangents: one icon per open tangent of the session
 getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
@@ -82,14 +79,44 @@ getSubagentSegment "$sessionId"
 # local displaySession="$(colorize "[${sessionId}]" $COLORS[claude-sessionId])"
 # statusline+=("$displaySession")
 
-# MCP Servers
-getMcpSegment "$transcriptPath"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
 # Ralph plan progress and auto mode
 getRalphSegment "$currentDir"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
+# Right part, read as mcp then model
+local rightSegments=()
+
+# MCP Servers
+getMcpSegment "$transcriptPath"
+[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
+
+# Model
+getModelSegment "$modelName"
+[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
+
 # Join the non-empty segments with a no-break space
 local separator=$'\u00a0'
-print "${(pj:$separator:)statusline}"
+local left="${(pj:$separator:)statusline}"
+local right="${(pj:$separator:)rightSegments}"
+
+# Claude Code does not redraw the statusline when the window is resized, it only crops it
+# So the right part is aligned on a fixed full-screen width, not on COLUMNS
+# Claude Code counts each nerd font glyph (private use area) as 2 columns
+setopt extended_glob
+local availableWidth=152
+local visibleLeft="${left//$'\e'\[[0-9;]#m/}"
+local visibleRight="${right//$'\e'\[[0-9;]#m/}"
+local leftGlyphs="${visibleLeft//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
+local rightGlyphs="${visibleRight//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
+local gap=$((availableWidth - ${#visibleLeft} - ${#leftGlyphs} - ${#visibleRight} - ${#rightGlyphs}))
+
+if [[ "$right" == "" ]]; then
+  # Nothing on the right
+  print "$left"
+elif ((gap >= 1)); then
+  # Pad with no-break spaces to push the right part to the right edge
+  print "${left}${(pl:$gap::$separator:)${:-}}${right}"
+else
+  # No room for the right part: show only the left part
+  print "$left"
+fi
