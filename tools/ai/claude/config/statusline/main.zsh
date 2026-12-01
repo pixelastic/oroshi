@@ -22,7 +22,6 @@ if [[ "$1" == "--dry-run" ]]; then
   local modelName="Sonnet 4.6"
   local totalCost=0
   local totalTokens=51000
-  local contextPercentage=24
   local sessionId=""
   local transcriptPath=""
 else
@@ -31,7 +30,6 @@ else
   local modelName=$(echo "$stdinData" | jq -r '.model.display_name')
   local totalCost=$(echo "$stdinData" | jq -r '.cost.total_cost_usd // 0 | . * 10000 | round / 10000')
   local totalTokens=$(echo "$stdinData" | jq -r '.context_window.current_usage | (.input_tokens + .output_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)')
-  local contextPercentage=$(echo "$stdinData" | jq -r '.context_window.used_percentage // 0')
   local sessionId=$(echo "$stdinData" | jq -r '.session_id // ""')
   local transcriptPath=$(echo "$stdinData" | jq -r '.transcript_path // ""')
 fi
@@ -47,7 +45,6 @@ local statusline=()
 # Context (badge and token budget)
 getContextSegment \
   --total-tokens "$totalTokens" \
-  --context-percentage "$contextPercentage" \
   --current-dir "$currentDir"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 

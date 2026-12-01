@@ -96,9 +96,8 @@
   // Claude AI
   "claude": {
     "default":        "amber-6",
-    "contextLow":     "gray",
-    "contextMedium":  "yellow",
-    "contextHigh":    "red",
+    "alert":          "red",
+    "contextNormal":  "gray",
     "costLow":        "teal-6",
     "costHigh":       "yellow",
     "model":          "amber-6",

@@ -11,9 +11,8 @@ setup() {
   # Stub every external helper of main.zsh so the output only depends on the JSON input
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-contextHigh]=1
-    COLORS[claude-contextMedium]=3
-    COLORS[claude-contextLow]=8
+    COLORS[claude-alert]=1
+    COLORS[claude-contextNormal]=8
     COLORS[claude-costLow]=6
     COLORS[claude-costHigh]=3
     COLORS[claude-model]=146

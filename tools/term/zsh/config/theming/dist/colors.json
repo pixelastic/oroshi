@@ -163,21 +163,17 @@
     "ansi": 146,
     "hex": "#b45309"
   },
+  "claude-alert": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
   "claude-commandMode": {
     "ansi": 136,
     "hex": "#0f766e"
   },
-  "claude-contextHigh": {
-    "ansi": 25,
-    "hex": "#dc2626"
-  },
-  "claude-contextLow": {
+  "claude-contextNormal": {
     "ansi": 205,
     "hex": "#6b7280"
-  },
-  "claude-contextMedium": {
-    "ansi": 45,
-    "hex": "#d69e2e"
   },
   "claude-costHigh": {
     "ansi": 45,
