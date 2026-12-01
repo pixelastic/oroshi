@@ -3,7 +3,7 @@
 # Usage:
 # $ source tangentFindDirectory.zsh
 # $ tangentFindDirectory abc-123   # $OROSHI_FOLDER_STATE/tangent/<main-session-id>/<slug>
-# Searches the session.txt files of all tangents. Fails when none matches.
+# Looks for the session-<id> marker file in all tangents. Fails when none matches.
 function tangentFindDirectory() {
   setopt local_options err_return bare_glob_qual
 
@@ -12,11 +12,9 @@ function tangentFindDirectory() {
   # No session id: nothing to match
   [[ "$sessionId" == "" ]] && return 1
 
-  for sessionFile in "$OROSHI_FOLDER_STATE"/tangent/*/*/session.txt(N); do
-    [[ "$(<"$sessionFile")" != "$sessionId" ]] && continue
-    print -r -- "${sessionFile:h}"
-    return 0
-  done
+  local markers=("$OROSHI_FOLDER_STATE"/tangent/*/*/session-${sessionId}(N[1]))
+  # No marker file: no tangent has this session id
+  [[ ${#markers} == 0 ]] && return 1
 
-  return 1
+  print -r -- "${markers[1]:h}"
 }

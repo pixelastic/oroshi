@@ -23,9 +23,14 @@ setup() {
   [[ "$(cat "$STATE_DIR/cache-question/brief.md")" == *"Should we cache the list?"* ]]
 }
 
-@test "tells the tangent to write its session id to session.txt first" {
+@test "tells the tangent to create the session marker first" {
   bats_run_zsh "tangent-start $BATS_TMP_DIR/cache-question.md"
-  [[ "$(cat "$STATE_DIR/cache-question/brief.md")" == *"$STATE_DIR/cache-question/session.txt"* ]]
+  [[ "$(cat "$STATE_DIR/cache-question/brief.md")" == *"touch $STATE_DIR/cache-question/session-\$CLAUDE_CODE_SESSION_ID"* ]]
+}
+
+@test "does not mention session.txt in the brief" {
+  bats_run_zsh "tangent-start $BATS_TMP_DIR/cache-question.md"
+  [[ "$(cat "$STATE_DIR/cache-question/brief.md")" != *"session.txt"* ]]
 }
 
 @test "writes status.txt as open" {

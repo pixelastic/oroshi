@@ -9,7 +9,7 @@ setup() {
   export CALLS="$BATS_TMP_DIR/calls"
   export DIRECTORY="$BATS_TMP_DIR/state/tangent/main-1/cache-question"
   mkdir -p "$DIRECTORY"
-  echo "tangent-a" >"$DIRECTORY/session.txt"
+  touch "$DIRECTORY/session-tangent-a"
   echo "open" >"$DIRECTORY/status.txt"
   echo "42" >"$DIRECTORY/window.txt"
   echo "Decision: cache it." >"$DIRECTORY/conclusion.md"
@@ -33,7 +33,7 @@ setup() {
 
 @test "leaves the other tangents untouched" {
   mkdir -p "$BATS_TMP_DIR/state/tangent/main-1/naming"
-  echo "tangent-b" >"$BATS_TMP_DIR/state/tangent/main-1/naming/session.txt"
+  touch "$BATS_TMP_DIR/state/tangent/main-1/naming/session-tangent-b"
   echo "open" >"$BATS_TMP_DIR/state/tangent/main-1/naming/status.txt"
 
   bats_run_zsh "tangent-end"

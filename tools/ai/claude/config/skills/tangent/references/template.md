@@ -13,8 +13,8 @@ Keep the brief short. Copy no conversation history. Reference files by path.
 
 ## Agent Instructions [VERBATIM]
 
-1. Record your session id in `session.txt`, as the first line of this file
-   says. Do it before anything else.
+1. Create your `session-<session-id>` marker file, as the first line of this
+   file says. Do it before anything else.
 2. Read this document.
 3. Summarize back to the user: the question, the context, and the constraints.
 4. Discuss this one question with the user. Do not implement anything. Do not

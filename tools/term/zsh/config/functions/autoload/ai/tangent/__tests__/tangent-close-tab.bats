@@ -10,7 +10,7 @@ setup() {
   export CALLS="$BATS_TMP_DIR/calls"
   export DIRECTORY="$BATS_TMP_DIR/state/tangent/main-1/cache-question"
   mkdir -p "$DIRECTORY"
-  echo "tangent-a" >"$DIRECTORY/session.txt"
+  touch "$DIRECTORY/session-tangent-a"
   echo "42" >"$DIRECTORY/window.txt"
 
   # Fake Kitty: windows 42 (main) and 77 (tangent) exist, and every call is logged in order

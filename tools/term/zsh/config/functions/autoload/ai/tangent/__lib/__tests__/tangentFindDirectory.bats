@@ -7,13 +7,13 @@ setup() {
   STATE_DIR="$BATS_TMP_DIR/state/tangent"
 }
 
-# Create a tangent folder whose session.txt holds the given id: <main> <slug> <tangent-session>
+# Create a tangent folder with the session marker of the given id: <main> <slug> <tangent-session>
 make_tangent() {
   mkdir -p "$STATE_DIR/$1/$2"
-  echo "$3" >"$STATE_DIR/$1/$2/session.txt"
+  touch "$STATE_DIR/$1/$2/session-$3"
 }
 
-@test "prints the folder whose session.txt matches the session id" {
+@test "prints the folder whose session marker matches the session id" {
   make_tangent main-1 first tangent-a
   make_tangent main-1 second tangent-b
 
@@ -45,8 +45,16 @@ make_tangent() {
   [[ "$status" -ne 0 ]]
 }
 
-@test "ignores a folder without session.txt" {
+@test "ignores a folder without a session marker" {
   mkdir -p "$STATE_DIR/main-1/first"
+
+  bats_run_zsh "${sourcePrefix}; tangentFindDirectory tangent-a"
+  [[ "$status" -ne 0 ]]
+}
+
+@test "ignores a folder with only a legacy session.txt" {
+  mkdir -p "$STATE_DIR/main-1/first"
+  echo "tangent-a" >"$STATE_DIR/main-1/first/session.txt"
 
   bats_run_zsh "${sourcePrefix}; tangentFindDirectory tangent-a"
   [[ "$status" -ne 0 ]]

@@ -4,7 +4,7 @@
 # Keeps brief.md, status.txt and window.txt in
 # $OROSHI_FOLDER_STATE/tangent/<main-session-id>/<slug>/
 # The slug comes from the brief filename. A taken slug gets a -2, -3 suffix.
-# The brief tells the tangent to write its own session id in session.txt first.
+# The brief tells the tangent to create an empty session-<its-session-id> file first.
 # Call once per brief to open several tangents.
 setopt local_options err_return
 
@@ -44,10 +44,10 @@ done
 local directory="$(tangentGetDirectory "$mainSessionId" "$slug")"
 mkdir -p "$directory"
 
-# The tangent records its own session id first, so scripts can find its folder
+# The tangent marks its folder with its own session id first, so scripts can find it
 {
-  print -r -- "First action: record your session id, before anything else:"
-  print -r -- "\`print -r -- \"\$CLAUDE_CODE_SESSION_ID\" >| ${(q)directory}/session.txt\`"
+  print -r -- "First action: create your session marker, before anything else:"
+  print -r -- "\`touch ${(q)directory}/session-\$CLAUDE_CODE_SESSION_ID\`"
   print
   cat "$briefPath"
 } >| "$directory/brief.md"
