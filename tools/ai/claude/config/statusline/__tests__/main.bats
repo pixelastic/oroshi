@@ -65,15 +65,10 @@ statusline_run() {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh < '${BATS_TMP_DIR}/input.json'"
 }
 
-# Mock the transcript MCP list: connects context7 (icon "MCP") only for the given transcript path
-# Usage: mock_mcp_badge "/some/transcript.jsonl"
-mock_mcp_badge() {
-  bats_mock_env "MOCK_TRANSCRIPT" "$1"
-  claude-transcript-mcp-list-raw() {
-    [[ "$1" == "$MOCK_TRANSCRIPT" && "$1" != "" ]] && echo "context7"
-    return 0
-  }
-  bats_mock claude-transcript-mcp-list-raw
+# Write a transcript that connects context7 (icon "MCP") at $BATS_TMP_DIR/transcript.jsonl
+# Usage: write_mcp_transcript
+write_mcp_transcript() {
+  jo type=attachment attachment="$(jo type=deferred_tools_delta addedNames="$(jo -a mcp__context7__query-docs)" removedNames="$(jo -a)")" >"$BATS_TMP_DIR/transcript.jsonl"
 }
 
 @test "renders badge, tokens, cost, and model" {
@@ -83,8 +78,8 @@ mock_mcp_badge() {
 }
 
 @test "separator: joins non-empty segments with a no-break space" {
-  mock_mcp_badge "/some/transcript.jsonl"
-  statusline_run "/some/dir" 51000 0.05 "x" 0 "/some/transcript.jsonl"
+  write_mcp_transcript
+  statusline_run "/some/dir" 51000 0.05 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}MCP" ]]
 }
 
@@ -102,14 +97,14 @@ mock_mcp_badge() {
 }
 
 @test "mcp badge: rendered from the transcript path" {
-  mock_mcp_badge "/some/transcript.jsonl"
-  statusline_run "/some/dir" 0 0 "x" 0 "/some/transcript.jsonl"
+  write_mcp_transcript
+  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}MCP"* ]]
 }
 
 @test "mcp badge: no section when transcript_path is missing" {
-  mock_mcp_badge "/some/transcript.jsonl"
+  write_mcp_transcript
   statusline_run "/some/dir" 0 0 "x"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" != *"MCP"* ]]
@@ -117,13 +112,13 @@ mock_mcp_badge() {
 }
 
 @test "mcp badge: never reads ~/.claude.json" {
-  mock_mcp_badge "/some/transcript.jsonl"
+  write_mcp_transcript
   jq() {
     [[ "${*[-1]}" == *".claude.json" ]] && echo "$*" >>"$BATS_TMP_DIR/claude-json-reads"
     command jq "$@"
   }
   bats_mock jq
-  statusline_run "/some/dir" 0 0 "x" 0 "/some/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/claude-json-reads" ]]
 }
@@ -150,27 +145,27 @@ mock_mcp_badge() {
 }
 
 @test "sub-agent badge: rendered between the model and the mcp badge" {
-  mock_mcp_badge "/some/transcript.jsonl"
+  write_mcp_transcript
   mkdir -p "$CLAUDE_SESSIONS_DIR/abc-123"
   echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$CLAUDE_SESSIONS_DIR/abc-123/statusline.json"
-  statusline_run "/some/dir" 0 0 "abc-123" 0 "/some/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "abc-123" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}DOT${EN_SPACE}${NBSP}MCP" ]]
 }
 
 @test "sub-agent badge: no extra segment when the badge is empty" {
-  mock_mcp_badge "/some/transcript.jsonl"
-  statusline_run "/some/dir" 0 0 "abc-123" 0 "/some/transcript.jsonl"
+  write_mcp_transcript
+  statusline_run "/some/dir" 0 0 "abc-123" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}MCP" ]]
 }
 
 @test "mcp badge: rendered before the plan badge" {
-  mock_mcp_badge "/some/transcript.jsonl"
+  write_mcp_transcript
   plan-directory() { echo "/some/plan/dir"; }
   plan-badge() { echo "PLAN_BADGE"; }
   bats_mock plan-directory plan-badge
-  statusline_run "/some/dir" 0 0 "x" 0 "/some/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$(bats_strip_ansi "$output")" == *"MCP${NBSP}PLAN_BADGE"* ]]
 }
 
