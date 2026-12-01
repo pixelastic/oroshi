@@ -1,6 +1,6 @@
 # Remove an MCP server from the user Claude config
 # Usage:
-# $ claude-mcp-remove google-slides
+# $ claude-mcp-remove context7
 setopt local_options err_return
 
 local name="$1"
