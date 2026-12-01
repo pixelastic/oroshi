@@ -37,9 +37,8 @@ statusline_json() {
   local tokens="${2:-0}"
   local cost="${3:-0}"
   local session="${4:-test-session}"
-  local contextPercentage="${5:-0}"
-  local transcript="${6:-}"
-  local cacheWarm="${7:-}"
+  local transcript="${5:-}"
+  local cacheWarm="${6:-}"
   local transcriptField=""
   [[ "$transcript" != "" ]] && transcriptField="\"transcript_path\": \"$transcript\","
   local cacheField=""
@@ -58,7 +57,7 @@ statusline_json() {
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 0
     },
-    "used_percentage": $contextPercentage
+    "used_percentage": 0
   },
   "session_id": "$session"
 }
@@ -102,7 +101,7 @@ write_compacted_transcript() {
 
 @test "separator: joins non-empty segments with a no-break space" {
   write_mcp_transcript
-  statusline_run "/some/dir" 51000 0.05 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}MCP" ]]
 }
 
@@ -122,14 +121,14 @@ write_compacted_transcript() {
 @test "messages: rendered from the transcript path" {
   jo type=assistant requestId=req-1 >"$BATS_TMP_DIR/transcript.jsonl"
   jo type=assistant requestId=req-2 >>"$BATS_TMP_DIR/transcript.jsonl"
-  statusline_run "/some/dir" 51000 0.05 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 51000 0.05 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}2msg" ]]
 }
 
 @test "mcp badge: rendered from the transcript path" {
   write_mcp_transcript
-  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}MCP"* ]]
 }
@@ -149,7 +148,7 @@ write_compacted_transcript() {
     command jq "$@"
   }
   bats_mock jq
-  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/claude-json-reads" ]]
 }
@@ -161,14 +160,14 @@ write_compacted_transcript() {
 }
 
 @test "cache: indicator in the normal color when the input says the cache is warm" {
-  statusline_run "/some/dir" 51000 0.05 "x" 0 "" true
+  statusline_run "/some/dir" 51000 0.05 "x" "" true
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
 @test "cache: indicator in the alert color when the input says the cache is cold" {
-  statusline_run "/some/dir" 51000 0.05 "x" 0 "" false
+  statusline_run "/some/dir" 51000 0.05 "x" "" false
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}5¢${NBSP}test${NBSP}CACHE" ]]
   [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
@@ -182,7 +181,7 @@ write_compacted_transcript() {
 
 @test "end to end: tokens, messages and cache in the alert color on a cold cache" {
   write_compacted_transcript 30 120
-  statusline_run "/some/dir" 200000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl" false
+  statusline_run "/some/dir" 200000 0 "x" "$BATS_TMP_DIR/transcript.jsonl" false
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg${NBSP}CACHE" ]]
   [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
@@ -192,7 +191,7 @@ write_compacted_transcript() {
 
 @test "end to end: tokens, messages and cache in the normal color on a warm cache" {
   write_compacted_transcript 300 40
-  statusline_run "/some/dir" 51000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl" true
+  statusline_run "/some/dir" 51000 0 "x" "$BATS_TMP_DIR/transcript.jsonl" true
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}51k${NBSP}0¢${NBSP}test${NBSP}40msg${NBSP}CACHE" ]]
   [[ "$output" == *$'\e[38;5;8m'"51k"* ]]
@@ -202,7 +201,7 @@ write_compacted_transcript() {
 
 @test "end to end: no cache indicator, alert tokens and messages when the cache field is missing" {
   write_compacted_transcript 30 120
-  statusline_run "/some/dir" 200000 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 200000 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "BADGE${NBSP}200k${NBSP}0¢${NBSP}test${NBSP}120msg" ]]
   [[ "$output" == *$'\e[38;5;1m'"200k"* ]]
@@ -228,14 +227,14 @@ write_compacted_transcript() {
   write_mcp_transcript
   mkdir -p "$CLAUDE_SESSIONS_DIR/abc-123"
   echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$CLAUDE_SESSIONS_DIR/abc-123/statusline.json"
-  statusline_run "/some/dir" 0 0 "abc-123" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}DOT${EN_SPACE}${NBSP}MCP" ]]
 }
 
 @test "sub-agent badge: no extra segment when the badge is empty" {
   write_mcp_transcript
-  statusline_run "/some/dir" 0 0 "abc-123" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == *"test${NBSP}MCP" ]]
 }
@@ -245,7 +244,7 @@ write_compacted_transcript() {
   plan-directory() { echo "/some/plan/dir"; }
   plan-badge() { echo "PLAN_BADGE"; }
   bats_mock plan-directory plan-badge
-  statusline_run "/some/dir" 0 0 "x" 0 "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "x" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$(bats_strip_ansi "$output")" == *"MCP${NBSP}PLAN_BADGE"* ]]
 }
 
