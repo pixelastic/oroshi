@@ -65,7 +65,7 @@ getCostSegment "$totalCost"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Prompt cache state
-getCacheSegment "$cacheWarm"
+getCacheSegment "$cacheWarm" "$totalTokens"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Tangents: one icon per open tangent of the session

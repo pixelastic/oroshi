@@ -12,6 +12,7 @@ setup() {
     COLORS[claude-subagent-running]=2
     COLORS[claude-alert]=1
     COLORS[claude-contextNormal]=8
+    COLORS[claude-text]=15
     COLORS[claude-thresholdLow]=7
     COLORS[claude-thresholdMedium]=3
     COLORS[claude-model]=146
@@ -174,10 +175,22 @@ write_compacted_transcript() {
   [[ "$output" == *$'\e[38;5;8m'"CACHE"* ]]
 }
 
-@test "cache: indicator in the alert color when the input says the cache is cold" {
+@test "cache: indicator in the white color when the input says the cache is cold and tokens are low" {
   statusline_run "/some/dir" 51000 0.05 "x" "" false
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0.05${NBSP}CACHE${NBSP}test" ]]
+  [[ "$output" == *$'\e[38;5;15m'"CACHE"* ]]
+}
+
+@test "cache: indicator in the yellow color when the input says the cache is cold and tokens are medium" {
+  statusline_run "/some/dir" 80000 0.05 "x" "" false
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *$'\e[38;5;3m'"CACHE"* ]]
+}
+
+@test "cache: indicator in the red color when the input says the cache is cold and tokens are high" {
+  statusline_run "/some/dir" 120000 0.05 "x" "" false
+  [[ "$status" -eq 0 ]]
   [[ "$output" == *$'\e[38;5;1m'"CACHE"* ]]
 }
 

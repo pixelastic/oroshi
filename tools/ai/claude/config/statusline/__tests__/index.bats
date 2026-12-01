@@ -14,6 +14,7 @@ setup() {
     typeset -gA COLORS
     COLORS[claude-alert]=1
     COLORS[claude-contextNormal]=8
+    COLORS[claude-text]=15
     COLORS[claude-thresholdLow]=7
     COLORS[claude-thresholdMedium]=3
     COLORS[claude-model]=146
@@ -74,4 +75,28 @@ EOF
   bats_run_zsh "${INDEX} --dry-run"
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" =~ ^BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}(${NBSP})+Sonnet\ 4\.6$ ]]
+}
+
+@test "colors the cache icon from the token count when the cache is cold" {
+  cat >"${BATS_TMP_DIR}/input.json" <<JSON
+{
+  "prompt_cache": { "warm": false },
+  "workspace": { "current_dir": "/some/dir" },
+  "model": { "display_name": "test" },
+  "cost": { "total_cost_usd": 0 },
+  "context_window": {
+    "current_usage": {
+      "input_tokens": 80000,
+      "output_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    },
+    "used_percentage": 0
+  },
+  "session_id": "abc-123"
+}
+JSON
+  bats_run_zsh "${INDEX} < '${BATS_TMP_DIR}/input.json'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *$'\e[38;5;3m'"CACHE"* ]]
 }
