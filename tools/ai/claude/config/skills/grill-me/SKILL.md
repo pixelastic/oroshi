@@ -18,3 +18,8 @@ Once all questions are answered, present three options:
 1. Write a plan (/plan)
 2. Write a glossary (/glossary)
 3. Quick implementation (/quick-implementation)
+
+## Arguments
+
+- `noMenu` (optional): Stop after the last question. Do not present the closing
+  menu. Without `noMenu`, present the menu as described above.
