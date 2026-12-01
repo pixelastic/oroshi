@@ -1,0 +1,93 @@
+# Create a sidequest in one call: write its document, create its worktree, open its Kitty tab
+# Usage:
+# $ sidequest <slug> --project <name> <<'SIDEQUEST_EOF'   # Context is read on stdin
+# $ sidequest <slug> <<'SIDEQUEST_EOF'                    # Project of the CWD
+# Unknown project: prints {"status":"unknown","candidates":[...]}, creates
+# nothing and exits 1. Run it again with a name from the candidates.
+# The document is written to $OROSHI_FOLDER_STATE/claude/sidequests/<slug>.md
+# The worktree install output goes to $OROSHI_FOLDER_STATE/sidequest/<slug>.log
+setopt local_options err_return
+
+# Output JSON with all registered projects as a projectName▮projectPath array
+function sidequestUnknownProject() {
+  projects-load-definitions
+  local key=""
+  local -a parts=()
+  for key in "${(@k)PROJECTS}"; do
+    [[ "$key" != *:path ]] && continue
+    local pName="${key%%:*}"
+    local pPath="${PROJECTS[$key]/#\~/$HOME}"
+    parts+=("$pName▮$pPath")
+  done
+  printf '{"status":"unknown","candidates":%s}\n' "$(jo -a "${parts[@]}")"
+}
+
+zparseopts -E -D \
+  -project:=flagProject
+
+local slug="$1"
+
+# Require a slug argument
+if [[ "$slug" == "" ]]; then
+  echoerr "sidequest: slug required"
+  return 1
+fi
+
+# Fallback to current project if none is set
+local projectName="${flagProject[2]:-$(project-name)}"
+local projectPath=""
+[[ "$projectName" != "" ]] && projectPath="$(project-path "$projectName" || true)"
+
+# Stop before creating anything when the project is unknown
+if [[ "$projectPath" == "" ]]; then
+  sidequestUnknownProject
+  return 1
+fi
+
+# Require the context on stdin
+local context=""
+[[ ! -t 0 ]] && context="$(cat)"
+if [[ "$context" == "" ]]; then
+  echoerr "sidequest: context required on stdin"
+  return 1
+fi
+
+# Require the verbatim Agent Instructions
+local instructionsPath="$OROSHI_ROOT/tools/ai/claude/config/skills/sidequest/references/template.md"
+if [[ ! -f "$instructionsPath" ]]; then
+  echoerr "sidequest: instructions not found: $instructionsPath"
+  return 1
+fi
+
+local documentPath="$OROSHI_FOLDER_STATE/claude/sidequests/$slug.md"
+local logPath="$OROSHI_FOLDER_STATE/sidequest/$slug.log"
+mkdir -p "${documentPath:h}" "${logPath:h}"
+
+{
+  print -r -- "# Sidequest — $slug"
+  print
+  cat "$instructionsPath"
+  print
+  print -r -- "---"
+  print
+  print -r -- "## Context"
+  print
+  print -r -- "$context"
+} >| "$documentPath"
+
+# Create the worktree and open the tab in a subshell, so the CWD of the caller stays put
+# err_return is ignored inside an if condition, so each step stops the subshell itself
+if ! (
+  cd "$projectPath" || exit 1
+  git-directory-is-repository || exit 1
+  git-worktree-create "$slug" || exit 1
+  kitty-tab-create \
+    "$slug" \
+    --cwd "$(git-worktree-path "$slug")" \
+    --cmd "kitty-helper-claude-start @$documentPath"
+  ) &>| "$logPath"; then
+  echoerr "sidequest: launch failed, see $logPath"
+  return 1
+fi
+
+print -r -- "Sidequest created in tab \`$slug\`"

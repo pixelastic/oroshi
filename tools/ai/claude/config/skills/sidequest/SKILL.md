@@ -8,36 +8,54 @@ description: Use when user asks to make a sidequest. This will compact a specifi
 ## Overview
 
 Compact a specific part of the current conversation into a sidequest document.
-This will create a new Worktree, Kitty tab, and Claude session.
+This creates a new Worktree, Kitty tab, and Claude session, in one command.
+
+Each tool call costs one model turn, and each turn re-reads the whole session.
+Run exactly one command, and do not explore the repo.
 
 ---
 
 ## Core Workflow
 
-### Step 1 — Gather prerequisites
+### Step 1 — Run `sidequest`
 
-Collect both the slug and the target repo:
+**Goal:** Create the sidequest in one call.
 
-- **Slug:** derive a kebab-case slug of at most 2 words from the conversation
-  content
-- **Repo:** run `sidequest-start [<project-name>]` (pass the project name if the
-  user mentioned one).
-  - `status=ok` → use `projectPath` as `--repo-dir` for `sidequest`
-  - `status=unknown` → `candidates` is a JSON array of
-    `"projectName▮projectPath"` strings; pick the closest name (semantic match),
-    confirm with user ("Did you mean `<name>`?"), then use its path
+**Exit criterion:** The command printed "Sidequest created in tab `<slug>`".
 
-### Step 2 — Write document
+```zsh
+sidequest <slug> [--project <name>] <<'SIDEQUEST_EOF'
+- Problem: ...
+- Objective: ...
+- Files: ...
+- Suggested skills: ...
+SIDEQUEST_EOF
+```
 
-- Follow `references/template.md`.
-- Copy **[VERBATIM]** sections word-for-word; fill in **[DYNAMIC]** sections
-  from the conversation.
-- Write file to `~/local/tmp/oroshi/claude/sidequests/<slug>.md`.
+- **Slug:** derive a kebab-case slug of at most 2 words from the conversation.
+- **Project:** pass the project name the user mentioned. Without `--project`,
+  the project of the current directory is used.
+- **Context (stdin):** summarize the conversation so a fresh agent can pick up
+  the work. See `references/template.md` for what the script adds around it.
+  - What the problem or goal is
+  - Relevant file paths (references only, never copied content)
+  - Suggested skills (if any)
+  - State the problem and the context. Do not read the repo: the new session
+    does the research.
+- **Delimiter:** always `<<'SIDEQUEST_EOF'` with the quotes. The context needs
+  no escaping.
 
-### Step 3 — Finalize
+### Step 2 — Handle an unknown project
 
-Run `sidequest-end <filepath> [--repo-dir <path>]`, then output: "Sidequest
-created in tab `<slug>`".
+**Goal:** Recover when the project name is unknown.
+
+**Exit criterion:** The command succeeded.
+
+If the command exits 1 and prints JSON with `"status":"unknown"`, nothing was
+created. `candidates` is a JSON array of `"projectName▮projectPath"` strings.
+Pick the closest name (semantic match) and run the same command again with it.
+
+If it prints "launch failed", read the log path it gives.
 
 ---
 
@@ -46,19 +64,17 @@ created in tab `<slug>`".
 | Rationalization                                      | Reality                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------ |
 | "I'll copy content from the PRD/plan, it's easier"   | Don't duplicate — reference by path. Duplication goes stale. |
-| "I don't need to call sidequest, the file is enough" | Without `sidequest`, no Worktree or Kitty tab is created.    |
+| "I'll check the repo first to write a better brief"  | Each call costs a full turn. The new session researches.     |
+| "I'll write the file myself, then run the command"   | The script writes the document. That is a second turn.       |
+| "I'll copy the Agent Instructions into the document" | The script adds them. Write only the context.                |
 
 ---
 
 ## Checklist
 
 - [ ] Slug derived (at most 2 words, kebab-case)
-- [ ] Repo resolved via `sidequest-start [<name>]`; handled `ok`/`unknown`
-      response
-- [ ] File at `~/local/tmp/oroshi/claude/sidequests/<slug>.md`
-- [ ] `## Agent Instructions` section is verbatim and first in the document
+- [ ] Context passed on stdin with `<<'SIDEQUEST_EOF'`
 - [ ] Artifacts referenced by path, not duplicated
 - [ ] Skills suggested for next session (if applicable)
-- [ ] `sidequest-end <filepath> [--repo-dir <path>]` run — Worktree, Kitty tab,
-      and Claude session created
-- [ ] Output "Sidequest created in tab `<slug>`"
+- [ ] One `sidequest` command run, no other tool call before it
+- [ ] Unknown project handled by running the same command again
