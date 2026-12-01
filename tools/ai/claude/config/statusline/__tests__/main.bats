@@ -320,7 +320,7 @@ write_compacted_transcript() {
   statusline_run "/some/dir" 51000 0.05 "x"
   [[ "$status" -eq 0 ]]
   local plain="$(bats_strip_ansi "$output")"
-  [[ "${#plain}" -eq 149 ]]
+  [[ "${#plain}" -eq 147 ]]
 }
 
 @test "right alignment: ignores COLUMNS" {

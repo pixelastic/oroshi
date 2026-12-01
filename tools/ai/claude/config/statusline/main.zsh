@@ -106,7 +106,7 @@ local right="${(pj:$separator:)rightSegments}"
 setopt extended_glob
 local availableWidth=152
 # Before the first message there is no transcript yet, and Claude Code then crops the line at the real screen width
-[[ ! -r "$transcriptPath" ]] && availableWidth=149
+[[ ! -r "$transcriptPath" ]] && availableWidth=147
 local visibleLeft="${left//$'\e'\[[0-9;]#m/}"
 local visibleRight="${right//$'\e'\[[0-9;]#m/}"
 local leftGlyphs="${visibleLeft//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
