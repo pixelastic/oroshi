@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+# Triggered whenever Claude finishes compacting the conversation (manual or auto)
+# Usage: (invoked automatically by Claude Code on PostCompact event)
+set -e
+
+kitty-notify --sound claude-compact.mp3

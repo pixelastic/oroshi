@@ -109,6 +109,16 @@
           }
         ]
       }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/tim/.oroshi/tools/ai/claude/config/hooks/postCompact"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
