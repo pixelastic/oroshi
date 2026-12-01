@@ -1,11 +1,8 @@
 # Statusline messages segment: the messages icon followed by the model calls since the last compaction
-# The color follows the thresholds below, in messages
+# The color follows the thresholds of threshold.zsh, in messages
 # Usage:
 # $ getMessagesSegment ~/.claude/projects/foo/abc.jsonl
 source "${0:A:h}/threshold.zsh"
-MESSAGES_LOW=50
-MESSAGES_MEDIUM=75
-MESSAGES_HIGH=100
 
 # Print the number of model calls since the last compaction of a Claude transcript
 # One model call is stored as several assistant entries sharing a request identifier, so they are counted once

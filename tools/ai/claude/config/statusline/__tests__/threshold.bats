@@ -39,6 +39,11 @@ threshold_color() {
   [[ "$output" == "1" ]]
 }
 
+@test "defines the thresholds of the cost, messages and tokens segments" {
+  bats_run_zsh "source '$SEGMENT'; print -r -- \$COST_LOW \$COST_MEDIUM \$COST_HIGH \$MESSAGES_LOW \$MESSAGES_MEDIUM \$MESSAGES_HIGH \$TOKENS_LOW \$TOKENS_MEDIUM \$TOKENS_HIGH"
+  [[ "$output" == "2.5 3.75 5 50 75 100 75000 112500 150000" ]]
+}
+
 @test "compares decimals" {
   threshold_color 3.75 2.5 3.75 5
   [[ "$output" == "3" ]]
