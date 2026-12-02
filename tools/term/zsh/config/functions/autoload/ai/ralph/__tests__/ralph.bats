@@ -69,6 +69,18 @@ mock_plan_directory() {
   [[ "$output" == *"--permission-mode auto"* ]]
 }
 
+@test "launches Claude with a 5 minute prompt cache TTL" {
+  ralph-is-running() { return 1; }
+  git-directory-root() { echo "$BATS_TMP_DIR"; }
+  claude() { echo "TTL:$CLAUDE_CODE_PROMPT_CACHE_TTL"; }
+  bats_mock ralph-is-running git-directory-root claude
+
+  mock_plan_directory
+  bats_run_zsh "ralph '$WORKTREE'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"TTL:5m"* ]]
+}
+
 @test "clears ralph.json after Claude exits (happy path)" {
   ralph-is-running() { return 1; }
   git-directory-root() { echo "$BATS_TMP_DIR"; }

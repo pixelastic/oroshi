@@ -23,7 +23,10 @@ local totalCount=$progress[2]
 
 # After the last issue, review everything we did so far instead of starting a new session
 if [[ "$doneCount" == "$totalCount" ]]; then
-  claude --permission-mode auto "/ralph-review ${planDirectory}"
+  CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
+    claude \
+    --permission-mode auto \
+    "/ralph-review ${planDirectory}"
   return $?
 fi
 

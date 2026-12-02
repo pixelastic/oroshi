@@ -44,7 +44,10 @@ cd "$(git-directory-root)"
 local permissionMode="acceptEdits"
 [[ "$mode" == "auto" ]] && permissionMode="auto"
 local claudeExit=0
-claude --permission-mode "$permissionMode" "/ralph $dir" || claudeExit=$?
+CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
+  claude \
+  --permission-mode "$permissionMode" \
+  "/ralph $dir" || claudeExit=$?
 
 # Always clear the lock, even on failure
 ralph-clear "$dir"

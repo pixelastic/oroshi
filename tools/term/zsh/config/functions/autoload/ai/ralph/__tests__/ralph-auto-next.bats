@@ -37,6 +37,16 @@ mock_collaborators() {
   [[ "$(tail -n 1 "$CALLS")" == "claude --permission-mode auto /ralph-review $PRD_DIR" ]]
 }
 
+@test "runs the review with a 5 minute prompt cache TTL" {
+  mock_collaborators
+  claude() { echo "TTL:$CLAUDE_CODE_PROMPT_CACHE_TTL" >>"$CALLS"; }
+  bats_mock claude
+  export PROGRESS="3▮3"
+  bats_run_zsh "ralph-auto-next $PRD_DIR"
+  [[ "$status" -eq 0 ]]
+  [[ "$(tail -n 1 "$CALLS")" == "TTL:5m" ]]
+}
+
 @test "does not run ralph --auto after the last issue" {
   mock_collaborators
   export PROGRESS="3▮3"
