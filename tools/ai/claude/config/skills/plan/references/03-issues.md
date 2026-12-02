@@ -20,9 +20,9 @@ Break the plan into **tracer bullet** issues. Each issue is a thin vertical
 slice that cuts through ALL integration layers end-to-end, NOT a horizontal
 slice of one layer.
 
-Slices may be 'HITL' or 'AFK'. HITL slices require human interaction
-(architectural decision, design review). AFK slices can be implemented and
-merged without human interaction. Prefer AFK over HITL where possible.
+Every slice is implemented without human interaction. Settle any human decision
+or verification (architectural decision, design review) during planning, before
+writing the slice.
 
 - Each slice delivers a narrow but COMPLETE path through every layer
 - A completed slice is demoable or verifiable on its own
@@ -43,7 +43,6 @@ defined in the `/tdd` skill.
 Present the proposed breakdown as a numbered list. For each slice, show:
 
 - **Title**: short descriptive name
-- **Type**: HITL / AFK
 - **Blocked by**: which other slices (if any) must complete first
 - **User stories covered**: which user stories this addresses (if the source
   material has them)
@@ -56,7 +55,7 @@ Ask the user:
 - Does the granularity feel right? (too coarse / too fine)
 - Are the dependency relationships correct?
 - Should any slices be merged or split further?
-- Are the correct slices marked as HITL and AFK?
+- Do these slices suit you?
 
 If the user suggests changes, present the new breakdown again. Only move to
 writing issue files once the user approves the breakdown.
@@ -92,6 +91,7 @@ directory name.
 - [ ] Vertical slices drafted — each is a tracer bullet through all layers
 - [ ] User confirmed: granularity feels right
 - [ ] User confirmed: dependency order is correct
+- [ ] No slice needs a human decision or verification
 - [ ] issues/XX-slug.md written for each approved slice
 - [ ] Each issue contains "What to build" and "Acceptance criteria"
 - [ ] Each issue has considered its Behavioral Tests
