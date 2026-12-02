@@ -29,10 +29,10 @@ write_month() {
   [[ "$(jq --raw-output .perDay "$CLAUDE_COST_DIR/2026-11.json")" == "10" ]]
 }
 
-@test "perDay is the total divided by the days of the month: 31 for December" {
+@test "perDay of the current month is the total divided by the day of the month" {
   add_session 2026 12 310
   write_month 2026-12 5
-  [[ "$(jq --raw-output .perDay "$CLAUDE_COST_DIR/2026-12.json")" == "10" ]]
+  [[ "$(jq --raw-output .perDay "$CLAUDE_COST_DIR/2026-12.json")" == "62" ]]
 }
 
 @test "the current month file has total, perDay, dayOfMonth and dynamicLimit" {
@@ -77,6 +77,18 @@ write_month() {
   add_session 2026 11 100
   write_month 2026-11 6
   [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/2026-11.json")" == "300" ]]
+}
+
+@test "a previous month file written during that month is rewritten once at the rollover" {
+  add_session 2026 11 300
+  write_month 2026-11 5
+  touch --date="2026-11-20T00:00:00Z" "$CLAUDE_COST_DIR/2026-11.json"
+  add_session 2026 11 100
+  write_month 2026-12 5
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/2026-11.json")" == "400" ]]
+  add_session 2026 11 100
+  write_month 2026-12 5
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/2026-11.json")" == "400" ]]
 }
 
 @test "a missing previous month without data produces a file of zeros" {

@@ -1,6 +1,6 @@
 # Month file of the Claude cost: the total of the session files of a month, and the limit derived from the previous month
 # The limit is the previous month cost per day, times the day of the month (UTC), so it changes once per day
-# A past month file is frozen: it is written once, when missing
+# A past month file is frozen once it was written after the month ended: the first run of the next month rewrites it
 # A missing previous month file is built from its session files, with zeros when it has none
 # Usage:
 # $ __claude-cost-month-write 2026-12          # Writes ~/.local/state/claude/cost/2026-12.json
@@ -21,8 +21,13 @@ function __claude-cost-month-write() {
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
   local currentMonth="$(date --utc +%Y-%m)"
 
-  # Frozen past month
-  [[ "$month" != "$currentMonth" && -f "$costDirectory/$month.json" && $isForce == 0 ]] && return 0
+  # Frozen past month: its file was written after the month ended, so it holds the final total
+  # A file written during the month is rewritten once, by the first run of the next month
+  if [[ "$month" != "$currentMonth" && -f "$costDirectory/$month.json" && $isForce == 0 ]]; then
+    local monthEnd="$(date --utc --date="$month-01 +1 month" +%s)"
+    local writtenAt="$(stat --format=%Y "$costDirectory/$month.json")"
+    (( writtenAt >= monthEnd )) && return 0
+  fi
 
   local sessionFiles=("$costDirectory/sessions/${month[1,4]}/${month[6,7]}"/*/*.json(N))
 
@@ -62,8 +67,8 @@ function __claude-cost-month-write() {
     jq \
       --null-input \
       --argjson total "$total" \
-      --argjson daysInMonth "$daysInMonth" \
-      '$total / $daysInMonth | . * 10000 | round / 10000'
+      --argjson dayOfMonth "$dayOfMonth" \
+      '$total / $dayOfMonth | . * 10000 | round / 10000'
   )"
 
   jo \

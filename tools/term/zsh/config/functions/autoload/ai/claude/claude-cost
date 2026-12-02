@@ -7,7 +7,7 @@
 #
 # JSON fields:
 # - total          Month cost in dollars, the sum of the session costs
-# - perDay         Month cost divided by the number of days of the month
+# - perDay         Month cost divided by the elapsed days: the day of the month, or all days of a past month
 # - dayOfMonth     Day of the month, UTC
 # - dynamicLimit   Previous month perDay times dayOfMonth
 # - unknownModels  Sorted model ids missing from the price table, costing 0
