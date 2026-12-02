@@ -1,5 +1,5 @@
 # Map a Download URL to the engine that fetches it
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source router.zsh
 # $ __dlRoute "https://www.scribd.com/document/123/Title"   # scribd

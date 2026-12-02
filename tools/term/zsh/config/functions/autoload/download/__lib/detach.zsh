@@ -1,10 +1,12 @@
 # Run Downloads in one background process per host
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source detach.zsh
 # $ __dlDetach 20260101-0930-a1f 20260101-0930-b2e
 # The Downloads must exist (see __dlMetaCreate). The Downloads of a host run in
-# sequence, each in its destination, with its engine. The pid goes to each meta.json.
+# sequence, each in its destination, with its engine. The pid of the process, which is
+# the pid of the Batch, goes to each meta.json. The pid of each Download goes to the pid file
+# of its folder, when its turn comes.
 # A Download of a remote host runs through ssh, and its output.log and exit-code.txt
 # stay on that host.
 

@@ -1,5 +1,5 @@
 # Read the dynamic state of a Download on its host
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source reader.zsh
 # $ __dlReaderRead local 20260101-0930-a1f    # 1▮512▮▮1

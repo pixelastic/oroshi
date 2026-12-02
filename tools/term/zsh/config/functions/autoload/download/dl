@@ -24,7 +24,11 @@
 # --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
 # --prepare only creates the Download, prints its id and does not run it
 # A prepared Download is queued, with the basename of its URL as title, and is not probed
-# Its Batch runs it in sequence on the laptop, or on the NAS
+# A detached Batch is a queue: one process per host runs one Download at a time, in order.
+# The meta.json holds the pid of the Batch. The pid file of the folder holds the pid of
+# the running Download. dl-cancel kills the second one, so the Batch goes on.
+# The private functions of __lib start with __dl. Only dl, dl-cancel, dl-list and
+# dl-list-raw are public.
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \

@@ -1,5 +1,5 @@
 # Start commands in the background, in their own process group
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source launcher.zsh
 # $ __dlLaunchCommand $folder $destination "wget --continue 'https://example.com/file.bin'"

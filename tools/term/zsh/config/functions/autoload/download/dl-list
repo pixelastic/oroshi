@@ -3,8 +3,8 @@
 # Usage:
 # $ dl-list
 # $ dl-list --clear
-# With --clear, removes the Downloads that have ended from the history (all but
-# the running and unreachable ones), then shows the table of what remains.
+# With --clear, removes the Downloads that have ended from the history (all but the
+# queued, running and unreachable ones), then shows the table of what remains.
 # The newest Download comes first. The host shows for a remote Download only.
 # The destination is not shown. The URL of a Download is never shown, because
 # its query string can hold a token

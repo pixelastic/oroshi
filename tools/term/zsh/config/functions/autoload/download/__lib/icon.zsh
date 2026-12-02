@@ -1,8 +1,8 @@
 # Turn a State or an Engine into the icon that dl-list shows
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source icon.zsh
-# $ __dlIconState running   # The colored icon of the State
+# $ __dlIconState running   # The colored icon of the State (queued, running, done, failed, ended, cancelled, unreachable)
 # $ __dlIconEngine wget     # The icon of the Engine
 # An Engine without an icon prints its own name.
 

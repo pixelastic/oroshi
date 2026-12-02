@@ -1,5 +1,5 @@
 # Engine for scribd.com, run by the scribd-pdf-download script
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source engine-scribd.zsh
 # $ __dlEngineScribdRun "https://www.scribd.com/document/123/Title"

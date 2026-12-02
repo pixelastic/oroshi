@@ -11,8 +11,9 @@ folder, so `dl-list` and `dl-cancel` can follow it later.
 One URL fetched to one **Destination**. It has a unique id (`20260101-0930-a1f`:
 date, minute, 3 hexadecimal characters), a title, an **Engine**, a **Host**, a
 **State** and a folder `$OROSHI_FOLDER_STATE/dl/<id>` on the laptop. That folder
-holds `meta.json`. The folder of the **Host** holds `output.log` and
-`exit-code.txt`. Examples: `dl`, `dl-list`
+holds `meta.json`. The folder of the **Host** holds `output.log`,
+`exit-code.txt`, the `pid` file and the `cancelled` marker. Examples: `dl`,
+`dl-list`
 
 _Avoid_: job, task, transfer, fetch
 
@@ -21,10 +22,14 @@ _Avoid_: job, task, transfer, fetch
 The **Downloads** that come from one list file (`dl --list urls.txt`). Each URL
 is its own **Download**, with its position (`batchIndex`) and the size of the
 **Batch** (`batchSize`). A failing URL does not stop the **Batch**, but makes
-`dl` exit non-zero at the end. A **Detached** **Batch** runs in one process per
-**Host**, in sequence.
+`dl` exit non-zero at the end. A **Detached** **Batch** is a queue: it runs in
+one process per **Host**, and that process runs one **Download** at a time, in
+order. Every **Download** of the **Batch** is `queued` until its turn. The
+`meta.json` of each holds the pid of the **Batch** process. When a **Download**
+starts, its folder gets a `pid` file with the pid of its own process. Cancelling
+a **Download** kills that item process only, so the **Batch** goes on.
 
-_Avoid_: job, queue, list, bulk
+_Avoid_: job, list, bulk
 
 **Engine**:
 
@@ -90,17 +95,22 @@ _Avoid_: background, daemon, nohup, async
 
 **State**:
 
-What a **Download** does now. It is one of six values:
+What a **Download** does now. It is one of seven values:
 
-- `running` — the process runs, or has not started yet
+- `queued` — its **Batch** has not started it yet, so it has no process of its
+  own
+- `running` — its process runs
 - `done` — the process exited with code 0, or the file is complete
-- `failed` — the process exited with a non-zero code, or the file is incomplete
+- `failed` — the process exited with a non-zero code, or the file is incomplete,
+  or its **Batch** is gone before it started
 - `ended` — the process is gone with no exit code, and the size is unknown
 - `cancelled` — `dl-cancel` stopped it, and the partial file stays
 - `unreachable` — the **Host** does not answer, and the last known numbers stay
 
-All values but `running` and `unreachable` are frozen in `meta.json`.
-`dl-list-raw` reads `running` and `unreachable` again at each call.
+All values but `queued`, `running` and `unreachable` are frozen in `meta.json`.
+`dl-list-raw` reads those three again at each call. A `queued` **Download**
+becomes `running` when its `pid` file appears, and the engine probes its title
+and total once.
 
 _Avoid_: status, phase, stopped, finished, error, offline
 
@@ -113,10 +123,10 @@ _Avoid_: log, archive, record
 
 **Clear**:
 
-The removal of every **Download** whose **State** is neither `running` nor
-`unreachable`, because those two may still have a process. `dl-list --clear`
-(alias `dllc`) does it, then lists what remains. A **Clear** deletes the folder
-of each **Download**, but never the downloaded files.
+The removal of every **Download** whose **State** is neither `queued`, `running`
+nor `unreachable`, because those three may still have a process.
+`dl-list --clear` (alias `dllc`) does it, then lists what remains. A **Clear**
+deletes the folder of each **Download**, but never the downloaded files.
 
 _Avoid_: purge, prune, clean, delete
 
@@ -134,9 +144,15 @@ _Avoid_: purge, prune, clean, delete
 - A **Share** gives the **Host** and the **Destination** of a path in a mount
 - Only a `queued`, `running` or `unreachable` **Download** can be cancelled. A
   `queued` one has no process: a `cancelled` marker in its folder makes the
-  **Batch** skip it
+  **Batch** skip it. A `queued` one that started in between is killed like a
+  `running` one
+- A `running` **Download** of a **Batch** is killed through the pid of its `pid`
+  file, never through the pid of its `meta.json`, which is the **Batch**
 - `dl-cancel` kills a process only if its command line holds the URL of the
   **Download**
+- `dl-cancel --all` asks no confirmation. It kills each **Batch** once, so no
+  item starts, then cancels every `queued`, `running` and `unreachable`
+  **Download** one by one
 
 ## Commands
 
@@ -144,16 +160,18 @@ Four commands are public, autoloaded and in the PATH:
 
 - `dl` — start a **Download** or a **Batch**
 - `dl-list` — show the **Downloads** as a table (alias `dll`). With `--clear`
-  (alias `dllc`), first remove the **Downloads** that are neither `running` nor
-  `unreachable`
+  (alias `dllc`), first remove the **Downloads** that are neither `queued`,
+  `running` nor `unreachable`
 - `dl-list-raw` — print the **Downloads** one per line, separated by `▮`, for
   other scripts
-- `dl-cancel` — stop a queued or running **Download**, by id or from a picker
+- `dl-cancel` — stop a queued, running or unreachable **Download**, by id or
+  from a picker. With `--all`, stop every one
 
 Every other part of `dl` is a file sourced from `__lib/`, never autoloaded and
-never called from the shell: `detach`, `history`, `host`, `icon`, `killer`,
-`launcher`, `meta`, `preview`, `reader`, `router`, `state`, `url` and one
-`engine-<name>` file per **Engine**.
+never called from the shell. Its functions are private, and their names start
+with `__dl` (`__dlMetaCreate`, `__dlKillerKill`). The files are: `detach`,
+`history`, `host`, `icon`, `killer`, `launcher`, `meta`, `preview`, `reader`,
+`router`, `state`, `url` and one `engine-<name>` file per **Engine**.
 
 Three autoloaded functions sit beside them, outside `dl`. `scribd-pdf-download`
 is the script that the `scribd` **Engine** runs. `website-download` lives in the

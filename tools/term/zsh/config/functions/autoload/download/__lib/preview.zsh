@@ -1,5 +1,5 @@
 # Print the metadata of a Download and the tail of its output.log
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source preview.zsh
 # $ __dlPreviewPrint 20260101-0930-a1f

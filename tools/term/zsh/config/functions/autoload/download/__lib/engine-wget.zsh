@@ -1,5 +1,5 @@
 # Engine for any direct file URL, fetched with wget
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source engine-wget.zsh
 # $ __dlEngineWgetRun "https://example.com/file.bin"       # Download in the current folder

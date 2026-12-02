@@ -1,5 +1,5 @@
 # Engine for youtube.com, run by the youtube-video-download script
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source engine-youtube.zsh
 # $ __dlEngineYoutubeRun "https://www.youtube.com/watch?v=abc"

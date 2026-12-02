@@ -1,5 +1,5 @@
 # Read the parts of a Download URL
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source url.zsh
 # $ __dlUrlHost "https://www.example.com:8080/a/file.bin?token=x"   # www.example.com

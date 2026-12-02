@@ -1,5 +1,5 @@
 # Bring the meta.json of a Download up to date with its process
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source state.zsh
 # $ __dlStateRefresh 20260101-0930-a1f

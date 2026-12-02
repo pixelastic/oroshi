@@ -1,5 +1,5 @@
 # Stop the process group of a Download on its host
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source killer.zsh
 # $ __dlKillerKill local 4242 "https://example.com/file.bin"

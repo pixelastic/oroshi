@@ -1,5 +1,5 @@
 # Engine for anyflip.com, run by the anyflip-downloader script
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source engine-anyflip.zsh
 # $ __dlEngineAnyflipRun "https://anyflip.com/abc/def"

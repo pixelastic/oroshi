@@ -1,5 +1,5 @@
 # Write the metadata of a Download in its folder of the state folder
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source meta.zsh
 # $ __dlMetaNewId                                                            # 20260101-0930-a1f
@@ -11,7 +11,7 @@
 # $ __dlMetaCreate ... --state queued                                        # Waits in a Batch until its turn
 # $ __dlMetaFreeze $id done 1024                                             # Final state and bytes
 # $ __dlMetaRead $id source                                                  # One field of meta.json
-# $ __dlMetaSetPid $id 4242                                                  # The process of a detached Download
+# $ __dlMetaSetPid $id 4242                                                  # The pid of the Batch process of a detached Download
 # $ __dlMetaSetProgress $id 512                                              # Bytes done of a running Download
 # $ __dlMetaSetProbe $id file.bin 1024                                       # The title and the total found by the probe of the engine
 # $ __dlMetaSetUnreachable $id                                               # The host does not answer, until the next progress

@@ -1,5 +1,5 @@
 # Turn a local path into the Host that holds it, and its folder on that Host
-# Sourced by helpers, never called from the shell.
+# Sourced by helpers, never called from the shell. Its functions are private: their names start with __dl.
 # Usage:
 # $ source host.zsh
 # $ __dlHostIsRemote ~/local/mount/hylea/_unsorted   # Succeeds on a //host/share mount
