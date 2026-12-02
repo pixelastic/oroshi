@@ -172,3 +172,50 @@ c.bin failed" ]]
 b.bin cancelled
 c.bin done" ]]
 }
+
+# Wait until the log of the fake wget holds the line
+# $1 line
+wait_for_call() {
+  local attempt
+  for attempt in {1..50}; do
+    grep --quiet --fixed-strings --line-regexp "$1" "$BATS_TMP_DIR/calls" 2>/dev/null && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
+@test "dl-cancel on the running item stops it, and the Batch starts the next one" {
+  detach_list
+  touch "$BATS_TMP_DIR/go"
+  wait_for_call "start https://example.com/a.bin"
+  printf 'partial' >"$BATS_TMP_DIR/work/a.bin"
+  list_states
+  [[ "$output" == *"a.bin running"* ]]
+
+  bats_run_zsh "dl-cancel '${ids[0]}'"
+  [[ "$status" -eq 0 ]]
+  wait_for_call "start https://example.com/b.bin"
+
+  list_states
+  [[ "$output" == "a.bin cancelled
+b.bin running
+c.bin queued" ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" != *"end https://example.com/a.bin"* ]]
+  [[ "$(<"$BATS_TMP_DIR/work/a.bin")" == "partial" ]]
+}
+
+@test "dl-cancel on an item that just started kills it, even when its state is still queued" {
+  detach_list
+  touch "$BATS_TMP_DIR/go"
+  wait_for_call "start https://example.com/a.bin"
+
+  bats_run_zsh "dl-cancel '${ids[0]}'"
+  [[ "$status" -eq 0 ]]
+  wait_for_call "start https://example.com/b.bin"
+
+  list_states
+  [[ "$output" == "a.bin cancelled
+b.bin running
+c.bin queued" ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" != *"end https://example.com/a.bin"* ]]
+}

@@ -2,8 +2,10 @@
 # Usage:
 # $ dl-cancel 20260101-0930-a1f
 # A queued Download gets a cancelled marker in its folder, so its Batch skips it, and
-# its state is set to cancelled. When the Download started in between, it is not cancelled.
+# its state is set to cancelled.
 # Kills the whole process group of a running Download, then sets the state to cancelled.
+# In a Batch, only the group of that Download is killed, and the Batch goes on with the next one.
+# A queued Download that started in between is killed the same way.
 # The partial file stays, so running the same URL again resumes it.
 # Never kills a pid whose command line does not contain the URL of the Download.
 # A Download of the NAS is killed through ssh, with the same check on the NAS.
@@ -76,24 +78,30 @@ if [[ "$state" != "queued" && "$state" != "running" && "$state" != "unreachable"
   return 1
 fi
 
+local folder="$(__dlMetaFolder "$id")"
+
 if [[ "$state" == "queued" ]]; then
   # The marker comes first, so the Batch skips the Download if it has not started it yet
-  local folder="$(__dlMetaFolder "$id")"
   touch "$folder/cancelled"
 
-  # A pid file means the Download started in between, and the Batch pid of meta.json is not its pid
-  if [[ -e "$folder/pid" ]]; then
-    echoerr "Download $id already started, not cancelled"
-    return 1
+  # Without a pid file the Batch has not started it, and the marker is enough
+  if [[ ! -e "$folder/pid" ]]; then
+    __dlMetaFreeze "$id" cancelled
+    echo "Cancelled Download $id"
+    return 0
   fi
+fi
 
-  __dlMetaFreeze "$id" cancelled
-  echo "Cancelled Download $id"
-  return 0
+# The pid file holds the process of the Download alone, while the pid of meta.json is the one of its Batch
+# A Download of a Batch without a pid file has not started, and the Batch must not be killed in its place
+local pid=""
+if [[ -f "$folder/pid" ]]; then
+  pid="$(<"$folder/pid")"
+elif [[ "$(__dlMetaRead "$id" batchSize)" == "" ]]; then
+  pid="$(__dlMetaRead "$id" pid)"
 fi
 
 # A Download that has not started has no process to stop
-local pid="$(__dlMetaRead "$id" pid)"
 if [[ "$pid" == "" ]]; then
   echoerr "Download $id has no process, not killed"
   return 1

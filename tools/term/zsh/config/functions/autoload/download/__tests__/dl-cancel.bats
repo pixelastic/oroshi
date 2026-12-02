@@ -172,13 +172,13 @@ create_queued_download() {
   [[ "$output" != *"token=secret"* ]]
 }
 
-@test "does not freeze a queued Download that already has a pid file" {
+@test "does not freeze a queued Download whose pid file points to another command" {
   create_queued_download 20260101-0930-aaa
   echo "$$" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
 
   bats_run_zsh "dl-cancel 20260101-0930-aaa"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"already started"* ]]
+  [[ "$output" == *"not killed"* ]]
   [[ "$output" != *"token=secret"* ]]
   [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/cancelled" ]]
   [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "queued" ]]
@@ -331,4 +331,72 @@ run_in_terminal() {
 
   bats_run_zsh "dl-cancel --preview 20260101-0930-aaa"
   [[ "$output" != *"token=secret"* ]]
+}
+
+# Create a Download of a Batch, whose meta.json holds the pid of the Batch
+# $1 id, $2 pid of the Batch, $3 state
+create_batch_download() {
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+    --id '$1' \
+    --title 'file.bin' \
+    --source 'https://example.com/file.bin?token=secret' \
+    --engine wget \
+    --host local \
+    --destination '$BATS_TMP_DIR/work' \
+    --batch-index 1 \
+    --batch-size 3 \
+    --state '$3' \
+    --pid '$2'"
+}
+
+@test "kills the process of the pid file, not the Batch of meta.json" {
+  start_process_group
+  local itemPid="$livePid"
+  childPidFile="$BATS_TMP_DIR/batch-child.pid"
+  start_process_group
+  local batchPid="$livePid"
+  create_batch_download 20260101-0930-aaa "$batchPid" running
+  echo "$itemPid" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -eq 0 ]]
+  sleep 0.3
+  is_stopped "$itemPid"
+  is_running "$batchPid"
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
+}
+
+@test "does not kill a pid file that points to another command, and says so" {
+  start_unrelated_process
+  create_batch_download 20260101-0930-aaa "$$" running
+  echo "$livePid" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"not the process of Download 20260101-0930-aaa, not killed"* ]]
+  is_running "$livePid"
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "running" ]]
+}
+
+@test "says there is no process when a running Download of a Batch has no pid file" {
+  start_process_group
+  create_batch_download 20260101-0930-aaa "$livePid" running
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"has no process, not killed"* ]]
+  is_running "$livePid"
+}
+
+@test "kills a queued Download whose item started in between" {
+  start_process_group
+  local itemPid="$livePid"
+  create_batch_download 20260101-0930-aaa "$$" queued
+  echo "$itemPid" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -eq 0 ]]
+  sleep 0.3
+  is_stopped "$itemPid"
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
 }
