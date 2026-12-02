@@ -3,6 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
+  export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 
   NBSP=$'\u00a0'
   EN_SPACE=$'\u2002'
@@ -325,7 +326,7 @@ write_compacted_transcript() {
   [[ "$output" == *$'\e[38;5;226m'"TAN"* ]]
 }
 
-@test "worker: green icon for an open worker of the session, after the tangent icons" {
+@test "worker: green icon for an open worker of the session, before the tangent icons" {
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   mkdir -p "$BATS_TMP_DIR/state/worker/my-session/naming"
   echo "open" >"$BATS_TMP_DIR/state/worker/my-session/naming/status.txt"
@@ -347,7 +348,7 @@ write_compacted_transcript() {
 
   statusline_run "/some/dir" 0 0 "my-session"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == *"TAN${NBSP}WRK${NBSP}PLAN_BADGE${NBSP}test" ]]
+  [[ "$(plain_output)" == *"WRK${NBSP}TAN${NBSP}PLAN_BADGE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;46m'"WRK"* ]]
 }
 
@@ -376,16 +377,15 @@ write_compacted_transcript() {
   [[ "${#plain}" -eq 152 ]]
 }
 
-@test "context: tangent session passes its tab title to the badge" {
+@test "context: tangent session passes its slug to the badge" {
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   mkdir -p "$BATS_TMP_DIR/state/tangent/main-1/some-slug"
   touch "$BATS_TMP_DIR/state/tangent/main-1/some-slug/session-tangent-1"
   context-badge() { [[ "$2" == "--tangent" ]] && echo "BADGE[$3]" || echo "BADGE"; }
-  kitty-tab-title() { echo "my-tab"; }
-  bats_mock context-badge kitty-tab-title
+  bats_mock context-badge
   statusline_run "/some/dir" 0 0 "tangent-1"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE[my-tab]"* ]]
+  [[ "$(plain_output)" == "BADGE[some-slug]"* ]]
 }
 
 @test "context: normal session shows the plain badge" {
@@ -413,4 +413,13 @@ write_compacted_transcript() {
 @test "next cost: --dry-run renders it with a fake model" {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
   [[ "$(plain_output)" == *"(+0.01)"* ]]
+}
+
+@test "month cost: rendered on the right, before the mcp badge" {
+  write_mcp_transcript
+  mkdir -p "$CLAUDE_COST_DIR"
+  echo '{"total":142.4}' >"$CLAUDE_COST_DIR/$(date --utc +%Y-%m).json"
+  statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
+  [[ "$status" -eq 0 ]]
+  [[ "$(plain_output)" == *"142${NBSP}MCP${NBSP}test" ]]
 }

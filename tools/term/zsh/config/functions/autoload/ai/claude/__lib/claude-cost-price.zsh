@@ -1,0 +1,64 @@
+# Price of the tokens of a session, from the hardcoded price table
+# Prices are in dollars per million tokens
+# A model id is matched by prefix, so suffixes such as a date are accepted
+# A model missing from the table, like the synthetic model, costs 0
+
+# Price per million tokens in dollars, as "input output cacheRead cacheWrite5m cacheWrite1h", keyed on the model id
+typeset -gA CLAUDE_COST_PRICES=(
+  claude-sonnet-5-5  "2 10 0.2 2.5 4"
+  claude-haiku-4-5   "1 5 0.1 1.25 2"
+  claude-opus-5-5    "4 20 0.2 5 8"
+  claude-fable-5-1   "10 50 0.25 12.5 20"
+)
+
+# Print the cost in dollars, rounded to 2 decimals, of the models JSON read on stdin
+# Usage:
+# $ print '{"claude-sonnet-5-5":{"input":1000000,"output":0,"cacheRead":0,"cacheWrite5m":0,"cacheWrite1h":0}}' | __claude-cost-price  # 2
+function __claude-cost-price() {
+  local prices=""
+  local modelId
+  for modelId in ${(k)CLAUDE_COST_PRICES}; do
+    prices+="$modelId $CLAUDE_COST_PRICES[$modelId]"$'\n'
+  done
+
+  jq \
+    --arg prices "$prices" \
+  '
+      # One price object per model id prefix, read from the "prefix input output ..." lines
+      (
+        $prices
+        | split("\n")
+        | map(select(. != "") | split(" "))
+        | map({
+            key: .[0],
+            value: {
+              input: (.[1] | tonumber),
+              output: (.[2] | tonumber),
+              cacheRead: (.[3] | tonumber),
+              cacheWrite5m: (.[4] | tonumber),
+              cacheWrite1h: (.[5] | tonumber)
+            }
+          })
+      ) as $priceList
+
+      # Price of a model id, by prefix of the price list
+      | def priceOf($model):
+          map(select(.key as $prefix | $model | startswith($prefix))) | .[0].value;
+
+      # Sum the tokens of each model times the price of the model
+      [
+        to_entries[]
+        | .key as $model
+        | .value as $tokens
+        | ($priceList | priceOf($model)) as $price
+        | select($price != null)
+        | ($tokens.input * $price.input)
+          + ($tokens.output * $price.output)
+          + ($tokens.cacheRead * $price.cacheRead)
+          + ($tokens.cacheWrite5m * $price.cacheWrite5m)
+          + ($tokens.cacheWrite1h * $price.cacheWrite1h)
+      ]
+      | (add // 0) / 1000000
+      | . * 100 | round / 100
+    '
+}

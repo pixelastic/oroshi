@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline: context, messages, tokens, cost, next cost, cache, tangent, worker, sub-agent and ralph badges on the left, mcp then model aligned to the right
+# Render the Claude Code statusline: context, messages, tokens, cost, next cost, cache, worker, tangent, sub-agent and ralph badges on the left, month cost, mcp then model aligned to the right
 # The messages count and the mcp badge are read from the transcript at `transcript_path`
 # The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
@@ -17,7 +17,7 @@ colors-load-definitions
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
 for segmentName in \
-  context messages tokens cost nextcost cache model tangent worker subagent mcp ralph; do
+  context messages tokens cost nextcost cache model tangent worker subagent mcp monthcost ralph; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -95,8 +95,12 @@ getSubagentSegment "$sessionId"
 getRalphSegment "$currentDir"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
-# Right part, read as mcp then model
+# Right part, read as month cost, mcp then model
 local rightSegments=()
+
+# Month cost, before the MCP servers
+getMonthCostSegment
+[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
 
 # MCP Servers
 getMcpSegment "$transcriptPath"

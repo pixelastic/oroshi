@@ -1,0 +1,42 @@
+# Print the Claude cost of the current month (UTC) as JSON, estimated from the local session transcripts
+# Sessions count under the month of their first message, subagents included
+# Usage:
+# $ claude-cost         # Print the month file, without computing
+# $ claude-cost --sync  # Compute the sessions of the month, write the files, then print the month file
+#
+# JSON fields:
+# - total  Month cost in dollars, the sum of the session costs
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/claude-cost-session.zsh"
+source "${functions_source[$0]:A:h}/__lib/claude-cost-month.zsh"
+
+zparseopts -E -D -- -sync=flagSync
+
+local isSync=${#flagSync}
+local month="$(date --utc +%Y-%m)"
+local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+local projectsDirectory="${CLAUDE_PROJECTS_DIR:-$HOME/.claude/projects}"
+
+if [[ $isSync == 1 ]]; then
+  # Transcripts changed since the 1st of the month: main transcripts are at depth 2, subagents deeper
+  local transcripts="$(
+    fd \
+      --type file \
+      --extension jsonl \
+      --max-depth 2 \
+      --changed-within "${month}-01T00:00:00Z" \
+      . \
+      "$projectsDirectory"
+  )"
+  local transcript
+  for transcript in ${(f)transcripts}; do
+    __claude-cost-session-write "$transcript" >/dev/null
+  done
+  __claude-cost-month-write "$month"
+fi
+
+# Nothing to print before the first synchronization
+[[ ! -f "$costDirectory/$month.json" ]] && return 1
+
+cat "$costDirectory/$month.json"
