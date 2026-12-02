@@ -1,8 +1,9 @@
-# Statusline month cost segment: the Claude cost of the current month (UTC), rounded to whole dollars, in grey
+# Statusline month cost segment: the Claude cost of the current month (UTC) and its dynamic limit, rounded to whole dollars
+# Grey while the exact total is not above the exact limit, white once it is (the first threshold color)
 # It reads the month file written by claude-cost and never computes anything
 # Nothing is rendered when the month file does not exist
 # Usage:
-# $ getMonthCostSegment  # REPLY is "142"
+# $ getMonthCostSegment  # REPLY is "142 / 150"
 zmodload zsh/datetime
 
 function getMonthCostSegment() {
@@ -18,9 +19,27 @@ function getMonthCostSegment() {
   # No month file yet
   [[ ! -f "$costDirectory/$month.json" ]] && return 0
 
-  local total="$(jq --raw-output '.total | round' "$costDirectory/$month.json")"
+  # Rounded for display, compared exact: 149.6 against 149.5 is over although both show 150
+  local raw="$(
+    jq \
+      --raw-output \
+      '
+        (.dynamicLimit // 0) as $limit
+        | [(.total | round), ($limit | round), (.total > $limit)]
+        | map(tostring)
+        | join("▮")
+      ' \
+      "$costDirectory/$month.json"
+  )"
+  local fields=(${(@ps/▮/)raw})
+  local total=$fields[1]
+  local limit=$fields[2]
+  local isOver=$fields[3]
 
   colors-load-definitions
 
-  REPLY="$(colorize "$total" $COLORS[claude-nextCost])"
+  local color=$COLORS[claude-nextCost]
+  [[ "$isOver" == "true" ]] && color=$COLORS[claude-threshold-low]
+
+  REPLY="$(colorize "$total / $limit" $color)"
 }

@@ -1,12 +1,21 @@
-# Month file of the Claude cost: the total of the session files of a month
+# Month file of the Claude cost: the total of the session files of a month, and the limit derived from the previous month
+# The limit is the previous month cost per day, times the day of the month (UTC), so it changes once per day
+# A past month file is frozen: it is written once, when missing
+# A missing previous month file is built from its session files, with zeros when it has none
 # Usage:
 # $ __claude-cost-month-write 2026-12  # Writes ~/.local/state/claude/cost/2026-12.json
 setopt local_options bare_glob_qual
 
 # Write the month file, summing the session files of the month folder
+# A past month with a file is left untouched
 function __claude-cost-month-write() {
   local month="$1"
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local currentMonth="$(date --utc +%Y-%m)"
+
+  # Frozen past month
+  [[ "$month" != "$currentMonth" && -f "$costDirectory/$month.json" ]] && return 0
+
   local sessionFiles=("$costDirectory/sessions/${month[1,4]}/${month[6,7]}"/*/*.json(N))
 
   # Without session files, jq would wait on stdin
@@ -18,6 +27,37 @@ function __claude-cost-month-write() {
       $sessionFiles
   )"
 
+  local daysInMonth="$(date --utc --date="$month-01 +1 month -1 day" +%-d)"
+  local dayOfMonth=$daysInMonth
+  local dynamicLimit=0
+
+  # The current month compares itself to the previous month, built first when missing
+  if [[ "$month" == "$currentMonth" ]]; then
+    local previousMonth="$(date --utc --date="$month-01 -1 month" +%Y-%m)"
+    __claude-cost-month-write "$previousMonth"
+    dayOfMonth="$(date --utc +%-d)"
+    dynamicLimit="$(
+      jq \
+        --null-input \
+        --argjson dayOfMonth "$dayOfMonth" \
+        '(input.perDay // 0) * $dayOfMonth | . * 100 | round / 100' \
+        "$costDirectory/$previousMonth.json"
+    )"
+  fi
+
+  local perDay="$(
+    jq \
+      --null-input \
+      --argjson total "$total" \
+      --argjson daysInMonth "$daysInMonth" \
+      '$total / $daysInMonth | . * 10000 | round / 10000'
+  )"
+
   mkdir -p "$costDirectory"
-  jo total="$total" >"$costDirectory/$month.json"
+  jo \
+    total="$total" \
+    perDay="$perDay" \
+    dayOfMonth="$dayOfMonth" \
+    dynamicLimit="$dynamicLimit" \
+    >"$costDirectory/$month.json"
 }

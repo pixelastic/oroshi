@@ -5,7 +5,10 @@
 # $ claude-cost --sync  # Compute the sessions of the month, write the files, then print the month file
 #
 # JSON fields:
-# - total  Month cost in dollars, the sum of the session costs
+# - total         Month cost in dollars, the sum of the session costs
+# - perDay        Month cost divided by the number of days of the month
+# - dayOfMonth    Day of the month, UTC
+# - dynamicLimit  Previous month perDay times dayOfMonth
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/claude-cost-session.zsh"
@@ -19,13 +22,18 @@ local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
 local projectsDirectory="${CLAUDE_PROJECTS_DIR:-$HOME/.claude/projects}"
 
 if [[ $isSync == 1 ]]; then
-  # Transcripts changed since the 1st of the month: main transcripts are at depth 2, subagents deeper
+  # Without data for the previous month, its transcripts are read too, once
+  local previousMonth="$(date --utc --date="${month}-01 -1 month" +%Y-%m)"
+  local scanSince="$month"
+  [[ ! -f "$costDirectory/$previousMonth.json" && ! -d "$costDirectory/sessions/${previousMonth[1,4]}/${previousMonth[6,7]}" ]] && scanSince="$previousMonth"
+
+  # Transcripts changed since the 1st of the scanned month: main transcripts are at depth 2, subagents deeper
   local transcripts="$(
     fd \
       --type file \
       --extension jsonl \
       --max-depth 2 \
-      --changed-within "${month}-01T00:00:00Z" \
+      --changed-within "${scanSince}-01T00:00:00Z" \
       . \
       "$projectsDirectory"
   )"

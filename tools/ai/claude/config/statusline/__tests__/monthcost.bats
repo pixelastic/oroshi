@@ -10,6 +10,7 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[claude-nextCost]=60
+    COLORS[claude-threshold-low]=7
   }
   bats_mock colors-load-definitions
 }
@@ -19,13 +20,46 @@ month_cost_segment() {
   bats_run_zsh "colors-load-definitions; source '$SEGMENT'; getMonthCostSegment; print -r -- \$REPLY"
 }
 
-@test "renders the month total rounded to whole dollars, in grey" {
+# Write a month file
+# Usage: write_month_file <total> <dynamicLimit>
+write_month_file() {
   mkdir -p "$CLAUDE_COST_DIR"
-  echo '{"total":141.6}' >"$MONTH_FILE"
+  jo total="$1" dynamicLimit="$2" >"$MONTH_FILE"
+}
+
+@test "renders total and limit rounded to whole dollars, in grey under the limit" {
+  write_month_file 141.6 150
   month_cost_segment
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" == "142" ]]
+  [[ "$(bats_strip_ansi "$output")" == "142 / 150" ]]
   [[ "$output" == *$'\e[38;5;60m'* ]]
+}
+
+@test "renders in white over the limit" {
+  write_month_file 160 150
+  month_cost_segment
+  [[ "$(bats_strip_ansi "$output")" == "160 / 150" ]]
+  [[ "$output" == *$'\e[38;5;7m'* ]]
+}
+
+@test "compares exact values, not rounded ones" {
+  write_month_file 149.6 149.5
+  month_cost_segment
+  [[ "$(bats_strip_ansi "$output")" == "150 / 150" ]]
+  [[ "$output" == *$'\e[38;5;7m'* ]]
+}
+
+@test "renders in grey when the total equals the limit" {
+  write_month_file 150 150
+  month_cost_segment
+  [[ "$output" == *$'\e[38;5;60m'* ]]
+}
+
+@test "renders 142 / 0 in white with a limit of 0" {
+  write_month_file 142 0
+  month_cost_segment
+  [[ "$(bats_strip_ansi "$output")" == "142 / 0" ]]
+  [[ "$output" == *$'\e[38;5;7m'* ]]
 }
 
 @test "renders nothing without a month file" {

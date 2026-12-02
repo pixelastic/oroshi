@@ -41,6 +41,7 @@ assistant() {
   local oldDir="$CLAUDE_PROJECTS_DIR/-home-tim-project"
   jo type=user timestamp=2020-01-01T00:00:00.000Z >"$oldDir/old-1.jsonl"
   assistant m9 claude-sonnet-5-5 1000000 >>"$oldDir/old-1.jsonl"
+  touch --date=2020-01-01T00:00:00Z "$oldDir/old-1.jsonl"
   bats_run_zsh "claude-cost --sync"
   [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
 }
@@ -52,4 +53,27 @@ assistant() {
   [[ "$status" -eq 0 ]]
   [[ "$(jq --raw-output .total <<<"$output")" == "42" ]]
   [[ ! -d "$CLAUDE_COST_DIR/sessions" ]]
+}
+
+@test "--sync prints perDay, dayOfMonth and dynamicLimit" {
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --compact-output 'keys' <<<"$output")" == '["dayOfMonth","dynamicLimit","perDay","total"]' ]]
+}
+
+@test "--sync rebuilds the missing previous month from the transcripts" {
+  local previousMonth="$(date --utc --date="${MONTH}-01 -1 month" +%Y-%m)"
+  local previousDays="$(date --utc --date="${MONTH}-01 -1 day" +%-d)"
+  local oldDir="$CLAUDE_PROJECTS_DIR/-home-tim-project"
+  jo type=user timestamp="${previousMonth}-02T00:00:00.000Z" >"$oldDir/old-1.jsonl"
+  assistant m9 claude-sonnet-5-5 1000000 >>"$oldDir/old-1.jsonl"
+  touch --date="${previousMonth}-02T00:00:00Z" "$oldDir/old-1.jsonl"
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/$previousMonth.json")" == "10" ]]
+  [[ "$(jq --raw-output .perDay "$CLAUDE_COST_DIR/$previousMonth.json")" == "$(jq --null-input "10 / $previousDays | . * 10000 | round / 10000")" ]]
+}
+
+@test "--sync writes an empty previous month file when no transcript exists for it" {
+  local previousMonth="$(date --utc --date="${MONTH}-01 -1 month" +%Y-%m)"
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --compact-output '[.total, .perDay, .dynamicLimit]' "$CLAUDE_COST_DIR/$previousMonth.json")" == "[0,0,0]" ]]
 }
