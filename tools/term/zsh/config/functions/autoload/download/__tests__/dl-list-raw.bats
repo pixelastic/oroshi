@@ -137,3 +137,59 @@ list_raw() {
   list_raw
   [[ "$output" == *"▮running▮0▮100▮0▮"* ]]
 }
+
+# Turn a created Download into a queued one of a Batch
+make_queued() {
+  local metaFile="$BATS_TMP_DIR/state/dl/$1/meta.json"
+  jq '.state = "queued"' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}
+
+@test "keeps a queued Download queued while the process of its Batch has not started it" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" 100
+  make_queued 20260101-0930-aaa
+
+  list_raw
+  [[ "$output" == *"▮queued▮"* ]]
+}
+
+@test "shows a queued Download as running once its pid file exists" {
+  start_live_process file.bin
+  local batchPid="$livePid"
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$batchPid" 100
+  make_queued 20260101-0930-aaa
+  start_live_process file.bin
+  echo "$livePid" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  list_raw
+  [[ "$output" == *"▮running▮"* ]]
+}
+
+@test "reads a running Download from its pid file, not from the pid of its Batch" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  start_live_process file.bin
+  echo "$livePid" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  list_raw
+  [[ "$output" == *"▮running▮"* ]]
+}
+
+@test "freezes a queued Download as done when its exit code is 0" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  make_queued 20260101-0930-aaa
+  echo 999999 >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+  printf '%0100d' 0 >"$BATS_TMP_DIR/work/file.bin"
+  echo 0 >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/exit-code.txt"
+
+  list_raw
+  [[ "$output" == *"▮done▮100▮100▮100▮"* ]]
+}
+
+@test "freezes a queued Download as failed when its Batch is gone before it started" {
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 999999 100
+  make_queued 20260101-0930-aaa
+
+  list_raw
+  [[ "$output" == *"▮failed▮"* ]]
+}

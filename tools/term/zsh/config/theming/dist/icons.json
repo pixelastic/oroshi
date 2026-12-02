@@ -32,6 +32,7 @@
   "dl-state-done": "󰄬",
   "dl-state-ended": "󰏤",
   "dl-state-failed": "󰅙",
+  "dl-state-queued": "󰔟",
   "dl-state-running": "󰐊",
   "dl-state-unreachable": "󰖪",
   "docker-container": "",

@@ -97,3 +97,65 @@ second" ]]
   kill -- "-$pid" 2>/dev/null || true
   [[ "$killStatus" -eq 0 ]]
 }
+
+@test "writes the pid of each command, in its own process group" {
+  bats_run_zsh "$sourcePrefix && __dlLaunchDetached '$BATS_TMP_DIR/folder' '$BATS_TMP_DIR/work' 'sleep 5'"
+  local batchPid="$output"
+  bats_wait_for_file "$BATS_TMP_DIR/folder/pid"
+  sleep 0.2
+
+  local itemPid="$(cat "$BATS_TMP_DIR/folder/pid")"
+  local itemGroup="$(ps --no-headers --format pgid --pid "$itemPid" | tr -d ' ')"
+  kill -- "-$itemPid" "-$batchPid" 2>/dev/null || true
+  [[ "$itemPid" =~ ^[0-9]+$ ]]
+  [[ "$itemPid" != "$batchPid" ]]
+  [[ "$itemGroup" == "$itemPid" ]]
+}
+
+@test "stops the queue without the command when its group is killed, and goes on with the next one" {
+  bats_run_zsh "$sourcePrefix && __dlLaunchDetached \
+    '$BATS_TMP_DIR/folder' '$BATS_TMP_DIR/work' 'sleep 5' \
+    '$BATS_TMP_DIR/folder2' '$BATS_TMP_DIR/work' 'echo second >$BATS_TMP_DIR/order'"
+  bats_wait_for_file "$BATS_TMP_DIR/folder/pid"
+  sleep 0.2
+  kill -- "-$(cat "$BATS_TMP_DIR/folder/pid")"
+
+  bats_wait_for_file "$BATS_TMP_DIR/folder2/exit-code.txt"
+  [[ "$(cat "$BATS_TMP_DIR/order")" == "second" ]]
+}
+
+@test "skips a command whose folder holds a cancelled marker, with no pid and no exit code" {
+  touch "$BATS_TMP_DIR/folder/cancelled"
+  bats_run_zsh "$sourcePrefix && __dlLaunchDetached \
+    '$BATS_TMP_DIR/folder' '$BATS_TMP_DIR/work' 'echo first >>$BATS_TMP_DIR/order' \
+    '$BATS_TMP_DIR/folder2' '$BATS_TMP_DIR/work' 'echo second >>$BATS_TMP_DIR/order'"
+  bats_wait_for_file "$BATS_TMP_DIR/folder2/exit-code.txt"
+  sleep 0.2
+
+  [[ "$(cat "$BATS_TMP_DIR/order")" == "second" ]]
+  [[ ! -f "$BATS_TMP_DIR/folder/exit-code.txt" ]]
+  [[ ! -f "$BATS_TMP_DIR/folder/pid" ]]
+}
+
+@test "survives an apostrophe in a destination" {
+  mkdir -p "$BATS_TMP_DIR/Dawson's Creek"
+  bats_run_zsh "$sourcePrefix && __dlLaunchDetached '$BATS_TMP_DIR/folder' \"$BATS_TMP_DIR/Dawson's Creek\" 'pwd'"
+  [[ "$status" -eq 0 ]]
+  bats_wait_for_file "$BATS_TMP_DIR/folder/exit-code.txt"
+  sleep 0.2
+  [[ "$(cat "$BATS_TMP_DIR/folder/output.log")" == "$BATS_TMP_DIR/Dawson's Creek" ]]
+}
+
+@test "reports alive the process of a command whose URL holds an apostrophe" {
+  local url="https://example.com/Dawson's%20Creek.mkv"
+  bats_run_zsh "$sourcePrefix && url=\"$url\" && __dlLaunchDetached '$BATS_TMP_DIR/folder' '$BATS_TMP_DIR/work' \"sleep 5; : \${(qq)url}\""
+  local batchPid="$output"
+  bats_wait_for_file "$BATS_TMP_DIR/folder/pid"
+  sleep 0.2
+  local itemPid="$(cat "$BATS_TMP_DIR/folder/pid")"
+
+  bats_run_zsh "$sourcePrefix && __dlLaunchIsAlive $itemPid \"$url\""
+  local itemStatus="$status"
+  kill -- "-$itemPid" "-$batchPid" 2>/dev/null || true
+  [[ "$itemStatus" -eq 0 ]]
+}

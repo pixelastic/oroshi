@@ -7,6 +7,8 @@
 # final state frozen, so the next call reads meta.json only.
 # A Download whose host does not answer becomes unreachable, with its last known
 # numbers, and is read again at the next call.
+# A queued Download stays queued until its Batch starts it, then it runs. When its
+# Batch is gone before that, it failed.
 # - exit code 0: done, any other exit code: failed
 # - process gone without exit code: done when the file is complete, failed when
 #   it is incomplete, ended when the total or the bytes are unknown
@@ -21,9 +23,9 @@ function __dlStateRefresh() {
 
   # A frozen Download costs no process or size check
   local currentState="$(__dlMetaRead "$id" state)"
-  [[ "$currentState" != "running" && "$currentState" != "unreachable" ]] && return 0
+  [[ "$currentState" != "running" && "$currentState" != "queued" && "$currentState" != "unreachable" ]] && return 0
 
-  # A Download that has no pid has not started yet
+  # A Download that has no pid has not started yet, nor has the Batch that runs a queued one
   [[ "$(__dlMetaRead "$id" pid)" == "" ]] && return 0
 
   # An unreachable host keeps the last known numbers
@@ -37,7 +39,15 @@ function __dlStateRefresh() {
   local isAlive="${fields[1]}"
   local bytesDone="${fields[2]}"
   local exitCode="${fields[3]}"
+  local isStarted="${fields[4]}"
   local bytesTotal="$(__dlMetaRead "$id" bytesTotal)"
+
+  # A queued Download waits until its Batch starts it
+  if [[ "$currentState" == "queued" && "$isStarted" != "1" ]]; then
+    # A Batch that is gone never starts it
+    [[ "$isAlive" != "1" ]] && __dlMetaFreeze "$id" failed
+    return 0
+  fi
 
   # The exit code is the verdict of the process
   if [[ "$exitCode" != "" ]]; then

@@ -148,6 +148,8 @@ create_download() {
   local id="$1"
   local title="$2"
   local state="$3"
+  local createState="running"
+  [[ "$state" == "queued" ]] && createState="queued"
   bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id $id \
     --title $title \
@@ -155,9 +157,10 @@ create_download() {
     --engine wget \
     --host local \
     --destination /tmp/work \
+    --state $createState \
     --total 100"
   [[ "$state" == "unreachable" ]] && bats_run_zsh "$sourcePrefix && __dlMetaSetUnreachable $id"
-  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$sourcePrefix && __dlMetaFreeze $id $state 100"
+  [[ "$state" != "running" && "$state" != "queued" && "$state" != "unreachable" ]] && bats_run_zsh "$sourcePrefix && __dlMetaFreeze $id $state 100"
   return 0
 }
 
@@ -202,4 +205,24 @@ create_download() {
   bats_run_zsh "dl-list --clear"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
+}
+
+@test "--clear keeps the queued Downloads" {
+  create_download 20260101-0930-aaa done.bin 'done'
+  create_download 20260101-0930-bbb waiting.bin queued
+
+  bats_run_zsh "dl-list --clear"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-aaa" ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-bbb/meta.json" ]]
+}
+
+@test "shows a queued Download with the queued icon and no state word" {
+  create_download 20260101-0930-aaa waiting.bin queued
+
+  bats_run_zsh "dl-list"
+  local listOutput="$output"
+  bats_run_zsh "$iconPrefix && __dlIconState queued"
+  [[ "$listOutput" == *"$output"* ]]
+  [[ "$(bats_strip_ansi "$listOutput")" != *"queued"* ]]
 }

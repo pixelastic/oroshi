@@ -1,6 +1,6 @@
 # List the Downloads, one per line, newest first, for other scripts
 # Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime
-# State is running, done, failed, ended, cancelled or unreachable. Bytes and percent are empty when unknown
+# State is queued, running, done, failed, ended, cancelled or unreachable. Bytes and percent are empty when unknown
 # A Download is unreachable when its host does not answer. It keeps its last known bytes
 # Usage:
 # $ dl-list-raw

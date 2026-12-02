@@ -7,7 +7,7 @@ setup() {
 }
 
 @test "returns a distinct icon for each state" {
-  local states=(running 'done' failed cancelled ended unreachable)
+  local states=(queued running 'done' failed cancelled ended unreachable)
   local seen=()
   local state
   for state in "${states[@]}"; do

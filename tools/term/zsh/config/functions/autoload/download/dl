@@ -23,6 +23,7 @@
 # failed move leaves the files in files/, and its log tells where they are.
 # --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
 # --prepare only creates the Download, prints its id and does not run it
+# A prepared Download on the laptop is queued, with the basename of its URL as title, and is not probed
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \
@@ -122,15 +123,6 @@ local engine="$(__dlRoute "$url")"
 [[ "$engine" == "" ]] && return 1
 local engineFunction="__dlEngine${(C)engine}"
 
-# Only the engines with a probe know the title and the size before the transfer
-local title="$(__dlUrlFilename "$url")"
-local total=""
-if (( $+functions[${engineFunction}Probe] )); then
-  local probe=("${(@ps/▮/)$(${engineFunction}Probe "$url")}")
-  title="${probe[1]}"
-  total="${probe[2]}"
-fi
-
 # A detached Download gets its pid when it starts
 local pid="$$"
 [[ "$isDetach" == "1" || "$isPrepare" == "1" ]] && pid=""
@@ -149,6 +141,19 @@ if [[ "$isRemote" == "1" ]] && ${engineFunction}CanRunRemote; then
   destination="${hostAndFolder[2]}"
 fi
 
+# A prepared Download on the laptop waits in the queue of its Batch, and is not probed
+local initialState="running"
+[[ "$isPrepare" == "1" && "$host" == "local" ]] && initialState="queued"
+
+# Only the engines with a probe know the title and the size before the transfer
+local title="$(__dlUrlFilename "$url")"
+local total=""
+if [[ "$initialState" != "queued" ]] && (( $+functions[${engineFunction}Probe] )); then
+  local probe=("${(@ps/▮/)$(${engineFunction}Probe "$url")}")
+  title="${probe[1]}"
+  total="${probe[2]}"
+fi
+
 local id="$(__dlMetaNewId)"
 local folder="$(__dlMetaFolder "$id")"
 
@@ -164,6 +169,7 @@ __dlMetaCreate \
   --host "$host" \
   --destination "$destination" \
   --work-folder "$workFolder" \
+  --state "$initialState" \
   --total "$total" \
   --pid "$pid" \
   --batch-index "$batchIndex" \

@@ -8,6 +8,7 @@
   #     --host local --destination $PWD --total 1024 --pid $$
 # $ __dlMetaCreate ... --batch-index 2 --batch-size 5                        # A Download of a Batch
 # $ __dlMetaCreate ... --work-folder $folder/files                           # Downloads there, then moves into the destination
+# $ __dlMetaCreate ... --state queued                                        # Waits in a Batch until its turn
 # $ __dlMetaFreeze $id done 1024                                             # Final state and bytes
 # $ __dlMetaRead $id source                                                  # One field of meta.json
 # $ __dlMetaSetPid $id 4242                                                  # The process of a detached Download
@@ -44,7 +45,7 @@ function __dlMetaNewId() {
   echo "$id"
 }
 
-# Create the folder of a Download, with its meta.json in the running state
+# Create the folder of a Download, with its meta.json in the running state, or the given one
 function __dlMetaCreate() {
   setopt local_options err_return
 
@@ -59,7 +60,8 @@ function __dlMetaCreate() {
     -pid:=flagPid \
     -batch-index:=flagBatchIndex \
     -batch-size:=flagBatchSize \
-    -work-folder:=flagWorkFolder
+    -work-folder:=flagWorkFolder \
+    -state:=flagState
 
   local id="${flagId[2]}"
   local folder="$(__dlMetaFolder "$id")"
@@ -74,6 +76,7 @@ function __dlMetaCreate() {
     --arg host "${flagHost[2]}" \
     --arg destination "${flagDestination[2]}" \
     --arg workFolder "${flagWorkFolder[2]}" \
+    --arg state "${flagState[2]:-running}" \
     --argjson bytesTotal "${flagTotal[2]:-null}" \
     --argjson pid "${flagPid[2]:-null}" \
     --argjson batchIndex "${flagBatchIndex[2]:-null}" \
@@ -87,7 +90,7 @@ function __dlMetaCreate() {
       host: $host,
       destination: $destination,
       workFolder: (if $workFolder == "" then null else $workFolder end),
-      state: "running",
+      state: $state,
       bytesDone: 0,
       bytesTotal: $bytesTotal,
       percent: 0,

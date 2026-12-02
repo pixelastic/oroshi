@@ -13,6 +13,8 @@ setup() {
 create_download() {
   local id="$1"
   local state="$2"
+  local createState="running"
+  [[ "$state" == "queued" ]] && createState="queued"
   bats_run_zsh "$metaPrefix && __dlMetaCreate \
     --id $id \
     --title file.bin \
@@ -20,9 +22,10 @@ create_download() {
     --engine wget \
     --host local \
     --destination /tmp/work \
+    --state $createState \
     --total 100"
   [[ "$state" == "unreachable" ]] && bats_run_zsh "$metaPrefix && __dlMetaSetUnreachable $id"
-  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$metaPrefix && __dlMetaFreeze $id $state 100"
+  [[ "$state" != "running" && "$state" != "queued" && "$state" != "unreachable" ]] && bats_run_zsh "$metaPrefix && __dlMetaFreeze $id $state 100"
   return 0
 }
 
@@ -59,4 +62,12 @@ create_download() {
 @test "exits 0 when the history is already empty" {
   bats_run_zsh "$sourcePrefix && __dlHistoryClear"
   [[ "$status" -eq 0 ]]
+}
+
+@test "keeps the folder of a queued Download" {
+  create_download 20260101-0930-aaa queued
+
+  bats_run_zsh "$sourcePrefix && __dlHistoryClear"
+  [[ "$status" -eq 0 ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json" ]]
 }

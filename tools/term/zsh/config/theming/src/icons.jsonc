@@ -31,6 +31,7 @@
 
   // Download
   "dl": {
+    "state-queued":      "󰔟",
     "state-running":     "󰐊",
     "state-done":        "󰄬",
     "state-failed":      "󰅙",

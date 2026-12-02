@@ -3,9 +3,9 @@
 # Usage:
 # $ source history.zsh
 # $ __dlHistoryClear
-# Removes the folder of every Download whose state is neither running nor
-# unreachable, because those two may still have a process. Does nothing when the
-# history is empty.
+# Removes the folder of every Download whose state is neither queued, running
+# nor unreachable, because those may still have a process. Does nothing when
+# the history is empty.
 
 source "${${(%):-%x}:A:h}/meta.zsh"
 
@@ -24,8 +24,8 @@ function __dlHistoryClear() {
     local id="${fields[1]}"
     local state="${fields[6]}"
 
-    # A running or unreachable Download may still have a process
-    [[ "$state" == "running" || "$state" == "unreachable" ]] && continue
+    # A queued, running or unreachable Download may still have a process
+    [[ "$state" == "running" || "$state" == "queued" || "$state" == "unreachable" ]] && continue
 
     rm \
       --recursive \

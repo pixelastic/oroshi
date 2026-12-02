@@ -2,11 +2,14 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source reader.zsh
-# $ __dlReaderRead local 20260101-0930-a1f    # 1▮512▮
+# $ __dlReaderRead local 20260101-0930-a1f    # 1▮512▮▮1
 # $ __dlReaderPrefetch 20260101-0930-a1f 20260101-0930-b2e   # One ssh call per remote host
-# Prints: alive▮bytesDone▮exitCode
+# Prints: alive▮bytesDone▮exitCode▮started
 # Alive is 1 when the process of the Download runs, bytes done is empty when the
 # engine cannot tell, and the exit code is empty until the Download ends.
+# Started is 1 once the Batch reached the Download, which then has a pid file.
+# The process of a started Download is the one of its pid file. Before that, it
+# is the pid of its meta.json.
 # Fails when the host cannot be read.
 # A remote Download is read from the prefetch, which asks the host once for all
 # its running Downloads. Without a prefetch, the Download is read alone.
@@ -31,8 +34,16 @@ function __dlReaderReadLocal() {
   local folder="$(__dlMetaFolder "$id")"
   local engine="$(__dlMetaRead "$id" engine)"
 
+  # The Batch writes the pid file when it starts the Download, so it holds the process of the Download alone
+  local isStarted=0
+  local pid="$(__dlMetaRead "$id" pid)"
+  if [[ -f "$folder/pid" ]]; then
+    isStarted=1
+    pid="$(<"$folder/pid")"
+  fi
+
   local isAlive=0
-  __dlLaunchIsAlive "$(__dlMetaRead "$id" pid)" "$(__dlMetaRead "$id" source)" && isAlive=1
+  __dlLaunchIsAlive "$pid" "$(__dlMetaRead "$id" source)" && isAlive=1
 
   # An engine without a progress adapter reports an unknown size
   local bytesDone=""
@@ -45,7 +56,7 @@ function __dlReaderReadLocal() {
   local exitCode=""
   [[ -f "$folder/exit-code.txt" ]] && exitCode="$(<"$folder/exit-code.txt")"
 
-  echo "${isAlive}▮${bytesDone}▮${exitCode}"
+  echo "${isAlive}▮${bytesDone}▮${exitCode}▮${isStarted}"
 }
 
 # Print the sh script that reports each Download on its host, one line per Download
@@ -60,7 +71,7 @@ function __dlReaderRemoteScript() {
   cat <<'SCRIPT'
 check() {
   alive=0
-  if [ -r "/proc/$2/cmdline" ] && tr '\0' ' ' <"/proc/$2/cmdline" | grep -qF -e "$3" -e "$7"; then alive=1; fi
+  if [ -r "/proc/$2/cmdline" ] && tr '\0' ' ' <"/proc/$2/cmdline" | grep -qF -e "$3" -e "$7" -e "$8"; then alive=1; fi
   bytes=0
   [ -f "$4/$5" ] && bytes=$(wc -c <"$4/$5" | tr -d ' ')
   code=
@@ -78,7 +89,8 @@ SCRIPT
       "${(qq)$(__dlMetaRead "$id" destination)}" \
       "${(qq)$(__dlMetaRead "$id" title)}" \
       "${(qq)stateFolder}/$id" \
-      "${(qq)${(qq)$(__dlMetaRead "$id" source)}}"
+      "${(qq)${(qq)$(__dlMetaRead "$id" source)}}" \
+      "${(qq)${${(qq)${(qq)$(__dlMetaRead "$id" source)}}[2,-2]}}"
   done
 }
 

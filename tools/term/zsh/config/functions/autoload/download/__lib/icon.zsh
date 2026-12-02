@@ -13,7 +13,7 @@ function __dlIconState() {
   local state="$1"
   icons-load-definitions
 
-  # Running is live, done succeeded, failed and unreachable broke, and ended or cancelled have no verdict
+  # Running is live, done succeeded, failed and unreachable broke, and queued, ended or cancelled have no verdict
   local color="comment"
   [[ "$state" == "running" ]] && color="yellow"
   [[ "$state" == "done" ]] && color="git-check-success"

@@ -7,8 +7,10 @@
 # $ __dlLaunchDetached $folder1 $dest1 $command1 $folder2 $dest2 $command2   # Run in sequence
 # $ __dlLaunchOn hylea $folder $destination "wget --continue 'https://example.com/file.bin'"   # 4242, through ssh
 # $ __dlLaunchIsAlive 4242 "https://example.com/file.bin"
-# Each command runs in its destination. Its output goes to <folder>/output.log,
-# and its exit code to <folder>/exit-code.txt when it ends. The folder is created.
+# Each command runs in its destination, in its own process group. Its output goes
+# to <folder>/output.log, its pid to <folder>/pid, and its exit code to
+# <folder>/exit-code.txt when it ends. The folder is created. A folder that holds
+# a "cancelled" marker is skipped: it gets no pid and no exit code.
 # The command is plain sh, with no zsh syntax: the NAS has no zsh when a launch
 # starts. A remote launch runs the same command through a prefix (ssh <host>).
 
@@ -23,8 +25,16 @@ function __dlLaunchScript() {
   local command
   for folder destination command in "$@"; do
     echo "mkdir -p ${(qq)folder}"
-    echo "( cd ${(qq)destination} && $command ) >${(qq)folder}/output.log 2>&1"
+    # A cancelled marker skips the command
+    echo "if [ ! -e ${(qq)folder}/cancelled ]; then"
+    # The command gets its own process group and its pid file, so it can stop without the queue
+    # There is no job control in sh without a tty, so setsid makes the group
+    local subshell="( cd ${(qq)destination} && exec setsid sh -c ${(qq)command} )"
+    echo "$subshell >${(qq)folder}/output.log 2>&1 &"
+    echo "echo \$! >${(qq)folder}/pid"
+    echo "wait \$!"
     echo "echo \$? >${(qq)folder}/exit-code.txt"
+    echo "fi"
   done
 }
 
@@ -75,7 +85,8 @@ function __dlLaunchIsAlive() {
   [[ ! -r "/proc/$pid/cmdline" ]] && return 1
 
   # A reused pid belongs to another command
-  # A launched script holds the URL in its quoted form, a foreground command holds it as is
+  # A foreground command holds the URL as is
+  # A launched command holds it quoted, and the script that launched it holds it quoted twice, inside sh -c
   local cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline")"
-  [[ "$cmdline" == *"$url"* || "$cmdline" == *"${(qq)url}"* ]]
+  [[ "$cmdline" == *"$url"* || "$cmdline" == *"${(qq)url}"* || "$cmdline" == *"${${(qq)${(qq)url}}[2,-2]}"* ]]
 }

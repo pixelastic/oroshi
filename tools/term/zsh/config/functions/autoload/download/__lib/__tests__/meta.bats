@@ -132,3 +132,16 @@ create_download() {
     --pid ''"
   [[ "$(jq --raw-output '.workFolder' "$BATS_TMP_DIR/state/dl/20260101-0930-def/meta.json")" == "/tmp/work/files" ]]
 }
+
+@test "creates a Download in the queued state when asked" {
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+    --id 20260101-0930-abc \
+    --title file.bin \
+    --source https://example.com/file.bin \
+    --engine wget \
+    --host local \
+    --destination /tmp/work \
+    --state queued"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json")" == "queued" ]]
+}
