@@ -6,6 +6,8 @@
 # $ __claude-cost-month-write 2026-12  # Writes ~/.local/state/claude/cost/2026-12.json
 setopt local_options bare_glob_qual
 
+source "${0:A:h}/claude-cost-price.zsh"
+
 # Write the month file, summing the session files of the month folder
 # A past month with a file is left untouched
 function __claude-cost-month-write() {
@@ -20,12 +22,22 @@ function __claude-cost-month-write() {
 
   # Without session files, jq would wait on stdin
   local total=0
-  [[ ${#sessionFiles} -gt 0 ]] && total="$(
-    jq \
-      --null-input \
-      '[inputs.cost] | add | . * 100 | round / 100' \
-      $sessionFiles
-  )"
+  local unknownModels="[]"
+  if [[ ${#sessionFiles} -gt 0 ]]; then
+    total="$(
+      jq \
+        --null-input \
+        '[inputs.cost] | add | . * 100 | round / 100' \
+        $sessionFiles
+    )"
+    unknownModels="$(
+      jq \
+        --null-input \
+        'reduce inputs as $session ({}; . + ($session.models // {}))' \
+        $sessionFiles \
+        | __claude-cost-price-unknown-models
+    )"
+  fi
 
   local daysInMonth="$(date --utc --date="$month-01 +1 month -1 day" +%-d)"
   local dayOfMonth=$daysInMonth
@@ -59,5 +71,6 @@ function __claude-cost-month-write() {
     perDay="$perDay" \
     dayOfMonth="$dayOfMonth" \
     dynamicLimit="$dynamicLimit" \
+    unknownModels="$unknownModels" \
     >"$costDirectory/$month.json"
 }

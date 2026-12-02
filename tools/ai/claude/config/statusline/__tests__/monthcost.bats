@@ -67,3 +67,18 @@ write_month_file() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
+
+@test "renders a ? after the total when unknownModels is not empty" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo total=141.6 dynamicLimit=150 unknownModels="$(jo -a claude-unknown-9)" >"$MONTH_FILE"
+  month_cost_segment
+  [[ "$(bats_strip_ansi "$output")" == "142? / 150" ]]
+  [[ "$output" == *$'\e[38;5;60m'* ]]
+}
+
+@test "renders no ? when unknownModels is empty" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo total=141.6 dynamicLimit=150 unknownModels="$(jo -a)" >"$MONTH_FILE"
+  month_cost_segment
+  [[ "$(bats_strip_ansi "$output")" == "142 / 150" ]]
+}

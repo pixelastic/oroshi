@@ -62,3 +62,21 @@ function __claude-cost-price() {
       | . * 100 | round / 100
     '
 }
+
+# Print the model ids of the models JSON read on stdin that are missing from the price table, as a sorted JSON array
+# The synthetic model is not reported: it is known and free
+# Usage:
+# $ print '{"claude-opus-5-5":{},"claude-unknown-9":{}}' | __claude-cost-price-unknown-models  # ["claude-unknown-9"]
+function __claude-cost-price-unknown-models() {
+  jq \
+    --compact-output \
+    --argjson prefixes "$(jo -a ${(k)CLAUDE_COST_PRICES})" \
+  '
+      [
+        keys[]
+        | select(. != "<synthetic>")
+        | select(. as $model | $prefixes | any(. as $prefix | $model | startswith($prefix)) | not)
+      ]
+      | sort
+    '
+}

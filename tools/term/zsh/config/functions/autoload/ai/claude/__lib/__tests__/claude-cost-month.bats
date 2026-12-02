@@ -37,7 +37,7 @@ write_month() {
 @test "the current month file has total, perDay, dayOfMonth and dynamicLimit" {
   add_session 2026 12 62
   write_month 2026-12 5
-  [[ "$(jq --compact-output 'keys' "$CLAUDE_COST_DIR/2026-12.json")" == '["dayOfMonth","dynamicLimit","perDay","total"]' ]]
+  [[ "$(jq --compact-output 'keys' "$CLAUDE_COST_DIR/2026-12.json")" == '["dayOfMonth","dynamicLimit","perDay","total","unknownModels"]' ]]
   [[ "$(jq --raw-output .dayOfMonth "$CLAUDE_COST_DIR/2026-12.json")" == "5" ]]
 }
 
@@ -90,4 +90,36 @@ write_month() {
   write_month 2026-12 6
   [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/2026-11.json")" == "0" ]]
   [[ "$(jq --raw-output .dynamicLimit "$CLAUDE_COST_DIR/2026-12.json")" == "0" ]]
+}
+
+# Add a session file with models to a month folder
+# Usage: add_session_models <year> <month> <modelsJson>
+add_session_models() {
+  local sessionDir="$CLAUDE_COST_DIR/sessions/$1/$2/01"
+  mkdir -p "$sessionDir"
+  jo cost=0 models="$3" >"$sessionDir/$RANDOM-session.json"
+}
+
+@test "unknownModels lists the unknown models of the session files, once each and sorted" {
+  add_session_models 2026 12 '{"zzz-model":{},"claude-opus-5-5":{}}'
+  add_session_models 2026 12 '{"aaa-model":{},"zzz-model":{}}'
+  write_month 2026-12 5
+  [[ "$(jq --compact-output .unknownModels "$CLAUDE_COST_DIR/2026-12.json")" == '["aaa-model","zzz-model"]' ]]
+}
+
+@test "unknownModels never lists the synthetic model" {
+  add_session_models 2026 12 '{"<synthetic>":{}}'
+  write_month 2026-12 5
+  [[ "$(jq --compact-output .unknownModels "$CLAUDE_COST_DIR/2026-12.json")" == "[]" ]]
+}
+
+@test "unknownModels is an empty array with only known models" {
+  add_session_models 2026 12 '{"claude-sonnet-5-5":{}}'
+  write_month 2026-12 5
+  [[ "$(jq --compact-output .unknownModels "$CLAUDE_COST_DIR/2026-12.json")" == "[]" ]]
+}
+
+@test "unknownModels is an empty array without session files" {
+  write_month 2026-12 5
+  [[ "$(jq --compact-output .unknownModels "$CLAUDE_COST_DIR/2026-12.json")" == "[]" ]]
 }

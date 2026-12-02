@@ -5,10 +5,11 @@
 # $ claude-cost --sync  # Compute the sessions of the month, write the files, then print the month file
 #
 # JSON fields:
-# - total         Month cost in dollars, the sum of the session costs
-# - perDay        Month cost divided by the number of days of the month
-# - dayOfMonth    Day of the month, UTC
-# - dynamicLimit  Previous month perDay times dayOfMonth
+# - total          Month cost in dollars, the sum of the session costs
+# - perDay         Month cost divided by the number of days of the month
+# - dayOfMonth     Day of the month, UTC
+# - dynamicLimit   Previous month perDay times dayOfMonth
+# - unknownModels  Sorted model ids missing from the price table, costing 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/claude-cost-session.zsh"

@@ -57,7 +57,7 @@ assistant() {
 
 @test "--sync prints perDay, dayOfMonth and dynamicLimit" {
   bats_run_zsh "claude-cost --sync"
-  [[ "$(jq --compact-output 'keys' <<<"$output")" == '["dayOfMonth","dynamicLimit","perDay","total"]' ]]
+  [[ "$(jq --compact-output 'keys' <<<"$output")" == '["dayOfMonth","dynamicLimit","perDay","total","unknownModels"]' ]]
 }
 
 @test "--sync rebuilds the missing previous month from the transcripts" {

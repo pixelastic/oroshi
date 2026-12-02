@@ -25,7 +25,8 @@ function getMonthCostSegment() {
       --raw-output \
       '
         (.dynamicLimit // 0) as $limit
-        | [(.total | round), ($limit | round), (.total > $limit)]
+        | ((.unknownModels // []) | length > 0) as $hasUnknownModels
+        | [(.total | round), ($limit | round), (.total > $limit), $hasUnknownModels]
         | map(tostring)
         | join("▮")
       ' \
@@ -35,11 +36,16 @@ function getMonthCostSegment() {
   local total=$fields[1]
   local limit=$fields[2]
   local isOver=$fields[3]
+  local hasUnknownModels=$fields[4]
 
   colors-load-definitions
 
   local color=$COLORS[claude-nextCost]
   [[ "$isOver" == "true" ]] && color=$COLORS[claude-threshold-low]
 
-  REPLY="$(colorize "$total / $limit" $color)"
+  # A model without price costs 0, so the total may be under-reported
+  local mark=""
+  [[ "$hasUnknownModels" == "true" ]] && mark="?"
+
+  REPLY="$(colorize "$total$mark / $limit" $color)"
 }
