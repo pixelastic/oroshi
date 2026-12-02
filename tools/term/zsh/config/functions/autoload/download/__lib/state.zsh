@@ -7,14 +7,34 @@
 # final state frozen, so the next call reads meta.json only.
 # A Download whose host does not answer becomes unreachable, with its last known
 # numbers, and is read again at the next call.
-# A queued Download stays queued until its Batch starts it, then it runs. When its
-# Batch is gone before that, it failed.
+# A queued Download stays queued until its Batch starts it, then it runs and its
+# engine probes its title and total once. When its Batch is gone before that, it
+# failed.
 # - exit code 0: done, any other exit code: failed
 # - process gone without exit code: done when the file is complete, failed when
 #   it is incomplete, ended when the total or the bytes are unknown
 
 source "${${(%):-%x}:A:h}/meta.zsh"
 source "${${(%):-%x}:A:h}/reader.zsh"
+
+# Store the title and the total that the probe of the engine finds, on the laptop
+# An engine without a probe, or a probe that fails, keeps the basename of the URL
+function __dlStateProbe() {
+  setopt local_options err_return
+
+  local id="$1"
+  local engine="$(__dlMetaRead "$id" engine)"
+  local probeFunction="__dlEngine${(C)engine}Probe"
+
+  # Only the engines with a probe know the title and the size
+  (( ! $+functions[$probeFunction] )) && return 0
+
+  local probe=""
+  probe="$($probeFunction "$(__dlMetaRead "$id" source)")" || return 0
+
+  local fields=("${(@ps/▮/)probe}")
+  __dlMetaSetProbe "$id" "${fields[1]}" "${fields[2]}"
+}
 
 function __dlStateRefresh() {
   setopt local_options err_return
@@ -40,7 +60,6 @@ function __dlStateRefresh() {
   local bytesDone="${fields[2]}"
   local exitCode="${fields[3]}"
   local isStarted="${fields[4]}"
-  local bytesTotal="$(__dlMetaRead "$id" bytesTotal)"
 
   # A queued Download waits until its Batch starts it
   if [[ "$currentState" == "queued" && "$isStarted" != "1" ]]; then
@@ -48,6 +67,10 @@ function __dlStateRefresh() {
     [[ "$isAlive" != "1" ]] && __dlMetaFreeze "$id" failed
     return 0
   fi
+
+  # A queued Download that just started is probed once, before its first progress
+  [[ "$currentState" == "queued" ]] && __dlStateProbe "$id"
+  local bytesTotal="$(__dlMetaRead "$id" bytesTotal)"
 
   # The exit code is the verdict of the process
   if [[ "$exitCode" != "" ]]; then

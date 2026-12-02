@@ -4,7 +4,18 @@ setup() {
   bats_tmp_dir
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   bats_disable_worktree_aware
-  mkdir -p "$BATS_TMP_DIR/work"
+  mkdir -p "$BATS_TMP_DIR/work" "$BATS_TMP_DIR/bin"
+
+  # The fake wget answers the probe, and logs each probe call. A "spider-fail" file makes it fail.
+  cat >"$BATS_TMP_DIR/bin/wget" <<'SCRIPT'
+#!/bin/sh
+echo "$*" >>"$BATS_TMP_DIR/spider-calls"
+test -f "$BATS_TMP_DIR/spider-fail" && exit 1
+echo "  Content-Length: 200" >&2
+SCRIPT
+  chmod +x "$BATS_TMP_DIR/bin/wget"
+  bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
+  bats_mock_env PATH "$BATS_TMP_DIR/bin:$PATH"
   sourcePrefix="source '${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/download/__lib/meta.zsh'"
   livePids=()
 }
@@ -183,7 +194,7 @@ make_queued() {
   echo 0 >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/exit-code.txt"
 
   list_raw
-  [[ "$output" == *"▮done▮100▮100▮100▮"* ]]
+  [[ "$output" == *"▮done▮100▮200▮100▮"* ]]
 }
 
 @test "freezes a queued Download as failed when its Batch is gone before it started" {
@@ -192,4 +203,79 @@ make_queued() {
 
   list_raw
   [[ "$output" == *"▮failed▮"* ]]
+}
+
+# A queued Download that a Batch has started, with a placeholder title and no total
+# $1 id, $2 placeholder title, $3 pid of the item
+make_started() {
+  local metaFile="$BATS_TMP_DIR/state/dl/$1/meta.json"
+  jq \
+    --arg title "$2" \
+    '.state = "queued" | .title = $title | .bytesTotal = null' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+  echo "$3" >"$BATS_TMP_DIR/state/dl/$1/pid"
+}
+
+@test "probes a started item, and stores its title and its total in meta.json" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_started 20260101-0930-aaa placeholder "$livePid"
+
+  list_raw
+  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮"*"▮running▮0▮200▮0▮2026-01-01T09:30:00+00:00" ]]
+  [[ "$(jq --raw-output '[.title, .bytesTotal] | join(" ")' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "file.bin 200" ]]
+}
+
+@test "computes the percent of a started item from the probed total" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_started 20260101-0930-aaa file.bin "$livePid"
+  printf '%050d' 0 >"$BATS_TMP_DIR/work/file.bin"
+
+  list_raw
+  [[ "$output" == *"▮running▮50▮200▮25▮"* ]]
+}
+
+@test "does not probe again at the next refresh" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_started 20260101-0930-aaa placeholder "$livePid"
+
+  list_raw
+  list_raw
+  [[ "$(wc --lines <"$BATS_TMP_DIR/spider-calls")" -eq 1 ]]
+}
+
+@test "never probes a queued item that has not started" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_queued 20260101-0930-aaa
+
+  list_raw
+  [[ ! -f "$BATS_TMP_DIR/spider-calls" ]]
+  [[ "$output" == *"▮queued▮"* ]]
+}
+
+@test "keeps the title of an engine without a probe" {
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_started 20260101-0930-aaa placeholder "$livePid"
+  local metaFile="$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json"
+  jq '.engine = "youtube"' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+
+  list_raw
+  [[ ! -f "$BATS_TMP_DIR/spider-calls" ]]
+  [[ "$output" == "20260101-0930-aaa▮placeholder▮youtube▮"* ]]
+}
+
+@test "keeps the title when the probe fails, and does not fail the refresh" {
+  touch "$BATS_TMP_DIR/spider-fail"
+  start_live_process file.bin
+  create_download 20260101-0930-aaa file.bin 2026-01-01T09:30:00+00:00 "$livePid" ''
+  make_started 20260101-0930-aaa file.bin "$livePid"
+
+  list_raw
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮$BATS_TMP_DIR/work▮running▮0▮▮▮"* ]]
 }

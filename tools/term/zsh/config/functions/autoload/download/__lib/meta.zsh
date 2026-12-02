@@ -13,6 +13,7 @@
 # $ __dlMetaRead $id source                                                  # One field of meta.json
 # $ __dlMetaSetPid $id 4242                                                  # The process of a detached Download
 # $ __dlMetaSetProgress $id 512                                              # Bytes done of a running Download
+# $ __dlMetaSetProbe $id file.bin 1024                                       # The title and the total found by the probe of the engine
 # $ __dlMetaSetUnreachable $id                                               # The host does not answer, until the next progress
 # An empty --total or bytes means the size is unknown, and is stored as null
 
@@ -142,6 +143,22 @@ function __dlMetaSetProgress() {
       | .state = "running"
       | .updatedAt = $now
       | .percent = ('"$PERCENT_FILTER"')
+    ' "$metaFile" >"$metaFile.tmp"
+  mv "$metaFile.tmp" "$metaFile"
+}
+
+# Store the title and the total that the probe of the engine found, and keep what it did not find
+function __dlMetaSetProbe() {
+  setopt local_options err_return
+
+  local metaFile="$(__dlMetaFolder "$1")/meta.json"
+
+  jq \
+    --arg title "$2" \
+    --argjson bytesTotal "${3:-null}" \
+  '
+      .title = (if $title == "" then .title else $title end)
+      | .bytesTotal = ($bytesTotal // .bytesTotal)
     ' "$metaFile" >"$metaFile.tmp"
   mv "$metaFile.tmp" "$metaFile"
 }
