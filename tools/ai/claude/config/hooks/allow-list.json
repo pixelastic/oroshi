@@ -725,6 +725,7 @@
   "swapon",
   "systemctl",
   "systemd-analyze",
+  "systemd-inhibit --list",
   "sys-battery",
   "table",
   "tac",
