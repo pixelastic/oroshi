@@ -19,6 +19,7 @@ setup() {
     COLORS[claude-threshold-low]=7
     COLORS[claude-threshold-medium]=3
     COLORS[claude-model]=146
+    COLORS[claude-nextCost]=60
     COLORS[claude-mcp]=6
     COLORS[claude-ralph-auto]=226
   }
@@ -55,7 +56,7 @@ statusline_json() {
   $transcriptField
   $cacheField
   "workspace": { "current_dir": "$dir" },
-  "model": { "display_name": "test" },
+  "model": { "display_name": "test", "id": "${MODEL_ID:-}" },
   "cost": { "total_cost_usd": $cost },
   "context_window": {
     "current_usage": {
@@ -168,7 +169,7 @@ write_compacted_transcript() {
 @test "mcp badge: --dry-run renders without a transcript" {
   bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}(+0.01)${NBSP}CACHE${NBSP}Sonnet 4.6" ]]
 }
 
 @test "cache: indicator in the normal color when the input says the cache is warm" {
@@ -367,4 +368,22 @@ write_compacted_transcript() {
   statusline_run "/some/dir" 0 0 "normal-1"
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" == "BADGE${NBSP}"* ]]
+}
+
+@test "next cost: rendered after the cost, priced from the model id and the cache flag" {
+  MODEL_ID="claude-sonnet-5-5" statusline_run "/some/dir" 84000 0.05 "x" "" true
+  [[ "$(plain_output)" == "BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}84k${NBSP}COST0.05${NBSP}(+0.017)${NBSP}CACHE${NBSP}test" ]]
+
+  MODEL_ID="claude-sonnet-5-5" statusline_run "/some/dir" 84000 0.05 "x" "" false
+  [[ "$(plain_output)" == *"COST0.05${NBSP}(+0.21)${NBSP}CACHE"* ]]
+}
+
+@test "next cost: not rendered for an unknown model" {
+  MODEL_ID="claude-unknown-9" statusline_run "/some/dir" 84000 0.05 "x" "" true
+  [[ "$(plain_output)" != *"(+"* ]]
+}
+
+@test "next cost: --dry-run renders it with a fake model" {
+  bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
+  [[ "$(plain_output)" == *"(+0.01)"* ]]
 }

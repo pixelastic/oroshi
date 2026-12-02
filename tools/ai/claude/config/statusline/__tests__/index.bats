@@ -77,7 +77,7 @@ EOF
 @test "supports --dry-run" {
   bats_run_zsh "${INDEX} --dry-run"
   [[ "$status" -eq 0 ]]
-  [[ "$(bats_strip_ansi "$output")" =~ ^BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}CACHE${NBSP}(${NBSP})+Sonnet\ 4\.6$ ]]
+  [[ "$(bats_strip_ansi "$output")" =~ ^BADGE${NBSP}MSG${EN_SPACE}0${NBSP}TOK${EN_SPACE}51k${NBSP}COST0${NBSP}\(\+0\.01\)${NBSP}CACHE${NBSP}(${NBSP})+Sonnet\ 4\.6$ ]]
 }
 
 @test "colors the cache icon from the token count when the cache is cold" {

@@ -195,6 +195,10 @@
     "ansi": 146,
     "hex": "#b45309"
   },
+  "claude-nextCost": {
+    "ansi": 206,
+    "hex": "#4b5563"
+  },
   "claude-ralph-auto": {
     "ansi": 45,
     "hex": "#d69e2e"

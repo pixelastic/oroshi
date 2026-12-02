@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Render the Claude Code statusline: context, messages, tokens, cost, cache, tangent, sub-agent and ralph badges on the left, mcp then model aligned to the right
+# Render the Claude Code statusline: context, messages, tokens, cost, next cost, cache, tangent, sub-agent and ralph badges on the left, mcp then model aligned to the right
 # The messages count and the mcp badge are read from the transcript at `transcript_path`
 # The cache indicator is read from `prompt_cache.warm`
 # The mcp badge lists the servers connected in the session
@@ -16,7 +16,7 @@ colors-load-definitions
 
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
-for segmentName in context messages tokens cost cache model tangent subagent mcp ralph; do
+for segmentName in context messages tokens cost nextcost cache model tangent subagent mcp ralph; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -24,6 +24,7 @@ done
 if [[ "$1" == "--dry-run" ]]; then
   local currentDir="$PWD"
   local modelName="Sonnet 4.6"
+  local modelId="claude-sonnet-5-5"
   local totalCost=0
   local totalTokens=51000
   local sessionId=""
@@ -33,6 +34,7 @@ else
   local stdinData=$(cat)
   local currentDir=$(echo "$stdinData" | jq -r '.workspace.current_dir')
   local modelName=$(echo "$stdinData" | jq -r '.model.display_name')
+  local modelId=$(echo "$stdinData" | jq -r '.model.id // ""')
   local totalCost=$(echo "$stdinData" | jq -r '.cost.total_cost_usd // 0 | . * 10000 | round / 10000')
   local totalTokens=$(echo "$stdinData" | jq -r '.context_window.current_usage | (.input_tokens + .output_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)')
   local sessionId=$(echo "$stdinData" | jq -r '.session_id // ""')
@@ -62,6 +64,10 @@ getTokensSegment "$totalTokens"
 
 # Cost
 getCostSegment "$totalCost"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Estimated cost of the next message
+getNextCostSegment "$modelId" "$totalTokens" "$cacheWarm"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Prompt cache state
