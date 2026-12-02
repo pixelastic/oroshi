@@ -40,6 +40,7 @@ if [[ $isPreview != "0" ]]; then
   return 0
 fi
 
+# The all flag cancels every queued or running Download in one go
 if [[ $isAll != "0" ]]; then
   # An unreachable Download may still run, so it is cancelled too
   local ids=()
@@ -63,8 +64,10 @@ if [[ $isAll != "0" ]]; then
     [[ "$(__dlMetaRead "$batchId" batchSize)" == "" ]] && continue
     local batchHost="$(__dlMetaRead "$batchId" host)"
     local batchPid="$(__dlMetaRead "$batchId" pid)"
+    # A Download without a pid has no Batch process to kill
+    [[ "$batchPid" == "" ]] && continue
     # The items of one Batch share its pid, which is killed once
-    [[ "$batchPid" == "" ||"${killedBatches[(Ie)$batchHost:$batchPid]}" != "0" ]] && continue
+    [[ "${killedBatches[(Ie)$batchHost:$batchPid]}" != "0" ]] && continue
 
     # A Batch that already ended makes the kill fail, and the items are cancelled anyway
     killedBatches+=("$batchHost:$batchPid")

@@ -36,6 +36,7 @@ function __dlStateProbe() {
   __dlMetaSetProbe "$id" "${fields[1]}" "${fields[2]}"
 }
 
+# The refresh moves a queued Download to running once its Batch starts it, and freezes a Download whose process ended
 function __dlStateRefresh() {
   setopt local_options err_return
 
