@@ -46,12 +46,13 @@ WORKER_EOF
 
 ## Common Rationalizations
 
-| Rationalization                                  | Reality                                                        |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| "I'll paste the conversation so far, it's safer" | The brief must stay short. Reference files and state the goal. |
-| "I'll put two tasks in one worker"               | One worker, one task. Open two workers instead.                |
-| "I'll write the brief to a file first"           | That is a second turn. `worker-start` reads stdin.             |
-| "I'll tell the worker to commit when it is done" | The worker never commits. The user commits.                    |
+| Rationalization                                  | Reality                                                         |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| "I'll paste the conversation so far, it's safer" | The brief must stay short. Reference files and state the goal.  |
+| "I'll put two tasks in one worker"               | One worker, one task. Open two workers instead.                 |
+| "I'll write the brief to a file first"           | That is a second turn. `worker-start` reads stdin.              |
+| "I'll tell the worker to commit when it is done" | The worker never commits. The user commits.                     |
+| "The worker can list open questions at the end"  | The main session lacks context. The worker asks in its own tab. |
 
 ---
 
@@ -61,7 +62,9 @@ WORKER_EOF
 - [ ] `## Agent Instructions` section is verbatim and first in the brief
 - [ ] Brief holds the Goal, Decisions, Files, Done criterion and Constraints
       sections, with no copied history
-- [ ] Brief states the `conclusion.md` format
+- [ ] Brief states the `conclusion.md` format, with no open questions section
+- [ ] Brief tells the worker to ask blocking doubts at once, and to ask the
+      other doubts in one message before `conclusion.md`, in its own tab
 - [ ] Files referenced by path, not duplicated
 - [ ] Brief passed on stdin with `<<'WORKER_EOF'`
 - [ ] One `worker-start` command per worker, no other tool call before it
