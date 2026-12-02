@@ -121,6 +121,7 @@
       }
     ]
   },
+  "enableWorkflows": false,
   "statusLine": {
     "type": "command",
     "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh",
@@ -136,7 +137,9 @@
   "autoMemoryEnabled": false,
   "theme": "custom:oroshi",
   "preferredNotifChannel": "notifications_disabled",
+  "fileCheckpointingEnabled": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": false
+  "voiceEnabled": false,
+  "workflowKeywordTriggerEnabled": false
 }

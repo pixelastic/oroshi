@@ -212,12 +212,12 @@
     "hex": "#6b7280"
   },
   "claude-subagent-review-code": {
-    "ansi": 45,
-    "hex": "#d69e2e"
+    "ansi": 115,
+    "hex": "#818cf8"
   },
   "claude-subagent-review-spec": {
-    "ansi": 55,
-    "hex": "#3182ce"
+    "ansi": 44,
+    "hex": "#ecc94b"
   },
   "claude-subagent-running": {
     "ansi": 146,
