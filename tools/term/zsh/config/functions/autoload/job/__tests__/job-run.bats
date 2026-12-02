@@ -30,7 +30,14 @@ setup() {
     echo lock-end >>"$BATS_TMP_DIR/events"
     return "$exitCode"
   }
-  bats_mock systemctl loginctl sleep job-inhibit-run
+  # The network is online unless a test says otherwise, and the wait records its arguments and its call
+  network-wait-online() {
+    echo "$@" >>"$BATS_TMP_DIR/network-calls"
+    echo network-wait >>"$BATS_TMP_DIR/events"
+    [[ ! -e "$BATS_TMP_DIR/offline" ]]
+  }
+  logger() { echo "logger $*" >>"$BATS_TMP_DIR/logger-calls"; }
+  bats_mock systemctl loginctl sleep job-inhibit-run network-wait-online logger
 
   # ok.sh prints on both streams and succeeds, fail.sh does the same and exits 3
   mkdir -p "$BATS_TMP_DIR/scripts"
@@ -204,5 +211,35 @@ setup() {
 
   bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/log.sh"
   [[ "$status" -eq 0 ]]
-  [[ "$(paste --serial --delimiters=, "$BATS_TMP_DIR/events")" == "lock-start,script,lock-end,suspend-idle history=1" ]]
+  [[ "$(paste --serial --delimiters=, "$BATS_TMP_DIR/events")" == "network-wait,lock-start,script,lock-end,suspend-idle history=1" ]]
+}
+
+@test "waits for the network with a 120 second timeout before the script starts" {
+  printf '#!/usr/bin/env zsh\necho script >>"$BATS_TMP_DIR/events"\n' >"$BATS_TMP_DIR/scripts/log.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/log.sh"
+
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/log.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/network-calls")" == "120" ]]
+  [[ "$(paste --serial --delimiters=, "$BATS_TMP_DIR/events")" == "network-wait,lock-start,script,lock-end" ]]
+}
+
+@test "logs a journal warning when the wait times out" {
+  touch "$BATS_TMP_DIR/offline"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$(grep --count '^logger --tag oroshi-job' "$BATS_TMP_DIR/logger-calls")" -eq 1 ]]
+  [[ "$(<"$BATS_TMP_DIR/logger-calls")" == *"120"* ]]
+}
+
+@test "runs the script after a timeout" {
+  touch "$BATS_TMP_DIR/offline"
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/fail.sh"
+  [[ "$status" -eq 3 ]]
+  [[ "$(<"$BATS_TMP_DIR/inhibit-calls")" == "$BATS_TMP_DIR/scripts/fail.sh" ]]
+}
+
+@test "does not log a warning when the network is online" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/logger-calls" ]]
 }

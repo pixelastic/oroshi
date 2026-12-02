@@ -1,5 +1,6 @@
 # Run the script of a job, and record the run
 # The service of a job starts it, and it exits with the exit code of the script
+# Before the lock, it waits up to 2 minutes for the network, and on a timeout it logs a warning and runs the script anyway
 # The script runs under the sleep lock (job-inhibit-run), released before the record and the idle suspend
 # It saves stdout and stderr in the folder of the job, named after the start date
 # They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
@@ -16,6 +17,7 @@ setopt local_options err_return bare_glob_qual
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"
 
 MAX_SAVED_RUNS=20
+NETWORK_TIMEOUT_SECONDS=120
 TIME_FORMAT="%Y-%m-%dT%H:%M:%S"
 
 zparseopts -E -D \
@@ -40,6 +42,14 @@ local start="${flagStart[2]:-$(date +"$TIME_FORMAT")}"
 local runName="${${start/T/_}//:/-}"
 local stdoutFile="${jobFolder}/${runName}.stdout"
 local stderrFile="${jobFolder}/${runName}.stderr"
+
+# The wait comes before the lock, so a long wait never holds the lock
+# A job without a network is better than no job, so a timeout never stops the run
+if ! network-wait-online $NETWORK_TIMEOUT_SECONDS; then
+  logger \
+    --tag oroshi-job \
+    "job-run: no network after ${NETWORK_TIMEOUT_SECONDS}s, running anyway: ${name}"
+fi
 
 # A failure must not stop the wrapper, it still has to record the run
 local exitCode=0
