@@ -1,0 +1,62 @@
+# Open a worker: a task agent in a new Kitty tab, in the current directory
+# Usage:
+# $ worker-start <brief>   # Open a worker from a brief file
+# Keeps brief.md, status.txt and window.txt in
+# $OROSHI_FOLDER_STATE/worker/<main-session-id>/<slug>/
+# The slug comes from the brief filename. A taken slug gets a -2, -3 suffix.
+# The brief tells the worker to create an empty session-<its-session-id> file first.
+# Call once per brief to open several workers.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/workerGetDirectory.zsh"
+source "${functions_source[$0]:A:h}/__lib/workerSetStatus.zsh"
+
+local briefPath="$1"
+
+# Require a brief argument
+if [[ "$briefPath" == "" ]]; then
+  echoerr "worker-start: brief required"
+  return 1
+fi
+
+# Require the brief to exist
+if [[ ! -f "$briefPath" ]]; then
+  echoerr "worker-start: brief not found: $briefPath"
+  return 1
+fi
+
+# The main session is the one that runs this script
+local mainSessionId="$CLAUDE_CODE_SESSION_ID"
+if [[ "$mainSessionId" == "" ]]; then
+  echoerr "worker-start: not in a Claude session"
+  return 1
+fi
+
+# Derive the slug from the brief filename, and keep workers of one session apart
+local baseSlug="${${briefPath:t}:r}"
+local slug="$baseSlug"
+local counter=2
+while [[ -e "$(workerGetDirectory "$mainSessionId" "$slug")" ]]; do
+  slug="$baseSlug-$counter"
+  (( counter++ ))
+done
+
+local directory="$(workerGetDirectory "$mainSessionId" "$slug")"
+mkdir -p "$directory"
+
+# The worker marks its folder with its own session id first, so scripts can find it
+{
+  print -r -- "First action: create your session marker, before anything else:"
+  print -r -- "\`touch ${(q)directory}/session-\$CLAUDE_CODE_SESSION_ID\`"
+  print
+  cat "$briefPath"
+} >| "$directory/brief.md"
+
+workerSetStatus "$directory" open
+print -r -- "$(kitty-window-id)" >| "$directory/window.txt"
+
+kitty-tab-create \
+  "$slug" \
+  --cwd "$PWD" \
+  --var worker=1 \
+  --cmd "kitty-helper-claude-start @$directory/brief.md"
