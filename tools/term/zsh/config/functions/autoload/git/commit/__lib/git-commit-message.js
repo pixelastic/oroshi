@@ -50,8 +50,12 @@ export async function main(repoPath) {
   const results = await __.generateWithTextFile(input);
   await __.saveShadowRecord({ input, results, repoRoot: repo.root });
 
-  // Sonnet is the only source of the printed message
+  // Sonnet is the only source of the printed message. When it failed, the
+  // record is already written: block the commit without printing anything
   const sonnet = _.find(results, { name: 'sonnet' });
+  if (sonnet.error) {
+    throw sonnet.error;
+  }
   const commitMessage = __.formatMessage(sonnet.output);
   console.log(commitMessage);
 }

@@ -111,22 +111,37 @@ describe('generateWithShadows', () => {
     ]);
   });
 
-  it('throws when Sonnet fails', async () => {
-    __.run.mockImplementation(async (command) => {
-      if (getModelId(command) === 'anthropic/claude-sonnet-5-5') {
-        throw new Error('sonnet down');
-      }
-      return { stdout: 'output' };
+  describe('when Sonnet fails', () => {
+    const sonnetError = new Error('sonnet down');
+
+    beforeEach(() => {
+      __.run.mockImplementation(async (command) => {
+        if (getModelId(command) === 'anthropic/claude-sonnet-5-5') {
+          throw sonnetError;
+        }
+        return { stdout: `output of ${getModelId(command)}` };
+      });
     });
 
-    let actual = null;
-    try {
-      await generateWithShadows('/tmp/prompt.md');
-    } catch (err) {
-      actual = err;
-    }
+    it('reports status error, an empty output and the error instead of throwing', async () => {
+      const actual = await generateWithShadows('/tmp/prompt.md');
 
-    expect(actual).toHaveProperty('message', 'sonnet down');
+      expect(actual).toHaveProperty('0', {
+        name: 'sonnet',
+        modelId: 'anthropic/claude-sonnet-5-5',
+        status: 'error',
+        durationMs: expect.any(Number),
+        output: '',
+        error: sonnetError,
+      });
+    });
+
+    it('still returns the shadows', async () => {
+      const actual = await generateWithShadows('/tmp/prompt.md');
+
+      expect(actual[1]).toHaveProperty('status', 'ok');
+      expect(actual[2]).toHaveProperty('status', 'ok');
+    });
   });
 
   describe('timeout', () => {

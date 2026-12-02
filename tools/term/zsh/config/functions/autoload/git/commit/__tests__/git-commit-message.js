@@ -127,6 +127,71 @@ describe('git-commit-message', () => {
       expect(process.exit).not.toHaveBeenCalled();
     });
 
+    describe('when Sonnet fails', () => {
+      const sonnetError = new Error('sonnet down');
+      const failedResults = [
+        { name: 'sonnet', status: 'error', output: '', error: sonnetError },
+        { name: 'small', status: 'ok', output: 'raw small output' },
+        { name: 'medium', status: 'ok', output: 'raw medium output' },
+      ];
+
+      beforeEach(() => {
+        __.generateWithShadows.mockReturnValue(failedResults);
+      });
+
+      it('saves the full record, shadows included, before failing', async () => {
+        try {
+          await main();
+        } catch (_err) {
+          // Asserted in the next test
+        }
+
+        expect(__.saveShadowRecord).toHaveBeenCalledWith({
+          input: 'prompt\n\nsome diff',
+          results: failedResults,
+          repoRoot: '/repo/my-worktree',
+        });
+      });
+
+      it('throws the Sonnet error', async () => {
+        let actual = null;
+        try {
+          await main();
+        } catch (error) {
+          actual = error;
+        }
+
+        expect(actual).toBe(sonnetError);
+      });
+
+      it('prints no commit message', async () => {
+        try {
+          await main();
+        } catch (_err) {
+          // Asserted in the previous test
+        }
+
+        expect(console.log).not.toHaveBeenCalled();
+        expect(__.formatMessage).not.toHaveBeenCalled();
+      });
+    });
+
+    it('propagates the error when the record cannot be written', async () => {
+      __.saveShadowRecord.mockImplementation(() => {
+        throw new Error('disk full');
+      });
+
+      let actual = null;
+      try {
+        await main();
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('message', 'disk full');
+      expect(console.log).not.toHaveBeenCalled();
+    });
+
     it('saves a record of the input and the results', async () => {
       await main();
 

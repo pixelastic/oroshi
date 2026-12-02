@@ -1,4 +1,4 @@
-import { exists, glob, read, remove, tmpDirectory } from 'firost';
+import { exists, glob, read, remove, tmpDirectory, write } from 'firost';
 import { saveShadowRecord } from '../__lib/saveShadowRecord.js';
 
 describe('saveShadowRecord', () => {
@@ -48,6 +48,66 @@ describe('saveShadowRecord', () => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
     await remove(testDirectory);
+  });
+
+  describe('when Sonnet fails', () => {
+    beforeEach(async () => {
+      await saveShadowRecord({
+        input: 'the prompt\n\nthe diff',
+        results: [
+          {
+            name: 'sonnet',
+            modelId: 'anthropic/claude-sonnet-5-5',
+            status: 'error',
+            durationMs: 40,
+            output: '',
+            error: new Error('sonnet down'),
+          },
+          results[1],
+          results[2],
+        ],
+        repoRoot: '/home/tim/worktrees/my-worktree',
+      });
+    });
+
+    it.each([
+      {
+        title: 'writes sonnet.md with status error and an empty body',
+        file: 'sonnet.md',
+        expected:
+          '---\nmodel: anthropic/claude-sonnet-5-5\nstatus: error\nduration_ms: 40\n---',
+      },
+      {
+        title: 'writes the shadow files too',
+        file: 'small.md',
+        expected:
+          '---\nmodel: enablers/small\nstatus: ok\nduration_ms: 300\n---\nfeat: from small',
+      },
+    ])('$title', async ({ file, expected }) => {
+      const actual = await read(`${recordFolder()}/${file}`);
+
+      expect(actual).toEqual(expected);
+    });
+  });
+
+  it('propagates the error when the record cannot be written', async () => {
+    // A file where the state folder should be makes mkdirp fail
+    const blocker = `${testDirectory}/blocker`;
+    await write('not a folder', blocker);
+    vi.stubEnv('OROSHI_FOLDER_STATE', blocker);
+
+    let actual = null;
+    try {
+      await saveShadowRecord({
+        input: 'the prompt\n\nthe diff',
+        results,
+        repoRoot: '/home/tim/worktrees/my-worktree',
+      });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toBeInstanceOf(Error);
   });
 
   describe('when shadows fail', () => {

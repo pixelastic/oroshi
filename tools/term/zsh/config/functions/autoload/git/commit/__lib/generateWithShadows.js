@@ -17,7 +17,7 @@ export const SHADOW_TIMEOUT_MS = 60000;
 /**
  * Ask every Model for a commit message, in parallel, from the same text file
  * @param {string} textFile - Path to the file holding the prompt and the diff
- * @returns {Promise<object[]>} Per Model: name, modelId, status, durationMs, output
+ * @returns {Promise<object[]>} Per Model: name, modelId, status, durationMs, output. Sonnet also holds its error when it failed
  */
 export async function generateWithShadows(textFile) {
   return await pMap(MODELS, (model) => __.generate(model, textFile), {
@@ -43,10 +43,15 @@ __ = {
       textFile,
     ];
 
-    // Sonnet is the real message: no timeout, and its failure blocks the commit
+    // Sonnet is the real message: no timeout. Its failure is returned with the
+    // error, so the record can be written before the commit is blocked
     if (model.name === 'sonnet') {
-      const result = await __.run(command, { stdout: false });
-      return __.toResult(model, start, 'ok', result.stdout);
+      try {
+        const result = await __.run(command, { stdout: false });
+        return __.toResult(model, start, 'ok', result.stdout);
+      } catch (error) {
+        return { ...__.toResult(model, start, 'error', ''), error };
+      }
     }
 
     // Shadows are telemetry: a failure or a timeout is recorded, never thrown
