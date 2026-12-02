@@ -7,12 +7,13 @@ setup() {
   export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 }
 
-# Add a session file to a month folder
+# Add a session file to a month folder, its cost is in sonnet output tokens ($10 per million)
 # Usage: add_session <year> <month> <cost>
 add_session() {
   local sessionDir="$CLAUDE_COST_DIR/sessions/$1/$2/01"
+  local models="$(jo claude-sonnet-5-5="$(jo input=0 output="$(($3 * 100000))" cacheRead=0 cacheWrite5m=0 cacheWrite1h=0)")"
   mkdir -p "$sessionDir"
-  jo cost="$3" >"$sessionDir/$RANDOM-session.json"
+  jo cost=0 models="$models" >"$sessionDir/$RANDOM-session.json"
 }
 
 # Write a month file, with the UTC clock frozen on 2026-12-<day>
@@ -122,4 +123,10 @@ add_session_models() {
 @test "unknownModels is an empty array without session files" {
   write_month 2026-12 5
   [[ "$(jq --compact-output .unknownModels "$CLAUDE_COST_DIR/2026-12.json")" == "[]" ]]
+}
+
+@test "the total prices the stored models with the current price table, not the stored cost" {
+  add_session 2026 12 100
+  bats_run_zsh "source '$LIB' && CLAUDE_COST_PRICES[claude-sonnet-5-5]='4 20 0.2 5 8' && __claude-cost-month-write 2026-12"
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/2026-12.json")" == "200" ]]
 }

@@ -3,7 +3,8 @@
 # Locked: one synchronization at a time, a process that does not get the lock leaves at once
 # Incremental: a session is recomputed only when one of its transcripts is newer than its session file
 # Usage:
-# $ __claude-cost-sync 2026-12  # Synchronizes the sessions of 2026-12 (and of the previous month when it has no data)
+# $ __claude-cost-sync 2026-12            # Synchronizes the sessions of 2026-12 (and of the previous month when it has no data)
+# $ __claude-cost-sync --rebuild 2026-12  # Rebuilds every session file and the month files of 2026-12 and of the previous month
 setopt local_options bare_glob_qual
 zmodload zsh/datetime
 zmodload zsh/mathfunc
@@ -34,9 +35,13 @@ function __claude-cost-sync-state-write() {
 }
 
 # Succeed when the last synchronization is less than 60 seconds old
+# A rebuild (--rebuild as argument) has no debounce
 function __claude-cost-sync-is-recent() {
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
   local stateFile="$costDirectory/state.json"
+
+  # A rebuild always runs
+  [[ "$1" == "--rebuild" ]] && return 1
 
   # Never synchronized
   [[ ! -f "$stateFile" ]] && return 1
@@ -46,25 +51,32 @@ function __claude-cost-sync-is-recent() {
 }
 
 # Synchronize the session files and the month file of a month
+# --rebuild rereads every transcript and rewrites every file, without debounce, waiting for the lock
 function __claude-cost-sync() {
+  local flagRebuild
+  zparseopts -E -D -- -rebuild=flagRebuild
+
+  local isRebuild=${#flagRebuild}
   local month="$1"
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
   local projectsDirectory="${CLAUDE_PROJECTS_DIR:-$HOME/.claude/projects}"
 
   # Another synchronization ran less than a minute ago
-  __claude-cost-sync-is-recent && return 0
+  __claude-cost-sync-is-recent $flagRebuild && return 0
 
   # zsystem flock locks an existing file only
   mkdir -p "$costDirectory"
   touch "$costDirectory/sync.lock"
 
-  # No waiting for the lock: its holder is already synchronizing
+  # No waiting for the lock: its holder is already synchronizing. A rebuild waits for it
+  local lockOptions=(-t 0)
+  [[ $isRebuild == 1 ]] && lockOptions=()
   local lockFd
-  zsystem flock -t 0 -f lockFd "$costDirectory/sync.lock" 2>/dev/null || return 0
+  zsystem flock $lockOptions -f lockFd "$costDirectory/sync.lock" 2>/dev/null || return 0
 
   {
     # The holder of the lock before us may have just finished
-    __claude-cost-sync-is-recent && return 0
+    __claude-cost-sync-is-recent $flagRebuild && return 0
 
     local startedAt=$EPOCHREALTIME
     __claude-cost-sync-state-write lastSyncAt $EPOCHSECONDS
@@ -74,22 +86,32 @@ function __claude-cost-sync() {
     local scanSince="$month"
     [[ ! -f "$costDirectory/$previousMonth.json" && ! -d "$costDirectory/sessions/${previousMonth[1,4]}/${previousMonth[6,7]}" ]] && scanSince="$previousMonth"
 
-    # Transcripts changed since the 1st of the scanned month: main transcripts are at depth 2, subagents deeper
+    # Transcripts changed since the 1st of the scanned month, all of them for a rebuild
+    # Main transcripts are at depth 2, subagents deeper
+    local changedOptions=(--changed-within "${scanSince}-01T00:00:00Z")
+    [[ $isRebuild == 1 ]] && changedOptions=()
     local transcripts="$(
       fd \
         --type file \
         --extension jsonl \
         --max-depth 2 \
-        --changed-within "${scanSince}-01T00:00:00Z" \
+        $changedOptions \
         . \
         "$projectsDirectory"
     )"
     local transcript
     for transcript in ${(f)transcripts}; do
-      __claude-cost-session-is-fresh "$transcript" && continue
+      # A rebuild rewrites every session file
+      if [[ $isRebuild == 0 ]]; then
+        __claude-cost-session-is-fresh "$transcript" && continue
+      fi
       __claude-cost-session-write "$transcript" >/dev/null
     done
-    __claude-cost-month-write "$month"
+
+    # A rebuild also rewrites the frozen previous month
+    local monthOptions=()
+    [[ $isRebuild == 1 ]] && monthOptions=(--force)
+    __claude-cost-month-write $monthOptions "$month"
 
     local durationMs=$(( rint((EPOCHREALTIME - startedAt) * 1000) ))
     __claude-cost-sync-state-write lastSyncDurationMs $durationMs

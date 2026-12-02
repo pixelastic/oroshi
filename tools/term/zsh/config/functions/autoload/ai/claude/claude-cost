@@ -1,8 +1,9 @@
 # Print the Claude cost of the current month (UTC) as JSON, estimated from the local session transcripts
 # Sessions count under the month of their first message, subagents included
 # Usage:
-# $ claude-cost         # Print the month file, without computing
-# $ claude-cost --sync  # Synchronize the files, at most once a minute across all sessions, then print the month file
+# $ claude-cost            # Print the month file, without computing
+# $ claude-cost --sync     # Synchronize the files, at most once a minute across all sessions, then print the month file
+# $ claude-cost --rebuild  # Reread every transcript, rewrite every file without debounce, then print the month file
 #
 # JSON fields:
 # - total          Month cost in dollars, the sum of the session costs
@@ -14,13 +15,17 @@ setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/claude-cost-sync.zsh"
 
-zparseopts -E -D -- -sync=flagSync
+zparseopts -E -D -- -sync=flagSync -rebuild=flagRebuild
 
 local isSync=${#flagSync}
+local isRebuild=${#flagRebuild}
 local month="$(date --utc +%Y-%m)"
 local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
 
+# A rebuild includes a synchronization
+[[ $isRebuild == 1 ]] && isSync=0
 [[ $isSync == 1 ]] && __claude-cost-sync "$month"
+[[ $isRebuild == 1 ]] && __claude-cost-sync --rebuild "$month"
 
 # Nothing to print before the first synchronization
 [[ ! -f "$costDirectory/$month.json" ]] && return 1

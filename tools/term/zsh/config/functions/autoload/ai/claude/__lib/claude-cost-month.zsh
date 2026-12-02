@@ -3,21 +3,26 @@
 # A past month file is frozen: it is written once, when missing
 # A missing previous month file is built from its session files, with zeros when it has none
 # Usage:
-# $ __claude-cost-month-write 2026-12  # Writes ~/.local/state/claude/cost/2026-12.json
+# $ __claude-cost-month-write 2026-12          # Writes ~/.local/state/claude/cost/2026-12.json
+# $ __claude-cost-month-write --force 2026-12  # Also rewrites the previous month file
 setopt local_options bare_glob_qual
 
 source "${0:A:h}/claude-cost-price.zsh"
 source "${0:A:h}/claude-cost-file.zsh"
 
-# Write the month file, summing the session files of the month folder
-# A past month with a file is left untouched
+# Write the month file, pricing the stored models of the session files of the month folder again
+# A past month with a file is left untouched, unless --force is given
 function __claude-cost-month-write() {
+  local flagForce
+  zparseopts -E -D -- -force=flagForce
+
+  local isForce=${#flagForce}
   local month="$1"
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
   local currentMonth="$(date --utc +%Y-%m)"
 
   # Frozen past month
-  [[ "$month" != "$currentMonth" && -f "$costDirectory/$month.json" ]] && return 0
+  [[ "$month" != "$currentMonth" && -f "$costDirectory/$month.json" && $isForce == 0 ]] && return 0
 
   local sessionFiles=("$costDirectory/sessions/${month[1,4]}/${month[6,7]}"/*/*.json(N))
 
@@ -25,12 +30,7 @@ function __claude-cost-month-write() {
   local total=0
   local unknownModels="[]"
   if [[ ${#sessionFiles} -gt 0 ]]; then
-    total="$(
-      jq \
-        --null-input \
-        '[inputs.cost] | add | . * 100 | round / 100' \
-        $sessionFiles
-    )"
+    total="$(__claude-cost-price-sessions $sessionFiles)"
     unknownModels="$(
       jq \
         --null-input \
@@ -47,7 +47,7 @@ function __claude-cost-month-write() {
   # The current month compares itself to the previous month, built first when missing
   if [[ "$month" == "$currentMonth" ]]; then
     local previousMonth="$(date --utc --date="$month-01 -1 month" +%Y-%m)"
-    __claude-cost-month-write "$previousMonth"
+    __claude-cost-month-write "${flagForce[@]}" "$previousMonth"
     dayOfMonth="$(date --utc +%-d)"
     dynamicLimit="$(
       jq \

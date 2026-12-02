@@ -88,10 +88,10 @@ session_file() {
   fd --type file --glob '*abc-123.json' "$CLAUDE_COST_DIR/sessions"
 }
 
-# Replace the cost stored in the session file, to tell a recomputation from a skip
+# Replace the tokens stored in the session file by tokens worth $999, to tell a recomputation from a skip
 poison_session_cost() {
   local file="$(session_file)"
-  jq '.cost = 999' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
+  jq '.cost = 999 | .models = {"claude-sonnet-5-5": {output: 99900000}}' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
 }
 
 @test "--sync skips a session whose transcript did not change" {
@@ -201,4 +201,74 @@ poison_session_cost() {
   [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
   fd --type file --extension json . "$CLAUDE_COST_DIR" --exec jq empty
   [[ "$(fd --type file --glob '*.tmp' . "$CLAUDE_COST_DIR")" == "" ]]
+}
+
+@test "--rebuild rewrites a session file whose transcript did not change" {
+  bats_run_zsh "claude-cost --sync"
+  poison_session_cost
+  bats_run_zsh "claude-cost --rebuild"
+  [[ "$(jq --raw-output .cost "$(session_file)")" == "15" ]]
+}
+
+@test "--rebuild ignores a recent lastSyncAt" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo lastSyncAt="$(date --utc +%s)" lastSyncDurationMs=5 >"$CLAUDE_COST_DIR/state.json"
+  bats_run_zsh "claude-cost --rebuild"
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/$MONTH.json")" == "15" ]]
+}
+
+@test "--rebuild prints the month JSON" {
+  bats_run_zsh "claude-cost --rebuild"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --compact-output 'keys' <<<"$output")" == '["dayOfMonth","dynamicLimit","perDay","total","unknownModels"]' ]]
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+}
+
+@test "--rebuild rewrites the frozen previous month file" {
+  local previousMonth="$(date --utc --date="${MONTH}-01 -1 month" +%Y-%m)"
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo total=999 perDay=33 dayOfMonth=30 dynamicLimit=0 unknownModels="$(jo -a)" >"$CLAUDE_COST_DIR/$previousMonth.json"
+  bats_run_zsh "claude-cost --rebuild"
+  [[ "$(jq --raw-output .total "$CLAUDE_COST_DIR/$previousMonth.json")" == "0" ]]
+}
+
+@test "--rebuild rewrites the session files of transcripts older than the month" {
+  local oldDir="$CLAUDE_PROJECTS_DIR/-home-tim-project"
+  jo type=user timestamp=2020-01-01T00:00:00.000Z >"$oldDir/old-1.jsonl"
+  assistant m9 claude-sonnet-5-5 1000000 >>"$oldDir/old-1.jsonl"
+  touch --date=2020-01-01T00:00:00Z "$oldDir/old-1.jsonl"
+  bats_run_zsh "claude-cost --rebuild"
+  [[ "$(fd --type file --glob '*old-1.json' "$CLAUDE_COST_DIR/sessions/2020" | wc --lines)" -eq 1 ]]
+}
+
+@test "--sync creates the previous and current month files from an absent state folder" {
+  local previousMonth="$(date --utc --date="${MONTH}-01 -1 month" +%Y-%m)"
+  [[ ! -d "$CLAUDE_COST_DIR" ]]
+  bats_run_zsh "claude-cost --sync"
+  [[ -f "$CLAUDE_COST_DIR/$MONTH.json" ]]
+  [[ -f "$CLAUDE_COST_DIR/$previousMonth.json" ]]
+}
+
+@test "--sync keeps counting a session whose transcript was purged" {
+  bats_run_zsh "claude-cost --sync"
+  rm --recursive --force "${CLAUDE_PROJECTS_DIR:?}"/*
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+  [[ "$(fd --type file . "$CLAUDE_COST_DIR/sessions" | wc --lines)" -eq 1 ]]
+}
+
+@test "--sync reprices the stored tokens without any transcript" {
+  bats_run_zsh "claude-cost --sync"
+  rm --recursive --force "${CLAUDE_PROJECTS_DIR:?}"/*
+  poison_session_cost
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "999" ]]
+}
+
+@test "--sync with --rebuild runs the rebuild only" {
+  bats_run_zsh "claude-cost --sync --rebuild"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
 }
