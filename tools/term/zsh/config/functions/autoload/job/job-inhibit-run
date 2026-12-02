@@ -1,0 +1,43 @@
+# Run a command under the sleep lock, so the machine does not suspend during the run
+# It exits with the exit code of the command
+# logind refuses the lock while a suspend is still finishing, so it probes the lock first
+# The probe retries every second, for up to 120 seconds
+# After a good probe, a failure is the failure of the command and never triggers a retry
+# When logind never accepts the lock, it logs a warning in the journal and runs the command with no lock
+# The command must be an external command: systemd-inhibit cannot run a shell function
+# Usage:
+# $ job-inhibit-run /path/scan.sh
+# $ job-inhibit-run /path/scan.sh --verbose
+setopt local_options err_return
+
+LOCK_TIMEOUT_SECONDS=120
+RETRY_SECONDS=1
+INHIBIT_FLAGS=(--what=sleep:idle:handle-lid-switch --mode=block)
+
+# Without a command there is nothing to run
+if [[ $# -eq 0 ]]; then
+  echoerr "job-inhibit-run: a command is required"
+  return 1
+fi
+
+# A good probe means logind accepts the lock for the real command
+local waited=0
+local exitCode=0
+while ! systemd-inhibit "${INHIBIT_FLAGS[@]}" true 2>/dev/null; do
+  # The last probe happens after the last sleep, so a late accept still gets the lock
+  if (( waited >= LOCK_TIMEOUT_SECONDS )); then
+    local warning="job-inhibit-run: no sleep lock after ${LOCK_TIMEOUT_SECONDS}s, running without it: $*"
+    logger \
+      --tag oroshi-job \
+      "$warning"
+    "$@" || exitCode=$?
+    return $exitCode
+  fi
+
+  sleep "$RETRY_SECONDS"
+  waited=$((waited + RETRY_SECONDS))
+done
+
+# A failure of the command is not a refusal of the lock, so it never retries
+systemd-inhibit "${INHIBIT_FLAGS[@]}" "$@" || exitCode=$?
+return $exitCode
