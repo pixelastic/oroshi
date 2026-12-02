@@ -1,0 +1,37 @@
+# Read the results of the workers of the current main session
+# Usage:
+# $ worker-update                  # Print the result of closed workers under their slug, mark them acknowledged
+# $ worker-update --acknowledged   # Print the results of acknowledged workers again
+# Keeps the result on disk. Prints nothing when there is nothing to read.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/workerListByStatus.zsh"
+source "${functions_source[$0]:A:h}/__lib/workerSetStatus.zsh"
+
+# The -- keeps zparseopts from reading -acknowledged as its own -a option
+zparseopts -E -D -- \
+  -acknowledged=flagAcknowledged
+
+# The main session is the one that runs this script
+local mainSessionId="$CLAUDE_CODE_SESSION_ID"
+if [[ "$mainSessionId" == "" ]]; then
+  echoerr "worker-update: not in a Claude session"
+  return 1
+fi
+
+# The flag re-reads what a previous run already acknowledged
+local isAcknowledged=${#flagAcknowledged}
+local wantedStatus=closed
+[[ $isAcknowledged == 1 ]] && wantedStatus=acknowledged
+
+local isFirst=1
+for directory in ${(f)"$(workerListByStatus "$mainSessionId" "$wantedStatus")"}; do
+  # A blank line separates the results
+  [[ $isFirst == 0 ]] && print
+  isFirst=0
+
+  print -r -- "## ${directory:t}"
+  print
+  print -r -- "$(<"$directory/result.md")"
+  workerSetStatus "$directory" acknowledged
+done
