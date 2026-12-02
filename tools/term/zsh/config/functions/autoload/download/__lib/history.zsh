@@ -2,7 +2,7 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source history.zsh
-# $ dl-history-clear
+# $ __dlHistoryClear
 # Removes the folder of every Download whose state is neither running nor
 # unreachable, because those two may still have a process. Does nothing when the
 # history is empty.
@@ -10,7 +10,7 @@
 source "${${(%):-%x}:A:h}/meta.zsh"
 
 # Remove the folder of each Download that has ended
-function dl-history-clear() {
+function __dlHistoryClear() {
   setopt local_options err_return
 
   local rawDownloads="$(dl-list-raw)"
@@ -30,6 +30,6 @@ function dl-history-clear() {
     rm \
       --recursive \
       --force \
-      "$(dl-meta-folder "$id")"
+      "$(__dlMetaFolder "$id")"
   done
 }

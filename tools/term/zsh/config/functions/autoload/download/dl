@@ -47,7 +47,7 @@ local batchSize="${flagBatchSize[2]}"
 
 # --attach keeps the Download on the laptop, in the foreground, also in a mount
 local isRemote=0
-if [[ "$isAttach" == "0" ]] && dl-host-is-remote "$PWD"; then
+if [[ "$isAttach" == "0" ]] && __dlHostIsRemote "$PWD"; then
   isRemote=1
 fi
 
@@ -95,7 +95,7 @@ if [[ "${#flagList}" != "0" ]]; then
 
   if (( ${#ids} > 0 )); then
     source "${functions_source[$0]:A:h}/__lib/detach.zsh"
-    dl-detach "${ids[@]}"
+    __dlDetach "${ids[@]}"
     print -l "${ids[@]}"
   fi
 
@@ -118,14 +118,15 @@ source "$libFolder/engine-anyflip.zsh"
 local url="$1"
 
 # Stop on a URL no engine can fetch
-local engine="$(dl-route "$url")"
+local engine="$(__dlRoute "$url")"
 [[ "$engine" == "" ]] && return 1
+local engineFunction="__dlEngine${(C)engine}"
 
 # Only the engines with a probe know the title and the size before the transfer
-local title="$(dl-url-filename "$url")"
+local title="$(__dlUrlFilename "$url")"
 local total=""
-if (( $+functions[dl-engine-$engine-probe] )); then
-  local probe=("${(@ps/▮/)$(dl-engine-$engine-probe "$url")}")
+if (( $+functions[${engineFunction}Probe] )); then
+  local probe=("${(@ps/▮/)$(${engineFunction}Probe "$url")}")
   title="${probe[1]}"
   total="${probe[2]}"
 fi
@@ -137,8 +138,8 @@ local pid="$$"
 # Only the engines that can run remotely go to the NAS, the others stay on the laptop
 local host="local"
 local destination="$PWD"
-if [[ "$isRemote" == "1" ]] && dl-engine-$engine-can-run-remote; then
-  local resolved="$(dl-host-resolve "$PWD")"
+if [[ "$isRemote" == "1" ]] && ${engineFunction}CanRunRemote; then
+  local resolved="$(__dlHostResolve "$PWD")"
 
   # A mount that cannot be resolved must not silently download on the laptop
   [[ "$resolved" == "" ]] && return 1
@@ -148,14 +149,14 @@ if [[ "$isRemote" == "1" ]] && dl-engine-$engine-can-run-remote; then
   destination="${hostAndFolder[2]}"
 fi
 
-local id="$(dl-meta-new-id)"
-local folder="$(dl-meta-folder "$id")"
+local id="$(__dlMetaNewId)"
+local folder="$(__dlMetaFolder "$id")"
 
 # A laptop engine started from a mount downloads in a folder of the laptop, then moves its files into the mount
 local workFolder=""
 [[ "$isRemote" == "1" && "$host" == "local" ]] && workFolder="$folder/files"
 
-dl-meta-create \
+__dlMetaCreate \
   --id "$id" \
   --title "$title" \
   --source "$url" \
@@ -177,22 +178,22 @@ fi
 
 # Return as soon as the process runs
 if [[ "$isDetach" == "1" ]]; then
-  dl-detach "$id"
+  __dlDetach "$id"
   echo "$id"
   return 0
 fi
 
 # pipe_fail makes the pipe report the failure of the engine, not the success of tee
 local exitCode=0
-dl-engine-$engine-run "$url" 2>&1 | tee "$folder/output.log" || exitCode=$?
+${engineFunction}Run "$url" 2>&1 | tee "$folder/output.log" || exitCode=$?
 echo "$exitCode" >"$folder/exit-code.txt"
 
 local state="done"
 [[ "$exitCode" != "0" ]] && state="failed"
 
 local bytesDone=""
-local progressFunction="dl-engine-$engine-progress"
+local progressFunction="${engineFunction}Progress"
 (( $+functions[$progressFunction] )) && bytesDone="$($progressFunction "$PWD" "$title")"
-dl-meta-freeze "$id" "$state" "$bytesDone"
+__dlMetaFreeze "$id" "$state" "$bytesDone"
 
 return "$exitCode"

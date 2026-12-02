@@ -2,12 +2,12 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source url.zsh
-# $ dl-url-host "https://www.example.com:8080/a/file.bin?token=x"      # www.example.com
-# $ dl-url-filename "https://example.com/a/my%20file.bin?token=x"      # my file.bin
+# $ __dlUrlHost "https://www.example.com:8080/a/file.bin?token=x"   # www.example.com
+# $ __dlUrlFilename "https://example.com/a/my%20file.bin?token=x"   # my file.bin
 # The filename never holds the query string, because it can hold a token
 
 # Print the host of a URL, in lowercase, without port
-function dl-url-host() {
+function __dlUrlHost() {
   setopt local_options err_return
 
   local host="${1#*://}"
@@ -17,7 +17,7 @@ function dl-url-host() {
 }
 
 # Print the last path segment of a URL, decoded like wget names the file
-function dl-url-filename() {
+function __dlUrlFilename() {
   setopt local_options err_return
 
   local name="${1%%[?#]*}"

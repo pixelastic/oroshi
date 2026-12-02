@@ -2,12 +2,12 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source icon.zsh
-# $ dl-icon-state running      # The colored icon of the State
-# $ dl-icon-engine wget        # The icon of the Engine
+# $ __dlIconState running   # The colored icon of the State
+# $ __dlIconEngine wget     # The icon of the Engine
 # An Engine without an icon prints its own name.
 
 # Print the icon of a State, in the color of its verdict
-function dl-icon-state() {
+function __dlIconState() {
   setopt local_options err_return
 
   local state="$1"
@@ -26,7 +26,7 @@ function dl-icon-state() {
 }
 
 # Print the icon of an Engine, or its name when it has no icon
-function dl-icon-engine() {
+function __dlIconEngine() {
   setopt local_options err_return
 
   local engine="$1"

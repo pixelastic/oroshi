@@ -2,7 +2,7 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source preview.zsh
-# $ dl-preview-print 20260101-0930-a1f
+# $ __dlPreviewPrint 20260101-0930-a1f
 # The source has no query string, because it can hold a token.
 # Reads dl-list-raw, so the numbers are the ones dl-list shows.
 
@@ -11,7 +11,7 @@ PREVIEW_LOG_LINES=20
 source "${${(%):-%x}:A:h}/meta.zsh"
 
 # Print the metadata, then the last lines of the log, of one Download
-function dl-preview-print() {
+function __dlPreviewPrint() {
   setopt local_options err_return
 
   local id="$1"
@@ -34,7 +34,7 @@ function dl-preview-print() {
   local progress="unknown"
   [[ "$percent" != "" ]] && progress="${percent}%"
 
-  local sourceUrl="$(dl-meta-read "$id" source)"
+  local sourceUrl="$(__dlMetaRead "$id" source)"
   echo "Source:      ${sourceUrl%%\?*}"
   echo "Engine:      ${fields[3]}"
   echo "Host:        ${fields[4]}"
@@ -44,7 +44,7 @@ function dl-preview-print() {
   echo "State:       ${fields[6]}"
   echo "Started:     ${${fields[10]%%[+Z]*}/T/ }"
 
-  local logFile="$(dl-meta-folder "$id")/output.log"
+  local logFile="$(__dlMetaFolder "$id")/output.log"
   # No log to show before the Download writes output
   [[ ! -f "$logFile" ]] && return 0
   echo

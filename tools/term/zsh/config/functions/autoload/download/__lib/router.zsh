@@ -2,9 +2,9 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source router.zsh
-# $ dl-route "https://www.scribd.com/document/123/Title"   # scribd
-# $ dl-route "https://example.com/file.bin"                # wget
-# $ dl-route "example.com/file.bin"                        # fails with a message
+# $ __dlRoute "https://www.scribd.com/document/123/Title"   # scribd
+# $ __dlRoute "https://example.com/file.bin"                # wget
+# $ __dlRoute "example.com/file.bin"                        # fails with a message
 # Fails on a URL that does not start with http:// or https://
 
 source "${${(%):-%x}:A:h}/url.zsh"
@@ -16,7 +16,7 @@ typeset -A ENGINE_BY_DOMAIN=(
 )
 
 # Print the name of the engine for a URL
-function dl-route() {
+function __dlRoute() {
   setopt local_options err_return
 
   local url="$1"
@@ -27,7 +27,7 @@ function dl-route() {
     return 1
   fi
 
-  local host="$(dl-url-host "$url")"
+  local host="$(__dlUrlHost "$url")"
   local domain
   local engine
   for domain engine in ${(kv)ENGINE_BY_DOMAIN}; do

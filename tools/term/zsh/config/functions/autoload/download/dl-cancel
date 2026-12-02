@@ -26,7 +26,7 @@ local id="$1"
 
 # The preview shows a Download without changing it
 if [[ $isPreview != "0" ]]; then
-  dl-preview-print "$id"
+  __dlPreviewPrint "$id"
   return 0
 fi
 
@@ -62,29 +62,29 @@ if [[ "$id" == "" ]]; then
 fi
 
 # The id must name a Download folder
-if [[ ! -f "$(dl-meta-folder "$id")/meta.json" ]]; then
+if [[ ! -f "$(__dlMetaFolder "$id")/meta.json" ]]; then
   echoerr "No Download with id $id"
   return 1
 fi
 
 # Only a running Download can be cancelled, and an unreachable one may still run
-local state="$(dl-meta-read "$id" state)"
+local state="$(__dlMetaRead "$id" state)"
 if [[ "$state" != "running" && "$state" != "unreachable" ]]; then
   echoerr "Download $id already ended ($state)"
   return 1
 fi
 
 # A Download that has not started has no process to stop
-local pid="$(dl-meta-read "$id" pid)"
+local pid="$(__dlMetaRead "$id" pid)"
 if [[ "$pid" == "" ]]; then
   echoerr "Download $id has no process, not killed"
   return 1
 fi
 
 # The URL is not printed, because its query string can hold a token
-local host="$(dl-meta-read "$id" host)"
+local host="$(__dlMetaRead "$id" host)"
 local killExitCode=0
-dl-killer-kill "$host" "$pid" "$(dl-meta-read "$id" source)" || killExitCode=$?
+__dlKillerKill "$host" "$pid" "$(__dlMetaRead "$id" source)" || killExitCode=$?
 
 # ssh exits with 255 when it cannot reach the host
 if [[ "$killExitCode" == "255" ]]; then
@@ -98,6 +98,6 @@ if [[ "$killExitCode" != "0" ]]; then
 fi
 
 # The bytes done stay as the last refresh read them
-local bytesDone="$(dl-meta-read "$id" bytesDone)"
-dl-meta-freeze "$id" cancelled "${bytesDone:-null}"
+local bytesDone="$(__dlMetaRead "$id" bytesDone)"
+__dlMetaFreeze "$id" cancelled "${bytesDone:-null}"
 echo "Cancelled Download $id"

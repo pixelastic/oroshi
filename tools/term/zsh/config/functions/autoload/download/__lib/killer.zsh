@@ -2,8 +2,8 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source killer.zsh
-# $ dl-killer-kill local 4242 "https://example.com/file.bin"
-# $ dl-killer-kill hylea 4242 "https://example.com/file.bin"
+# $ __dlKillerKill local 4242 "https://example.com/file.bin"
+# $ __dlKillerKill hylea 4242 "https://example.com/file.bin"
 # Fails, and kills nothing, when the pid is gone or its command line does not
 # contain the URL: a recycled pid belongs to another command.
 # Fails with 255 when the host cannot be reached.
@@ -13,21 +13,21 @@ source "${${(%):-%x}:A:h}/host.zsh"
 source "${${(%):-%x}:A:h}/launcher.zsh"
 
 # Kill the process group of the pid on the local host
-function dl-killer-kill-local() {
+function __dlKillerKillLocal() {
   setopt local_options err_return
 
   local pid="$1"
   local url="$2"
 
   # A pid that does not run this URL is never killed
-  dl-launch-is-alive "$pid" "$url" || return 1
+  __dlLaunchIsAlive "$pid" "$url" || return 1
 
   # The launcher used setsid, so the pid is also the id of the process group
   kill -- "-$pid"
 }
 
 # Print the sh script that kills the process group of the pid when its command line contains the URL
-function dl-killer-remote-script() {
+function __dlKillerRemoteScript() {
   setopt local_options err_return
 
   local pid="$1"
@@ -41,7 +41,7 @@ function dl-killer-remote-script() {
 }
 
 # Kill the process group of the pid on a remote host
-function dl-killer-kill-remote() {
+function __dlKillerKillRemote() {
   setopt local_options err_return
 
   local host="$1"
@@ -50,11 +50,11 @@ function dl-killer-kill-remote() {
 
   # The script is built here and runs on the host
   # shellcheck disable=SC2029
-  dl-host-ssh "$host" "$(dl-killer-remote-script "$pid" "$url")"
+  __dlHostSsh "$host" "$(__dlKillerRemoteScript "$pid" "$url")"
 }
 
 # Kill the process group of a Download on the given host
-function dl-killer-kill() {
+function __dlKillerKill() {
   setopt local_options err_return
 
   local host="$1"
@@ -63,9 +63,9 @@ function dl-killer-kill() {
 
   # A remote host is killed through ssh
   if [[ "$host" != "local" ]]; then
-    dl-killer-kill-remote "$host" "$pid" "$url"
+    __dlKillerKillRemote "$host" "$pid" "$url"
     return 0
   fi
 
-  dl-killer-kill-local "$pid" "$url"
+  __dlKillerKillLocal "$pid" "$url"
 }

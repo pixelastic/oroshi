@@ -7,7 +7,7 @@ setup() {
 }
 
 create_download() {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-abc \
     --title file.bin \
     --source https://example.com/file.bin \
@@ -19,14 +19,14 @@ create_download() {
 }
 
 @test "creates an id made of the date, the minute and 3 hexadecimal characters" {
-  bats_run_zsh "$sourcePrefix && dl-meta-new-id"
+  bats_run_zsh "$sourcePrefix && __dlMetaNewId"
   [[ "$status" -eq 0 ]]
   [[ "$output" =~ ^[0-9]{8}-[0-9]{4}-[0-9a-f]{3}$ ]]
 }
 
 @test "creates a new id at once when Downloads of the same minute exist" {
   local start=$SECONDS
-  bats_run_zsh "$sourcePrefix && for ignored in 1 2 3 4 5 6; do id=\$(dl-meta-new-id) && mkdir -p \"\$(dl-meta-folder \$id)\" && echo \$id; done"
+  bats_run_zsh "$sourcePrefix && for ignored in 1 2 3 4 5 6; do id=\$(__dlMetaNewId) && mkdir -p \"\$(__dlMetaFolder \$id)\" && echo \$id; done"
   [[ "$status" -eq 0 ]]
   [[ "$(echo "$output" | sort --unique | wc --lines)" == "6" ]]
   # Waiting for the next minute is the bug
@@ -56,7 +56,7 @@ create_download() {
 
 @test "freezes the final state, the bytes and the percent" {
   create_download 200
-  bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0930-abc failed 50"
+  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0930-abc failed 50"
   [[ "$status" -eq 0 ]]
 
   local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
@@ -68,7 +68,7 @@ create_download() {
 
 @test "sets the progress of a running Download and keeps it running" {
   create_download 200
-  bats_run_zsh "$sourcePrefix && dl-meta-set-progress 20260101-0930-abc 50"
+  bats_run_zsh "$sourcePrefix && __dlMetaSetProgress 20260101-0930-abc 50"
   [[ "$status" -eq 0 ]]
 
   local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
@@ -80,7 +80,7 @@ create_download() {
 
 @test "sets an unknown percent when the total is unknown" {
   create_download ""
-  bats_run_zsh "$sourcePrefix && dl-meta-set-progress 20260101-0930-abc 50"
+  bats_run_zsh "$sourcePrefix && __dlMetaSetProgress 20260101-0930-abc 50"
 
   local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
   [[ "$(jq '.bytesDone' "$meta")" == "50" ]]
@@ -89,7 +89,7 @@ create_download() {
 
 @test "freezes a done Download at 100 percent even when the total is unknown" {
   create_download ""
-  bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0930-abc done 80"
+  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0930-abc done 80"
 
   local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
   [[ "$(jq --raw-output '.state' "$meta")" == "done" ]]
@@ -97,7 +97,7 @@ create_download() {
 }
 
 @test "writes the index and the size of the Batch when given" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-abc \
     --title file.bin \
     --source https://example.com/file.bin \
@@ -120,7 +120,7 @@ create_download() {
   local meta="$BATS_TMP_DIR/state/dl/20260101-0930-abc/meta.json"
   [[ "$(jq '.workFolder' "$meta")" == "null" ]]
 
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-def \
     --title file.bin \
     --source https://example.com/file.bin \

@@ -23,11 +23,11 @@ local metaFiles=("$OROSHI_FOLDER_STATE"/dl/*/meta.json(N))
 (( ${#metaFiles} == 0 )) && return 0
 
 # One ssh call per remote host, for all its running Downloads
-dl-reader-prefetch "${metaFiles[@]:h:t}"
+__dlReaderPrefetch "${metaFiles[@]:h:t}"
 
 local metaFile
 for metaFile in "${metaFiles[@]}"; do
-  dl-state-refresh "${metaFile:h:t}"
+  __dlStateRefresh "${metaFile:h:t}"
 done
 
 # Unknown values are empty

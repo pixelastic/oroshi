@@ -11,7 +11,7 @@ setup() {
   local seen=()
   local state
   for state in "${states[@]}"; do
-    bats_run_zsh "$sourcePrefix && dl-icon-state $state"
+    bats_run_zsh "$sourcePrefix && __dlIconState $state"
     [[ "$status" -eq 0 ]]
     local icon="$(bats_strip_ansi "$output")"
     [[ "$icon" != "" ]]
@@ -26,7 +26,7 @@ setup() {
   local seen=()
   local engine
   for engine in "${engines[@]}"; do
-    bats_run_zsh "$sourcePrefix && dl-icon-engine $engine"
+    bats_run_zsh "$sourcePrefix && __dlIconEngine $engine"
     [[ "$status" -eq 0 ]]
     [[ "$output" != "" ]]
     [[ "$output" != "$engine" ]]
@@ -36,7 +36,7 @@ setup() {
 }
 
 @test "falls back to the Engine name when the Engine has no icon" {
-  bats_run_zsh "$sourcePrefix && dl-icon-engine mystery"
+  bats_run_zsh "$sourcePrefix && __dlIconEngine mystery"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "mystery" ]]
 }

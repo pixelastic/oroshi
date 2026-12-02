@@ -15,7 +15,7 @@ setup() {
 }
 
 @test "shows the title, progress and no destination, state word or Engine name of a Download" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -24,7 +24,7 @@ setup() {
     --destination /tmp/work \
     --total 2048 \
     --pid 999999 \
-    && dl-meta-freeze 20260101-0930-aaa done 2048"
+    && __dlMetaFreeze 20260101-0930-aaa done 2048"
 
   bats_run_zsh "dl-list"
   local stripped="$(bats_strip_ansi "$output")"
@@ -38,7 +38,7 @@ setup() {
 }
 
 @test "shows the state icon and the Engine icon of a Download" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -47,11 +47,11 @@ setup() {
     --destination /tmp/work \
     --total 100 \
     --pid 999999 \
-    && dl-meta-freeze 20260101-0930-aaa done 100"
+    && __dlMetaFreeze 20260101-0930-aaa done 100"
 
   bats_run_zsh "dl-list"
   local listOutput="$output"
-  bats_run_zsh "$iconPrefix && echo \"\$(dl-icon-state done)▮\$(dl-icon-engine wget)\""
+  bats_run_zsh "$iconPrefix && echo \"\$(__dlIconState done)▮\$(__dlIconEngine wget)\""
   local stateIcon="${output%%▮*}"
   local engineIcon="${output##*▮}"
   [[ "$listOutput" == *"$stateIcon"* ]]
@@ -59,7 +59,7 @@ setup() {
 }
 
 @test "shows no Host name for a local Download" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -75,7 +75,7 @@ setup() {
 }
 
 @test "shows the Host name for a remote Download" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -84,7 +84,7 @@ setup() {
     --destination /volume2/media/dir \
     --total 100 \
     --pid 999999 \
-    && dl-meta-freeze 20260101-0930-aaa done 100"
+    && __dlMetaFreeze 20260101-0930-aaa done 100"
 
   bats_run_zsh "dl-list"
   local stripped="$(bats_strip_ansi "$output")"
@@ -93,7 +93,7 @@ setup() {
 }
 
 @test "shows the Engine name when the Engine has no icon" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -102,7 +102,7 @@ setup() {
     --destination /tmp/work \
     --total 100 \
     --pid 999999 \
-    && dl-meta-freeze 20260101-0930-aaa done 100"
+    && __dlMetaFreeze 20260101-0930-aaa done 100"
 
   bats_run_zsh "dl-list"
   local stripped="$(bats_strip_ansi "$output")"
@@ -110,7 +110,7 @@ setup() {
 }
 
 @test "output contains no query string of the URL" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin?oauth_token=secret' \
@@ -127,7 +127,7 @@ setup() {
 }
 
 @test "shows no state word for a cancelled Download" {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -136,7 +136,7 @@ setup() {
     --destination /tmp/work \
     --total 100 \
     --pid 999999 \
-    && dl-meta-freeze 20260101-0930-aaa cancelled 40"
+    && __dlMetaFreeze 20260101-0930-aaa cancelled 40"
 
   bats_run_zsh "dl-list"
   local stripped="$(bats_strip_ansi "$output")"
@@ -148,7 +148,7 @@ create_download() {
   local id="$1"
   local title="$2"
   local state="$3"
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id $id \
     --title $title \
     --source 'https://example.com/$title' \
@@ -156,8 +156,8 @@ create_download() {
     --host local \
     --destination /tmp/work \
     --total 100"
-  [[ "$state" == "unreachable" ]] && bats_run_zsh "$sourcePrefix && dl-meta-set-unreachable $id"
-  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$sourcePrefix && dl-meta-freeze $id $state 100"
+  [[ "$state" == "unreachable" ]] && bats_run_zsh "$sourcePrefix && __dlMetaSetUnreachable $id"
+  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$sourcePrefix && __dlMetaFreeze $id $state 100"
   return 0
 }
 

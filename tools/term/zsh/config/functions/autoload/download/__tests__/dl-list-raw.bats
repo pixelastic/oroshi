@@ -19,7 +19,7 @@ teardown() {
 # Create a Download folder with its meta.json
 # $1 id, $2 title, $3 start time, $4 pid, $5 total bytes
 create_download() {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id '$1' \
     --title '$2' \
     --source 'https://example.com/$2?token=secret' \

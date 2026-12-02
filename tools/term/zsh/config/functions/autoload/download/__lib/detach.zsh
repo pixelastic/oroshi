@@ -2,8 +2,8 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source detach.zsh
-# $ dl-detach 20260101-0930-a1f 20260101-0930-b2e
-# The Downloads must exist (see dl-meta-create). The Downloads of a host run in
+# $ __dlDetach 20260101-0930-a1f 20260101-0930-b2e
+# The Downloads must exist (see __dlMetaCreate). The Downloads of a host run in
 # sequence, each in its destination, with its engine. The pid goes to each meta.json.
 # A Download of a remote host runs through ssh, and its output.log and exit-code.txt
 # stay on that host.
@@ -17,7 +17,7 @@ source "${${(%):-%x}:A:h}/engine-youtube.zsh"
 source "${${(%):-%x}:A:h}/engine-anyflip.zsh"
 
 # Print the folder of a Download on its host
-function dl-detach-folder() {
+function __dlDetachFolder() {
   setopt local_options err_return
 
   local host="$1"
@@ -25,16 +25,16 @@ function dl-detach-folder() {
 
   # A local Download keeps its output next to its meta.json
   if [[ "$host" == "local" ]]; then
-    dl-meta-folder "$id"
+    __dlMetaFolder "$id"
     return 0
   fi
 
-  echo "$(dl-host-state-folder "$host")/$id"
+  echo "$(__dlHostStateFolder "$host")/$id"
 }
 
 # Print the sh command that runs the engine, then moves the files of the work folder into the destination
 # A failed move exits non-zero, and its message in the log says where the files stay
-function dl-detach-move-command() {
+function __dlDetachMoveCommand() {
   setopt local_options err_return
 
   local command="$1"
@@ -47,13 +47,13 @@ function dl-detach-move-command() {
 }
 
 # Start the Downloads in one process per host, and store its pid in their meta.json
-function dl-detach() {
+function __dlDetach() {
   setopt local_options err_return
 
   local id
   local hosts=()
   for id in "$@"; do
-    hosts+=("$(dl-meta-read "$id" host)")
+    hosts+=("$(__dlMetaRead "$id" host)")
   done
 
   local host
@@ -62,18 +62,18 @@ function dl-detach() {
     local triples=()
     for id in "$@"; do
       # The Downloads of another host go in their own process
-      [[ "$(dl-meta-read "$id" host)" != "$host" ]] && continue
+      [[ "$(__dlMetaRead "$id" host)" != "$host" ]] && continue
 
-      local engine="$(dl-meta-read "$id" engine)"
-      local url="$(dl-meta-read "$id" source)"
-      local folder="$(dl-detach-folder "$host" "$id")"
-      local destination="$(dl-meta-read "$id" destination)"
-      local workFolder="$(dl-meta-read "$id" workFolder)"
-      local command="$(dl-engine-$engine-command "$url")"
+      local engine="$(__dlMetaRead "$id" engine)"
+      local url="$(__dlMetaRead "$id" source)"
+      local folder="$(__dlDetachFolder "$host" "$id")"
+      local destination="$(__dlMetaRead "$id" destination)"
+      local workFolder="$(__dlMetaRead "$id" workFolder)"
+      local command="$(__dlEngine${(C)engine}Command "$url")"
 
       # A Download with a work folder runs there, then moves its files to its destination
       if [[ "$workFolder" != "" ]]; then
-        command="$(dl-detach-move-command "$command" "$workFolder" "$destination")"
+        command="$(__dlDetachMoveCommand "$command" "$workFolder" "$destination")"
         destination="$workFolder"
       fi
 
@@ -81,13 +81,13 @@ function dl-detach() {
       triples+=("$folder" "$destination" "$command")
     done
 
-    local pid="$(dl-launch-on "$host" "${triples[@]}")"
+    local pid="$(__dlLaunchOn "$host" "${triples[@]}")"
 
     # A launch that prints no pid did not start
     [[ "$pid" == "" ]] && return 1
 
     for id in "${hostIds[@]}"; do
-      dl-meta-set-pid "$id" "$pid"
+      __dlMetaSetPid "$id" "$pid"
     done
   done
 }

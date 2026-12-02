@@ -13,7 +13,7 @@ setup() {
 create_download() {
   local id="$1"
   local state="$2"
-  bats_run_zsh "$metaPrefix && dl-meta-create \
+  bats_run_zsh "$metaPrefix && __dlMetaCreate \
     --id $id \
     --title file.bin \
     --source 'https://example.com/file.bin' \
@@ -21,8 +21,8 @@ create_download() {
     --host local \
     --destination /tmp/work \
     --total 100"
-  [[ "$state" == "unreachable" ]] && bats_run_zsh "$metaPrefix && dl-meta-set-unreachable $id"
-  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$metaPrefix && dl-meta-freeze $id $state 100"
+  [[ "$state" == "unreachable" ]] && bats_run_zsh "$metaPrefix && __dlMetaSetUnreachable $id"
+  [[ "$state" != "running" && "$state" != "unreachable" ]] && bats_run_zsh "$metaPrefix && __dlMetaFreeze $id $state 100"
   return 0
 }
 
@@ -32,7 +32,7 @@ create_download() {
   create_download 20260101-0930-ccc ended
   create_download 20260101-0930-ddd cancelled
 
-  bats_run_zsh "$sourcePrefix && dl-history-clear"
+  bats_run_zsh "$sourcePrefix && __dlHistoryClear"
   [[ "$status" -eq 0 ]]
   [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-aaa" ]]
   [[ ! -e "$BATS_TMP_DIR/state/dl/20260101-0930-bbb" ]]
@@ -43,7 +43,7 @@ create_download() {
 @test "keeps the folder of a running Download" {
   create_download 20260101-0930-aaa running
 
-  bats_run_zsh "$sourcePrefix && dl-history-clear"
+  bats_run_zsh "$sourcePrefix && __dlHistoryClear"
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json" ]]
 }
@@ -51,12 +51,12 @@ create_download() {
 @test "keeps the folder of an unreachable Download" {
   create_download 20260101-0930-aaa unreachable
 
-  bats_run_zsh "$sourcePrefix && dl-history-clear"
+  bats_run_zsh "$sourcePrefix && __dlHistoryClear"
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json" ]]
 }
 
 @test "exits 0 when the history is already empty" {
-  bats_run_zsh "$sourcePrefix && dl-history-clear"
+  bats_run_zsh "$sourcePrefix && __dlHistoryClear"
   [[ "$status" -eq 0 ]]
 }

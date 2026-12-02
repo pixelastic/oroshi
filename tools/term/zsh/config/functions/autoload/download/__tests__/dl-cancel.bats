@@ -20,7 +20,7 @@ teardown() {
 # Create a Download folder with its meta.json, whose source is the URL of file.bin
 # $1 id, $2 pid
 create_download() {
-  bats_run_zsh "$sourcePrefix && dl-meta-create \
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id '$1' \
     --title 'file.bin' \
     --source 'https://example.com/file.bin?token=secret' \
@@ -130,7 +130,7 @@ is_stopped() {
 
 @test "fails with a message on a Download already ended" {
   create_download 20260101-0930-aaa 999999
-  bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0930-aaa done 100 && dl-cancel 20260101-0930-aaa"
+  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0930-aaa done 100 && dl-cancel 20260101-0930-aaa"
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"already ended"* ]]
 }
@@ -208,7 +208,7 @@ run_in_terminal() {
   start_process_group
   create_download 20260101-0930-aaa "$livePid"
   create_download 20260101-0931-bbb 999999
-  bats_run_zsh "$sourcePrefix && dl-meta-freeze 20260101-0931-bbb done 100"
+  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0931-bbb done 100"
   bats_mock_env FZF_PICK ""
 
   run_in_terminal "dl-cancel"

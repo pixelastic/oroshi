@@ -2,13 +2,13 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source engine-scribd.zsh
-# $ dl-engine-scribd-run "https://www.scribd.com/document/123/Title"
-# $ dl-engine-scribd-command "https://www.scribd.com/document/123/Title"   # zsh -ic 'scribd-pdf-download ...'
-# $ dl-engine-scribd-can-run-remote   # Fails: the engine runs on the laptop only
+# $ __dlEngineScribdRun "https://www.scribd.com/document/123/Title"
+# $ __dlEngineScribdCommand "https://www.scribd.com/document/123/Title"   # zsh -ic 'scribd-pdf-download ...'
+# $ __dlEngineScribdCanRunRemote   # Fails: the engine runs on the laptop only
 
 # Print the command line that runs the engine in a background process
 # The engine is a zsh function, so the command line starts an interactive zsh
-function dl-engine-scribd-command() {
+function __dlEngineScribdCommand() {
   setopt local_options err_return
 
   local inner="scribd-pdf-download ${(qq)1}"
@@ -16,13 +16,13 @@ function dl-engine-scribd-command() {
 }
 
 # Download the document in the current folder
-function dl-engine-scribd-run() {
+function __dlEngineScribdRun() {
   setopt local_options err_return
 
   scribd-pdf-download "$1"
 }
 
 # Fail: the engine needs the laptop, so it cannot run on a remote host
-function dl-engine-scribd-can-run-remote() {
+function __dlEngineScribdCanRunRemote() {
   return 1
 }

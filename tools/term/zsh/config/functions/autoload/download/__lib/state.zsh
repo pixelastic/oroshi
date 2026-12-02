@@ -2,7 +2,7 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source state.zsh
-# $ dl-state-refresh 20260101-0930-a1f
+# $ __dlStateRefresh 20260101-0930-a1f
 # A running Download gets its bytes done. A Download that has ended gets its
 # final state frozen, so the next call reads meta.json only.
 # A Download whose host does not answer becomes unreachable, with its last known
@@ -14,22 +14,22 @@
 source "${${(%):-%x}:A:h}/meta.zsh"
 source "${${(%):-%x}:A:h}/reader.zsh"
 
-function dl-state-refresh() {
+function __dlStateRefresh() {
   setopt local_options err_return
 
   local id="$1"
 
   # A frozen Download costs no process or size check
-  local currentState="$(dl-meta-read "$id" state)"
+  local currentState="$(__dlMetaRead "$id" state)"
   [[ "$currentState" != "running" && "$currentState" != "unreachable" ]] && return 0
 
   # A Download that has no pid has not started yet
-  [[ "$(dl-meta-read "$id" pid)" == "" ]] && return 0
+  [[ "$(__dlMetaRead "$id" pid)" == "" ]] && return 0
 
   # An unreachable host keeps the last known numbers
   local reading=""
-  if ! reading="$(dl-reader-read "$(dl-meta-read "$id" host)" "$id")"; then
-    dl-meta-set-unreachable "$id"
+  if ! reading="$(__dlReaderRead "$(__dlMetaRead "$id" host)" "$id")"; then
+    __dlMetaSetUnreachable "$id"
     return 0
   fi
 
@@ -37,19 +37,19 @@ function dl-state-refresh() {
   local isAlive="${fields[1]}"
   local bytesDone="${fields[2]}"
   local exitCode="${fields[3]}"
-  local bytesTotal="$(dl-meta-read "$id" bytesTotal)"
+  local bytesTotal="$(__dlMetaRead "$id" bytesTotal)"
 
   # The exit code is the verdict of the process
   if [[ "$exitCode" != "" ]]; then
     local exitState="done"
     [[ "$exitCode" != "0" ]] && exitState="failed"
-    dl-meta-freeze "$id" "$exitState" "$bytesDone"
+    __dlMetaFreeze "$id" "$exitState" "$bytesDone"
     return 0
   fi
 
   # The process still runs
   if [[ "$isAlive" == "1" ]]; then
-    dl-meta-set-progress "$id" "$bytesDone"
+    __dlMetaSetProgress "$id" "$bytesDone"
     return 0
   fi
 
@@ -59,5 +59,5 @@ function dl-state-refresh() {
     state="failed"
     (( bytesDone >= bytesTotal )) && state="done"
   fi
-  dl-meta-freeze "$id" "$state" "$bytesDone"
+  __dlMetaFreeze "$id" "$state" "$bytesDone"
 }

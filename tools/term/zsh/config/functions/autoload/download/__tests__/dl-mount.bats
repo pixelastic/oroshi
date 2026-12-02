@@ -81,7 +81,7 @@ ssh_call_count() {
 # Create a Download of the NAS whose process line contains the URL of file.bin
 # $1 id, $2 pid, $3 start time
 create_remote_download() {
-  bats_run_zsh "source '$libFolder/meta.zsh' && dl-meta-create \
+  bats_run_zsh "source '$libFolder/meta.zsh' && __dlMetaCreate \
     --id '$1' \
     --title '$1.bin' \
     --source 'https://example.com/$1.bin?token=secret' \
@@ -112,7 +112,7 @@ remote_state_folder() {
   [[ "$status" -eq 0 ]]
   local id="$output"
 
-  bats_run_zsh "source '$libFolder/launcher.zsh' && dl-launch-command \
+  bats_run_zsh "source '$libFolder/launcher.zsh' && __dlLaunchCommand \
     '/var/services/homes/tim/local/tmp/oroshi/dl/$id' \
     '/volume2/media/sub' \
     \"wget --continue --output-document 'file.bin' 'https://example.com/file.bin'\""
@@ -224,7 +224,7 @@ remote_state_folder() {
 @test "dl-list-raw shows unreachable with the last known bytes when the host does not answer" {
   mock_ssh_local
   create_remote_download aaa 4242 2026-01-01T09:30:00+00:00
-  bats_run_zsh "source '$libFolder/meta.zsh' && dl-meta-set-progress aaa 40"
+  bats_run_zsh "source '$libFolder/meta.zsh' && __dlMetaSetProgress aaa 40"
   touch "$BATS_TMP_DIR/ssh-down"
 
   bats_run_zsh "dl-list-raw"

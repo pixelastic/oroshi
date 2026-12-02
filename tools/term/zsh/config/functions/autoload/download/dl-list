@@ -18,7 +18,7 @@ zparseopts -E -D -clear=flagClear
 local isClear=${#flagClear}
 
 # The history is cleared before the table is built, so it shows what remains
-[[ $isClear != "0" ]] && dl-history-clear
+[[ $isClear != "0" ]] && __dlHistoryClear
 
 local rawDownloads="$(dl-list-raw)"
 
@@ -49,9 +49,9 @@ for rawDownload in ${(f)rawDownloads}; do
   [[ "$percent" != "" ]] && progress+=" ${percent}%"
 
   local columns=(
-    "$(dl-icon-state "$state")"
+    "$(__dlIconState "$state")"
     "$(colorize "$title" orange)"
-    "$(dl-icon-engine "$engine")"
+    "$(__dlIconEngine "$engine")"
     "$(colorize "$host" yellow)"
     "$progress"
     "$(colorize "${startTime:0:16}" date)"

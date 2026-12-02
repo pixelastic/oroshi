@@ -2,8 +2,8 @@
 # Sourced by helpers, never called from the shell.
 # Usage:
 # $ source reader.zsh
-# $ dl-reader-read local 20260101-0930-a1f    # 1▮512▮
-# $ dl-reader-prefetch 20260101-0930-a1f 20260101-0930-b2e   # One ssh call per remote host
+# $ __dlReaderRead local 20260101-0930-a1f    # 1▮512▮
+# $ __dlReaderPrefetch 20260101-0930-a1f 20260101-0930-b2e   # One ssh call per remote host
 # Prints: alive▮bytesDone▮exitCode
 # Alive is 1 when the process of the Download runs, bytes done is empty when the
 # engine cannot tell, and the exit code is empty until the Download ends.
@@ -24,21 +24,21 @@ typeset -gA DL_READINGS
 typeset -gA DL_UNREACHABLE
 
 # Print the process, the bytes and the exit code of a Download on the local host
-function dl-reader-read-local() {
+function __dlReaderReadLocal() {
   setopt local_options err_return
 
   local id="$1"
-  local folder="$(dl-meta-folder "$id")"
-  local engine="$(dl-meta-read "$id" engine)"
+  local folder="$(__dlMetaFolder "$id")"
+  local engine="$(__dlMetaRead "$id" engine)"
 
   local isAlive=0
-  dl-launch-is-alive "$(dl-meta-read "$id" pid)" "$(dl-meta-read "$id" source)" && isAlive=1
+  __dlLaunchIsAlive "$(__dlMetaRead "$id" pid)" "$(__dlMetaRead "$id" source)" && isAlive=1
 
   # An engine without a progress adapter reports an unknown size
   local bytesDone=""
-  local destination="$(dl-meta-read "$id" destination)"
-  local title="$(dl-meta-read "$id" title)"
-  local progressFunction="dl-engine-$engine-progress"
+  local destination="$(__dlMetaRead "$id" destination)"
+  local title="$(__dlMetaRead "$id" title)"
+  local progressFunction="__dlEngine${(C)engine}Progress"
   (( $+functions[$progressFunction] )) && bytesDone="$($progressFunction "$destination" "$title")"
 
   # The file exists only when the process has ended
@@ -51,7 +51,7 @@ function dl-reader-read-local() {
 # Print the sh script that reports each Download on its host, one line per Download
 # Each line is: id▮alive▮bytesDone▮exitCode
 # The script is plain sh, and only reads: a size check, a process check, the exit code file
-function dl-reader-remote-script() {
+function __dlReaderRemoteScript() {
   setopt local_options err_return
 
   local stateFolder="$1"
@@ -73,17 +73,17 @@ SCRIPT
   for id in "$@"; do
     echo "check" \
       "${(qq)id}" \
-      "${(qq)$(dl-meta-read "$id" pid)}" \
-      "${(qq)$(dl-meta-read "$id" source)}" \
-      "${(qq)$(dl-meta-read "$id" destination)}" \
-      "${(qq)$(dl-meta-read "$id" title)}" \
+      "${(qq)$(__dlMetaRead "$id" pid)}" \
+      "${(qq)$(__dlMetaRead "$id" source)}" \
+      "${(qq)$(__dlMetaRead "$id" destination)}" \
+      "${(qq)$(__dlMetaRead "$id" title)}" \
       "${(qq)stateFolder}/$id" \
-      "${(qq)${(qq)$(dl-meta-read "$id" source)}}"
+      "${(qq)${(qq)$(__dlMetaRead "$id" source)}}"
   done
 }
 
 # Ask a host for all the given Downloads in one ssh call, and keep their readings
-function dl-reader-prefetch-host() {
+function __dlReaderPrefetchHost() {
   setopt local_options err_return
 
   local host="$1"
@@ -91,14 +91,14 @@ function dl-reader-prefetch-host() {
 
   # A host that cannot tell its state folder cannot be read
   local stateFolder=""
-  stateFolder="$(dl-host-state-folder "$host")" || return 1
+  stateFolder="$(__dlHostStateFolder "$host")" || return 1
 
-  local script="$(dl-reader-remote-script "$stateFolder" "$@")"
+  local script="$(__dlReaderRemoteScript "$stateFolder" "$@")"
   local answer=""
   # The script is meant to run on the host, so it expands here on purpose
   # shellcheck disable=SC2029
   # A host that does not answer is unreachable
-  answer="$(dl-host-ssh "$host" "$script")" || return 1
+  answer="$(__dlHostSsh "$host" "$script")" || return 1
 
   local line
   for line in ${(f)answer}; do
@@ -108,7 +108,7 @@ function dl-reader-prefetch-host() {
 }
 
 # Read all the running remote Downloads, one ssh call for each host
-function dl-reader-prefetch() {
+function __dlReaderPrefetch() {
   setopt local_options err_return
 
   DL_READINGS=()
@@ -119,11 +119,11 @@ function dl-reader-prefetch() {
   local hosts=()
   local remoteIds=()
   for id in "$@"; do
-    host="$(dl-meta-read "$id" host)"
-    local currentState="$(dl-meta-read "$id" state)"
+    host="$(__dlMetaRead "$id" host)"
+    local currentState="$(__dlMetaRead "$id" state)"
 
     # A frozen Download, a local one, and one that has not started are not read from a host
-    [[ "$host" == "local" || "$(dl-meta-read "$id" pid)" == "" ]] && continue
+    [[ "$host" == "local" || "$(__dlMetaRead "$id" pid)" == "" ]] && continue
     [[ "$currentState" != "running" && "$currentState" != "unreachable" ]] && continue
 
     hosts+=("$host")
@@ -133,14 +133,14 @@ function dl-reader-prefetch() {
   for host in ${(u)hosts}; do
     local hostIds=()
     for id in "${remoteIds[@]}"; do
-      [[ "$(dl-meta-read "$id" host)" == "$host" ]] && hostIds+=("$id")
+      [[ "$(__dlMetaRead "$id" host)" == "$host" ]] && hostIds+=("$id")
     done
-    dl-reader-prefetch-host "$host" "${hostIds[@]}" || DL_UNREACHABLE[$host]=1
+    __dlReaderPrefetchHost "$host" "${hostIds[@]}" || DL_UNREACHABLE[$host]=1
   done
 }
 
 # Print the reading of a remote Download from the prefetch, or read it alone
-function dl-reader-read-remote() {
+function __dlReaderReadRemote() {
   setopt local_options err_return
 
   local host="$1"
@@ -151,14 +151,14 @@ function dl-reader-read-remote() {
 
   # Without a prefetch, the Download is read alone
   if [[ "${DL_READINGS[$id]:-}" == "" ]]; then
-    dl-reader-prefetch-host "$host" "$id" || return 1
+    __dlReaderPrefetchHost "$host" "$id" || return 1
   fi
 
   echo "${DL_READINGS[$id]}"
 }
 
 # Print the state of a Download read on the given host
-function dl-reader-read() {
+function __dlReaderRead() {
   setopt local_options err_return
 
   local host="$1"
@@ -166,9 +166,9 @@ function dl-reader-read() {
 
   # A remote host is read through ssh
   if [[ "$host" != "local" ]]; then
-    dl-reader-read-remote "$host" "$id"
+    __dlReaderReadRemote "$host" "$id"
     return 0
   fi
 
-  dl-reader-read-local "$id"
+  __dlReaderReadLocal "$id"
 }
