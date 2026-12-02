@@ -10,7 +10,11 @@ setup() {
 
   context-badge() {
     [[ "$1" != "/some/dir" ]] && return 0
-    [[ "$2" == "--tangent" ]] && echo "BADGE[$3]" || echo "BADGE"
+    case "$2" in
+      --tangent) echo "BADGE[$3]" ;;
+      --worker) echo "WORKER[$3]" ;;
+      *) echo "BADGE" ;;
+    esac
   }
   kitty-tab-title() {
     echo called >>"$KITTY_CALLS"
@@ -24,6 +28,13 @@ setup() {
 make_marker() {
   mkdir -p "$BATS_TMP_DIR/state/tangent/main-1/some-slug"
   touch "$BATS_TMP_DIR/state/tangent/main-1/some-slug/session-$1"
+}
+
+# Mark the session as a worker session
+# Usage: make_worker_marker <sessionId>
+make_worker_marker() {
+  mkdir -p "$BATS_TMP_DIR/state/worker/main-1/some-slug"
+  touch "$BATS_TMP_DIR/state/worker/main-1/some-slug/session-$1"
 }
 
 # Source the segment, call it with the given directory and session id and print the REPLY
@@ -95,4 +106,20 @@ session_is_tangent() {
   make_marker abc-123
   session_is_tangent ""
   [[ "$status" -eq 1 ]]
+}
+
+@test "writes the worker badge with the tab title when the session has a worker marker" {
+  make_worker_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "WORKER[my-tab]" ]]
+  [[ -e "$KITTY_CALLS" ]]
+}
+
+@test "writes the plain badge when the session has only another worker marker" {
+  make_worker_marker other-session
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "BADGE" ]]
+  [[ ! -e "$KITTY_CALLS" ]]
 }

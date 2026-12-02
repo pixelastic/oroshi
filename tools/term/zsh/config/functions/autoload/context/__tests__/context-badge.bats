@@ -9,6 +9,8 @@ setup() {
     COLORS[git-worktree-foreground]=99
     COLORS[claude-tangent-badge]=226
     COLORS[claude-tangent-badge-foreground]=16
+    COLORS[claude-worker-badge]=34
+    COLORS[claude-worker-badge-foreground]=15
   }
   # Default: simple project, no worktree branch
   context-raw() { REPLY="my-project▮▮/repos/my-project"; }
@@ -22,6 +24,7 @@ setup() {
   icons-load-definitions() {
     typeset -gA ICONS
     ICONS[badge-separator]="S"
+    ICONS[claude-worker]="W "
   }
   bats_mock colors-load-definitions context-raw projects-load-definitions icons-load-definitions
 }
@@ -155,6 +158,53 @@ setup() {
   bats_mock context-raw
 
   bats_run_zsh "context-badge /tmp/random --tangent my-tangent"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+# --- Worker ---
+
+@test "worker: worker badge after the worktree badge" {
+  context-raw() { REPLY="my-project▮fix/bug▮/worktrees/my-project--fix_bug"; }
+  bats_mock context-raw
+
+  bats_run_zsh "context-badge /some/path --worker my-worker"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S fix/bug S W my-worker S" ]]
+}
+
+@test "worker: worker badge after the project badge when no worktree" {
+  bats_run_zsh "context-badge /some/path --worker my-worker"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S W my-worker S" ]]
+}
+
+@test "worker: badge uses the worker background" {
+  bats_run_zsh "context-badge /some/path --worker my-worker"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"48;5;34"* ]]
+}
+
+@test "worker: output without the flag is unchanged" {
+  bats_run_zsh "context-badge /some/path"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " x my-project S" ]]
+  [[ "$output" != *"48;5;34"* ]]
+}
+
+@test "worker: empty output when no project, even with the flag" {
+  context-raw() { REPLY="▮▮"; }
+  bats_mock context-raw
+
+  bats_run_zsh "context-badge /tmp/random --worker my-worker"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]

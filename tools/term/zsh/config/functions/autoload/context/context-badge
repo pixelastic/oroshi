@@ -1,12 +1,14 @@
 # Render a Context Badge for a path or project name
 # Project Badge always; Worktree Badge appended when inside a linked worktree
 # Tangent Badge appended last when --tangent is given
+# Worker Badge appended last when --worker is given
 # Output: raw ANSI escape sequences; use --zsh for zsh prompt %K{ codes
 # Usage:
 # $ context-badge /path/inside/project
 # $ context-badge my-project-name
 # $ context-badge /path/inside/project --zsh
 # $ context-badge /path/inside/project --tangent my-tangent
+# $ context-badge /path/inside/project --worker my-worker
 # $ context-badge /path/outside/all    # empty output
 setopt local_options err_return
 
@@ -16,9 +18,11 @@ projects-load-definitions
 
 zparseopts -E -D \
   -zsh=flagZsh \
-  -tangent:=flagTangent
+  -tangent:=flagTangent \
+  -worker:=flagWorker
 local isZsh=${#flagZsh}
 local tangentName="${flagTangent[2]}"
+local workerName="${flagWorker[2]}"
 
 local reference="${1:-$PWD}"
 
@@ -51,6 +55,10 @@ local worktreeBackground=$COLORS[git-worktree]
 local tangentForeground=$COLORS[claude-tangent-badge-foreground]
 local tangentBackground=$COLORS[claude-tangent-badge]
 
+# worker info
+local workerForeground=$COLORS[claude-worker-badge-foreground]
+local workerBackground=$COLORS[claude-worker-badge]
+
 # Colorize either in ANSI or %F{color} format depending on the --zsh flag
 function _colorize() {
   local zshFlag=()
@@ -77,6 +85,13 @@ if [[ "$tangentName" != "" ]]; then
   _colorize "${separatorIcon}" $lastBackground $tangentBackground
   _colorize " ${ICONS[claude-tangent]}${tangentName} " $tangentForeground $tangentBackground
   lastBackground=$tangentBackground
+fi
+
+# Worker badge
+if [[ "$workerName" != "" ]]; then
+  _colorize "${separatorIcon}" $lastBackground $workerBackground
+  _colorize " ${ICONS[claude-worker]}${workerName} " $workerForeground $workerBackground
+  lastBackground=$workerBackground
 fi
 
 # Final separator
