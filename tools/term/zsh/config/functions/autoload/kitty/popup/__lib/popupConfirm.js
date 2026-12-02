@@ -9,12 +9,18 @@ export let __;
  */
 export async function popupConfirm() {
   try {
-    const { stdout: windowId } = await __.run([
-      'bin-zsh',
-      'kitty-overlay-window-id',
-    ]);
+    // Silence stdout, or firost prints the window ID on the terminal
+    const { stdout: windowId } = await __.run(
+      ['bin-zsh', 'kitty-overlay-window-id'],
+      { stdout: false },
+    );
     // kitty send-text turns the escaped \r into a real Enter
-    await __.run(['bin-zsh', 'kitty-window-send-text', windowId.trim(), '\\r']);
+    await __.run(
+      ['bin-zsh', 'kitty-window-send-text', windowId.trim(), '\\r'],
+      {
+        stdout: false,
+      },
+    );
   } catch {
     // Not an overlay, the dialog stays for the user to answer
   }

@@ -9,8 +9,8 @@ describe('popupConfirm', () => {
     await popupConfirm();
 
     expect(__).toHaveProperty('run.mock.calls', [
-      [['bin-zsh', 'kitty-overlay-window-id']],
-      [['bin-zsh', 'kitty-window-send-text', '11', '\\r']],
+      [['bin-zsh', 'kitty-overlay-window-id'], { stdout: false }],
+      [['bin-zsh', 'kitty-window-send-text', '11', '\\r'], { stdout: false }],
     ]);
   });
 
