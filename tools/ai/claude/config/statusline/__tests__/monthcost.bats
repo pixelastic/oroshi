@@ -12,7 +12,10 @@ setup() {
     COLORS[claude-nextCost]=60
     COLORS[claude-threshold-low]=7
   }
-  bats_mock colors-load-definitions
+
+  # The segment starts a background synchronization at every render: never the real one
+  claude-cost() { :; }
+  bats_mock colors-load-definitions claude-cost
 }
 
 # Source the segment, call it and print the REPLY
@@ -81,4 +84,28 @@ write_month_file() {
   jo total=141.6 dynamicLimit=150 unknownModels="$(jo -a)" >"$MONTH_FILE"
   month_cost_segment
   [[ "$(bats_strip_ansi "$output")" == "142 / 150" ]]
+}
+
+@test "starts the synchronization in the background without waiting for it" {
+  claude-cost() {
+    sleep 2
+    print -r -- "$*" >"$BATS_TMP_DIR/sync-args"
+  }
+  bats_mock claude-cost
+
+  local start="$EPOCHREALTIME"
+  month_cost_segment
+  local elapsed="$(bc <<<"$EPOCHREALTIME - $start")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(bc <<<"$elapsed < 1.5")" == "1" ]]
+  [[ ! -f "$BATS_TMP_DIR/sync-args" ]]
+
+  # The detached synchronization finishes on its own
+  local attempts=0
+  until [[ -f "$BATS_TMP_DIR/sync-args" || $attempts -ge 60 ]]; do
+    sleep 0.1
+    attempts=$((attempts + 1))
+  done
+  [[ "$(<"$BATS_TMP_DIR/sync-args")" == "--sync" ]]
 }

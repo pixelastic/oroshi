@@ -1,6 +1,7 @@
 # Statusline month cost segment: the Claude cost of the current month (UTC) and its dynamic limit, rounded to whole dollars
 # Grey while the exact total is not above the exact limit, white once it is (the first threshold color)
 # It reads the month file written by claude-cost and never computes anything
+# Every render starts `claude-cost --sync` in the background, which refreshes the month file for the next render
 # Nothing is rendered when the month file does not exist
 # Usage:
 # $ getMonthCostSegment  # REPLY is "142 / 150"
@@ -8,6 +9,9 @@ zmodload zsh/datetime
 
 function getMonthCostSegment() {
   REPLY=""
+
+  # Detached and silent, so the render never waits for it: the debounce makes most calls free
+  claude-cost --sync </dev/null >/dev/null 2>&1 &!
 
   local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
 

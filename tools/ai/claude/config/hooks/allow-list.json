@@ -847,6 +847,7 @@
   "zsh-lint-shellcheck",
   "zsh-test",
   "zsh-test-token-saving",
+  "zsystem",
   "/bin/cat",
   "/bin/true",
   "/tmp/oroshi/claude/scripts/**",

@@ -10,12 +10,12 @@ setup() {
   OPENING="${MONTH}-01T00:00:05.000Z"
 
   # Session abc-123 opens this month: 2 duplicated chunks, 1 subagent message
-  local sessionDir="$CLAUDE_PROJECTS_DIR/-home-tim-project"
-  mkdir -p "$sessionDir/abc-123/subagents"
-  jo type=user timestamp="$OPENING" >"$sessionDir/abc-123.jsonl"
-  assistant m1 claude-sonnet-5-5 5 >>"$sessionDir/abc-123.jsonl"
-  assistant m1 claude-sonnet-5-5 1000000 >>"$sessionDir/abc-123.jsonl"
-  assistant m2 claude-haiku-4-5 1000000 >"$sessionDir/abc-123/subagents/agent-1.jsonl"
+  local sessionDirectory="$CLAUDE_PROJECTS_DIR/-home-tim-project"
+  mkdir -p "$sessionDirectory/abc-123/subagents"
+  jo type=user timestamp="$OPENING" >"$sessionDirectory/abc-123.jsonl"
+  assistant m1 claude-sonnet-5-5 5 >>"$sessionDirectory/abc-123.jsonl"
+  assistant m1 claude-sonnet-5-5 1000000 >>"$sessionDirectory/abc-123.jsonl"
+  assistant m2 claude-haiku-4-5 1000000 >"$sessionDirectory/abc-123/subagents/agent-1.jsonl"
 }
 
 # Print an assistant record with only input and output tokens
@@ -76,4 +76,129 @@ assistant() {
   local previousMonth="$(date --utc --date="${MONTH}-01 -1 month" +%Y-%m)"
   bats_run_zsh "claude-cost --sync"
   [[ "$(jq --compact-output '[.total, .perDay, .dynamicLimit]' "$CLAUDE_COST_DIR/$previousMonth.json")" == "[0,0,0]" ]]
+}
+
+# Make the debounce expire, so the next --sync computes
+expire_debounce() {
+  rm --force "$CLAUDE_COST_DIR/state.json"
+}
+
+# Print the only session file of the fake state folder
+session_file() {
+  fd --type file --glob '*abc-123.json' "$CLAUDE_COST_DIR/sessions"
+}
+
+# Replace the cost stored in the session file, to tell a recomputation from a skip
+poison_session_cost() {
+  local file="$(session_file)"
+  jq '.cost = 999' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
+}
+
+@test "--sync skips a session whose transcript did not change" {
+  bats_run_zsh "claude-cost --sync"
+  poison_session_cost
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "999" ]]
+}
+
+@test "--sync recomputes a session whose transcript is newer" {
+  bats_run_zsh "claude-cost --sync"
+  poison_session_cost
+  assistant m3 claude-sonnet-5-5 1000000 >>"$CLAUDE_PROJECTS_DIR/-home-tim-project/abc-123.jsonl"
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "25" ]]
+}
+
+@test "--sync recomputes a session whose subagent transcript is newer" {
+  bats_run_zsh "claude-cost --sync"
+  poison_session_cost
+  assistant m3 claude-haiku-4-5 1000000 >>"$CLAUDE_PROJECTS_DIR/-home-tim-project/abc-123/subagents/agent-1.jsonl"
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "20" ]]
+}
+
+@test "--sync computes a new session without a file" {
+  bats_run_zsh "claude-cost --sync"
+  local sessionDirectory="$CLAUDE_PROJECTS_DIR/-home-tim-project"
+  jo type=user timestamp="$OPENING" >"$sessionDirectory/def-456.jsonl"
+  assistant m5 claude-sonnet-5-5 1000000 >>"$sessionDirectory/def-456.jsonl"
+  expire_debounce
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "25" ]]
+  [[ "$(fd --type file . "$CLAUDE_COST_DIR/sessions" | wc --lines)" -eq 2 ]]
+}
+
+@test "ten rapid --sync calls run one synchronization" {
+  bats_run_zsh "claude-cost --sync"
+  local lastSyncAt="$(jq --raw-output .lastSyncAt "$CLAUDE_COST_DIR/state.json")"
+  assistant m3 claude-sonnet-5-5 1000000 >>"$CLAUDE_PROJECTS_DIR/-home-tim-project/abc-123.jsonl"
+  bats_run_zsh "for i in {1..9}; do claude-cost --sync >/dev/null; done; claude-cost"
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+  [[ "$(jq --raw-output .lastSyncAt "$CLAUDE_COST_DIR/state.json")" == "$lastSyncAt" ]]
+}
+
+@test "--sync within 60 seconds of lastSyncAt touches no file" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo lastSyncAt="$(date --utc +%s)" lastSyncDurationMs=5 >"$CLAUDE_COST_DIR/state.json"
+  local stateBefore="$(<"$CLAUDE_COST_DIR/state.json")"
+  bats_run_zsh "claude-cost --sync"
+  [[ ! -d "$CLAUDE_COST_DIR/sessions" ]]
+  [[ ! -f "$CLAUDE_COST_DIR/$MONTH.json" ]]
+  [[ "$(<"$CLAUDE_COST_DIR/state.json")" == "$stateBefore" ]]
+}
+
+@test "--sync within 60 seconds still prints the existing month file" {
+  bats_run_zsh "claude-cost --sync"
+  bats_run_zsh "claude-cost --sync"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+}
+
+@test "--sync synchronizes when lastSyncAt is 61 seconds old" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  jo lastSyncAt="$(($(date --utc +%s) - 61))" lastSyncDurationMs=5 >"$CLAUDE_COST_DIR/state.json"
+  bats_run_zsh "claude-cost --sync"
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+}
+
+@test "--sync exits at once while another process holds the lock" {
+  mkdir -p "$CLAUDE_COST_DIR"
+  touch "$CLAUDE_COST_DIR/sync.lock"
+  zsh -c 'zmodload zsh/system; zsystem flock -f fd "$1" && print locked >"$2" && sleep 5' _ "$CLAUDE_COST_DIR/sync.lock" "$BATS_TMP_DIR/held" &
+  local holder=$!
+
+  # The holder reports once it has the lock
+  local attempts=0
+  until [[ -s "$BATS_TMP_DIR/held" || $attempts -ge 100 ]]; do
+    sleep 0.05
+    attempts=$((attempts + 1))
+  done
+  [[ -s "$BATS_TMP_DIR/held" ]]
+
+  local start="$EPOCHREALTIME"
+  bats_run_zsh "claude-cost --sync"
+  local elapsed="$(bc <<<"$EPOCHREALTIME - $start")"
+  kill "$holder"
+
+  [[ "$(bc <<<"$elapsed < 3")" == "1" ]]
+  [[ ! -d "$CLAUDE_COST_DIR/sessions" ]]
+  [[ ! -f "$CLAUDE_COST_DIR/state.json" ]]
+}
+
+@test "--sync writes lastSyncAt and a positive lastSyncDurationMs" {
+  local before="$(date --utc +%s)"
+  bats_run_zsh "claude-cost --sync"
+  local state="$CLAUDE_COST_DIR/state.json"
+  [[ "$(jq '.lastSyncAt >= '"$before"' and .lastSyncAt <= '"$(($(date --utc +%s) + 1))" "$state")" == "true" ]]
+  [[ "$(jq '.lastSyncDurationMs > 0' "$state")" == "true" ]]
+}
+
+@test "concurrent --sync calls leave valid files" {
+  bats_run_zsh "for i in {1..5}; do claude-cost --sync >/dev/null & done; wait; claude-cost"
+  [[ "$(jq --raw-output .total <<<"$output")" == "15" ]]
+  fd --type file --extension json . "$CLAUDE_COST_DIR" --exec jq empty
+  [[ "$(fd --type file --glob '*.tmp' . "$CLAUDE_COST_DIR")" == "" ]]
 }

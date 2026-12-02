@@ -7,6 +7,7 @@
 setopt local_options bare_glob_qual
 
 source "${0:A:h}/claude-cost-price.zsh"
+source "${0:A:h}/claude-cost-file.zsh"
 
 # Print the tokens per model of the transcripts given as arguments, as JSON
 function __claude-cost-session-models() {
@@ -71,7 +72,6 @@ function __claude-cost-session-write() {
   # Path date is the UTC date of the first message, so a session counts under its opening day
   local sessionDirectory="$costDirectory/sessions/${startTime[1,4]}/${startTime[6,7]}/${startTime[9,10]}"
   local sessionFile="$sessionDirectory/$startTime-$sessionId.json"
-  mkdir -p "$sessionDirectory"
   jq \
     --null-input \
     --arg startTime "$startTime" \
@@ -86,6 +86,31 @@ function __claude-cost-session-write() {
         models: $models
       }
     ' \
-    >"$sessionFile"
+    | __claude-cost-file-write "$sessionFile"
   print -r -- "$sessionFile"
+}
+
+# Succeed when no transcript of the session, subagents included, changed since the session file computation
+# The transcript times keep their milliseconds: a message appended during the computation is newer than the stored time
+function __claude-cost-session-is-fresh() {
+  local transcriptPath="$1"
+  local sessionId="${transcriptPath:t:r}"
+  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+
+  # The file is stored under the opening date, which is unknown without reading the transcript
+  local sessionFiles=("$costDirectory"/sessions/*/*/*/*-$sessionId.json(N))
+
+  # A session without file is computed
+  [[ ${#sessionFiles} -eq 0 ]] && return 1
+
+  local computedAt="$(
+    jq \
+      --raw-output \
+      '.lastCostComputationTime | (.[0:19] + "Z" | fromdate) + ((.[20:23] | tonumber) / 1000)' \
+      "$sessionFiles[1]"
+  )"
+
+  local transcripts=("$transcriptPath" "${transcriptPath:r}"/**/*.jsonl(N))
+  local changes=(${(On)${(f)"$(stat --format=%.3Y $transcripts)"}})
+  (( changes[1] <= computedAt ))
 }

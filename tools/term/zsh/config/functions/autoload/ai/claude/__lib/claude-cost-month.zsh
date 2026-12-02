@@ -7,6 +7,7 @@
 setopt local_options bare_glob_qual
 
 source "${0:A:h}/claude-cost-price.zsh"
+source "${0:A:h}/claude-cost-file.zsh"
 
 # Write the month file, summing the session files of the month folder
 # A past month with a file is left untouched
@@ -65,12 +66,11 @@ function __claude-cost-month-write() {
       '$total / $daysInMonth | . * 10000 | round / 10000'
   )"
 
-  mkdir -p "$costDirectory"
   jo \
     total="$total" \
     perDay="$perDay" \
     dayOfMonth="$dayOfMonth" \
     dynamicLimit="$dynamicLimit" \
     unknownModels="$unknownModels" \
-    >"$costDirectory/$month.json"
+    | __claude-cost-file-write "$costDirectory/$month.json"
 }

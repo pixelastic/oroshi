@@ -71,3 +71,49 @@ write_session() {
   write_session
   [[ "$(jq --raw-output .cost "$SESSION_FILE")" == "0" ]]
 }
+
+# Check the freshness of the fake transcript
+is_fresh() {
+  bats_run_zsh "source '$LIB' && __claude-cost-session-is-fresh '$TRANSCRIPT'"
+}
+
+@test "is not fresh without a session file" {
+  is_fresh
+  [[ "$status" -eq 1 ]]
+}
+
+@test "is fresh when no transcript changed since the computation" {
+  assistant m1 claude-sonnet-5-5 5 0 0 >>"$TRANSCRIPT"
+  write_session
+  is_fresh
+  [[ "$status" -eq 0 ]]
+}
+
+@test "is not fresh when the transcript changed after the computation" {
+  write_session
+  assistant m1 claude-sonnet-5-5 5 0 0 >>"$TRANSCRIPT"
+  is_fresh
+  [[ "$status" -eq 1 ]]
+}
+
+@test "is not fresh when a subagent transcript changed after the computation" {
+  write_session
+  assistant m2 claude-haiku-4-5-20251001 7 0 0 >"$SESSION_DIR/abc-123/subagents/agent-1.jsonl"
+  is_fresh
+  [[ "$status" -eq 1 ]]
+}
+
+@test "is not fresh when a message was appended during the computation" {
+  assistant m1 claude-sonnet-5-5 5 0 0 >>"$TRANSCRIPT"
+  bats_run_zsh "
+    source '$LIB'
+    functions -c __claude-cost-session-models __claude-cost-session-models-original
+    __claude-cost-session-models() {
+      __claude-cost-session-models-original \"\$@\"
+      jo type=user timestamp=2026-12-01T00:00:02.000Z >>'$TRANSCRIPT'
+    }
+    __claude-cost-session-write '$TRANSCRIPT'
+    __claude-cost-session-is-fresh '$TRANSCRIPT'
+  "
+  [[ "$status" -eq 1 ]]
+}

@@ -38,7 +38,8 @@ setup() {
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }
   ralph-mode() { echo ""; }
-  bats_mock colors-load-definitions context-badge icons-load-definitions plan-directory plan-badge ralph-mode
+  claude-cost() { :; }
+  bats_mock colors-load-definitions context-badge icons-load-definitions plan-directory plan-badge ralph-mode claude-cost
 }
 
 statusline_json() {
@@ -421,5 +422,5 @@ write_compacted_transcript() {
   echo '{"total":142.4}' >"$CLAUDE_COST_DIR/$(date --utc +%Y-%m).json"
   statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == *"142${NBSP}MCP${NBSP}test" ]]
+  [[ "$(plain_output)" == *"142 / 0${NBSP}MCP${NBSP}test" ]]
 }
