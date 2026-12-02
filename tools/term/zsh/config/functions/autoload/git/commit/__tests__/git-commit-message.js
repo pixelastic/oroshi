@@ -1,15 +1,12 @@
 import { exists, read } from 'firost';
-import { COMMAND, __, main } from '../__lib/git-commit-message.js';
+import { __, main } from '../__lib/git-commit-message.js';
 
 describe('git-commit-message', () => {
-  /**
-   * @param {string[]} command - Command passed to run
-   * @returns {string|undefined} Path given to --text-file, if any
-   */
-  const getTextFile = (command) => {
-    const flagIndex = command.indexOf('--text-file');
-    return flagIndex === -1 ? undefined : command[flagIndex + 1];
-  };
+  const results = [
+    { name: 'sonnet', output: 'raw sonnet output' },
+    { name: 'small', output: 'raw small output' },
+    { name: 'medium', output: 'raw medium output' },
+  ];
 
   beforeEach(() => {
     vi.spyOn(__, 'init').mockImplementation(() => {});
@@ -17,8 +14,10 @@ describe('git-commit-message', () => {
       getPrompt: vi.fn().mockReturnValue('prompt'),
       getDiff: vi.fn().mockReturnValue('some diff'),
     });
-    vi.spyOn(__, 'run').mockReturnValue({ stdout: 'feat: message' });
+    vi.spyOn(__, 'generateWithShadows').mockReturnValue(results);
+    vi.spyOn(__, 'saveShadowRecord').mockReturnValue();
     vi.spyOn(__, 'getRepo').mockReturnValue({
+      root: '/repo/my-worktree',
       stagedFilesWithStatus: vi
         .fn()
         .mockReturnValue([{ name: 'src/index.js', status: 'modified' }]),
@@ -46,56 +45,88 @@ describe('git-commit-message', () => {
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('outputs hardcoded message when only yarn.lock is staged', async () => {
+  it('calls no Model and writes no record when no staged files', async () => {
     vi.spyOn(__, 'getRepo').mockReturnValue({
-      stagedFilesWithStatus: vi
-        .fn()
-        .mockReturnValue([{ name: 'yarn.lock', status: 'modified' }]),
+      stagedFilesWithStatus: vi.fn().mockReturnValue([]),
     });
 
-    await main();
+    let actual = null;
+    try {
+      await main();
+    } catch (error) {
+      actual = error;
+    }
 
-    expect(console.log).toHaveBeenCalledWith('chore(deps): update yarn.lock');
-    expect(__.getStrategy).not.toHaveBeenCalled();
-    expect(__.run).not.toHaveBeenCalled();
+    expect(actual).toHaveProperty('message', 'process.exit(1)');
+    expect(__.generateWithShadows).not.toHaveBeenCalled();
+    expect(__.saveShadowRecord).not.toHaveBeenCalled();
+  });
+
+  describe('when only yarn.lock is staged', () => {
+    beforeEach(() => {
+      vi.spyOn(__, 'getRepo').mockReturnValue({
+        stagedFilesWithStatus: vi
+          .fn()
+          .mockReturnValue([{ name: 'yarn.lock', status: 'modified' }]),
+      });
+    });
+
+    it('outputs a hardcoded message', async () => {
+      await main();
+
+      expect(console.log).toHaveBeenCalledWith('chore(deps): update yarn.lock');
+      expect(__.getStrategy).not.toHaveBeenCalled();
+    });
+
+    it('calls no Model and writes no record', async () => {
+      await main();
+
+      expect(__.generateWithShadows).not.toHaveBeenCalled();
+      expect(__.saveShadowRecord).not.toHaveBeenCalled();
+    });
   });
 
   describe('with staged files', () => {
-    it('runs the command with a text file holding the instruction then the diff', async () => {
-      let textFile = null;
+    it('calls the Models with a text file holding the instruction then the diff', async () => {
       let textFileContent = null;
-      __.run.mockImplementation(async (command) => {
-        textFile = getTextFile(command);
+      __.generateWithShadows.mockImplementation(async (textFile) => {
         textFileContent = await read(textFile);
-        return { stdout: 'feat: message' };
+        return results;
       });
 
       await main();
 
-      expect(__.run).toHaveBeenCalledWith(
-        [...COMMAND, '--text-file', textFile],
-        { stdout: false },
-      );
       expect(textFileContent).toEqual('prompt\n\nsome diff');
     });
 
-    it('prints the formatted message', async () => {
+    it('prints the formatted Sonnet message, not the shadow outputs', async () => {
       await main();
 
-      expect(__.formatMessage).toHaveBeenCalledWith('feat: message');
+      expect(__.formatMessage).toHaveBeenCalledWith('raw sonnet output');
+      expect(console.log).toHaveBeenCalledTimes(1);
       expect(console.log).toHaveBeenCalledWith('feat: message');
+    });
+
+    it('saves a record of the input and the results', async () => {
+      await main();
+
+      expect(__.saveShadowRecord).toHaveBeenCalledWith({
+        input: 'prompt\n\nsome diff',
+        results,
+        repoRoot: '/repo/my-worktree',
+      });
     });
 
     it('removes the text file after a successful call', async () => {
       await main();
 
-      const textFile = getTextFile(__.run.mock.calls[0][0]);
+      const textFile = __.generateWithShadows.mock.calls[0][0];
       expect(textFile).toMatch(/prompt\.md$/);
       expect(await exists(textFile)).toEqual(false);
     });
 
-    it('fails and removes the text file when the command fails', async () => {
-      __.run.mockImplementation(() => {
+    it('fails and removes the text file when the Models fail', async () => {
+      __.generateWithShadows.mockImplementation(() => {
         throw new Error('command failed');
       });
 
@@ -106,9 +137,10 @@ describe('git-commit-message', () => {
         actual = error;
       }
 
-      const textFile = getTextFile(__.run.mock.calls[0][0]);
+      const textFile = __.generateWithShadows.mock.calls[0][0];
       expect(actual).toHaveProperty('message', 'command failed');
       expect(console.log).not.toHaveBeenCalled();
+      expect(__.saveShadowRecord).not.toHaveBeenCalled();
       expect(textFile).toMatch(/prompt\.md$/);
       expect(await exists(textFile)).toEqual(false);
     });

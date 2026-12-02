@@ -1,0 +1,92 @@
+import { exists, glob, read, remove, tmpDirectory } from 'firost';
+import { saveShadowRecord } from '../__lib/saveShadowRecord.js';
+
+describe('saveShadowRecord', () => {
+  let testDirectory;
+  const results = [
+    {
+      name: 'sonnet',
+      modelId: 'anthropic/claude-sonnet-5-5',
+      status: 'ok',
+      durationMs: 1200,
+      output: 'feat: from sonnet',
+    },
+    {
+      name: 'small',
+      modelId: 'enablers/small',
+      status: 'ok',
+      durationMs: 300,
+      output: 'feat: from small',
+    },
+    {
+      name: 'medium',
+      modelId: 'enablers/medium',
+      status: 'ok',
+      durationMs: 800,
+      output: 'feat: from medium',
+    },
+  ];
+  /**
+   * @returns {string} Path of the record folder expected for the faked date
+   */
+  const recordFolder = () =>
+    `${testDirectory}/commit-shadow/2026-12-02T143005-my-worktree`;
+
+  beforeEach(async () => {
+    testDirectory = tmpDirectory('saveShadowRecord');
+    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2, 14, 30, 5));
+
+    await saveShadowRecord({
+      input: 'the prompt\n\nthe diff',
+      results,
+      repoRoot: '/home/tim/worktrees/my-worktree',
+    });
+  });
+  afterEach(async () => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    await remove(testDirectory);
+  });
+
+  it('names the folder <timestamp>-<worktree> under commit-shadow', async () => {
+    const actual = await glob(`${testDirectory}/commit-shadow/*`, {
+      directories: true,
+    });
+
+    expect(actual).toEqual([recordFolder()]);
+  });
+
+  it('writes input.md with the exact prompt and diff', async () => {
+    const actual = await read(`${recordFolder()}/input.md`);
+
+    expect(actual).toEqual('the prompt\n\nthe diff');
+  });
+
+  it.each([
+    {
+      file: 'sonnet.md',
+      expected:
+        '---\nmodel: anthropic/claude-sonnet-5-5\nstatus: ok\nduration_ms: 1200\n---\nfeat: from sonnet',
+    },
+    {
+      file: 'small.md',
+      expected:
+        '---\nmodel: enablers/small\nstatus: ok\nduration_ms: 300\n---\nfeat: from small',
+    },
+    {
+      file: 'medium.md',
+      expected:
+        '---\nmodel: enablers/medium\nstatus: ok\nduration_ms: 800\n---\nfeat: from medium',
+    },
+  ])(
+    'writes $file with frontmatter then the output',
+    async ({ file, expected }) => {
+      const actual = await read(`${recordFolder()}/${file}`);
+
+      expect(actual).toEqual(expected);
+      expect(await exists(`${recordFolder()}/${file}`)).toEqual(true);
+    },
+  );
+});

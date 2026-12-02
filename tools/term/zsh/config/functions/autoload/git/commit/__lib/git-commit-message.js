@@ -1,22 +1,16 @@
 import { _ } from 'golgoth';
-import { remove, run, tmpDirectory, write } from 'firost';
+import { remove, tmpDirectory, write } from 'firost';
 import { commitWithHint } from './commitWithHint.js';
 import { commitWithoutHint } from './commitWithoutHint.js';
 import { getRepo, init } from './config.js';
 import { formatMessage } from './format.js';
+import { generateWithShadows } from './generateWithShadows.js';
 import { getCommitHint } from './getCommitHint.js';
+import { saveShadowRecord } from './saveShadowRecord.js';
 
 export let __;
 
 export const IGNORED_FILES = ['yarn.lock'];
-
-// Changing the Model is a one-line edit of this constant
-export const COMMAND = [
-  'bin-zsh',
-  'enablers-model-prompt',
-  '--modelId',
-  'anthropic/claude-sonnet-5-5',
-];
 
 /**
  * Generate a commit message from staged files.
@@ -52,28 +46,30 @@ export async function main(repoPath) {
     process.exit(1);
   }
 
-  const result = await __.runWithTextFile(`${prompt}\n\n${diff}`);
+  const input = `${prompt}\n\n${diff}`;
+  const results = await __.generateWithTextFile(input);
+  await __.saveShadowRecord({ input, results, repoRoot: repo.root });
 
-  const commitMessage = __.formatMessage(result.stdout);
+  // Sonnet is the only source of the printed message
+  const sonnet = _.find(results, { name: 'sonnet' });
+  const commitMessage = __.formatMessage(sonnet.output);
   console.log(commitMessage);
 }
 
 __ = {
   /**
-   * Run the command with the text written to a temporary file.
-   * The file is removed whether the command succeeds or fails.
+   * Ask every Model, with the text written to a temporary file.
+   * The file is removed whether the Models succeed or fail.
    * @param {string} text - Instruction followed by the diff
-   * @returns {Promise<object>} Result of the command
+   * @returns {Promise<object[]>} Result of each Model
    */
-  async runWithTextFile(text) {
+  async generateWithTextFile(text) {
     const directory = tmpDirectory('git-commit-message');
     const textFile = `${directory}/prompt.md`;
     await write(text, textFile);
 
     try {
-      return await __.run([...COMMAND, '--text-file', textFile], {
-        stdout: false,
-      });
+      return await __.generateWithShadows(textFile);
     } finally {
       await remove(directory);
     }
@@ -87,6 +83,7 @@ __ = {
   },
   init,
   getRepo,
-  run,
+  generateWithShadows,
+  saveShadowRecord,
   formatMessage,
 };
