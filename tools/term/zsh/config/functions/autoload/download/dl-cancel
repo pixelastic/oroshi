@@ -1,14 +1,16 @@
-# Stop a running Download and its child processes
+# Stop a queued or running Download and its child processes
 # Usage:
 # $ dl-cancel 20260101-0930-a1f
-# Kills the whole process group, then sets the state to cancelled. The partial
-# file stays, so running the same URL again resumes it.
+# A queued Download gets a cancelled marker in its folder, so its Batch skips it, and
+# its state is set to cancelled. When the Download started in between, it is not cancelled.
+# Kills the whole process group of a running Download, then sets the state to cancelled.
+# The partial file stays, so running the same URL again resumes it.
 # Never kills a pid whose command line does not contain the URL of the Download.
 # A Download of the NAS is killed through ssh, with the same check on the NAS.
 # Fails on an unknown id, on a Download that has ended, on a pid that does
 # not match, and on a host that does not answer.
 # $ dl-cancel
-# In a terminal, picks the running Downloads in fzf, with a preview of each
+# In a terminal, picks the queued and running Downloads in fzf, with a preview of each
 # Download, then cancels every pick. Without a terminal, an id is required.
 # $ dl-cancel --preview 20260101-0930-a1f
 # Prints the metadata and the log tail of a Download.
@@ -39,9 +41,9 @@ fi
 if [[ "$id" == "" ]]; then
   local suggestions="$(complete-dl-downloads)"
 
-  # Nothing to pick if no Download runs
+  # Nothing to pick if no Download waits or runs
   if [[ "$suggestions" == "" ]]; then
-    echoerr "No running Download"
+    echoerr "No queued or running Download"
     return 1
   fi
 
@@ -67,11 +69,27 @@ if [[ ! -f "$(__dlMetaFolder "$id")/meta.json" ]]; then
   return 1
 fi
 
-# Only a running Download can be cancelled, and an unreachable one may still run
+# Only a queued or running Download can be cancelled, and an unreachable one may still run
 local state="$(__dlMetaRead "$id" state)"
-if [[ "$state" != "running" && "$state" != "unreachable" ]]; then
+if [[ "$state" != "queued" && "$state" != "running" && "$state" != "unreachable" ]]; then
   echoerr "Download $id already ended ($state)"
   return 1
+fi
+
+if [[ "$state" == "queued" ]]; then
+  # The marker comes first, so the Batch skips the Download if it has not started it yet
+  local folder="$(__dlMetaFolder "$id")"
+  touch "$folder/cancelled"
+
+  # A pid file means the Download started in between, and the Batch pid of meta.json is not its pid
+  if [[ -e "$folder/pid" ]]; then
+    echoerr "Download $id already started, not cancelled"
+    return 1
+  fi
+
+  __dlMetaFreeze "$id" cancelled
+  echo "Cancelled Download $id"
+  return 0
 fi
 
 # A Download that has not started has no process to stop

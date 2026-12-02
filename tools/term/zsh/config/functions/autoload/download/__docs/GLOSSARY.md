@@ -132,8 +132,9 @@ _Avoid_: purge, prune, clean, delete
 - A **Download** has a **Work folder** only when a laptop **Engine** starts from
   a **Share**
 - A **Share** gives the **Host** and the **Destination** of a path in a mount
-- Only a `running` or `unreachable` **Download** that has a process can be
-  cancelled
+- Only a `queued`, `running` or `unreachable` **Download** can be cancelled. A
+  `queued` one has no process: a `cancelled` marker in its folder makes the
+  **Batch** skip it
 - `dl-cancel` kills a process only if its command line holds the URL of the
   **Download**
 
@@ -147,7 +148,7 @@ Four commands are public, autoloaded and in the PATH:
   `unreachable`
 - `dl-list-raw` — print the **Downloads** one per line, separated by `▮`, for
   other scripts
-- `dl-cancel` — stop a running **Download**, by id or from a picker
+- `dl-cancel` — stop a queued or running **Download**, by id or from a picker
 
 Every other part of `dl` is a file sourced from `__lib/`, never autoloaded and
 never called from the shell: `detach`, `history`, `host`, `icon`, `killer`,
@@ -156,8 +157,8 @@ never called from the shell: `detach`, `history`, `host`, `icon`, `killer`,
 
 Three autoloaded functions sit beside them, outside `dl`. `scribd-pdf-download`
 is the script that the `scribd` **Engine** runs. `website-download` lives in the
-same folder, but `dl` does not use it. `complete-dl-downloads` lists the running
-**Downloads** for the `dl-cancel` completion and picker.
+same folder, but `dl` does not use it. `complete-dl-downloads` lists the queued
+and running **Downloads** for the `dl-cancel` completion and picker.
 
 ## Flagged ambiguities
 

@@ -156,3 +156,19 @@ c.bin done" ]]
 b.bin failed
 c.bin failed" ]]
 }
+
+@test "dl-cancel on a queued item freezes it cancelled, and the Batch still runs the next one" {
+  detach_list
+  bats_run_zsh "dl-cancel '${ids[1]}'"
+  [[ "$status" -eq 0 ]]
+  touch "$BATS_TMP_DIR/go" "$BATS_TMP_DIR/release"
+  bats_wait_for_file "$BATS_TMP_DIR/state/dl/${ids[2]}/exit-code.txt"
+  sleep 0.3
+
+  [[ "$(cat "$BATS_TMP_DIR/calls")" != *"b.bin"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == *"end https://example.com/c.bin"* ]]
+  list_states
+  [[ "$output" == "a.bin done
+b.bin cancelled
+c.bin done" ]]
+}

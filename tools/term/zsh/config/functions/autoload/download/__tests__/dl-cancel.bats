@@ -135,6 +135,55 @@ is_stopped() {
   [[ "$output" == *"already ended"* ]]
 }
 
+# Create a queued Download folder, as a Batch that has not reached it yet
+# $1 id
+create_queued_download() {
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+    --id '$1' \
+    --title 'file.bin' \
+    --source 'https://example.com/file.bin?token=secret' \
+    --engine wget \
+    --host local \
+    --destination '$BATS_TMP_DIR/work' \
+    --state queued"
+}
+
+@test "freezes a queued Download as cancelled, and writes the marker" {
+  create_queued_download 20260101-0930-aaa
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Cancelled Download 20260101-0930-aaa" ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/cancelled" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
+}
+
+@test "shows a cancelled queued Download as cancelled in dl-list-raw" {
+  create_queued_download 20260101-0930-aaa
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa && dl-list-raw"
+  [[ "$output" == *"▮cancelled▮"* ]]
+}
+
+@test "does not print the URL when it cancels a queued Download" {
+  create_queued_download 20260101-0930-aaa
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$output" != *"token=secret"* ]]
+}
+
+@test "does not freeze a queued Download that already has a pid file" {
+  create_queued_download 20260101-0930-aaa
+  echo "$$" >"$BATS_TMP_DIR/state/dl/20260101-0930-aaa/pid"
+
+  bats_run_zsh "dl-cancel 20260101-0930-aaa"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"already started"* ]]
+  [[ "$output" != *"token=secret"* ]]
+  [[ -f "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/cancelled" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "queued" ]]
+}
+
 @test "fails with a message when no id is given" {
   bats_run_zsh "dl-cancel"
   [[ "$status" -ne 0 ]]
@@ -203,17 +252,51 @@ run_in_terminal() {
   [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "running" ]]
 }
 
-@test "offers only running Downloads to fzf" {
+@test "cancels a queued and a running Download when both are chosen" {
   setup_fzf
   start_process_group
   create_download 20260101-0930-aaa "$livePid"
-  create_download 20260101-0931-bbb 999999
-  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0931-bbb done 100"
+  create_queued_download 20260101-0931-bbb
+  bats_mock_env FZF_PICK "aaa|bbb"
+
+  run_in_terminal "dl-cancel"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "cancelled" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0931-bbb/meta.json")" == "cancelled" ]]
+}
+
+@test "offers queued and running Downloads to fzf, not ended ones" {
+  setup_fzf
+  start_process_group
+  create_download 20260101-0930-aaa "$livePid"
+  create_queued_download 20260101-0931-bbb
+  create_download 20260101-0932-ccc 999999
+  bats_run_zsh "$sourcePrefix && __dlMetaFreeze 20260101-0932-ccc done 100"
   bats_mock_env FZF_PICK ""
 
   run_in_terminal "dl-cancel"
-  [[ "$(<"$BATS_TMP_DIR/fzf-input")" == "20260101-0930-aaa:file.bin"* ]]
-  [[ "$(<"$BATS_TMP_DIR/fzf-input")" != *"bbb"* ]]
+  [[ "$(<"$BATS_TMP_DIR/fzf-input")" == *"20260101-0930-aaa:file.bin"* ]]
+  [[ "$(<"$BATS_TMP_DIR/fzf-input")" == *"20260101-0931-bbb:file.bin queued"* ]]
+  [[ "$(<"$BATS_TMP_DIR/fzf-input")" != *"ccc"* ]]
+}
+
+@test "fails with a message when no Download is queued or running" {
+  setup_fzf
+  bats_run_zsh "mkdir -p '$BATS_TMP_DIR/state/dl'"
+
+  run_in_terminal "dl-cancel"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"No queued or running Download"* ]]
+}
+
+@test "the preview of a queued Download shows its metadata" {
+  create_queued_download 20260101-0930-aaa
+
+  bats_run_zsh "dl-cancel --preview 20260101-0930-aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"queued"* ]]
+  [[ "$output" == *"wget"* ]]
+  [[ "$output" != *"token=secret"* ]]
 }
 
 @test "fails with a usage message when there is no terminal and no id" {

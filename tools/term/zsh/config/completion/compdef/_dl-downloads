@@ -1,7 +1,7 @@
 #compdef
 
-# Suggest the running Downloads
+# Suggest the queued and running Downloads
 function _dl-downloads() {
   local suggestions=(${(f)"$(complete-dl-downloads)"})
-  _describe -V "Downloads running" suggestions
+  _describe -V "Downloads queued and running" suggestions
 }

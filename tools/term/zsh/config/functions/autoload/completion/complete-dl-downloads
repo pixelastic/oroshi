@@ -1,4 +1,4 @@
-# List the running Downloads as id:title percent
+# List the queued and running Downloads as id:title percent, or id:title queued
 # Usage:
 # $ complete-dl-downloads
 setopt local_options err_return
@@ -12,10 +12,12 @@ local rawDownload
 for rawDownload in ${(f)rawDownloads}; do
   local fields=("${(@ps/▮/)rawDownload}")
 
-  # Only a running Download can be cancelled
-  [[ "${fields[6]}" != "running" ]] && continue
+  # Only a queued or running Download can be cancelled
+  [[ "${fields[6]}" != "queued" && "${fields[6]}" != "running" ]] && continue
 
   local suggestion="${fields[1]}:${fields[2]}"
-  [[ "${fields[9]}" != "" ]] && suggestion+=" ${fields[9]}%"
+  # A queued Download has no progress yet
+  [[ "${fields[6]}" == "queued" ]] && suggestion+=" queued"
+  [[ "${fields[6]}" == "running" && "${fields[9]}" != "" ]] && suggestion+=" ${fields[9]}%"
   echo "$suggestion"
 done
