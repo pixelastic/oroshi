@@ -50,6 +50,60 @@ describe('saveShadowRecord', () => {
     await remove(testDirectory);
   });
 
+  describe('when shadows fail', () => {
+    beforeEach(async () => {
+      await saveShadowRecord({
+        input: 'the prompt\n\nthe diff',
+        results: [
+          results[0],
+          {
+            name: 'small',
+            modelId: 'enablers/small',
+            status: 'error',
+            durationMs: 50,
+            output: '',
+          },
+          {
+            name: 'medium',
+            modelId: 'enablers/medium',
+            status: 'timeout',
+            durationMs: 60000,
+            output: '',
+          },
+        ],
+        repoRoot: '/home/tim/worktrees/my-worktree',
+      });
+    });
+
+    it.each([
+      {
+        file: 'small.md',
+        expected:
+          '---\nmodel: enablers/small\nstatus: error\nduration_ms: 50\n---',
+      },
+      {
+        file: 'medium.md',
+        expected:
+          '---\nmodel: enablers/medium\nstatus: timeout\nduration_ms: 60000\n---',
+      },
+    ])(
+      'writes $file with its status and an empty body',
+      async ({ file, expected }) => {
+        const actual = await read(`${recordFolder()}/${file}`);
+
+        expect(actual).toEqual(expected);
+      },
+    );
+
+    it('writes the other Models normally', async () => {
+      const actual = await read(`${recordFolder()}/sonnet.md`);
+
+      expect(actual).toEqual(
+        '---\nmodel: anthropic/claude-sonnet-5-5\nstatus: ok\nduration_ms: 1200\n---\nfeat: from sonnet',
+      );
+    });
+  });
+
   it('names the folder <timestamp>-<worktree> under commit-shadow', async () => {
     const actual = await glob(`${testDirectory}/commit-shadow/*`, {
       directories: true,

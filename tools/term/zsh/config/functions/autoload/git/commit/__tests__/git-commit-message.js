@@ -107,6 +107,26 @@ describe('git-commit-message', () => {
       expect(console.log).toHaveBeenCalledWith('feat: message');
     });
 
+    it('still prints the Sonnet message and saves the record when shadows fail', async () => {
+      const failedResults = [
+        { name: 'sonnet', status: 'ok', output: 'raw sonnet output' },
+        { name: 'small', status: 'error', output: '' },
+        { name: 'medium', status: 'timeout', output: '' },
+      ];
+      __.generateWithShadows.mockReturnValue(failedResults);
+
+      await main();
+
+      expect(console.log).toHaveBeenCalledTimes(1);
+      expect(console.log).toHaveBeenCalledWith('feat: message');
+      expect(__.saveShadowRecord).toHaveBeenCalledWith({
+        input: 'prompt\n\nsome diff',
+        results: failedResults,
+        repoRoot: '/repo/my-worktree',
+      });
+      expect(process.exit).not.toHaveBeenCalled();
+    });
+
     it('saves a record of the input and the results', async () => {
       await main();
 

@@ -76,6 +76,133 @@ describe('generateWithShadows', () => {
     ]);
   });
 
+  it('captures a failing shadow with status error and an empty output', async () => {
+    __.run.mockImplementation(async (command) => {
+      if (getModelId(command) === 'enablers/small') {
+        throw new Error('boom');
+      }
+      return { stdout: `output of ${getModelId(command)}` };
+    });
+
+    const actual = await generateWithShadows('/tmp/prompt.md');
+
+    expect(actual).toEqual([
+      {
+        name: 'sonnet',
+        modelId: 'anthropic/claude-sonnet-5-5',
+        status: 'ok',
+        durationMs: expect.any(Number),
+        output: 'output of anthropic/claude-sonnet-5-5',
+      },
+      {
+        name: 'small',
+        modelId: 'enablers/small',
+        status: 'error',
+        durationMs: expect.any(Number),
+        output: '',
+      },
+      {
+        name: 'medium',
+        modelId: 'enablers/medium',
+        status: 'ok',
+        durationMs: expect.any(Number),
+        output: 'output of enablers/medium',
+      },
+    ]);
+  });
+
+  it('throws when Sonnet fails', async () => {
+    __.run.mockImplementation(async (command) => {
+      if (getModelId(command) === 'anthropic/claude-sonnet-5-5') {
+        throw new Error('sonnet down');
+      }
+      return { stdout: 'output' };
+    });
+
+    let actual = null;
+    try {
+      await generateWithShadows('/tmp/prompt.md');
+    } catch (err) {
+      actual = err;
+    }
+
+    expect(actual).toHaveProperty('message', 'sonnet down');
+  });
+
+  describe('timeout', () => {
+    /**
+     * Fake a call that never ends, and rejects once its signal is aborted
+     * @param {string} slowModelId - Model whose call hangs
+     * @returns {object} Signals received per Model ID
+     */
+    const hangOn = (slowModelId) => {
+      const signals = {};
+      __.run.mockImplementation((command, options) => {
+        const modelId = getModelId(command);
+        signals[modelId] = options.cancelSignal;
+        if (modelId !== slowModelId) {
+          return { stdout: `output of ${modelId}` };
+        }
+        return new Promise((resolve, reject) => {
+          options.cancelSignal?.addEventListener('abort', () =>
+            reject(new Error('aborted')),
+          );
+        });
+      });
+      return signals;
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('records status timeout and an empty output for a shadow past 60 seconds', async () => {
+      hangOn('enablers/medium');
+
+      const pending = generateWithShadows('/tmp/prompt.md');
+      await vi.advanceTimersByTimeAsync(60000);
+      const actual = await pending;
+
+      expect(actual).toHaveProperty('2', {
+        name: 'medium',
+        modelId: 'enablers/medium',
+        status: 'timeout',
+        durationMs: 60000,
+        output: '',
+      });
+      expect(actual[0]).toHaveProperty('status', 'ok');
+      expect(actual[1]).toHaveProperty('status', 'ok');
+    });
+
+    it('stops the timed-out shadow', async () => {
+      const signals = hangOn('enablers/medium');
+
+      const pending = generateWithShadows('/tmp/prompt.md');
+      await vi.advanceTimersByTimeAsync(60000);
+      await pending;
+
+      expect(signals).toHaveProperty('enablers/medium.aborted', true);
+      expect(signals).toHaveProperty('enablers/small.aborted', false);
+    });
+
+    it('does not apply the timeout to Sonnet', async () => {
+      const signals = hangOn('anthropic/claude-sonnet-5-5');
+
+      let settled = false;
+      const pending = generateWithShadows('/tmp/prompt.md').then(() => {
+        settled = true;
+      });
+      await vi.advanceTimersByTimeAsync(120000);
+
+      expect(settled).toEqual(false);
+      expect(signals['anthropic/claude-sonnet-5-5']).toBeUndefined();
+      pending.catch(() => {});
+    });
+  });
+
   it('runs the three calls in parallel, not one after the other', async () => {
     let running = 0;
     let maxRunning = 0;

@@ -11,6 +11,9 @@ export const MODELS = [
   { name: 'medium', modelId: 'enablers/medium' },
 ];
 
+// A shadow still running after this delay is stopped and recorded as timeout
+export const SHADOW_TIMEOUT_MS = 60000;
+
 /**
  * Ask every Model for a commit message, in parallel, from the same text file
  * @param {string} textFile - Path to the file holding the prompt and the diff
@@ -31,24 +34,47 @@ __ = {
    */
   async generate(model, textFile) {
     const start = Date.now();
-    const result = await __.run(
-      [
-        'bin-zsh',
-        'enablers-model-prompt',
-        '--modelId',
-        model.modelId,
-        '--text-file',
-        textFile,
-      ],
-      { stdout: false },
-    );
+    const command = [
+      'bin-zsh',
+      'enablers-model-prompt',
+      '--modelId',
+      model.modelId,
+      '--text-file',
+      textFile,
+    ];
 
-    return {
-      ...model,
-      status: 'ok',
-      durationMs: Date.now() - start,
-      output: result.stdout,
-    };
+    // Sonnet is the real message: no timeout, and its failure blocks the commit
+    if (model.name === 'sonnet') {
+      const result = await __.run(command, { stdout: false });
+      return __.toResult(model, start, 'ok', result.stdout);
+    }
+
+    // Shadows are telemetry: a failure or a timeout is recorded, never thrown
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SHADOW_TIMEOUT_MS);
+    try {
+      const result = await __.run(command, {
+        stdout: false,
+        cancelSignal: controller.signal,
+      });
+      return __.toResult(model, start, 'ok', result.stdout);
+    } catch (_err) {
+      const status = controller.signal.aborted ? 'timeout' : 'error';
+      return __.toResult(model, start, status, '');
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+  /**
+   * Build the result of one Model call, timed from its start
+   * @param {object} model - Entry of MODELS
+   * @param {number} start - Timestamp of the start of the call
+   * @param {string} status - ok, error or timeout
+   * @param {string} output - Raw output of the Model, empty on failure
+   * @returns {object} Name, modelId, status, durationMs and output
+   */
+  toResult(model, start, status, output) {
+    return { ...model, status, durationMs: Date.now() - start, output };
   },
   run,
 };
