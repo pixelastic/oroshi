@@ -8,7 +8,8 @@
 # A queued Download that started in between is killed the same way.
 # The partial file stays, so running the same URL again resumes it.
 # Never kills a pid whose command line does not contain the URL of the Download.
-# A Download of the NAS is killed through ssh, with the same check on the NAS.
+# A Download of the NAS is killed through ssh, with the same check on the NAS. The
+# marker and the pid of a queued one are written and read on the NAS in one ssh call.
 # Fails on an unknown id, on a Download that has ended, on a pid that does
 # not match, and on a host that does not answer.
 # $ dl-cancel
@@ -78,26 +79,32 @@ if [[ "$state" != "queued" && "$state" != "running" && "$state" != "unreachable"
   return 1
 fi
 
-local folder="$(__dlMetaFolder "$id")"
-
-if [[ "$state" == "queued" ]]; then
-  # The marker comes first, so the Batch skips the Download if it has not started it yet
-  touch "$folder/cancelled"
-
-  # Without a pid file the Batch has not started it, and the marker is enough
-  if [[ ! -e "$folder/pid" ]]; then
-    __dlMetaFreeze "$id" cancelled
-    echo "Cancelled Download $id"
-    return 0
-  fi
-fi
+local host="$(__dlMetaRead "$id" host)"
+local unreachableMessage="Host $host is unreachable, Download $id not killed"
 
 # The pid file holds the process of the Download alone, while the pid of meta.json is the one of its Batch
-# A Download of a Batch without a pid file has not started, and the Batch must not be killed in its place
+# For a queued Download, the marker is written first, so the Batch skips it if it has not started it yet
+local isMark=0
+[[ "$state" == "queued" ]] && isMark=1
 local pid=""
-if [[ -f "$folder/pid" ]]; then
-  pid="$(<"$folder/pid")"
-elif [[ "$(__dlMetaRead "$id" batchSize)" == "" ]]; then
+local pidExitCode=0
+pid="$(__dlKillerPid "$host" "$id" "$isMark")" || pidExitCode=$?
+
+# ssh exits with 255 when it cannot reach the host
+if [[ "$pidExitCode" == "255" ]]; then
+  echoerr "$unreachableMessage"
+  return 1
+fi
+
+# Without a pid file the Batch has not started a queued Download, and the marker is enough
+if [[ "$state" == "queued" && "$pid" == "" ]]; then
+  __dlMetaFreeze "$id" cancelled
+  echo "Cancelled Download $id"
+  return 0
+fi
+
+# A Download of a Batch without a pid file has not started, and the Batch must not be killed in its place
+if [[ "$pid" == "" && "$(__dlMetaRead "$id" batchSize)" == "" ]]; then
   pid="$(__dlMetaRead "$id" pid)"
 fi
 
@@ -108,13 +115,11 @@ if [[ "$pid" == "" ]]; then
 fi
 
 # The URL is not printed, because its query string can hold a token
-local host="$(__dlMetaRead "$id" host)"
 local killExitCode=0
 __dlKillerKill "$host" "$pid" "$(__dlMetaRead "$id" source)" || killExitCode=$?
 
-# ssh exits with 255 when it cannot reach the host
 if [[ "$killExitCode" == "255" ]]; then
-  echoerr "Host $host is unreachable, Download $id not killed"
+  echoerr "$unreachableMessage"
   return 1
 fi
 

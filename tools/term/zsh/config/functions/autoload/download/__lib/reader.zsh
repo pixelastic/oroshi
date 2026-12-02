@@ -60,8 +60,9 @@ function __dlReaderReadLocal() {
 }
 
 # Print the sh script that reports each Download on its host, one line per Download
-# Each line is: id▮alive▮bytesDone▮exitCode
-# The script is plain sh, and only reads: a size check, a process check, the exit code file
+# Each line is: id▮alive▮bytesDone▮exitCode▮started
+# The script is plain sh, and only reads: a size check, a process check, the exit code file, the pid file
+# The process of a started Download is the one of its pid file. Before that, it is the Batch.
 function __dlReaderRemoteScript() {
   setopt local_options err_return
 
@@ -70,13 +71,16 @@ function __dlReaderRemoteScript() {
 
   cat <<'SCRIPT'
 check() {
+  pid=$2
+  started=0
+  if [ -f "$6/pid" ]; then started=1; pid=$(cat "$6/pid"); fi
   alive=0
-  if [ -r "/proc/$2/cmdline" ] && tr '\0' ' ' <"/proc/$2/cmdline" | grep -qF -e "$3" -e "$7" -e "$8"; then alive=1; fi
+  if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' <"/proc/$pid/cmdline" | grep -qF -e "$3" -e "$7" -e "$8"; then alive=1; fi
   bytes=0
   [ -f "$4/$5" ] && bytes=$(wc -c <"$4/$5" | tr -d ' ')
   code=
   [ -f "$6/exit-code.txt" ] && code=$(cat "$6/exit-code.txt")
-  echo "$1▮$alive▮$bytes▮$code"
+  echo "$1▮$alive▮$bytes▮$code▮$started"
 }
 SCRIPT
 
@@ -115,7 +119,7 @@ function __dlReaderPrefetchHost() {
   local line
   for line in ${(f)answer}; do
     local fields=("${(@ps/▮/)line}")
-    DL_READINGS[${fields[1]}]="${fields[2]}▮${fields[3]}▮${fields[4]}"
+    DL_READINGS[${fields[1]}]="${fields[2]}▮${fields[3]}▮${fields[4]}▮${fields[5]}"
   done
 }
 
@@ -136,7 +140,7 @@ function __dlReaderPrefetch() {
 
     # A frozen Download, a local one, and one that has not started are not read from a host
     [[ "$host" == "local" || "$(__dlMetaRead "$id" pid)" == "" ]] && continue
-    [[ "$currentState" != "running" && "$currentState" != "unreachable" ]] && continue
+    [[ "$currentState" != "queued" && "$currentState" != "running" && "$currentState" != "unreachable" ]] && continue
 
     hosts+=("$host")
     remoteIds+=("$id")

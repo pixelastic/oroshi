@@ -23,7 +23,8 @@
 # failed move leaves the files in files/, and its log tells where they are.
 # --batch-index, --batch-size and --prepare are internal: dl --list sets them on each URL
 # --prepare only creates the Download, prints its id and does not run it
-# A prepared Download on the laptop is queued, with the basename of its URL as title, and is not probed
+# A prepared Download is queued, with the basename of its URL as title, and is not probed
+# Its Batch runs it in sequence on the laptop, or on the NAS
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \
@@ -141,9 +142,9 @@ if [[ "$isRemote" == "1" ]] && ${engineFunction}CanRunRemote; then
   destination="${hostAndFolder[2]}"
 fi
 
-# A prepared Download on the laptop waits in the queue of its Batch, and is not probed
+# A prepared Download waits in the queue of its Batch, and is not probed
 local initialState="running"
-[[ "$isPrepare" == "1" && "$host" == "local" ]] && initialState="queued"
+[[ "$isPrepare" == "1" ]] && initialState="queued"
 
 # Only the engines with a probe know the title and the size before the transfer
 local title="$(__dlUrlFilename "$url")"

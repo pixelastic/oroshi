@@ -384,3 +384,162 @@ SCRIPT
   bats_run_zsh "dl-list-raw"
   [[ "$output" == *"▮anyflip▮local▮$BATS_TMP_DIR/mount/sub▮done▮"* ]]
 }
+
+# Make the NAS home a folder of this machine, so the remote scripts write there
+seed_nas_home() {
+  echo "$BATS_TMP_DIR/nashome" >"$BATS_TMP_DIR/state/dl/hosts/hylea-home"
+}
+
+# Turn a remote Download into a queued item of a Batch, whose pid is the pid of the Batch
+queue_remote_item() {
+  local meta="$BATS_TMP_DIR/state/dl/$1/meta.json"
+  jq '.state = "queued" | .batchSize = 3 | .batchIndex = 1' "$meta" >"$meta.tmp"
+  mv "$meta.tmp" "$meta"
+}
+
+@test "dl --list from a mount creates one queued Download per URL on the NAS" {
+  mock_ssh_launch
+  printf 'https://example.com/a.bin\nhttps://example.com/b.bin\n' >"$BATS_TMP_DIR/urls.txt"
+  bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl --list '$BATS_TMP_DIR/urls.txt'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(ssh_call_count)" == "1" ]]
+
+  local id
+  for id in $output; do
+    [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "queued" ]]
+    [[ "$(jq --raw-output '.host' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "hylea" ]]
+    [[ "$(jq --raw-output '.pid' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "4242" ]]
+  done
+}
+
+@test "dl-list-raw tells a started remote item from a queued one in one ssh call" {
+  mock_ssh_local
+  seed_nas_home
+  start_remote_process aaa
+  local itemPid="$livePid"
+  start_remote_process bbb
+  local batchPid="$livePid"
+  create_remote_download aaa "$batchPid" 2026-01-01T09:30:00+00:00
+  create_remote_download bbb "$batchPid" 2026-01-01T09:31:00+00:00
+  queue_remote_item aaa
+  queue_remote_item bbb
+  mkdir -p "$(remote_state_folder)/aaa"
+  echo "$itemPid" >"$(remote_state_folder)/aaa/pid"
+
+  bats_run_zsh "dl-list-raw"
+  [[ "$status" -eq 0 ]]
+  [[ "$(ssh_call_count)" == "1" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/aaa/meta.json")" == "running" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/bbb/meta.json")" == "queued" ]]
+}
+
+@test "dl-list-raw freezes a queued remote item as failed when its Batch died" {
+  mock_ssh_local
+  seed_nas_home
+  create_remote_download aaa 999999 2026-01-01T09:30:00+00:00
+  queue_remote_item aaa
+
+  bats_run_zsh "dl-list-raw"
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/aaa/meta.json")" == "failed" ]]
+}
+
+@test "dl-cancel on a queued remote item writes the marker on the NAS in one ssh call" {
+  mock_ssh_local
+  seed_nas_home
+  start_remote_process aaa
+  create_remote_download aaa "$livePid" 2026-01-01T09:30:00+00:00
+  queue_remote_item aaa
+
+  bats_run_zsh "dl-cancel aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Cancelled Download aaa"* ]]
+  [[ "$(ssh_call_count)" == "1" ]]
+  [[ -f "$(remote_state_folder)/aaa/cancelled" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/aaa/meta.json")" == "cancelled" ]]
+  [[ -n "$(ps -o stat= -p "$livePid")" ]]
+}
+
+@test "dl-cancel on a queued remote item says when the host does not answer" {
+  mock_ssh_local
+  seed_nas_home
+  create_remote_download aaa 4242 2026-01-01T09:30:00+00:00
+  queue_remote_item aaa
+  touch "$BATS_TMP_DIR/ssh-down"
+
+  bats_run_zsh "dl-cancel aaa"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Host hylea is unreachable, Download aaa not killed"* ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/aaa/meta.json")" == "queued" ]]
+}
+
+# Launch an item on the NAS like a Batch does, and wait for its pid file
+# $1 id, $2 URL
+# The item holds the URL quoted, as an engine command does
+launch_remote_item() {
+  local folder="$(remote_state_folder)/$1"
+  export TEST_URL="$2"
+  bats_run_zsh "source '$libFolder/launcher.zsh' && __dlLaunchOn hylea '$folder' '$BATS_TMP_DIR/nas/dest' \"sleep 36 # \${(qq)TEST_URL}\""
+  batchPid="$output"
+  livePids+=("$batchPid")
+  bats_wait_for_file "$folder/pid"
+  itemPid="$(<"$folder/pid")"
+}
+
+@test "dl-cancel on a remote item of a Batch kills only the item, after the URL check" {
+  mock_ssh_local
+  seed_nas_home
+  local url="https://example.com/it's.bin"
+  launch_remote_item aaa "$url"
+  create_remote_download aaa "$batchPid" 2026-01-01T09:30:00+00:00
+  local meta="$BATS_TMP_DIR/state/dl/aaa/meta.json"
+  jq --arg url "$url" '.state = "running" | .batchSize = 3 | .source = $url' "$meta" >"$meta.tmp"
+  mv "$meta.tmp" "$meta"
+
+  bats_run_zsh "dl-cancel aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.state' "$meta")" == "cancelled" ]]
+
+  local attempt state
+  for attempt in {1..50}; do
+    state="$(ps -o stat= -p "$itemPid" 2>/dev/null || true)"
+    [[ -z "$state" || "$state" == Z* ]] && break
+    sleep 0.1
+  done
+  [[ -z "$state" || "$state" == Z* ]]
+  # The Batch ends by itself, once its item is gone
+  [[ -f "$(remote_state_folder)/aaa/exit-code.txt" ]]
+}
+
+@test "dl-cancel on a queued remote item that just started kills the item" {
+  mock_ssh_local
+  seed_nas_home
+  local url="https://example.com/it's.bin"
+  launch_remote_item aaa "$url"
+  create_remote_download aaa "$batchPid" 2026-01-01T09:30:00+00:00
+  local meta="$BATS_TMP_DIR/state/dl/aaa/meta.json"
+  jq --arg url "$url" '.state = "queued" | .batchSize = 3 | .source = $url' "$meta" >"$meta.tmp"
+  mv "$meta.tmp" "$meta"
+  rm "$BATS_TMP_DIR/ssh-calls"
+
+  bats_run_zsh "dl-cancel aaa"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.state' "$meta")" == "cancelled" ]]
+  [[ "$(ssh_call_count)" == "2" ]]
+}
+
+@test "dl-cancel on a remote item whose pid file holds another command does not kill it" {
+  mock_ssh_local
+  seed_nas_home
+  setsid sh -c 'sleep 37; : unrelated' &
+  livePid=$!
+  livePids+=("$livePid")
+  create_remote_download aaa 4242 2026-01-01T09:30:00+00:00
+  queue_remote_item aaa
+  mkdir -p "$(remote_state_folder)/aaa"
+  echo "$livePid" >"$(remote_state_folder)/aaa/pid"
+
+  bats_run_zsh "dl-cancel aaa"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Process $livePid is not the process of Download aaa, not killed"* ]]
+  [[ -n "$(ps -o stat= -p "$livePid")" ]]
+}
