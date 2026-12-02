@@ -23,7 +23,7 @@ describe('generateWithShadows', () => {
     }));
   });
 
-  it('calls the three Models with the same text file', async () => {
+  it('calls the four Models with the same text file', async () => {
     await generateWithShadows('/tmp/prompt.md');
 
     const actual = __.run.mock.calls.map(([command]) => ({
@@ -34,6 +34,10 @@ describe('generateWithShadows', () => {
       { modelId: 'anthropic/claude-sonnet-5-5', textFile: '/tmp/prompt.md' },
       { modelId: 'enablers/small', textFile: '/tmp/prompt.md' },
       { modelId: 'enablers/medium', textFile: '/tmp/prompt.md' },
+      {
+        modelId: 'anthropic/claude-haiku-5-5',
+        textFile: '/tmp/prompt.md',
+      },
     ];
     expect(actual).toEqual(expected);
   });
@@ -44,6 +48,7 @@ describe('generateWithShadows', () => {
       { name: 'sonnet', modelId: 'anthropic/claude-sonnet-5-5' },
       { name: 'small', modelId: 'enablers/small' },
       { name: 'medium', modelId: 'enablers/medium' },
+      { name: 'haiku', modelId: 'anthropic/claude-haiku-5-5' },
     ];
     expect(actual).toEqual(expected);
   });
@@ -72,6 +77,13 @@ describe('generateWithShadows', () => {
         status: 'ok',
         durationMs: expect.any(Number),
         output: 'output of enablers/medium',
+      },
+      {
+        name: 'haiku',
+        modelId: 'anthropic/claude-haiku-5-5',
+        status: 'ok',
+        durationMs: expect.any(Number),
+        output: 'output of anthropic/claude-haiku-5-5',
       },
     ]);
   });
@@ -108,6 +120,13 @@ describe('generateWithShadows', () => {
         durationMs: expect.any(Number),
         output: 'output of enablers/medium',
       },
+      {
+        name: 'haiku',
+        modelId: 'anthropic/claude-haiku-5-5',
+        status: 'ok',
+        durationMs: expect.any(Number),
+        output: 'output of anthropic/claude-haiku-5-5',
+      },
     ]);
   });
 
@@ -141,6 +160,7 @@ describe('generateWithShadows', () => {
 
       expect(actual[1]).toHaveProperty('status', 'ok');
       expect(actual[2]).toHaveProperty('status', 'ok');
+      expect(actual[3]).toHaveProperty('status', 'ok');
     });
   });
 
@@ -192,6 +212,25 @@ describe('generateWithShadows', () => {
       expect(actual[1]).toHaveProperty('status', 'ok');
     });
 
+    it('records status timeout for Haiku without affecting the others', async () => {
+      hangOn('anthropic/claude-haiku-5-5');
+
+      const pending = generateWithShadows('/tmp/prompt.md');
+      await vi.advanceTimersByTimeAsync(60000);
+      const actual = await pending;
+
+      expect(actual).toHaveProperty('3', {
+        name: 'haiku',
+        modelId: 'anthropic/claude-haiku-5-5',
+        status: 'timeout',
+        durationMs: 60000,
+        output: '',
+      });
+      expect(actual[0]).toHaveProperty('status', 'ok');
+      expect(actual[1]).toHaveProperty('status', 'ok');
+      expect(actual[2]).toHaveProperty('status', 'ok');
+    });
+
     it('stops the timed-out shadow', async () => {
       const signals = hangOn('enablers/medium');
 
@@ -218,7 +257,7 @@ describe('generateWithShadows', () => {
     });
   });
 
-  it('runs the three calls in parallel, not one after the other', async () => {
+  it('runs the four calls in parallel, not one after the other', async () => {
     let running = 0;
     let maxRunning = 0;
     __.run.mockImplementation(async () => {
@@ -231,6 +270,6 @@ describe('generateWithShadows', () => {
 
     await generateWithShadows('/tmp/prompt.md');
 
-    expect(maxRunning).toEqual(3);
+    expect(maxRunning).toEqual(4);
   });
 });

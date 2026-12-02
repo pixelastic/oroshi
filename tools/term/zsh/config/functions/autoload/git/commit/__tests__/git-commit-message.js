@@ -6,6 +6,7 @@ describe('git-commit-message', () => {
     { name: 'sonnet', output: 'raw sonnet output' },
     { name: 'small', output: 'raw small output' },
     { name: 'medium', output: 'raw medium output' },
+    { name: 'haiku', output: 'raw haiku output' },
   ];
 
   beforeEach(() => {
@@ -112,6 +113,7 @@ describe('git-commit-message', () => {
         { name: 'sonnet', status: 'ok', output: 'raw sonnet output' },
         { name: 'small', status: 'error', output: '' },
         { name: 'medium', status: 'timeout', output: '' },
+        { name: 'haiku', status: 'error', output: '' },
       ];
       __.generateWithShadows.mockReturnValue(failedResults);
 

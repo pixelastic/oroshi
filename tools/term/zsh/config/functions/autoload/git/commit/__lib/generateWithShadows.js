@@ -9,6 +9,7 @@ export const MODELS = [
   { name: 'sonnet', modelId: 'anthropic/claude-sonnet-5-5' },
   { name: 'small', modelId: 'enablers/small' },
   { name: 'medium', modelId: 'enablers/medium' },
+  { name: 'haiku', modelId: 'anthropic/claude-haiku-5-5' },
 ];
 
 // A shadow still running after this delay is stopped and recorded as timeout

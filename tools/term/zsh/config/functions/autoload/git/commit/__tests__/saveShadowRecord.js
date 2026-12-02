@@ -25,6 +25,13 @@ describe('saveShadowRecord', () => {
       durationMs: 800,
       output: 'feat: from medium',
     },
+    {
+      name: 'haiku',
+      modelId: 'anthropic/claude-haiku-5-5',
+      status: 'ok',
+      durationMs: 400,
+      output: 'feat: from haiku',
+    },
   ];
   /**
    * @returns {string} Path of the record folder expected for the faked date
@@ -193,6 +200,11 @@ describe('saveShadowRecord', () => {
       file: 'medium.md',
       expected:
         '---\nmodel: enablers/medium\nstatus: ok\nduration_ms: 800\n---\nfeat: from medium',
+    },
+    {
+      file: 'haiku.md',
+      expected:
+        '---\nmodel: anthropic/claude-haiku-5-5\nstatus: ok\nduration_ms: 400\n---\nfeat: from haiku',
     },
   ])(
     'writes $file with frontmatter then the output',
