@@ -40,3 +40,12 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "mystery" ]]
 }
+
+@test "returns the NAS icon for hylea, and a blank for any other Host" {
+  bats_run_zsh "$sourcePrefix && __dlIconHost hylea"
+  local nasIcon="$(bats_strip_ansi "$output")"
+  [[ "$nasIcon" != "" && "$nasIcon" != "hylea" && "$nasIcon" != " " ]]
+
+  bats_run_zsh "$sourcePrefix && __dlIconHost local"
+  [[ "$(bats_strip_ansi "$output")" == " " ]]
+}

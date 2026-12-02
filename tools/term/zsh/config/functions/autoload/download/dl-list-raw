@@ -1,6 +1,6 @@
 # List the Downloads, one per line, newest first, for other scripts
-# Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime
-# State is queued, running, done, failed, ended, cancelled or unreachable. Bytes and percent are empty when unknown
+# Fields: id▮title▮engine▮host▮destination▮state▮bytesDone▮bytesTotal▮percent▮startTime▮batchIndex
+# State is queued, running, done, failed, ended, cancelled or unreachable. Bytes, percent and batchIndex are empty when unknown. The batchIndex is the place of a Download in its Batch, from 1
 # A Download is unreachable when its host does not answer. It keeps its last known bytes
 # Usage:
 # $ dl-list-raw
@@ -40,7 +40,7 @@ jq \
     | reverse
     | .[]
     | [.id, .title, .engine, .host, .destination, .state,
-       .bytesDone, .bytesTotal, .percent, .startedAt]
+       .bytesDone, .bytesTotal, .percent, .startedAt, .batchIndex]
     | map((. // "") | tostring)
     | join("▮")
   ' "${metaFiles[@]}"

@@ -4,6 +4,7 @@
 # $ source icon.zsh
 # $ __dlIconState running   # The colored icon of the State (queued, running, done, failed, ended, cancelled, unreachable)
 # $ __dlIconEngine wget     # The icon of the Engine
+# $ __dlIconHost hylea        # The icon of the NAS, or a blank for any other Host
 # An Engine without an icon prints its own name.
 
 # Print the icon of a State, in the color of its verdict
@@ -33,4 +34,17 @@ function __dlIconEngine() {
   icons-load-definitions
 
   echo "${ICONS[dl-engine-$engine]:-$engine}"
+}
+
+# Print the icon of a Host: the icon of the NAS for hylea, a blank for any other
+# The blank has the same width and the same number of color codes as an icon
+function __dlIconHost() {
+  setopt local_options err_return
+
+  local host="$1"
+  icons-load-definitions
+
+  local icon=" "
+  [[ "$host" == "hylea" ]] && icon="${ICONS[dl-hylea]}"
+  colorize "$icon" yellow
 }

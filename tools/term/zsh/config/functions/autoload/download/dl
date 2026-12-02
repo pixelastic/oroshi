@@ -5,7 +5,7 @@
 # $ dl urls.txt                           # Downloads every URL of the file, one by one
 # $ dl --list urls.txt                    # Same as above, with an explicit flag
 # $ dl --detach https://example.com/f.bin # Runs in the background, prints the id
-# $ dl --detach --list urls.txt           # One background process, prints one id per URL
+# $ dl --detach --list urls.txt           # One background process, shows the dl-list table
 # $ cd ~/local/mount/hylea/dir; dl <url>  # The NAS downloads in the share folder, detached
 # $ dl --attach <url>                     # In a mount, downloads on the laptop, in the foreground
 # Downloads in the current folder, and keeps a folder with meta.json,
@@ -102,7 +102,7 @@ if [[ "${#flagList}" != "0" ]]; then
   if (( ${#ids} > 0 )); then
     source "${functions_source[$0]:A:h}/__lib/detach.zsh"
     __dlDetach "${ids[@]}"
-    print -l "${ids[@]}"
+    dl-list
   fi
 
   local failedUrl

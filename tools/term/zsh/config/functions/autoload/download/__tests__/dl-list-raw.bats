@@ -63,7 +63,7 @@ list_raw() {
 
   list_raw
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮$BATS_TMP_DIR/work▮running▮40▮100▮40▮2026-01-01T09:30:00+00:00" ]]
+  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮$BATS_TMP_DIR/work▮running▮40▮100▮40▮2026-01-01T09:30:00+00:00▮" ]]
 }
 
 @test "shows done for a Download with exit code 0" {
@@ -222,7 +222,7 @@ make_started() {
   make_started 20260101-0930-aaa placeholder "$livePid"
 
   list_raw
-  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮"*"▮running▮0▮200▮0▮2026-01-01T09:30:00+00:00" ]]
+  [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮"*"▮running▮0▮200▮0▮2026-01-01T09:30:00+00:00▮" ]]
   [[ "$(jq --raw-output '[.title, .bytesTotal] | join(" ")' "$BATS_TMP_DIR/state/dl/20260101-0930-aaa/meta.json")" == "file.bin 200" ]]
 }
 
@@ -278,4 +278,20 @@ make_started() {
   list_raw
   [[ "$status" -eq 0 ]]
   [[ "$output" == "20260101-0930-aaa▮file.bin▮wget▮local▮$BATS_TMP_DIR/work▮running▮0▮▮▮"* ]]
+}
+
+@test "prints the place of a Download in its Batch as last field" {
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+    --id 20260101-0930-aaa \
+    --title item.bin \
+    --source 'https://example.com/item.bin' \
+    --engine wget \
+    --host local \
+    --destination /tmp/work \
+    --state queued \
+    --batch-index 2 \
+    --batch-size 3"
+
+  list_raw
+  [[ "$output" == *"▮queued▮"*"▮2" ]]
 }

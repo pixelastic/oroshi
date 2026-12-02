@@ -14,7 +14,7 @@ setup() {
   [[ "$output" == "" ]]
 }
 
-@test "shows the title, progress and no destination, state word or Engine name of a Download" {
+@test "shows the title, size, percent and no destination, state word or Engine name of a Download" {
   bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
@@ -30,7 +30,7 @@ setup() {
   local stripped="$(bats_strip_ansi "$output")"
   [[ "$status" -eq 0 ]]
   [[ "$stripped" == *"file.bin"* ]]
-  [[ "$stripped" == *"2.0K/2.0K"* ]]
+  [[ "$stripped" == *"2.0K"* ]]
   [[ "$stripped" == *"100%"* ]]
   [[ "$stripped" != *"/tmp/work"* ]]
   [[ "$stripped" != *"done"* ]]
@@ -58,7 +58,7 @@ setup() {
   [[ "$listOutput" == *"$engineIcon"* ]]
 }
 
-@test "shows no Host name for a local Download" {
+@test "shows no Host name and no NAS icon for a local Download" {
   bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
@@ -70,11 +70,13 @@ setup() {
     --pid 999999"
 
   bats_run_zsh "dl-list"
-  local stripped="$(bats_strip_ansi "$output")"
-  [[ "$stripped" != *"local"* ]]
+  local listOutput="$output"
+  [[ "$(bats_strip_ansi "$listOutput")" != *"local"* ]]
+  bats_run_zsh "$iconPrefix && __dlIconHost hylea"
+  [[ "$listOutput" != *"$output"* ]]
 }
 
-@test "shows the Host name for a remote Download" {
+@test "shows the NAS icon, not the Host name, for a Download of hylea" {
   bats_run_zsh "$sourcePrefix && __dlMetaCreate \
     --id 20260101-0930-aaa \
     --title file.bin \
@@ -88,7 +90,10 @@ setup() {
 
   bats_run_zsh "dl-list"
   local stripped="$(bats_strip_ansi "$output")"
-  [[ "$stripped" == *"hylea"* ]]
+  [[ "$stripped" != *"hylea"* ]]
+  local listOutput="$output"
+  bats_run_zsh "$iconPrefix && __dlIconHost hylea"
+  [[ "$listOutput" == *"$output"* ]]
   [[ "$stripped" != *"/volume2/media/dir"* ]]
 }
 
@@ -225,4 +230,64 @@ create_download() {
   bats_run_zsh "$iconPrefix && __dlIconState queued"
   [[ "$listOutput" == *"$output"* ]]
   [[ "$(bats_strip_ansi "$listOutput")" != *"queued"* ]]
+}
+
+@test "shows the running Downloads first, then the queued ones, then the ended ones" {
+  create_download 20260101-0930-aaa running.bin running
+  create_download 20260101-0930-bbb waiting.bin queued
+  create_download 20260101-0930-ccc done.bin 'done'
+
+  bats_run_zsh "dl-list"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$stripped" =~ running\.bin.*waiting\.bin.*done\.bin ]]
+}
+
+@test "shows the queued Downloads in the order of their Batch" {
+  local title index
+  for index in 3 1 2; do
+    bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+      --id 20260101-0930-a$index \
+      --title item$index.bin \
+      --source 'https://example.com/item$index.bin' \
+      --engine wget \
+      --host local \
+      --destination /tmp/work \
+      --state queued \
+      --batch-index $index \
+      --batch-size 3"
+  done
+
+  bats_run_zsh "dl-list"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$stripped" =~ item1\.bin.*item2\.bin.*item3\.bin ]]
+}
+
+@test "aligns the percent signs, whatever the size" {
+  bats_run_zsh "$sourcePrefix && __dlMetaCreate \
+    --id 20260101-0930-aaa --title small.bin --source 'https://example.com/small.bin' \
+    --engine wget --host local --destination /tmp/work --total 300 --pid 999999 \
+    && __dlMetaFreeze 20260101-0930-aaa done 300 \
+    && __dlMetaCreate \
+    --id 20260101-0930-bbb --title big.bin --source 'https://example.com/big.bin' \
+    --engine wget --host local --destination /tmp/work --total 5368709120 --pid 999999 \
+    && __dlMetaFreeze 20260101-0930-bbb failed 536870912"
+
+  bats_run_zsh "dl-list"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$stripped" == *"300 "* ]]
+  [[ "$stripped" == *"5.0G"* ]]
+  local signColumns="$(grep --only-matching --line-number --byte-offset '%' <<<"$stripped" | cut --delimiter=: --fields=3 | sort --unique | wc --lines)"
+  [[ "$signColumns" == "1" ]]
+}
+
+@test "shows the bytes done over the total for a running Download only" {
+  create_download 20260101-0930-aaa running.bin running
+  create_download 20260101-0930-bbb done.bin 'done'
+  create_download 20260101-0930-ccc waiting.bin queued
+
+  bats_run_zsh "dl-list"
+  local stripped="$(bats_strip_ansi "$output")"
+  [[ "$(grep running.bin <<<"$stripped")" =~ /\ *100 ]]
+  [[ "$(grep done.bin <<<"$stripped")" != *"/"* ]]
+  [[ "$(grep waiting.bin <<<"$stripped")" != *"/"* ]]
 }

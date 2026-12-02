@@ -359,11 +359,14 @@ SCRIPT
   run_dl "--detach --list '$BATS_TMP_DIR/list.txt'"
   [[ "$status" -eq 0 ]]
   local ids
-  mapfile -t ids <<<"$output"
+  mapfile -t ids < <(ls "$BATS_TMP_DIR/state/dl")
   [[ "${#ids[@]}" -eq 3 ]]
 
   touch "$BATS_TMP_DIR/release"
-  bats_wait_for_file "$BATS_TMP_DIR/state/dl/${ids[2]}/exit-code.txt"
+  local id
+  for id in "${ids[@]}"; do
+    bats_wait_for_file "$BATS_TMP_DIR/state/dl/$id/exit-code.txt"
+  done
   [[ "$(cat "$BATS_TMP_DIR/calls")" == "wget https://example.com/a.bin
 wget https://example.com/b.bin
 wget https://example.com/c.bin" ]]

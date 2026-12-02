@@ -55,16 +55,20 @@ list_states() {
   bats_run_zsh "local line fields rows=(); for line in \${(f)\"\$(dl-list-raw)\"}; do fields=(\"\${(@ps/▮/)line}\"); rows+=(\"\${fields[2]} \${fields[6]}\"); done; print -l \${(o)rows}"
 }
 
-# Start a detached Batch of the list file, and fill $ids with the ids it printed
+# Start a detached Batch of the list file, and fill $ids with the ids of a.bin, b.bin and c.bin
 detach_list() {
   bats_run_zsh "cd '$BATS_TMP_DIR/work' && dl --detach --list '$BATS_TMP_DIR/list.txt'"
   [[ "$status" -eq 0 ]]
-  mapfile -t ids <<<"$output"
+  detach_output="$output"
+  bats_run_zsh "local line fields; for line in \${(f)\"\$(dl-list-raw)\"}; do fields=(\"\${(@ps/▮/)line}\"); print \"\${fields[2]} \${fields[1]}\"; done | sort"
+  mapfile -t ids < <(awk '{print $2}' <<<"$output")
 }
 
-@test "prints one id per URL at once, and shows each Download as queued" {
+@test "shows the dl-list table instead of the ids, with each Download queued" {
   detach_list
   [[ "${#ids[@]}" -eq 3 ]]
+  [[ "$detach_output" == *"a.bin"* && "$detach_output" == *"c.bin"* ]]
+  [[ "$detach_output" != *"${ids[0]}"* ]]
 
   list_states
   [[ "$output" == "a.bin queued

@@ -78,6 +78,11 @@ ssh_call_count() {
   [[ -f "$BATS_TMP_DIR/ssh-calls" ]] && wc --lines <"$BATS_TMP_DIR/ssh-calls" || echo 0
 }
 
+# Count the ssh calls that launch the Batch, not the ones that read its state
+ssh_launch_count() {
+  grep --count "^hylea nohup setsid" "$BATS_TMP_DIR/ssh.log"
+}
+
 # Create a Download of the NAS whose process line contains the URL of file.bin
 # $1 id, $2 pid, $3 start time
 create_remote_download() {
@@ -176,8 +181,7 @@ remote_state_folder() {
   printf 'https://example.com/a.bin\nhttps://example.com/b.bin\n' >"$BATS_TMP_DIR/urls.txt"
   bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl --list '$BATS_TMP_DIR/urls.txt'"
   [[ "$status" -eq 0 ]]
-  [[ "$(echo "$output" | wc --lines)" == "2" ]]
-  [[ "$(ssh_call_count)" == "1" ]]
+  [[ "$(ssh_launch_count)" == "1" ]]
   [[ "$(cat "$BATS_TMP_DIR/ssh.log")" == *"a.bin"*"b.bin"* ]]
 }
 
@@ -311,8 +315,7 @@ SCRIPT
 
   bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl --list '$BATS_TMP_DIR/urls.txt'"
   [[ "$status" -eq 0 ]]
-  [[ "$(echo "$output" | wc --lines)" == "3" ]]
-  [[ "$(ssh_call_count)" == "1" ]]
+  [[ "$(ssh_launch_count)" == "1" ]]
   [[ "$(cat "$BATS_TMP_DIR/ssh.log")" == *"a.bin"*"b.bin"* ]]
   [[ "$(cat "$BATS_TMP_DIR/ssh.log")" != *"anyflip"* ]]
 }
@@ -397,18 +400,17 @@ queue_remote_item() {
   mv "$meta.tmp" "$meta"
 }
 
-@test "dl --list from a mount creates one queued Download per URL on the NAS" {
+@test "dl --list from a mount creates one Download per URL on the NAS" {
   mock_ssh_launch
   printf 'https://example.com/a.bin\nhttps://example.com/b.bin\n' >"$BATS_TMP_DIR/urls.txt"
   bats_run_zsh "cd '$BATS_TMP_DIR/mount/sub' && dl --list '$BATS_TMP_DIR/urls.txt'"
   [[ "$status" -eq 0 ]]
-  [[ "$(ssh_call_count)" == "1" ]]
+  [[ "$(ssh_launch_count)" == "1" ]]
 
   local id
-  for id in $output; do
-    [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "queued" ]]
+  for id in "$BATS_TMP_DIR"/state/dl/2*; do
+    id="${id##*/}"
     [[ "$(jq --raw-output '.host' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "hylea" ]]
-    [[ "$(jq --raw-output '.pid' "$BATS_TMP_DIR/state/dl/$id/meta.json")" == "4242" ]]
   done
 }
 

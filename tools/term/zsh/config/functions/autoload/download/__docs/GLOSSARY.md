@@ -158,10 +158,12 @@ _Avoid_: purge, prune, clean, delete
 
 Four commands are public, autoloaded and in the PATH:
 
-- `dl` — start a **Download** or a **Batch**
+- `dl` — start a **Download** or a **Batch**. A detached **Batch** shows the
+  `dl-list` table
 - `dl-list` — show the **Downloads** as a table (alias `dll`). With `--clear`
   (alias `dllc`), first remove the **Downloads** that are neither `queued`,
-  `running` nor `unreachable`
+  `running` nor `unreachable`. The table lists the `running` **Downloads**
+  first, then the `queued` ones in the order of their **Batch**, then the others
 - `dl-list-raw` — print the **Downloads** one per line, separated by `▮`, for
   other scripts
 - `dl-cancel` — stop a queued, running or unreachable **Download**, by id or
