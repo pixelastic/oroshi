@@ -543,3 +543,33 @@ launch_remote_item() {
   [[ "$output" == *"Process $livePid is not the process of Download aaa, not killed"* ]]
   [[ -n "$(ps -o stat= -p "$livePid")" ]]
 }
+
+@test "dl-cancel --all stops a remote Batch and its item through ssh" {
+  mock_ssh_local
+  seed_nas_home
+  local url="https://example.com/it's.bin"
+  launch_remote_item aaa "$url"
+  create_remote_download aaa "$batchPid" 2026-01-01T09:30:00+00:00
+  local meta="$BATS_TMP_DIR/state/dl/aaa/meta.json"
+  jq --arg url "$url" '.state = "running" | .batchSize = 3 | .source = $url' "$meta" >"$meta.tmp"
+  mv "$meta.tmp" "$meta"
+  rm --force "$BATS_TMP_DIR/ssh-calls"
+
+  bats_run_zsh "dl-cancel --all"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Cancelled Download aaa"* ]]
+  [[ "${output##*$'\n'}" == "Cancelled 1 Download" ]]
+  # The refresh, the Batch kill, the pid read and the item kill
+  [[ "$(ssh_call_count)" == "4" ]]
+  [[ "$(jq --raw-output '.state' "$meta")" == "cancelled" ]]
+
+  local attempt batchState itemState
+  for attempt in {1..50}; do
+    batchState="$(ps -o stat= -p "$batchPid" 2>/dev/null || true)"
+    itemState="$(ps -o stat= -p "$itemPid" 2>/dev/null || true)"
+    [[ ( -z "$batchState" || "$batchState" == Z* ) && ( -z "$itemState" || "$itemState" == Z* ) ]] && break
+    sleep 0.1
+  done
+  [[ -z "$batchState" || "$batchState" == Z* ]]
+  [[ -z "$itemState" || "$itemState" == Z* ]]
+}

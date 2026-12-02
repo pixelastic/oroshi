@@ -219,3 +219,84 @@ b.bin running
 c.bin queued" ]]
   [[ "$(cat "$BATS_TMP_DIR/calls")" != *"end https://example.com/a.bin"* ]]
 }
+
+# Succeed when the process is gone or a zombie
+is_stopped() {
+  local state
+  state="$(ps -o stat= -p "$1" 2>/dev/null)" || return 0
+  [[ -z "$state" || "$state" == Z* ]]
+}
+
+# Wait until the process is gone or a zombie
+wait_for_stop() {
+  local attempt
+  for attempt in {1..50}; do
+    is_stopped "$1" && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
+@test "dl-cancel --all stops the Batch and the running item, and freezes 3 Downloads as cancelled" {
+  detach_list
+  touch "$BATS_TMP_DIR/go"
+  wait_for_call "start https://example.com/a.bin"
+  local batchPid="$(jq --raw-output '.pid' "$BATS_TMP_DIR/state/dl/${ids[0]}/meta.json")"
+  local itemPid="$(<"$BATS_TMP_DIR/state/dl/${ids[0]}/pid")"
+
+  bats_run_zsh "dl-cancel --all"
+  [[ "$status" -eq 0 ]]
+  wait_for_stop "$batchPid"
+  wait_for_stop "$itemPid"
+
+  list_states
+  [[ "$output" == "a.bin cancelled
+b.bin cancelled
+c.bin cancelled" ]]
+}
+
+@test "dl-cancel --all starts no item afterwards" {
+  detach_list
+  touch "$BATS_TMP_DIR/go"
+  wait_for_call "start https://example.com/a.bin"
+
+  bats_run_zsh "dl-cancel --all"
+  touch "$BATS_TMP_DIR/release"
+  sleep 1
+
+  [[ "$(cat "$BATS_TMP_DIR/calls")" == "start https://example.com/a.bin" ]]
+}
+
+@test "dl-cancel --all prints one line per Download, then the count" {
+  detach_list
+  touch "$BATS_TMP_DIR/go"
+  wait_for_call "start https://example.com/a.bin"
+
+  bats_run_zsh "dl-cancel --all"
+  [[ "$(grep --count "^Cancelled Download " <<<"$output")" == "3" ]]
+  [[ "$output" == *"Cancelled Download ${ids[0]}"* ]]
+  [[ "$output" == *"Cancelled Download ${ids[1]}"* ]]
+  [[ "$output" == *"Cancelled Download ${ids[2]}"* ]]
+  [[ "${output##*$'\n'}" == "Cancelled 3 Downloads" ]]
+  [[ "$output" != *"example.com"* ]]
+}
+
+@test "dl-cancel --all leaves an ended Download alone" {
+  detach_list
+  bats_run_zsh "source '${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/download/__lib/meta.zsh' \
+    && __dlMetaCreate --id 20260101-0930-end --title old.bin --source https://example.com/old.bin \
+      --engine wget --host local --destination '$BATS_TMP_DIR/work' \
+    && __dlMetaFreeze 20260101-0930-end done 100"
+
+  bats_run_zsh "dl-cancel --all"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"20260101-0930-end"* ]]
+  [[ "$output" == *"Cancelled 3 Downloads" ]]
+  [[ "$(jq --raw-output '.state' "$BATS_TMP_DIR/state/dl/20260101-0930-end/meta.json")" == "done" ]]
+}
+
+@test "dl-cancel --all says so when nothing is queued or running" {
+  bats_run_zsh "mkdir -p '$BATS_TMP_DIR/state/dl' && dl-cancel --all"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "No queued or running Download" ]]
+}

@@ -17,6 +17,10 @@
 # Download, then cancels every pick. Without a terminal, an id is required.
 # $ dl-cancel --preview 20260101-0930-a1f
 # Prints the metadata and the log tail of a Download.
+# $ dl-cancel --all
+# Asks no confirmation. Kills each Batch, so no item starts, then cancels every queued,
+# running and unreachable Download one by one, and leaves the ended ones alone.
+# Prints one line per cancelled Download, then the count.
 setopt local_options err_return
 
 local libFolder="${functions_source[$0]:A:h}/__lib"
@@ -24,15 +28,65 @@ source "$libFolder/meta.zsh"
 source "$libFolder/killer.zsh"
 source "$libFolder/preview.zsh"
 
-zparseopts -E -D -preview=flagPreview
+zparseopts -E -D -preview=flagPreview -all=flagAll
 
 local isPreview=${#flagPreview}
+local isAll=${#flagAll}
 local id="$1"
 
 # The preview shows a Download without changing it
 if [[ $isPreview != "0" ]]; then
   __dlPreviewPrint "$id"
   return 0
+fi
+
+if [[ $isAll != "0" ]]; then
+  # An unreachable Download may still run, so it is cancelled too
+  local ids=()
+  local rawDownload
+  for rawDownload in ${(f)"$(dl-list-raw)"}; do
+    local fields=("${(@ps/▮/)rawDownload}")
+    [[ "${fields[6]}" == "queued" || "${fields[6]}" == "running" || "${fields[6]}" == "unreachable" ]] && ids+=("${fields[1]}")
+  done
+
+  if (( ${#ids} == 0 )); then
+    echo "No queued or running Download"
+    return 0
+  fi
+
+  # The Batches stop first, so none starts an item while the Downloads are cancelled
+  # A Batch holds the URL of each of its items in its command line, and runs on the host of its items
+  local killedBatches=()
+  local batchId
+  for batchId in $ids; do
+    # A stand-alone Download has no Batch, and its own process is killed with its cancel
+    [[ "$(__dlMetaRead "$batchId" batchSize)" == "" ]] && continue
+    local batchHost="$(__dlMetaRead "$batchId" host)"
+    local batchPid="$(__dlMetaRead "$batchId" pid)"
+    # The items of one Batch share its pid, which is killed once
+    [[ "$batchPid" == "" ||"${killedBatches[(Ie)$batchHost:$batchPid]}" != "0" ]] && continue
+
+    # A Batch that already ended makes the kill fail, and the items are cancelled anyway
+    killedBatches+=("$batchHost:$batchPid")
+    __dlKillerKill "$batchHost" "$batchPid" "$(__dlMetaRead "$batchId" source)" || true
+  done
+
+  # Each Download goes through the cancel of one Download, so an item process dies with its URL check
+  local cancelledCount=0
+  local allExitCode=0
+  local cancelId
+  for cancelId in $ids; do
+    if dl-cancel "$cancelId"; then
+      cancelledCount=$(( cancelledCount + 1 ))
+    else
+      allExitCode=1
+    fi
+  done
+
+  local noun="Downloads"
+  [[ "$cancelledCount" == "1" ]] && noun="Download"
+  echo "Cancelled $cancelledCount $noun"
+  return $allExitCode
 fi
 
 # Without an id, a terminal can pick the Downloads, and any other caller needs the id
