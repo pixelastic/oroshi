@@ -1,5 +1,6 @@
 {
   "syncClaudeAiSkills": false,
+  "cleanupPeriodDays": 90,
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALLATION_CHECKS": "1",
@@ -125,7 +126,7 @@
   "statusLine": {
     "type": "command",
     "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh",
-    "refreshInterval": 5
+    "refreshInterval": 60
   },
   "subagentStatusLine": {
     "type": "command",
