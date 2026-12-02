@@ -23,6 +23,7 @@ setup() {
   export EMPTY_PROMPT=$'Done. The cache is wired.\n\n────────────────\n❯ \n────────────────\n  oroshi · sonnet'
   export HALF_TYPED_PROMPT=$'Done. The cache is wired.\n\n────────────────\n❯ also check the ttl\n────────────────\n  oroshi · sonnet'
   export PERMISSION_PROMPT=$'Bash command\n\n  rm -rf build\n\nDo you want to proceed?\n❯ 1. Yes\n  2. No\n\nEsc to cancel'
+  export BUSY_PROMPT=$'Working on it\n\n✻ Pondering… (12s · esc to interrupt)\n\n────────────────\n❯ \n────────────────\n  oroshi · sonnet'
 }
 
 @test "finds its folder from its session id and sets the status to closed" {
@@ -107,6 +108,13 @@ fakeMainWindow() {
 
 @test "sends nothing when the main window shows a permission prompt" {
   fakeMainWindow "$PERMISSION_PROMPT"
+
+  bats_run_zsh "worker-end"
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+}
+
+@test "sends nothing when the main session is still generating" {
+  fakeMainWindow "$BUSY_PROMPT"
 
   bats_run_zsh "worker-end"
   [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]

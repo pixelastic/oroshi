@@ -324,6 +324,7 @@ write_compacted_transcript() {
   [[ "$(plain_output)" == *"TAN${NBSP}PLAN_BADGE${NBSP}test" ]]
   [[ "$output" == *$'\e[38;5;226m'"TAN"* ]]
 }
+
 @test "worker: green icon for an open worker of the session, after the tangent icons" {
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   mkdir -p "$BATS_TMP_DIR/state/worker/my-session/naming"
