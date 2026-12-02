@@ -81,3 +81,13 @@ make_tangent() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"not in a Claude session"* ]]
 }
+
+@test "says a tangent closed by hand ended without a conclusion, and acknowledges it" {
+  make_tangent main-1 first closed
+  rm "$STATE_DIR/main-1/first/conclusion.md"
+
+  bats_run_zsh "tangent-update"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "first: ended without a conclusion, the tab was closed by hand." ]]
+  [[ "$(cat "$STATE_DIR/main-1/first/status.txt")" == "acknowledged" ]]
+}

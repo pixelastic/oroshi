@@ -65,3 +65,25 @@ setup() {
   [[ "$status" -eq 0 ]]
   run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
 }
+
+@test "--watcher: passes each watcher file to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --watcher /a/one.py --watcher /a/two.py"
+
+  [[ "$status" -eq 0 ]]
+  grep -qx -- "--watcher" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "/a/one.py" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "/a/two.py" "$BATS_TMP_DIR/kitty-args"
+}
+
+@test "no --watcher: passes no watcher to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -qx -- "--watcher" "$BATS_TMP_DIR/kitty-args"
+}

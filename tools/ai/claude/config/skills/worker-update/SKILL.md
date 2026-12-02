@@ -17,18 +17,20 @@ Act on the results of the workers that finished since the last update.
 
 **Exit criterion:** `worker-update` ran and every printed result handled.
 
-Run `worker-update`. It prints the `result.md` of each closed worker under its
-slug, and marks each as acknowledged. It prints nothing when there is none. To
-read acknowledged results again, run `worker-update --acknowledged`.
+Run `worker-update`. It prints the `conclusion.md` of each closed worker under
+its slug, and marks each as acknowledged. It prints nothing when there is none.
+To read acknowledged results again, run `worker-update --acknowledged`.
 
-Act on the output. Do not read any file: the output holds the full results.
+Act on the output. Do not read any file: the output holds the full results. A
+line "Ended without a conclusion" means the user closed that worker's tab by
+hand. Tell the user, and do not look for a file.
 
 ## Common Rationalizations
 
 | Rationalization                      | Reality                                                      |
 | ------------------------------------ | ------------------------------------------------------------ |
 | "I'll guess the result from the tab" | Only `worker-update` prints the results and marks them read. |
-| "I'll read `result.md` myself"       | The script already prints it. Reading it again adds nothing. |
+| "I'll read `conclusion.md` myself"   | The script already prints it. Reading it again adds nothing. |
 
 ## Checklist
 

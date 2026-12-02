@@ -19,7 +19,9 @@ Read the conclusions of the tangents that concluded since the last update.
 
 Run `tangent-update`. It prints one `conclusion.md` path per closed tangent and
 marks each as acknowledged. It prints nothing when there is none. To read
-acknowledged conclusions again, run `tangent-update --acknowledged`.
+acknowledged conclusions again, run `tangent-update --acknowledged`. A line
+"ended without a conclusion" means the user closed that tangent's tab by hand.
+Tell the user, and do not read a file for it.
 
 ### Step 2 — Read
 

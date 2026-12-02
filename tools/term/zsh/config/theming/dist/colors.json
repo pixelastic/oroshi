@@ -260,20 +260,20 @@
     "hex": "#6b7280"
   },
   "claude-worker-badge": {
-    "ansi": 34,
-    "hex": "#48bb78"
+    "ansi": 115,
+    "hex": "#818cf8"
   },
   "claude-worker-badge-foreground": {
-    "ansi": 39,
-    "hex": "#052e16"
+    "ansi": 201,
+    "hex": "#ffffff"
   },
   "claude-worker-badge-inactive": {
-    "ansi": 30,
-    "hex": "#0f1a0f"
+    "ansi": 110,
+    "hex": "#0f1228"
   },
   "claude-worker-icon": {
-    "ansi": 35,
-    "hex": "#38a169"
+    "ansi": 115,
+    "hex": "#818cf8"
   },
   "code": {
     "ansi": 114,

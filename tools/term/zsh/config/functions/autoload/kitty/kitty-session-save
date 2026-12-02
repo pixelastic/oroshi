@@ -37,11 +37,17 @@ sed \
   "$tmpPath"
 
 # Never save window commands, they would be re-run on restore. Keep only the
-# unserialize data and the optional cwd.
+# unserialize data, the optional cwd and the user vars (they carry the tangent
+# and worker identity). Kitty writes the cwd and the vars in either order.
 sed \
   --in-place \
   --regexp-extended \
-  --expression "s/^(launch '[^']*')( --cwd=[^ ]+)?.*\$/\1\2/" \
+  --expression "/^launch '/{" \
+  --expression "s/^(launch '[^']*')(.*)\$/\\1\\n\\2/" \
+  --expression ":next" \
+  --expression "s/^([^\\n]*)\\n( --(cwd|var)=[^ ]+)(.*)\$/\\1\\2\\n\\4/;t next" \
+  --expression "s/\\n.*\$//" \
+  --expression "}" \
   "$tmpPath"
 
 mv "$tmpPath" "$dumpPath"

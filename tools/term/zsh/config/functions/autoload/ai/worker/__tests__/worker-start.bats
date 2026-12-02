@@ -77,7 +77,8 @@ setup() {
 @test "marks the tab with the worker user variable" {
   bats_run_zsh "cd $BATS_TMP_DIR && worker-start cache-question < $BATS_TMP_DIR/cache-question.md"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--var worker=1"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--var worker=main-1/cache-question"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--watcher $OROSHI_ROOT/tools/term/kitty/config/ai_tab_watcher.py"* ]]
 }
 
 @test "adds a numeric suffix when the slug is taken" {

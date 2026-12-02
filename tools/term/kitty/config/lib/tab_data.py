@@ -67,7 +67,7 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     # A tangent tab shows the tangent icon in place of a project icon
     isTangent = is_tangent(id)
     if isTangent:
-        icon = _icons["tangent"]
+        icon = _icons["claude-tangent"]
 
     # A worker tab shows the worker icon in place of a project icon
     isWorker = is_worker(id)

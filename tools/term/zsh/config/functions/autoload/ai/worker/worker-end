@@ -1,11 +1,12 @@
 # End the worker that runs this script: close it, notify the main session, close its tab, stop Claude
 # Usage:
 # $ worker-end   # Takes no argument, finds its folder from its own session id
-# Requires a non-empty result.md. Closing Claude without this script changes no state.
+# Requires a non-empty conclusion.md. Closing Claude without this script changes no state.
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/workerFindDirectory.zsh"
 source "${functions_source[$0]:A:h}/__lib/workerSetStatus.zsh"
+source "${functions_source[$0]:A:h}/__lib/workerNotifyMain.zsh"
 
 local directory="$(workerFindDirectory "$CLAUDE_CODE_SESSION_ID")"
 
@@ -15,48 +16,17 @@ if [[ "$directory" == "" ]]; then
   return 1
 fi
 
-# Require a written result, so the main session has something to read
-if [[ ! -s "$directory/result.md" ]]; then
-  echoerr "worker-end: write $directory/result.md first"
+# Require a written conclusion, so the main session has something to read
+if [[ ! -s "$directory/conclusion.md" ]]; then
+  echoerr "worker-end: write $directory/conclusion.md first"
   return 1
 fi
 
 # The files are final at closed, so the main session may read them during the tab closing
 workerSetStatus "$directory" closed
 
-# Succeed only when the main window shows its input prompt, empty or not
-# Fails on a missing window, a busy session or a multiple-choice dialog
-function workerMainIsIdle() {
-  local windowId="$1"
-  [[ "$windowId" == "" ]] && return 1
-
-  # A gone window prints nothing, which counts as not idle
-  local text="$(kitty-window-text "$windowId" 2>/dev/null)"
-  [[ "$text" == "" ]] && return 1
-
-  # A generating session shows the input box too, but also an interrupt hint
-  [[ "$text" == *"esc to interrupt"* ]] && return 1
-
-  # The input line is the last one that starts with the prompt mark
-  # Its content does not matter: typed text and the dim suggestion both look like text
-  local lines=(${(f)text})
-  local promptIndex=${lines[(I)❯*]}
-  [[ $promptIndex -eq 0 ]] && return 1
-
-  # The input box closes with a rule right under the input line
-  # A multiple-choice dialog also uses the mark, but its options follow with no rule
-  [[ "${lines[promptIndex+1]}" == ─* ]]
-}
-
 # Tell the main session to update, unless it is busy or that would answer a multiple-choice dialog
-local mainWindowId=""
-[[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
-if workerMainIsIdle "$mainWindowId"; then
-  kitty-window-send-text "$mainWindowId" '/worker-update'
-  # Claude Code ignores an Enter that arrives in the same burst as the text
-  sleep 0.50
-  kitty-window-send-text "$mainWindowId" '\r'
-fi
+workerNotifyMain "$directory"
 
 # Queue the tab close for the zsh that takes over, then stop Claude
 # The queued zsh has no session id, so it gets the worker id: <main-session-id>/<slug>

@@ -1,0 +1,20 @@
+# End the tangent whose tab the user closed by hand
+# Usage:
+# $ tangent-on-close-window <main-session-id>/<slug>   # The tangent id, as the kitty watcher passes it
+# Does nothing when the tangent already ended, so the normal ending is never repeated.
+# Sets the status to closed with no conclusion.md, then tells the main session to update.
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentSetStatus.zsh"
+source "${functions_source[$0]:A:h}/__lib/tangentNotifyMain.zsh"
+
+local tangentId="$1"
+local directory="$(tangentGetDirectory "${tangentId:h}" "${tangentId:t}")"
+
+# Skip a tangent with no state, or one that already ended
+[[ ! -f "$directory/status.txt" ]] && return 0
+[[ "$(<"$directory/status.txt")" != "open" ]] && return 0
+
+tangentSetStatus "$directory" closed
+tangentNotifyMain "$directory"

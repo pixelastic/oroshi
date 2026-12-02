@@ -75,12 +75,12 @@ getNextCostSegment "$modelId" "$totalTokens" "$cacheWarm"
 getCacheSegment "$cacheWarm" "$totalTokens"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
-# Tangents: one icon per open tangent of the session
-getTangentSegment "$sessionId"
-[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
-
 # Workers: one icon per unread worker of the session
 getWorkerSegment "$sessionId"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Tangents: one icon per open tangent of the session
+getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Sub-agent dots

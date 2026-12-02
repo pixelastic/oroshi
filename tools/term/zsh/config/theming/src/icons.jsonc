@@ -88,15 +88,15 @@
     "ralph": {
       "auto": "󰠠\u2002"
     },
-    "subagent": "󱪂\u2002",
-    "tangent": "󰍩 ",
+    "subagent": "\u2002",
+    "tangent": "󰭻 ",
     "threshold": {
       "cache": "\u2002",
       "cost": "$",
       "messages": "\u2002",
       "tokens": "󰆼\u2002"
     },
-    "worker": "󰰮\u2002"
+    "worker": "󰢻\u2002"
   },
 
   // Tools / Languages

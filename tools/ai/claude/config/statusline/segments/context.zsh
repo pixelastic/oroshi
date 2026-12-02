@@ -1,6 +1,6 @@
 # Statusline context segment: the badge of the project and workflow the directory belongs to
-# A tangent session gets the tangent badge, named after its kitty tab title
-# A worker session gets the worker badge, named after its kitty tab title
+# A tangent session gets the tangent badge, named after its state folder slug
+# A worker session gets the worker badge, named after its state folder slug
 # Usage:
 # $ getContextSegment "$PWD" abc-123  # REPLY is the badge, empty when the directory belongs to no project
 TANGENT_FUNCTIONS="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/ai/tangent"
@@ -28,18 +28,19 @@ function getContextSegment() {
   local currentDir="$1"
   local sessionId="$2"
 
-  # Tangent session: tangent badge named after the kitty tab title
-  if sessionIsTangent "$sessionId"; then
-    REPLY="$(context-badge "$currentDir" --tangent "$(kitty-tab-title)")"
+  # Tangent session: tangent badge named after its slug, whatever tab it runs in
+  local directory
+  if directory="$(tangentFindDirectory "$sessionId")"; then
+    REPLY="$(context-badge "$currentDir" --tangent "${directory:t}")"
     return 0
   fi
 
-  # Worker session: worker badge named after the kitty tab title
-  if sessionIsWorker "$sessionId"; then
-    REPLY="$(context-badge "$currentDir" --worker "$(kitty-tab-title)")"
+  # Worker session: worker badge named after its slug, whatever tab it runs in
+  if directory="$(workerFindDirectory "$sessionId")"; then
+    REPLY="$(context-badge "$currentDir" --worker "${directory:t}")"
     return 0
   fi
 
-  # Normal session: plain badge, no kitty call
+  # Normal session: plain badge
   REPLY="$(context-badge "$currentDir")"
 }

@@ -153,3 +153,26 @@ setup() {
 	[[ "$status" -eq 0 ]]
 	[[ "$output" == "" ]]
 }
+
+@test "keeps user vars in either order with the cwd, drops the command" {
+	kitty-remote() {
+		[[ "$*" == *save_as_session* ]] && cat > "${@[-1]}" <<-'EOF2'
+			new_tab one
+			launch 'kitty-unserialize-data={"id": 1}' --var=worker=1 bin-zsh kitty-helper-claude-start @/tmp/a.md
+			launch 'kitty-unserialize-data={"id": 2}' --cwd=/home/tim/two --var=tangent=1 bin-zsh claude
+			launch 'kitty-unserialize-data={"id": 3}' --var=tangent=1 --cwd=/home/tim/three nvim --var=x=1
+			launch 'kitty-unserialize-data={"id": 4}' --cwd=/home/tim/four
+		EOF2
+		return 0
+	}
+	bats_mock kitty-remote
+
+	bats_run_zsh "kitty-session-save"
+
+	[[ "$status" -eq 0 ]]
+	local dump="$BATS_TMP_DIR/kitty/session.kitty-session"
+	[[ "$(grep '"id": 1}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 1}' --var=worker=1" ]]
+	[[ "$(grep '"id": 2}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 2}' --cwd=/home/tim/two --var=tangent=1" ]]
+	[[ "$(grep '"id": 3}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 3}' --var=tangent=1 --cwd=/home/tim/three" ]]
+	[[ "$(grep '"id": 4}' "$dump")" == "launch 'kitty-unserialize-data={\"id\": 4}' --cwd=/home/tim/four" ]]
+}

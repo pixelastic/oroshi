@@ -123,7 +123,8 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh"
+    "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh",
+    "refreshInterval": 5
   },
   "subagentStatusLine": {
     "type": "command",

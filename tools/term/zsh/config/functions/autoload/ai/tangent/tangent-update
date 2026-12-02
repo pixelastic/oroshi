@@ -24,6 +24,11 @@ local wantedStatus=closed
 [[ ${#flagAcknowledged} -gt 0 ]] && wantedStatus=acknowledged
 
 for directory in ${(f)"$(tangentListByStatus "$mainSessionId" "$wantedStatus")"}; do
-  print -r -- "$directory/conclusion.md"
+  if [[ -s "$directory/conclusion.md" ]]; then
+    print -r -- "$directory/conclusion.md"
+  else
+    # The user closed the tab by hand, so no conclusion was written
+    print -r -- "${directory:t}: ended without a conclusion, the tab was closed by hand."
+  fi
   tangentSetStatus "$directory" acknowledged
 done

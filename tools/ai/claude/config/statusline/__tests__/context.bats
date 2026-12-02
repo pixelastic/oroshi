@@ -61,12 +61,12 @@ session_is_tangent() {
   [[ "$output" == "" ]]
 }
 
-@test "writes the tangent badge with the tab title when the session has a marker" {
+@test "writes the tangent badge with the slug when the session has a marker" {
   make_marker abc-123
   context_segment /some/dir abc-123
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "BADGE[my-tab]" ]]
-  [[ -e "$KITTY_CALLS" ]]
+  [[ "$output" == "BADGE[some-slug]" ]]
+  [[ ! -e "$KITTY_CALLS" ]]
 }
 
 @test "writes the plain badge when the session has no marker" {
@@ -108,12 +108,12 @@ session_is_tangent() {
   [[ "$status" -eq 1 ]]
 }
 
-@test "writes the worker badge with the tab title when the session has a worker marker" {
+@test "writes the worker badge with the slug when the session has a worker marker" {
   make_worker_marker abc-123
   context_segment /some/dir abc-123
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "WORKER[my-tab]" ]]
-  [[ -e "$KITTY_CALLS" ]]
+  [[ "$output" == "WORKER[some-slug]" ]]
+  [[ ! -e "$KITTY_CALLS" ]]
 }
 
 @test "writes the plain badge when the session has only another worker marker" {

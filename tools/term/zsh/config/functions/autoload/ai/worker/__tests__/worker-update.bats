@@ -13,7 +13,7 @@ setup() {
 make_worker() {
   mkdir -p "$STATE_DIR/$1/$2"
   echo "$3" >"$STATE_DIR/$1/$2/status.txt"
-  echo "Result for $2" >"$STATE_DIR/$1/$2/result.md"
+  echo "Result for $2" >"$STATE_DIR/$1/$2/conclusion.md"
 }
 
 @test "prints the result of each closed worker under its slug and sets it to acknowledged" {
@@ -77,4 +77,14 @@ make_worker() {
   bats_run_zsh "worker-update"
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"not in a Claude session"* ]]
+}
+
+@test "says a worker closed by hand ended without a conclusion, and acknowledges it" {
+  make_worker main-1 first closed
+  rm "$STATE_DIR/main-1/first/conclusion.md"
+
+  bats_run_zsh "worker-update"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "## first"$'\n\n'"Ended without a conclusion: the tab was closed by hand." ]]
+  [[ "$(cat "$STATE_DIR/main-1/first/status.txt")" == "acknowledged" ]]
 }

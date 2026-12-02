@@ -32,6 +32,11 @@ for directory in ${(f)"$(workerListByStatus "$mainSessionId" "$wantedStatus")"};
 
   print -r -- "## ${directory:t}"
   print
-  print -r -- "$(<"$directory/result.md")"
+  if [[ -s "$directory/conclusion.md" ]]; then
+    print -r -- "$(<"$directory/conclusion.md")"
+  else
+    # The user closed the tab by hand, so no conclusion was written
+    print -r -- "Ended without a conclusion: the tab was closed by hand."
+  fi
   workerSetStatus "$directory" acknowledged
 done

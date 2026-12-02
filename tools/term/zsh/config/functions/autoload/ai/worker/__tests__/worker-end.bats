@@ -12,7 +12,7 @@ setup() {
   touch "$DIRECTORY/session-worker-a"
   echo "open" >"$DIRECTORY/status.txt"
   echo "42" >"$DIRECTORY/window.txt"
-  echo "Result: cached it." >"$DIRECTORY/result.md"
+  echo "Result: cached it." >"$DIRECTORY/conclusion.md"
 
   # The queue and Claude stop log their calls, in order, and never reach the real ones
   zsh-queue-write() { echo "queue: $1" >>"$CALLS"; }
@@ -41,18 +41,18 @@ setup() {
   [[ "$(cat "$BATS_TMP_DIR/state/worker/main-1/naming/status.txt")" == "open" ]]
 }
 
-@test "refuses to end when result.md is missing" {
-  rm "$DIRECTORY/result.md"
+@test "refuses to end when conclusion.md is missing" {
+  rm "$DIRECTORY/conclusion.md"
 
   bats_run_zsh "worker-end"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"result"* ]]
+  [[ "$output" == *"conclusion"* ]]
   [[ "$(cat "$DIRECTORY/status.txt")" == "open" ]]
   [[ ! -f "$CALLS" ]]
 }
 
-@test "refuses to end when result.md is empty" {
-  : >"$DIRECTORY/result.md"
+@test "refuses to end when conclusion.md is empty" {
+  : >"$DIRECTORY/conclusion.md"
 
   bats_run_zsh "worker-end"
   [[ "$status" -ne 0 ]]

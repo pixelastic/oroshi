@@ -144,10 +144,10 @@
 
     // Worker
     "worker": {
-      "icon": "green",
-      "badge": "green-4",
-      "badge-foreground": "green-9",
-      "badge-inactive": "green-dark"
+      "icon": "indigo",
+      "badge": "indigo",
+      "badge-foreground": "gray-1",
+      "badge-inactive": "indigo-0"
     }
   },
 

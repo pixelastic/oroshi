@@ -13,7 +13,7 @@ setup() {
   echo "42" >"$DIRECTORY/window.txt"
 
   # Fake Kitty: windows 42 (main) and 77 (tangent) exist, and every call is logged in order
-  kitty-window-list-raw() { printf '42▮1▮main▮\n77▮2▮tangent▮\n'; }
+  kitty-window-list-raw() { printf '42▮1▮main▮\n77▮2▮tangent▮tangent=1\n'; }
   kitty-window-focus() { echo "focus $1" >>"$CALLS"; }
   kitty-window-tab-id() { echo "2"; }
   kitty-remote() { echo "remote $*" >>"$CALLS"; }
@@ -27,7 +27,7 @@ setup() {
 }
 
 @test "closes its own tab without error when the main window is gone" {
-  kitty-window-list-raw() { printf '77▮2▮tangent▮\n'; }
+  kitty-window-list-raw() { printf '77▮2▮tangent▮tangent=1\n'; }
   bats_mock kitty-window-list-raw
 
   bats_run_zsh "tangent-close-tab main-1/cache-question"
@@ -60,4 +60,12 @@ setup() {
   bats_run_zsh "tangent-close-tab main-1/unknown"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == "remote close-tab --match id:2" ]]
+}
+
+@test "keeps its tab open when the tab is not a tangent tab" {
+  kitty-window-list-raw() { printf '42▮1▮main▮\n77▮2▮main▮\n'; }
+  bats_mock kitty-window-list-raw
+  bats_run_zsh "tangent-close-tab main-1/cache-question"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == "focus 42" ]]
 }

@@ -5,13 +5,15 @@
 # $ kitty-tab-create "Tab Name" --cwd /some/path             # Create in specific directory
 # $ kitty-tab-create "Tab Name" --cmd "kitty-helper-claude-start @/tmp/file.md"  # Custom command
 # $ kitty-tab-create "Tab Name" --var tangent=1              # Set a kitty user variable (repeatable)
+# $ kitty-tab-create "Tab Name" --watcher /path/w.py         # Attach a kitty watcher file to the window (repeatable)
 setopt local_options err_return
 
 zparseopts -E -D \
   -focus=flagFocus \
   -cwd:=flagCwd \
   -cmd:=flagCmd \
-  -var+:=flagVar
+  -var+:=flagVar \
+  -watcher+:=flagWatcher
 
 local tabName="$1"
 local cwd=${flagCwd[2]:-current}
@@ -40,5 +42,6 @@ kitty-remote launch \
   $focusFlag \
   --cwd "$cwd" \
   "${flagVar[@]}" \
+  "${flagWatcher[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null

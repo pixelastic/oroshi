@@ -314,7 +314,7 @@ def _build_tangent_tab(mocker, isTangent, isActive=True):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
     mocker.patch("lib.tab_data.is_tangent", return_value=isTangent)
-    tab_data._icons = {"tangent": "T "}
+    tab_data._icons = {"claude-tangent": "T "}
     tab_data._colors = {
         "claude-tangent-badge": {"hex": "#f6e05e"},
         "claude-tangent-badge-foreground": {"hex": "#422006"},

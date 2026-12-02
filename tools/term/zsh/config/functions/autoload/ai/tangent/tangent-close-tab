@@ -23,4 +23,13 @@ if [[ "$mainWindowId" != "" ]]; then
 fi
 
 local ownTabId="$(kitty-window-tab-id)"
+
+# Close the tab only when it is a tangent tab, so a tangent resumed in a split of another tab leaves that tab alone
+local isOwnTab=0
+for rawLine in ${(f)"$(kitty-window-list-raw --tab "$ownTabId")"}; do
+  local fields=(${(@ps/▮/)rawLine})
+  [[ ":$fields[4]" == *:tangent=* ]] && isOwnTab=1
+done
+[[ $isOwnTab == 0 ]] && return 0
+
 kitty-remote close-tab --match "id:$ownTabId"

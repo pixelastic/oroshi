@@ -22,10 +22,10 @@ Keep the brief short. Copy no conversation history. Reference files by path.
 5. Run the tests and the linter on the files you touched. Repeat until they
    pass.
 6. Never commit.
-7. Write `result.md` next to this file, in the format below.
+7. Write `conclusion.md` next to this file, in the format below.
 8. Run `worker-end`.
 
-### result.md format
+### conclusion.md format
 
 - First line: `DONE`, or `PARTIAL: <reason>`. When you cannot make the tests or
   the linter pass, write `PARTIAL`.

@@ -61,7 +61,7 @@ WORKER_EOF
 - [ ] `## Agent Instructions` section is verbatim and first in the brief
 - [ ] Brief holds the Goal, Decisions, Files, Done criterion and Constraints
       sections, with no copied history
-- [ ] Brief states the `result.md` format
+- [ ] Brief states the `conclusion.md` format
 - [ ] Files referenced by path, not duplicated
 - [ ] Brief passed on stdin with `<<'WORKER_EOF'`
 - [ ] One `worker-start` command per worker, no other tool call before it
