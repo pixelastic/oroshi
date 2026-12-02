@@ -91,6 +91,14 @@ both **Awake**.
 
 _Avoid_: on, running, open, locked, active
 
+**Wake race**:
+
+The short window after a wake where logind still finishes the `suspend`. The
+sleep lock request is refused during that window, so a **Run** retries it for up
+to 120 seconds, then goes on with no lock.
+
+_Avoid_: race condition, wake bug, resuspend
+
 ## Relationships
 
 - A **Job** is either a **One-shot** or **Recurring**, never both
@@ -103,6 +111,8 @@ _Avoid_: on, running, open, locked, active
 - A **Suspended** machine has no network, whatever the cause of the suspend
 - A **Job** wakes a **Suspended** machine to **Awake** to start its **Run**
 - A closed lid does not mean **Off**: the machine is probably **Suspended**
+- A **Run** holds the sleep lock and starts after the network is online
+- A **Wake race** can refuse the sleep lock of a **Run** at the start
 
 ## Flagged ambiguities
 
