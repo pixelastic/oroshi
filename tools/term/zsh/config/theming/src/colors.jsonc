@@ -141,6 +141,13 @@
       "badge": "yellow-4",
       "badge-foreground": "yellow-9",
       "badge-inactive": "yellow-dark"
+    },
+
+    // Worker
+    "worker": {
+      "icon": "green",
+      "badge": "green-4",
+      "badge-foreground": "green-9"
     }
   },
 

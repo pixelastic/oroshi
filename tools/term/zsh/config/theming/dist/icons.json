@@ -13,6 +13,7 @@
   "claude-threshold-cost": "$",
   "claude-threshold-messages": " ",
   "claude-threshold-tokens": "󰆼 ",
+  "claude-worker": "󰰮 ",
   "colors-hex": "",
   "colors-index": "",
   "colors-name": "",
