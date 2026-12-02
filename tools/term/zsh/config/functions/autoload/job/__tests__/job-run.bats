@@ -21,7 +21,16 @@ setup() {
   echo no >"$BATS_TMP_DIR/idle"
   loginctl() { cat "$BATS_TMP_DIR/idle"; }
   sleep() { return 0; }
-  bats_mock systemctl loginctl sleep
+  # The lock records its calls and its start and end, then runs the command it receives and keeps its exit code
+  job-inhibit-run() {
+    echo "$@" >>"$BATS_TMP_DIR/inhibit-calls"
+    echo lock-start >>"$BATS_TMP_DIR/events"
+    local exitCode=0
+    "$@" || exitCode=$?
+    echo lock-end >>"$BATS_TMP_DIR/events"
+    return "$exitCode"
+  }
+  bats_mock systemctl loginctl sleep job-inhibit-run
 
   # ok.sh prints on both streams and succeeds, fail.sh does the same and exits 3
   mkdir -p "$BATS_TMP_DIR/scripts"
@@ -176,4 +185,24 @@ setup() {
   bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/systemctl-calls" 2>/dev/null)" != *"suspend"* ]]
+}
+
+@test "runs the script through job-inhibit-run" {
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/inhibit-calls")" == "$BATS_TMP_DIR/scripts/ok.sh" ]]
+}
+
+@test "holds the lock around the script only, and suspends after the run is recorded" {
+  printf '#!/usr/bin/env zsh\necho script >>"$BATS_TMP_DIR/events"\n' >"$BATS_TMP_DIR/scripts/log.sh"
+  chmod +x "$BATS_TMP_DIR/scripts/log.sh"
+  # The suspend check records how many history lines exist when it runs
+  job-suspend-idle() {
+    echo "suspend-idle history=$(wc --lines <"$BATS_TMP_DIR/state/jobs/history.jsonl")" >>"$BATS_TMP_DIR/events"
+  }
+  bats_mock job-suspend-idle
+
+  bats_run_zsh "job-run --name scan --script $BATS_TMP_DIR/scripts/log.sh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(paste --serial --delimiters=, "$BATS_TMP_DIR/events")" == "lock-start,script,lock-end,suspend-idle history=1" ]]
 }

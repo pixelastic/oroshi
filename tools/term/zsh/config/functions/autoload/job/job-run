@@ -1,5 +1,6 @@
 # Run the script of a job, and record the run
 # The service of a job starts it, and it exits with the exit code of the script
+# The script runs under the sleep lock (job-inhibit-run), released before the record and the idle suspend
 # It saves stdout and stderr in the folder of the job, named after the start date
 # They stay after a failure, and after a success only with OROSHI_JOB_DEBUG=1
 # It prunes the saved runs, never the history
@@ -42,7 +43,7 @@ local stderrFile="${jobFolder}/${runName}.stderr"
 
 # A failure must not stop the wrapper, it still has to record the run
 local exitCode=0
-(cd "${script:h}" && "$script" >"$stdoutFile" 2>"$stderrFile") || exitCode=$?
+(cd "${script:h}" && job-inhibit-run "$script" >"$stdoutFile" 2>"$stderrFile") || exitCode=$?
 
 local end="$(date +"$TIME_FORMAT")"
 jo \
