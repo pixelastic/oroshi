@@ -341,3 +341,50 @@ def test_build_tab_data_inactive_tangent_uses_dim_colors(mocker):
 def test_build_tab_data_non_tangent_keeps_its_title(mocker):
     result = _build_tangent_tab(mocker, False)
     assert result["title"] == f" {result['name']} "
+
+
+# --- is_worker ---
+
+
+def test_is_worker_true_when_a_window_has_the_worker_variable(mocker):
+    _make_boss(mocker, [{"worker": "1"}])
+    assert tab_data.is_worker(7) is True
+
+
+def test_is_worker_false_when_a_tangent_window_has_no_worker_variable(mocker):
+    _make_boss(mocker, [{"tangent": "1"}])
+    assert tab_data.is_worker(7) is False
+
+
+def _build_worker_tab(mocker, isWorker, isActive=True):
+    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
+    mocker.patch("lib.tab_data.projects.get", return_value={})
+    mocker.patch("lib.tab_data.is_tangent", return_value=False)
+    mocker.patch("lib.tab_data.is_worker", return_value=isWorker)
+    tab_data._icons = {"claude-worker": "W "}
+    tab_data._colors = {
+        "claude-worker-badge": {"hex": "#48bb78"},
+        "claude-worker-badge-foreground": {"hex": "#052e16"},
+        "claude-worker-badge-inactive": {"hex": "#0f1a0f"},
+    }
+    return tab_data.build_tab_data(_make_tab(is_active=isActive), _make_draw())
+
+
+def test_build_tab_data_worker_title_has_icon_and_slug(mocker):
+    result = _build_worker_tab(mocker, True)
+    assert result["title"] == f" W {result['name']} "
+
+
+def test_build_tab_data_active_worker_uses_badge_colors(mocker):
+    result = _build_worker_tab(mocker, True, isActive=True)
+    assert (result["bg"], result["fg"]) == (0x48BB78, 0x052E16)
+
+
+def test_build_tab_data_inactive_worker_uses_dim_colors(mocker):
+    result = _build_worker_tab(mocker, True, isActive=False)
+    assert (result["bg"], result["fg"]) == (0x0F1A0F, 0x48BB78)
+
+
+def test_build_tab_data_non_worker_keeps_its_title(mocker):
+    result = _build_worker_tab(mocker, False)
+    assert result["title"] == f" {result['name']} "

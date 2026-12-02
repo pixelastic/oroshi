@@ -1,27 +1,30 @@
 # Open a worker: a task agent in a new Kitty tab, in the current directory
 # Usage:
-# $ worker-start <brief>   # Open a worker from a brief file
+# $ worker-start <slug> <<'WORKER_EOF'   # Open a worker, with its brief read on stdin
 # Keeps brief.md, status.txt and window.txt in
 # $OROSHI_FOLDER_STATE/worker/<main-session-id>/<slug>/
-# The slug comes from the brief filename. A taken slug gets a -2, -3 suffix.
+# A taken slug gets a -2, -3 suffix.
 # The brief tells the worker to create an empty session-<its-session-id> file first.
 # Call once per brief to open several workers.
+# Prints "Worker opened in tab `<slug>`", with the final slug.
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/workerGetDirectory.zsh"
 source "${functions_source[$0]:A:h}/__lib/workerSetStatus.zsh"
 
-local briefPath="$1"
+local baseSlug="$1"
 
-# Require a brief argument
-if [[ "$briefPath" == "" ]]; then
-  echoerr "worker-start: brief required"
+# Require a slug argument
+if [[ "$baseSlug" == "" ]]; then
+  echoerr "worker-start: slug required"
   return 1
 fi
 
-# Require the brief to exist
-if [[ ! -f "$briefPath" ]]; then
-  echoerr "worker-start: brief not found: $briefPath"
+# Require the brief on stdin
+local brief=""
+[[ ! -t 0 ]] && brief="$(cat)"
+if [[ "$brief" == "" ]]; then
+  echoerr "worker-start: brief required on stdin"
   return 1
 fi
 
@@ -32,8 +35,7 @@ if [[ "$mainSessionId" == "" ]]; then
   return 1
 fi
 
-# Derive the slug from the brief filename, and keep workers of one session apart
-local baseSlug="${${briefPath:t}:r}"
+# Keep workers of one session apart
 local slug="$baseSlug"
 local counter=2
 while [[ -e "$(workerGetDirectory "$mainSessionId" "$slug")" ]]; do
@@ -49,7 +51,7 @@ mkdir -p "$directory"
   print -r -- "First action: create your session marker, before anything else:"
   print -r -- "\`touch ${(q)directory}/session-\$CLAUDE_CODE_SESSION_ID\`"
   print
-  cat "$briefPath"
+  print -r -- "$brief"
 } >| "$directory/brief.md"
 
 workerSetStatus "$directory" open
@@ -60,3 +62,5 @@ kitty-tab-create \
   --cwd "$PWD" \
   --var worker=1 \
   --cmd "kitty-helper-claude-start @$directory/brief.md"
+
+print -r -- "Worker opened in tab \`$slug\`"

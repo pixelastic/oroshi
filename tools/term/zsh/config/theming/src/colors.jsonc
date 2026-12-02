@@ -146,7 +146,8 @@
     "worker": {
       "icon": "green",
       "badge": "green-4",
-      "badge-foreground": "green-9"
+      "badge-foreground": "green-9",
+      "badge-inactive": "green-dark"
     }
   },
 

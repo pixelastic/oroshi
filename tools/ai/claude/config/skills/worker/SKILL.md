@@ -18,50 +18,50 @@ is a task with a result.
 
 ## Core Workflow
 
-### Step 1 — Write the brief
+### Step 1 — Run `worker-start`
 
-**Goal:** Give the worker just enough to do the task, with no history copied.
+**Goal:** Create the brief, the state folder and the tab in one call.
 
-**Exit criterion:** Brief written at
-`~/local/tmp/oroshi/claude/workers/<slug>.md`.
+**Exit criterion:** The command printed "Worker opened in tab `<slug>`".
+
+Each tool call costs one model turn. Run exactly one command per worker, and do
+not write the brief to a file first.
+
+```zsh
+worker-start <slug> <<'WORKER_EOF'
+<brief>
+WORKER_EOF
+```
 
 - **Slug:** derive a kebab-case slug of at most 2 words from the task.
-- Follow `references/template.md`.
-- Copy **[VERBATIM]** sections word-for-word; fill in **[DYNAMIC]** sections
-  from the conversation.
-- Reference files by path. Never copy their content.
-
-### Step 2 — Start the worker
-
-**Goal:** Open the tab.
-
-**Exit criterion:** `worker-start` succeeded.
-
-Run `worker-start <filepath>` once per brief. For several tasks, write one brief
-per task and run `worker-start` once for each. Then output: "Worker opened in
-tab `<slug>`".
+- **Brief (stdin):** follow `references/template.md`.
+  - Copy **[VERBATIM]** sections word-for-word; fill in **[DYNAMIC]** sections
+    from the conversation.
+  - Reference files by path. Never copy their content.
+- **Delimiter:** always `<<'WORKER_EOF'` with the quotes. The brief needs no
+  escaping.
+- **Several tasks:** run one `worker-start` per task.
 
 ---
 
 ## Common Rationalizations
 
-| Rationalization                                    | Reality                                                        |
-| -------------------------------------------------- | -------------------------------------------------------------- |
-| "I'll paste the conversation so far, it's safer"   | The brief must stay short. Reference files and state the goal. |
-| "I'll put two tasks in one worker"                 | One worker, one task. Open two workers instead.                |
-| "The brief file is enough, no need for the script" | Without `worker-start`, no state folder and no tab exist.      |
-| "I'll tell the worker to commit when it is done"   | The worker never commits. The user commits.                    |
+| Rationalization                                  | Reality                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| "I'll paste the conversation so far, it's safer" | The brief must stay short. Reference files and state the goal. |
+| "I'll put two tasks in one worker"               | One worker, one task. Open two workers instead.                |
+| "I'll write the brief to a file first"           | That is a second turn. `worker-start` reads stdin.             |
+| "I'll tell the worker to commit when it is done" | The worker never commits. The user commits.                    |
 
 ---
 
 ## Checklist
 
 - [ ] Slug derived (at most 2 words, kebab-case)
-- [ ] Brief at `~/local/tmp/oroshi/claude/workers/<slug>.md`
 - [ ] `## Agent Instructions` section is verbatim and first in the brief
 - [ ] Brief holds the Goal, Decisions, Files, Done criterion and Constraints
       sections, with no copied history
 - [ ] Brief states the `result.md` format
 - [ ] Files referenced by path, not duplicated
-- [ ] `worker-start <filepath>` run once per brief
-- [ ] Output "Worker opened in tab `<slug>`"
+- [ ] Brief passed on stdin with `<<'WORKER_EOF'`
+- [ ] One `worker-start` command per worker, no other tool call before it

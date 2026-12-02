@@ -16,15 +16,25 @@ def init():
     _colors = files.read_json(_COLORS_PATH)
 
 
-# Check if the tab is a tangent. tangent-start sets the "tangent" user variable
-# on the window it launches, so renaming the tab does not change the answer
-def is_tangent(tab_id):
+# Check if a window of the tab has the given user variable. The start scripts set
+# it on the window they launch, so renaming the tab does not change the answer
+def has_user_var(tab_id, name):
     for tab_manager in get_boss().all_tab_managers:
         tab = tab_manager.tab_for_id(tab_id)
         if tab is None:
             continue
-        return any("tangent" in window.user_vars for window in tab.windows)
+        return any(name in window.user_vars for window in tab.windows)
     return False
+
+
+# Check if the tab is a tangent. tangent-start sets the "tangent" user variable
+def is_tangent(tab_id):
+    return has_user_var(tab_id, "tangent")
+
+
+# Check if the tab is a worker. worker-start sets the "worker" user variable
+def is_worker(tab_id):
+    return has_user_var(tab_id, "worker")
 
 
 # Kitty RGB value of a named theme color, from its hex
@@ -58,6 +68,11 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     isTangent = is_tangent(id)
     if isTangent:
         icon = _icons["tangent"]
+
+    # A worker tab shows the worker icon in place of a project icon
+    isWorker = is_worker(id)
+    if isWorker:
+        icon = _icons["claude-worker"]
 
     # Build the title with icon, name, and fullscreen suffix
     title = f" {icon}{name} "
@@ -105,6 +120,15 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
         else:
             tabData["fg"] = theme_color("claude-tangent-badge")
             tabData["bg"] = theme_color("claude-tangent-badge-inactive")
+
+    # Worker tabs follow the same logic as tangent tabs, in green
+    if isWorker:
+        if isActive:
+            tabData["fg"] = theme_color("claude-worker-badge-foreground")
+            tabData["bg"] = theme_color("claude-worker-badge")
+        else:
+            tabData["fg"] = theme_color("claude-worker-badge")
+            tabData["bg"] = theme_color("claude-worker-badge-inactive")
 
     # Separator color is the same as background color
     tabData["separatorFg"] = tabData["bg"]

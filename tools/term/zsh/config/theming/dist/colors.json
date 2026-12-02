@@ -267,6 +267,10 @@
     "ansi": 39,
     "hex": "#052e16"
   },
+  "claude-worker-badge-inactive": {
+    "ansi": 30,
+    "hex": "#0f1a0f"
+  },
   "claude-worker-icon": {
     "ansi": 35,
     "hex": "#38a169"
