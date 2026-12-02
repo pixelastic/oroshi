@@ -1,4 +1,4 @@
-# Statusline tangent segment: one icon per open (yellow) or closed (green) tangent of a Claude session
+# Statusline tangent segment: one yellow icon per open or closed tangent of a Claude session
 # Reads the status.txt of each tangent folder of the main session
 # An acknowledged tangent shows nothing
 # REPLY is empty when the session has no tangent to show
@@ -21,12 +21,12 @@ function getTangentSegment() {
   # No session: no tangents to show
   [[ "$sessionDirectory" == "" ]] && return 0
 
-  # One icon per tangent that is open or closed, colored by its status
+  # One icon per tangent that is open or closed
   local icons=""
   for statusFile in "$sessionDirectory"/*/status.txt(N); do
     local tangentStatus="$(<"$statusFile")"
     [[ "$tangentStatus" != (open|closed) ]] && continue
-    colorize --reply "$ICONS[claude-tangent]" "claude-tangent-$tangentStatus"
+    colorize --reply "$ICONS[claude-tangent]" "claude-tangent-icon"
     icons+="$REPLY"
   done
   REPLY="$icons"

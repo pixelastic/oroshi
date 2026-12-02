@@ -311,7 +311,7 @@ write_compacted_transcript() {
   plan-badge() { echo "PLAN_BADGE"; }
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-tangent-open]=226
+    COLORS[claude-tangent-icon]=226
   }
   icons-load-definitions() {
     typeset -gA ICONS
@@ -334,7 +334,7 @@ write_compacted_transcript() {
   plan-badge() { echo "PLAN_BADGE"; }
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-tangent-open]=226
+    COLORS[claude-tangent-icon]=226
     COLORS[claude-worker-icon]=46
   }
   icons-load-definitions() {

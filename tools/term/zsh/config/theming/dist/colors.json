@@ -235,11 +235,7 @@
     "ansi": 40,
     "hex": "#1a1a0f"
   },
-  "claude-tangent-closed": {
-    "ansi": 35,
-    "hex": "#38a169"
-  },
-  "claude-tangent-open": {
+  "claude-tangent-icon": {
     "ansi": 44,
     "hex": "#ecc94b"
   },

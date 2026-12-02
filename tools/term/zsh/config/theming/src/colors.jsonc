@@ -136,8 +136,7 @@
 
     // Tangent
     "tangent": {
-      "open": "yellow-4",
-      "closed": "green",
+      "icon": "yellow-4",
       "badge": "yellow-4",
       "badge-foreground": "yellow-9",
       "badge-inactive": "yellow-dark"

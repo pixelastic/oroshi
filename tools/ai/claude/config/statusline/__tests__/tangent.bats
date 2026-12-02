@@ -11,8 +11,7 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[claude-tangent-open]=226
-    COLORS[claude-tangent-closed]=46
+    COLORS[claude-tangent-icon]=226
   }
   icons-load-definitions() {
     typeset -gA ICONS
@@ -62,19 +61,19 @@ run_segment() {
   [[ "$output" == $'\e[38;5;226mTAN\e[0m' ]]
 }
 
-@test "renders a closed tangent green" {
+@test "renders a closed tangent with the same icon color as an open one" {
   make_tangent main-1 first closed
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;46mTAN\e[0m' ]]
+  [[ "$output" == $'\e[38;5;226mTAN\e[0m' ]]
 }
 
-@test "renders open and closed tangents in the same bar" {
+@test "renders open and closed tangents in the same color" {
   make_tangent main-1 first open
   make_tangent main-1 second closed
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;226mTAN\e[0m\e[38;5;46mTAN\e[0m' ]]
+  [[ "$output" == $'\e[38;5;226mTAN\e[0m\e[38;5;226mTAN\e[0m' ]]
 }
 
 @test "renders an acknowledged tangent not at all" {
