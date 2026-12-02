@@ -6,10 +6,14 @@
 # $ __dlIconEngine wget     # The icon of the Engine
 # $ __dlIconHost hylea        # The icon of the NAS, or a blank for any other Host
 # An Engine without an icon prints its own name.
+# Each function takes --reply to write $REPLY instead of printing, which saves a subshell.
 
 # Print the icon of a State, in the color of its verdict
 function __dlIconState() {
   setopt local_options err_return
+
+  local flagReply
+  zparseopts -E -D -reply=flagReply
 
   local state="$1"
   icons-load-definitions
@@ -23,17 +27,26 @@ function __dlIconState() {
 
   # A State without an icon shows its own name
   local icon="${ICONS[dl-state-$state]:-$state}"
-  colorize "$icon" "$color"
+  colorize --reply "$icon" "$color"
+
+  [[ ${#flagReply} == 1 ]] && return 0
+  print -r -- "$REPLY"
 }
 
 # Print the icon of an Engine, or its name when it has no icon
 function __dlIconEngine() {
   setopt local_options err_return
 
+  local flagReply
+  zparseopts -E -D -reply=flagReply
+
   local engine="$1"
   icons-load-definitions
 
-  echo "${ICONS[dl-engine-$engine]:-$engine}"
+  REPLY="${ICONS[dl-engine-$engine]:-$engine}"
+
+  [[ ${#flagReply} == 1 ]] && return 0
+  print -r -- "$REPLY"
 }
 
 # Print the icon of a Host: the icon of the NAS for hylea, a blank for any other
@@ -41,10 +54,16 @@ function __dlIconEngine() {
 function __dlIconHost() {
   setopt local_options err_return
 
+  local flagReply
+  zparseopts -E -D -reply=flagReply
+
   local host="$1"
   icons-load-definitions
 
   local icon=" "
   [[ "$host" == "hylea" ]] && icon="${ICONS[dl-hylea]}"
-  colorize "$icon" yellow
+  colorize --reply "$icon" yellow
+
+  [[ ${#flagReply} == 1 ]] && return 0
+  print -r -- "$REPLY"
 }

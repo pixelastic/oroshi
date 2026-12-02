@@ -60,11 +60,20 @@ for rawDownload in "${sortedDownloads[@]}"; do
   # A running Download shows the bytes done over the total. The others show the total
   # (or the bytes done when it is unknown). The empty parts keep the color codes of the
   # running ones, so table counts the same width for each row
-  local sizeDone="$(colorize "" neutral)$(colorize "" punctuation)$(colorize "" punctuation)"
-  local sizeTotal="$(__dlSizeCell "${bytesTotal:-$bytesDone}")"
+  # The --reply flags write to $REPLY, so no row needs a subshell
+  colorize --reply "" neutral
+  local sizeDone="$REPLY"
+  colorize --reply "" punctuation
+  sizeDone+="${REPLY}${REPLY}"
+  __dlSizeCell --reply "${bytesTotal:-$bytesDone}"
+  local sizeTotal="$REPLY"
   if [[ "$state" == "running" ]]; then
-    sizeDone="$(__dlSizeCell "$bytesDone")$(colorize "/" punctuation)"
-    sizeTotal="$(__dlSizeCell "$bytesTotal")"
+    __dlSizeCell --reply "$bytesDone"
+    sizeDone="$REPLY"
+    colorize --reply "/" punctuation
+    sizeDone+="$REPLY"
+    __dlSizeCell --reply "$bytesTotal"
+    sizeTotal="$REPLY"
   fi
   local size="${sizeDone}${sizeTotal}"
 
@@ -75,16 +84,30 @@ for rawDownload in "${sortedDownloads[@]}"; do
     percentValue="$percent"
     percentSign="%"
   fi
-  local percentCell="$(colorize "${(l:3:)percentValue}" neutral)$(colorize "${(r:1:)percentSign}" punctuation)"
+  colorize --reply "${(l:3:)percentValue}" neutral
+  local percentCell="$REPLY"
+  colorize --reply "${(r:1:)percentSign}" punctuation
+  percentCell+="$REPLY"
+
+  __dlIconState --reply "$state"
+  local iconState="$REPLY"
+  colorize --reply "$title" orange
+  local titleCell="$REPLY"
+  __dlIconHost --reply "$host"
+  local iconHost="$REPLY"
+  __dlIconEngine --reply "$engine"
+  local iconEngine="$REPLY"
+  colorize --reply "${startTime:0:16}" date
+  local startCell="$REPLY"
 
   local columns=(
-    "$(__dlIconState "$state")"
-    "$(colorize "$title" orange)"
-    "$(__dlIconHost "$host")"
-    "$(__dlIconEngine "$engine")"
+    "$iconState"
+    "$titleCell"
+    "$iconHost"
+    "$iconEngine"
     "$size"
     "$percentCell"
-    "$(colorize "${startTime:0:16}" date)"
+    "$startCell"
   )
   rows+=("${(j:▮:)columns}")
 done

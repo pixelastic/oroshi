@@ -18,6 +18,15 @@ setup() {
   [[ "$(bats_strip_ansi "$output")" == "  5 " ]]
 }
 
+@test "keeps a value of 3 chars at the edge of a unit" {
+  bats_run_zsh "$sourcePrefix && __dlSizeCell 999"
+  [[ "$(bats_strip_ansi "$output")" == "999 " ]]
+  bats_run_zsh "$sourcePrefix && __dlSizeCell 1023"
+  [[ "$(bats_strip_ansi "$output")" == "1.0K" ]]
+  bats_run_zsh "$sourcePrefix && __dlSizeCell 1023999"
+  [[ "$(bats_strip_ansi "$output")" == "1.0M" ]]
+}
+
 @test "prints a dash for an unknown size" {
   bats_run_zsh "$sourcePrefix && __dlSizeCell ''"
   [[ "$(bats_strip_ansi "$output")" == "  - " ]]
