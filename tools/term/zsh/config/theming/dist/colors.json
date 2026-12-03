@@ -1087,6 +1087,10 @@
     "ansi": 105,
     "hex": "#ea580c"
   },
+  "make-webhook-id": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
   "marker": {
     "ansi": 75,
     "hex": "#0891b2"

@@ -308,7 +308,8 @@
   "make": {
     "execution-id": "orange",
     "folder-id": "orange",
-    "scenario-id": "orange"
+    "scenario-id": "orange",
+    "webhook-id": "orange"
   },
 
   // Modes

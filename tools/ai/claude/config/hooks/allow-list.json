@@ -515,6 +515,8 @@
   "make-scenario-run",
   "make-scenario-search",
   "make-scenario-update",
+  "make-webhook-list",
+  "make-webhook-list-raw",
   "man",
   "markdown-fix",
   "markdown-lint",
