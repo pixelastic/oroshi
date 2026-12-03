@@ -10,7 +10,6 @@ export let __;
  * @returns {Promise<string>} Raw lines, joined with a newline
  */
 export async function connectionListRaw(options) {
-  // Ask search for the Connections, with the flags we received
   const { results, hasMore } = await __.connectionSearch(options);
   if (hasMore) {
     console.error('More results exist, raise --limit');
