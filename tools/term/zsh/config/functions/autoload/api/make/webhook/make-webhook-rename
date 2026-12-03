@@ -1,0 +1,9 @@
+# Rename a Make webhook, and print it as JSON
+# Only the name changes. The URL stays the same
+# Usage:
+# $ make-webhook-rename 123 "Paris Meetup"
+# $ make-webhook-rename 123 "Paris Meetup" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-webhook-rename.js" "$@"

@@ -1,0 +1,9 @@
+# Create a Make webhook in the team, and print it as JSON
+# Make generates a new token, so the URL is new
+# Usage:
+# $ make-webhook-create "Paris Meetup"
+# $ make-webhook-create "Paris Meetup" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-webhook-create.js" "$@"
