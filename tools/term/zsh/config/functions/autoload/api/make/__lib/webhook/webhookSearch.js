@@ -19,21 +19,19 @@ export let __;
 export async function webhookSearch(options = {}) {
   const { query, limit = defaultLimit } = options;
 
-  const { teamId, organizationId } = await __.getConfig();
-  const { items, hasMore } = await __.paginate(
+  // The list of the Team carries the Scenario of each Webhook, but it has no
+  // name filter. Read every Webhook, and filter the names here
+  const { teamId } = await __.getConfig();
+  const { items } = await __.paginate(
     async ({ offset, limit: pageLimit }) => {
-      const response = await __.callApi(
-        `organizations/${organizationId}/hooks`,
-        {
-          query: {
-            teamId,
-            typeName: webhookType,
-            name: query || undefined,
-            'pg[offset]': offset,
-            'pg[limit]': pageLimit,
-          },
+      const response = await __.callApi('hooks', {
+        query: {
+          teamId,
+          typeName: webhookType,
+          'pg[offset]': offset,
+          'pg[limit]': pageLimit,
         },
-      );
+      });
       // Keep only the Webhooks of the Team. The API filters too, this guards the result
       return _.filter(
         response.hooks,
@@ -42,10 +40,20 @@ export async function webhookSearch(options = {}) {
           hook.typeName === webhookType,
       );
     },
-    { limit, pageSize: pageSizes.webhook },
+    { limit: Infinity, pageSize: pageSizes.webhook },
   );
 
-  return { results: _.map(items, __.formatWebhook), hasMore };
+  const needle = _.toLower(query || '');
+  const matching = _.filter(items, (hook) =>
+    _.chain(hook.name).toLower().includes(needle).value(),
+  );
+
+  // Ask for the limit as a number, as a flag gives a string
+  const max = Number(limit);
+  return {
+    results: _.chain(matching).take(max).map(__.formatWebhook).value(),
+    hasMore: matching.length > max,
+  };
 }
 
 __ = {

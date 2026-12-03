@@ -25,22 +25,13 @@ which gives the host `eu2.make.com`.
 
 _Avoid_: region, datacenter, host
 
-**Organization**:
-
-The level of Make above a **Team**, identified by
-`MAKE_DOT_COM_ORGANIZATION_ID`. Only the **Webhook** list reads it, because the
-API lists **Webhooks** per **Organization**. The list keeps the **Team** as its
-scope, and no command takes it as a flag.
-
-_Avoid_: company, account, workspace
-
 **Team**:
 
 The Make team that holds the **Scenarios**, **Folders** and **Webhooks**,
 identified by `MAKE_DOT_COM_TEAM_ID`. `getConfig` is its only source, and no
 command takes `--teamId`.
 
-_Avoid_: organization, workspace, account
+_Avoid_: workspace, account
 
 ### Entities
 
@@ -214,8 +205,7 @@ _Avoid_: unused folder, clean folder
 
 ## Relationships
 
-- A **Team** belongs to one **Organization**, and holds zero or more
-  **Scenarios**, **Folders** and **Webhooks**
+- A **Team** holds zero or more **Scenarios**, **Folders** and **Webhooks**
 - A **Webhook** is used by at most one **Scenario**, and is **Enabled** or
   **Disabled**
 - A **Folder** holds zero or more **Scenarios** and zero or more **Subfolders**
@@ -229,9 +219,6 @@ _Avoid_: unused folder, clean folder
 
 ## Flagged ambiguities
 
-- "team" and "organization" are two levels of Make — resolved: the **Team**
-  holds the data and scopes every command, and the **Organization** is read only
-  by the **Webhook** list, which keeps the **Team** as its scope.
 - "hook" is the name of a **Webhook** in the Make API (`/hooks`) — resolved: the
   concept is a **Webhook**, and `hooks` is only the path of the API. A
   **Trigger** is a different thing.

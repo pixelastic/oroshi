@@ -1,3 +1,4 @@
+import { _ } from 'golgoth';
 import { __, webhookSearch } from '../webhookSearch.js';
 
 describe('webhookSearch', () => {
@@ -5,13 +6,12 @@ describe('webhookSearch', () => {
     vi.spyOn(__, 'getConfig').mockReturnValue({
       key: 'secret-key',
       teamId: '42',
-      organizationId: '7',
       zone: 'eu2',
     });
     vi.spyOn(__, 'callApi').mockReturnValue({
       hooks: [
-        { id: 1, teamId: 42, typeName: 'gateway-webhook' },
-        { id: 2, teamId: 42, typeName: 'gateway-webhook' },
+        { id: 1, name: 'Sync one', teamId: 42, typeName: 'gateway-webhook' },
+        { id: 2, name: 'Other', teamId: 42, typeName: 'gateway-webhook' },
       ],
     });
     vi.spyOn(__, 'formatWebhook').mockImplementation((webhook) => ({
@@ -20,10 +20,10 @@ describe('webhookSearch', () => {
     }));
   });
 
-  it('reads the hooks of the organization of the configuration', async () => {
-    await webhookSearch({ query: 'sync' });
+  it('reads the hooks of the team, that carry their Scenario', async () => {
+    await webhookSearch();
 
-    expect(__.callApi).toHaveBeenCalledWith('organizations/7/hooks', {
+    expect(__.callApi).toHaveBeenCalledWith('hooks', {
       query: expect.any(Object),
     });
   });
@@ -36,39 +36,29 @@ describe('webhookSearch', () => {
     expect(query).toHaveProperty('typeName', 'gateway-webhook');
   });
 
-  it.each([
-    {
-      title: 'the text as name',
-      input: { query: 'sync' },
-      key: 'name',
-      expected: 'sync',
-    },
-    {
-      title: 'no name without text',
-      input: {},
-      key: 'name',
-      expected: undefined,
-    },
-  ])('sends $title', async ({ input, key, expected }) => {
-    await webhookSearch(input);
+  it('never sends the text to the API', async () => {
+    await webhookSearch({ query: 'sync' });
 
     const { query } = __.callApi.mock.calls[0][1];
-    expect(query).toHaveProperty(key, expected);
+    expect(query).not.toHaveProperty('name');
   });
 
   it.each([
-    {
-      title: 'the limit plus one as pg[limit]',
-      input: { limit: 10 },
-      expected: 11,
-    },
-    { title: '26 by default', input: {}, expected: 26 },
-    { title: '10 000 at most', input: { limit: 50000 }, expected: 10000 },
-  ])('sends $title', async ({ input, expected }) => {
-    await webhookSearch({ query: 'sync', ...input });
+    { title: 'a part of the name', input: { query: 'sync' }, expected: [1] },
+    { title: 'any case', input: { query: 'OTHER' }, expected: [2] },
+    { title: 'no match', input: { query: 'nothing' }, expected: [] },
+    { title: 'every Webhook without text', input: {}, expected: [1, 2] },
+  ])('filters the names on $title', async ({ input, expected }) => {
+    const actual = await webhookSearch(input);
+
+    expect(_.map(actual.results, 'id')).toEqual(expected);
+  });
+
+  it('asks for all the Webhooks, whatever the limit', async () => {
+    await webhookSearch({ limit: 1 });
 
     const { query } = __.callApi.mock.calls[0][1];
-    expect(query).toHaveProperty(['pg[limit]'], expected);
+    expect(query).toHaveProperty(['pg[limit]'], 10000);
     expect(query).toHaveProperty(['pg[offset]'], 0);
   });
 
@@ -83,7 +73,10 @@ describe('webhookSearch', () => {
     },
   ])('drops $title', async ({ hook }) => {
     __.callApi.mockReturnValue({
-      hooks: [{ id: 1, teamId: 42, typeName: 'gateway-webhook' }, hook],
+      hooks: [
+        { id: 1, name: 'a', teamId: 42, typeName: 'gateway-webhook' },
+        hook,
+      ],
     });
 
     const actual = await webhookSearch();
