@@ -71,7 +71,7 @@ setup() {
 
 @test "queues worker-close-tab, then stops Claude, in that order" {
   bats_run_zsh "worker-end"
-  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab\nstop' ]]
 }
 
 @test "sets closed before it queues the close" {
@@ -103,21 +103,21 @@ fakeMainWindow() {
   fakeMainWindow "$EMPTY_PROMPT"
 
   bats_run_zsh "worker-end"
-  [[ "$(cat "$CALLS")" == $'send 42 /worker-update\nsend 42 \\r\nqueue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'send 42 /worker-update\nsend 42 \\r\nqueue: worker-close-tab\nstop' ]]
 }
 
 @test "sends nothing when the main window shows a permission prompt" {
   fakeMainWindow "$PERMISSION_PROMPT"
 
   bats_run_zsh "worker-end"
-  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab\nstop' ]]
 }
 
 @test "sends nothing when the main session is still generating" {
   fakeMainWindow "$BUSY_PROMPT"
 
   bats_run_zsh "worker-end"
-  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab\nstop' ]]
 }
 
 @test "sends /worker-update when the main window shows a half-typed message" {
@@ -134,7 +134,7 @@ fakeMainWindow() {
   bats_run_zsh "worker-end"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$DIRECTORY/status.txt")" == "closed" ]]
-  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab\nstop' ]]
 }
 
 @test "sends nothing and still ends when window.txt is missing" {
@@ -143,5 +143,5 @@ fakeMainWindow() {
 
   bats_run_zsh "worker-end"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab main-1/cache-question\nstop' ]]
+  [[ "$(cat "$CALLS")" == $'queue: worker-close-tab\nstop' ]]
 }

@@ -29,6 +29,5 @@ workerSetStatus "$directory" closed
 workerNotifyMain "$directory"
 
 # Queue the tab close for the zsh that takes over, then stop Claude
-# The queued zsh has no session id, so it gets the worker id: <main-session-id>/<slug>
-zsh-queue-write "worker-close-tab ${(q)directory#$OROSHI_FOLDER_STATE/worker/}"
+zsh-queue-write "worker-close-tab"
 claude-stop

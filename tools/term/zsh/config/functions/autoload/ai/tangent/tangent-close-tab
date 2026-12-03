@@ -1,26 +1,9 @@
-# Close the tab of the tangent that runs this script, after focusing the main window
+# Close the tab of the tangent that runs this script
 # Usage:
-# $ tangent-close-tab <main-session-id>/<slug>   # The tangent id that tangent-end queues
+# $ tangent-close-tab   # Takes no argument, tangent-end queues it
 # Runs in the zsh that takes over after Claude stops, where CLAUDE_CODE_SESSION_ID is unset.
-# Skips the focus when the tangent or the main window no longer exists, so closing never fails on it.
+# Keeps the tab when it is not a tangent tab, so closing never touches another tab.
 setopt local_options err_return
-
-source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"
-
-local tangentId="$1"
-local directory="$(tangentGetDirectory "${tangentId:h}" "${tangentId:t}")"
-local mainWindowId=""
-[[ -f "$directory/window.txt" ]] && mainWindowId="$(<"$directory/window.txt")"
-
-# Focus the main window first, so Kitty does not flash through an unrelated tab
-if [[ "$mainWindowId" != "" ]]; then
-  local windowIds=()
-  for rawLine in ${(f)"$(kitty-window-list-raw)"}; do
-    local fields=(${(@ps/▮/)rawLine})
-    windowIds+=($fields[1])
-  done
-  [[ ${windowIds[(Ie)$mainWindowId]} -gt 0 ]] && kitty-window-focus "$mainWindowId"
-fi
 
 local ownTabId="$(kitty-window-tab-id)"
 
