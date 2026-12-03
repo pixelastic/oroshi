@@ -63,6 +63,16 @@ setup() {
   run ! grep -qx -- "--watcher" "$BATS_TMP_DIR/kitty-args"
 }
 
+@test "--var: is not forwarded to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --var foo=bar"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
+}
+
 @test "--sidequest: passes a sidequest user variable to kitty-remote launch" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
