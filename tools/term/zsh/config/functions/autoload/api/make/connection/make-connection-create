@@ -1,0 +1,14 @@
+# Create a Make OAuth connection, authorize it in the browser, and print it as JSON
+# It waits for you to press Enter once the authorization is done, then verifies it
+# A connection that fails the verification is deleted again
+# --service is the accountName of Make (airtable3), see make-connection-read
+# --scope is repeatable. Without it, Make asks its default scopes
+# A service without OAuth fails: create its connection in the Make interface
+# Usage:
+# $ make-connection-create --name "Airtable of Paris" --service airtable3
+# $ make-connection-create --name "Airtable of Paris" --service airtable3 --scope data.records:read --scope schema.bases:read
+# $ make-connection-create --name "Airtable of Paris" --service airtable3 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-create.js" "$@"

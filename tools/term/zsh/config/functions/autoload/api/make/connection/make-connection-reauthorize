@@ -1,0 +1,13 @@
+# Authorize a Make OAuth connection again in the browser, and print it as JSON
+# It keeps its ID, so the scenarios stay attached
+# It waits for you to press Enter once the authorization is done, then verifies it
+# --scope is repeatable. Without it, Make asks its default scopes
+# A basic connection fails: update it in the Make interface
+# Usage:
+# $ make-connection-reauthorize 123
+# $ make-connection-reauthorize 123 --scope data.records:read --scope schema.bases:read
+# $ make-connection-reauthorize 123 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-reauthorize.js" "$@"

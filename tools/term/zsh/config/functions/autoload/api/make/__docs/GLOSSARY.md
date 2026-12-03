@@ -107,6 +107,14 @@ still works, since `read` shows what the **Connection** holds, not its state.
 
 _Avoid_: test, check, validate, ping
 
+**reauthorize**:
+
+Runs the **Authorization** again on an existing OAuth **Connection**, with
+optional `--scope`. The **Connection** keeps its ID, so its **Scenarios** stay
+attached. A `basic` **Connection** fails with `MAKE_CONNECTION_NOT_OAUTH`.
+
+_Avoid_: renew, refresh, relogin
+
 **run**:
 
 Starts one **Execution** of an **Enabled** **Scenario** right away, and fails on
@@ -116,6 +124,15 @@ response of Make: execution ID, status and outputs.
 _Avoid_: start, trigger, execute
 
 ### Service terms
+
+**Authorization**:
+
+The browser flow of an OAuth **Connection**: the command asks Make for the
+authorization link, opens it, waits for the user to press Enter, then runs
+`verify`. The command never sees a secret, and fails with
+`MAKE_CONNECTION_NOT_VERIFIED` when the service refuses the **Connection**.
+
+_Avoid_: login, consent, grant
 
 **Enabled**:
 
@@ -215,6 +232,12 @@ _Avoid_: unused folder, clean folder
 - `delete` of a **Connection** refuses a **Connection** that **Scenarios** use,
   and fails with `MAKE_CONNECTION_IN_USE`, naming their IDs. The **Scenarios**
   stop working without it. `--force` deletes it anyway.
+- `create` of a **Connection** only makes an OAuth **Connection**, from
+  `--service` (the `accountName` of the service), `--name` and repeatable
+  `--scope`. It runs the **Authorization**, and deletes the **Connection** again
+  when it fails, so no orphan stays in the **Team**. A service without OAuth
+  fails with `MAKE_CONNECTION_NOT_OAUTH`: its **Connection** is created in the
+  Make interface.
 
 ## Flag convention
 
