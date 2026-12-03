@@ -1,0 +1,10 @@
+# Read a Make webhook by its ID or its URL, and print it as JSON
+# Digits only is an ID. Anything else is a URL, looked up in the list of the team
+# Usage:
+# $ make-webhook-read 123
+# $ make-webhook-read https://hook.eu2.make.com/abc123
+# $ make-webhook-read 123 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-webhook-read.js" "$@"

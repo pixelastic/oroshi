@@ -517,6 +517,7 @@
   "make-scenario-update",
   "make-webhook-list",
   "make-webhook-list-raw",
+  "make-webhook-read",
   "man",
   "markdown-fix",
   "markdown-lint",
