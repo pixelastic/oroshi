@@ -5,10 +5,9 @@ import { getConfig } from '../getConfig.js';
 import { pageSizes } from '../pageSizes.js';
 import { paginate } from '../paginate.js';
 import { formatWebhook } from './formatWebhook.js';
+import { webhookType } from './webhookType.js';
 
 export let __;
-
-const WEBHOOK_TYPE = 'gateway-webhook';
 
 /**
  * Search the Webhooks of the Team by name, and tell if more exist
@@ -28,7 +27,7 @@ export async function webhookSearch(options = {}) {
         {
           query: {
             teamId,
-            typeName: WEBHOOK_TYPE,
+            typeName: webhookType,
             name: query || undefined,
             'pg[offset]': offset,
             'pg[limit]': pageLimit,
@@ -40,7 +39,7 @@ export async function webhookSearch(options = {}) {
         response.hooks,
         (hook) =>
           String(hook.teamId) === String(teamId) &&
-          hook.typeName === WEBHOOK_TYPE,
+          hook.typeName === webhookType,
       );
     },
     { limit, pageSize: pageSizes.webhook },

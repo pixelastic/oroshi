@@ -1,10 +1,9 @@
 import { callApi } from '../callApi.js';
 import { getConfig } from '../getConfig.js';
 import { formatWebhook } from './formatWebhook.js';
+import { webhookType } from './webhookType.js';
 
 export let __;
-
-const WEBHOOK_TYPE = 'gateway-webhook';
 
 /**
  * Create one Webhook in the Team. Make gives it a new token and URL
@@ -23,7 +22,7 @@ export async function webhookCreate(options) {
     body: {
       name,
       teamId: Number(teamId),
-      typeName: WEBHOOK_TYPE,
+      typeName: webhookType,
       method: false,
       headers: false,
       stringify: false,
