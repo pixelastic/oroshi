@@ -108,3 +108,45 @@ setup() {
   [[ "$status" -eq 0 ]]
   run ! grep -q "sidequest=" "$BATS_TMP_DIR/kitty-args"
 }
+
+@test "--tangent: passes a tangent user variable to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --tangent=x"
+
+  [[ "$status" -eq 0 ]]
+  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "tangent=x" "$BATS_TMP_DIR/kitty-args"
+}
+
+@test "no --tangent: passes no tangent user variable" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -q "tangent=" "$BATS_TMP_DIR/kitty-args"
+}
+
+@test "--worker: passes a worker user variable to kitty-remote launch" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --worker=x"
+
+  [[ "$status" -eq 0 ]]
+  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
+  grep -qx "worker=x" "$BATS_TMP_DIR/kitty-args"
+}
+
+@test "no --worker: passes no worker user variable" {
+  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
+  bats_mock kitty-remote
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -q "worker=" "$BATS_TMP_DIR/kitty-args"
+}

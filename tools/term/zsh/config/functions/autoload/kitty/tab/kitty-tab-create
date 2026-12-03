@@ -6,6 +6,8 @@
 # $ kitty-tab-create "Tab Name" --cmd "kitty-helper-claude-start @/tmp/file.md"  # Custom command
 # $ kitty-tab-create "Tab Name" --var tangent=1              # Set a kitty user variable (repeatable)
 # $ kitty-tab-create "Tab Name" --sidequest=project/slug     # Mark the tab as a sidequest (sets the sidequest variable)
+# $ kitty-tab-create "Tab Name" --tangent=session/slug       # Mark the tab as a tangent (sets the tangent variable)
+# $ kitty-tab-create "Tab Name" --worker=session/slug        # Mark the tab as a worker (sets the worker variable)
 # $ kitty-tab-create "Tab Name" --watcher /path/w.py         # Attach a kitty watcher file to the window (repeatable)
 setopt local_options err_return
 
@@ -15,14 +17,18 @@ zparseopts -E -D \
   -cmd:=flagCmd \
   -var+:=flagVar \
   -sidequest:=flagSidequest \
+  -tangent:=flagTangent \
+  -worker:=flagWorker \
   -watcher+:=flagWatcher
 
 local tabName="$1"
 local cwd=${flagCwd[2]:-current}
 local cmd=${flagCmd[2]}
 
-# zparseopts keeps the "=" of --sidequest=value
+# zparseopts keeps the "=" of --sidequest=value, --tangent=value and --worker=value
 local sidequest=${flagSidequest[2]#=}
+local tangent=${flagTangent[2]#=}
+local worker=${flagWorker[2]#=}
 
 # Prefix custom commands with bin-zsh so autoloaded functions are available
 # (kitty-remote launch spawns a process, not a zsh shell)
@@ -44,6 +50,14 @@ local focusFlag="--keep-focus"
 local sidequestVar=()
 [[ "$sidequest" != "" ]] && sidequestVar=(--var "sidequest=$sidequest")
 
+# Set the tangent user variable when --tangent is given
+local tangentVar=()
+[[ "$tangent" != "" ]] && tangentVar=(--var "tangent=$tangent")
+
+# Set the worker user variable when --worker is given
+local workerVar=()
+[[ "$worker" != "" ]] && workerVar=(--var "worker=$worker")
+
 kitty-remote launch \
   --type tab \
   --tab-title "$tabName" \
@@ -52,6 +66,8 @@ kitty-remote launch \
   --cwd "$cwd" \
   "${flagVar[@]}" \
   "${sidequestVar[@]}" \
+  "${tangentVar[@]}" \
+  "${workerVar[@]}" \
   "${flagWatcher[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null

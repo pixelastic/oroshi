@@ -74,10 +74,10 @@ setup() {
   [[ "$(find "$STATE_DIR" -name brief.md | wc -l)" -eq 2 ]]
 }
 
-@test "marks the tab with the worker user variable" {
+@test "marks the tab with the worker flag" {
   bats_run_zsh "cd $BATS_TMP_DIR && worker-start cache-question < $BATS_TMP_DIR/cache-question.md"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--var worker=main-1/cache-question"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--worker=main-1/cache-question"* ]]
   [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--watcher $OROSHI_ROOT/tools/term/kitty/config/ai_tab_watcher.py"* ]]
 }
 
