@@ -1,0 +1,9 @@
+# Rename a Make connection, and print it as JSON
+# Only the name changes. No command updates the credentials
+# Usage:
+# $ make-connection-rename 123 "Airtable of Paris"
+# $ make-connection-rename 123 "Airtable of Paris" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-rename.js" "$@"

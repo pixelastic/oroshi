@@ -1,0 +1,10 @@
+# Delete a Make connection by its ID, and print the ID
+# A connection used by scenarios is refused, with their IDs, unless --force is given
+# Usage:
+# $ make-connection-delete 123
+# $ make-connection-delete 123 --force
+# $ make-connection-delete 123 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-delete.js" "$@"

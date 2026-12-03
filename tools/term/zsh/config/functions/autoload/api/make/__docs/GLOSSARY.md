@@ -93,10 +93,19 @@ _Avoid_: deactivate, stop, pause
 
 **rename**:
 
-Changes the name of a **Webhook**. There is no `update` for a **Webhook**,
-because the API changes only the name.
+Changes the name of a **Webhook** or a **Connection**. There is no `update` for
+a **Webhook**, because the API changes only the name. There is no `update` for a
+**Connection** either, because a credential must not pass through the CLI.
 
 _Avoid_: update, edit, relabel
+
+**verify**:
+
+Tests a **Connection** against its service, and prints `true` when the service
+accepts it, `false` otherwise. It is the only way to know that a **Connection**
+still works, since `read` shows what the **Connection** holds, not its state.
+
+_Avoid_: test, check, validate, ping
 
 **run**:
 
@@ -203,6 +212,9 @@ _Avoid_: unused folder, clean folder
   `MAKE_FOLDER_NOT_EMPTY` otherwise. The API alone would delete the
   **Subfolders** and move the **Scenarios** to the **Parent folder**, so the
   command checks first.
+- `delete` of a **Connection** refuses a **Connection** that **Scenarios** use,
+  and fails with `MAKE_CONNECTION_IN_USE`, naming their IDs. The **Scenarios**
+  stop working without it. `--force` deletes it anyway.
 
 ## Flag convention
 

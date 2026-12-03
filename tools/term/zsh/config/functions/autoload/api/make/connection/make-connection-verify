@@ -1,0 +1,8 @@
+# Tell if a Make connection still works, by its ID: prints true or false
+# Usage:
+# $ make-connection-verify 123
+# $ make-connection-verify 123 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-verify.js" "$@"
