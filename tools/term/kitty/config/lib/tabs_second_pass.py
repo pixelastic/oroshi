@@ -1,8 +1,6 @@
 from kitty.fast_data_types import Screen
 from kitty.tab_bar import DrawData, ExtraData, TabBarData
 
-from lib import tab_data
-from lib.helper import ansi_to_kitty
 from lib.state import tabState
 
 
@@ -38,9 +36,9 @@ def draw_tab_item(tab_item, screen):
 
     screen.draw(tab_item["title"])
 
-    # Draw notification marker in ai color
+    # Draw notification marker in its own color
     if tab_item["notificationMarker"]:
-        screen.cursor.fg = ansi_to_kitty(tab_data._colors["ai-default"]["ansi"])
+        screen.cursor.fg = tab_item["markerFg"]
         screen.draw(tab_item["notificationMarker"])
 
     # Draw separator

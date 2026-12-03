@@ -154,6 +154,8 @@ def test_notification_marker_uses_notification_icon_key(mocker):
     mocker.patch("lib.tab_data.projects.get", return_value={})
     tab_data._icons = {"kitty-tab-marker-notification": "! "}
     tabState["notificationIds"] = {"1"}
+    tab_data._colors = {"ai-default": {"ansi": 146}}
+    mocker.patch("lib.tab_data.ansi_to_kitty", return_value=1)
     result = tab_data.build_tab_data(_make_tab(tab_id=1, title="neovim"), _make_draw())
     assert result["title"] == " neovim "
     assert result["notificationMarker"] == "! "
@@ -177,6 +179,8 @@ def test_title_fullscreen_icon_before_notification_marker(mocker):
         "kitty-tab-fullscreen": "F ",
     }
     tabState["notificationIds"] = {"1"}
+    tab_data._colors = {"ai-default": {"ansi": 146}}
+    mocker.patch("lib.tab_data.ansi_to_kitty", return_value=1)
     result = tab_data.build_tab_data(
         _make_tab(tab_id=1, title="neovim", layout_name="stack"), _make_draw()
     )
@@ -284,7 +288,11 @@ def test_separator_bg_equals_default_bg(mocker):
 
 # --- build_tab_data: AI tabs ---
 
-_ICONS = {"claude-tangent": "T ", "claude-worker": "W "}
+_ICONS = {
+    "claude-tangent": "T ",
+    "claude-worker": "W ",
+    "kitty-tab-marker-notification": "! ",
+}
 _COLORS = {
     "claude-tangent-badge": {"hex": "#f6e05e"},
     "claude-tangent-badge-foreground": {"hex": "#422006"},
@@ -295,6 +303,7 @@ _COLORS = {
     "claude-sidequest-badge": {"hex": "#f76707"},
     "claude-sidequest-badge-foreground": {"hex": "#fff4e6"},
     "claude-sidequest-badge-inactive": {"hex": "#2b1100"},
+    "ai-default": {"ansi": 146},
 }
 _PROJECTS = {"oroshi": {"icon": "O "}}
 
@@ -366,3 +375,27 @@ def test_sidequest_of_unknown_project_has_no_icon_but_orange_colors(mocker):
 def test_tab_without_ai_kind_keeps_its_title(mocker):
     result = _build_ai_tab(mocker, None)
     assert result["title"] == " my-slug "
+
+
+# --- build_tab_data: notification marker color ---
+
+
+def _build_marker_tab(mocker, kind, isActive):
+    mocker.patch("lib.tab_data.ansi_to_kitty", side_effect=lambda n: n * 10)
+    tabState["notificationIds"] = {"1"}
+    return _build_ai_tab(mocker, kind, isActive=isActive)
+
+
+def test_marker_fg_is_tab_fg_on_active_sidequest(mocker):
+    result = _build_marker_tab(mocker, ("sidequest", "oroshi/my-slug"), True)
+    assert result["markerFg"] == 0xFFF4E6
+
+
+def test_marker_fg_is_ai_default_on_inactive_sidequest(mocker):
+    result = _build_marker_tab(mocker, ("sidequest", "oroshi/my-slug"), False)
+    assert result["markerFg"] == 1460
+
+
+def test_marker_fg_is_ai_default_on_active_non_sidequest(mocker):
+    result = _build_marker_tab(mocker, ("tangent", "1"), True)
+    assert result["markerFg"] == 1460

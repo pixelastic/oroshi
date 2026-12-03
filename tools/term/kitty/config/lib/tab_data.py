@@ -1,6 +1,7 @@
 from kitty.tab_bar import DrawData, TabBarData, as_rgb
 
 from lib import ai_tabs, files, projects
+from lib.helper import ansi_to_kitty
 from lib.state import tabState
 
 _ICONS_PATH = "/home/tim/.oroshi/tools/term/zsh/config/theming/dist/icons.json"
@@ -100,6 +101,13 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
         fgName, bgName = ai_tabs.badge_colors(aiTab[0], isActive)
         tabData["fg"] = theme_color(fgName)
         tabData["bg"] = theme_color(bgName)
+
+    # Notification marker is orange, which vanishes on the orange background of
+    # an active sidequest tab: it takes the text color of the tab there
+    if isNotification:
+        tabData["markerFg"] = ansi_to_kitty(_colors["ai-default"]["ansi"])
+        if isActive and aiTab and aiTab[0] == "sidequest":
+            tabData["markerFg"] = tabData["fg"]
 
     # Separator color is the same as background color
     tabData["separatorFg"] = tabData["bg"]
