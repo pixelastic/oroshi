@@ -1,7 +1,7 @@
 # Make
 
 The commands that let a shell or an agent read and write Make (make.com)
-scenarios, folders, webhooks and executions. It follows the
+scenarios, folders, webhooks, connections and executions. It follows the
 [API glossary](../../../../../../../../../docs/api/GLOSSARY.md), and defines
 only the words of this service.
 
@@ -27,9 +27,9 @@ _Avoid_: region, datacenter, host
 
 **Team**:
 
-The Make team that holds the **Scenarios**, **Folders** and **Webhooks**,
-identified by `MAKE_DOT_COM_TEAM_ID`. `getConfig` is its only source, and no
-command takes `--teamId`.
+The Make team that holds the **Scenarios**, **Folders**, **Webhooks** and
+**Connections**, identified by `MAKE_DOT_COM_TEAM_ID`. `getConfig` is its only
+source, and no command takes `--teamId`.
 
 _Avoid_: workspace, account
 
@@ -56,6 +56,17 @@ A `gateway-webhook` of the **Team**, the URL that receives incoming calls for a
 schema**. A **Webhook** that no **Scenario** uses has an empty `scenarioId`.
 
 _Avoid_: hook, endpoint, gateway
+
+**Connection**:
+
+The link between the **Team** and an outside service (Airtable, Slack), which
+the modules of a **Scenario** use to act in that service, identified by a
+number. It has no **Anchor**, and has a **Fixed schema**. It names its service
+with `accountName` (`airtable2`) and shows it as `accountLabel` (Airtable). Its
+`metadata` groups the read-only fields of the provider (`type`, `value`, `uid`).
+No command returns a secret.
+
+_Avoid_: account, credential, integration, auth
 
 **Execution**:
 
@@ -205,7 +216,10 @@ _Avoid_: unused folder, clean folder
 
 ## Relationships
 
-- A **Team** holds zero or more **Scenarios**, **Folders** and **Webhooks**
+- A **Team** holds zero or more **Scenarios**, **Folders**, **Webhooks** and
+  **Connections**
+- A **Connection** is used by zero or more **Scenarios**, and belongs to one
+  **Team**
 - A **Webhook** is used by at most one **Scenario**, and is **Enabled** or
   **Disabled**
 - A **Folder** holds zero or more **Scenarios** and zero or more **Subfolders**

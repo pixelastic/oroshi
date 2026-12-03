@@ -1,0 +1,15 @@
+# List the Connections of the Make team, one per line, for machine consumption
+# Fields: connectionId▮name▮accountLabel▮expire▮scenarioIds▮theme
+# accountLabel is the display name of the service, expire is empty without expiration
+# scenarioIds are the Scenarios that use it, separated by ▯, empty when none does
+# theme is the hex color of the service
+# Without text, every Connection matches
+# Usage:
+# $ make-connection-list-raw
+# $ make-connection-list-raw "airtable"
+# $ make-connection-list-raw "airtable" --limit 10
+# $ make-connection-list-raw "airtable" --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-connection-list-raw.js" "$@"
