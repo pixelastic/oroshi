@@ -124,6 +124,38 @@ Marker, one `tabId` per line; read by the Tab Bar Python once per render cycle
 
 _Avoid_: attention file, attention list, notification file
 
+**Window Watcher**:
+
+The thin Kitty watcher file `window_watcher.py`, registered once with the
+`watcher` option. Kitty caches a watcher file by path, so it holds no logic: on
+each window close it reloads **Window Close** and calls it.
+
+_Avoid_: ai tab watcher, close hook file
+
+**Window Close**:
+
+The module `lib/window_close.py` that holds all close logic. It skips closes
+caused by a Kitty quit or an OS window close, runs the **Window Close Hook**,
+and, when the closed window was the last of its tab, runs the **Tab Close
+Hook**.
+
+_Avoid_: close handler, watcher logic
+
+**Window Close Hook**:
+
+An extension point of **Window Close**, called for each closed window. Does
+nothing by default.
+
+_Avoid_: window callback
+
+**Tab Close Hook**:
+
+An extension point of **Window Close**, called with the user variables of the
+last window of a closed tab. Ends a tangent or a worker; does nothing for
+sidequest and plain tabs.
+
+_Avoid_: last window hook
+
 ## Relationships
 
 - The **Tab Bar** contains one **Statusbar** and zero-or-more tabs

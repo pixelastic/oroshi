@@ -59,5 +59,4 @@ kitty-tab-create \
   "$slug" \
   --cwd "$PWD" \
   --tangent="$mainSessionId/$slug" \
-  --watcher "$OROSHI_ROOT/tools/term/kitty/config/ai_tab_watcher.py" \
   --cmd "kitty-helper-claude-start @$directory/brief.md"

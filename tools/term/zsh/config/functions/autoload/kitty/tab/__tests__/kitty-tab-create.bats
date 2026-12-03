@@ -44,45 +44,20 @@ setup() {
   [[ "$(tail -n 2 "$BATS_TMP_DIR/kitty-args")" == $'kitty-helper-claude-start\n/ralph /tmp/it\'s plan' ]]
 }
 
-@test "--var: passes each user variable to kitty-remote launch" {
-  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
-  bats_mock kitty-remote
+@test "usage: lists only the kind flags" {
+  bats_run_zsh "kitty-tab-create"
 
-  bats_run_zsh "kitty-tab-create 'My Tab' --var tangent=1 --var other=2"
-
-  [[ "$status" -eq 0 ]]
-  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "tangent=1" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "other=2" "$BATS_TMP_DIR/kitty-args"
+  [[ "$status" -eq 2 ]]
+  [[ "$output" == *"--cwd"* ]]
+  [[ "$output" != *"--var"* ]]
+  [[ "$output" != *"--watcher"* ]]
 }
 
-@test "no --var: passes no user variable to kitty-remote launch" {
+@test "--watcher: is not forwarded to kitty-remote launch" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
-  bats_run_zsh "kitty-tab-create 'My Tab'"
-
-  [[ "$status" -eq 0 ]]
-  run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
-}
-
-@test "--watcher: passes each watcher file to kitty-remote launch" {
-  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
-  bats_mock kitty-remote
-
-  bats_run_zsh "kitty-tab-create 'My Tab' --watcher /a/one.py --watcher /a/two.py"
-
-  [[ "$status" -eq 0 ]]
-  grep -qx -- "--watcher" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "/a/one.py" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "/a/two.py" "$BATS_TMP_DIR/kitty-args"
-}
-
-@test "no --watcher: passes no watcher to kitty-remote launch" {
-  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
-  bats_mock kitty-remote
-
-  bats_run_zsh "kitty-tab-create 'My Tab'"
+  bats_run_zsh "kitty-tab-create 'My Tab' --watcher /a/one.py"
 
   [[ "$status" -eq 0 ]]
   run ! grep -qx -- "--watcher" "$BATS_TMP_DIR/kitty-args"

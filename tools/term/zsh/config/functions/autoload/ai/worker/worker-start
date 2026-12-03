@@ -61,7 +61,6 @@ kitty-tab-create \
   "$slug" \
   --cwd "$PWD" \
   --worker="$mainSessionId/$slug" \
-  --watcher "$OROSHI_ROOT/tools/term/kitty/config/ai_tab_watcher.py" \
   --cmd "kitty-helper-claude-start @$directory/brief.md"
 
 print -r -- "Worker opened in tab \`$slug\`"
