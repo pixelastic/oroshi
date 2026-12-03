@@ -1,0 +1,8 @@
+# Disable a Make webhook by its ID, so it stops accepting data, and print it as JSON
+# Usage:
+# $ make-webhook-disable 123
+# $ make-webhook-disable 123 --account perso
+setopt local_options err_return
+
+local libDir="${functions_source[$0]:A:h:h}/__lib"
+node "${libDir}/bin/make-webhook-disable.js" "$@"

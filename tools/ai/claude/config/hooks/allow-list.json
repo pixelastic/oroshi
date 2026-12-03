@@ -516,6 +516,8 @@
   "make-scenario-search",
   "make-scenario-update",
   "make-webhook-create",
+  "make-webhook-disable",
+  "make-webhook-enable",
   "make-webhook-list",
   "make-webhook-list-raw",
   "make-webhook-read",
