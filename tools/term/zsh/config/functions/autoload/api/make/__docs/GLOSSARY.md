@@ -1,7 +1,7 @@
 # Make
 
 The commands that let a shell or an agent read and write Make (make.com)
-scenarios, folders and executions. It follows the
+scenarios, folders, webhooks and executions. It follows the
 [API glossary](../../../../../../../../../docs/api/GLOSSARY.md), and defines
 only the words of this service.
 
@@ -27,15 +27,18 @@ _Avoid_: region, datacenter, host
 
 **Organization**:
 
-The level of Make above a **Team**. No command reads it or takes it as a flag.
+The level of Make above a **Team**, identified by
+`MAKE_DOT_COM_ORGANIZATION_ID`. Only the **Webhook** list reads it, because the
+API lists **Webhooks** per **Organization**. The list keeps the **Team** as its
+scope, and no command takes it as a flag.
 
 _Avoid_: company, account, workspace
 
 **Team**:
 
-The Make team that holds the **Scenarios** and **Folders**, identified by
-`MAKE_DOT_COM_TEAM_ID`. `getConfig` is its only source, and no command takes
-`--teamId`.
+The Make team that holds the **Scenarios**, **Folders** and **Webhooks**,
+identified by `MAKE_DOT_COM_TEAM_ID`. `getConfig` is its only source, and no
+command takes `--teamId`.
 
 _Avoid_: organization, workspace, account
 
@@ -55,6 +58,14 @@ A named container of **Scenarios**, identified by a number. It has no
 
 _Avoid_: directory, project, group
 
+**Webhook**:
+
+A `gateway-webhook` of the **Team**, the URL that receives incoming calls for a
+**Scenario**, identified by a number. It has no **Anchor**, and has a **Fixed
+schema**. A **Webhook** that no **Scenario** uses has an empty `scenarioId`.
+
+_Avoid_: hook, endpoint, gateway
+
 **Execution**:
 
 One run of a **Scenario**, identified by a string. Its **Anchor** is
@@ -66,16 +77,24 @@ _Avoid_: log, run, history
 
 **enable**:
 
-Puts a **Scenario** in service, so that Make runs it according to its
-**Scheduling**.
+Puts a **Scenario** or a **Webhook** in service. Make then runs a **Scenario**
+according to its **Scheduling**, and a **Webhook** accepts incoming calls.
 
 _Avoid_: activate, start
 
 **disable**:
 
-Takes a **Scenario** out of service.
+Takes a **Scenario** or a **Webhook** out of service. A **Disabled** **Webhook**
+refuses incoming calls.
 
 _Avoid_: deactivate, stop, pause
+
+**rename**:
+
+Changes the name of a **Webhook**. There is no `update` for a **Webhook**,
+because the API changes only the name.
+
+_Avoid_: update, edit, relabel
 
 **run**:
 
@@ -89,15 +108,15 @@ _Avoid_: start, trigger, execute
 
 **Enabled**:
 
-The state of a **Scenario** that `enable` put in service, which Make calls
-`isActive`.
+The state of a **Scenario** or a **Webhook** that `enable` put in service, which
+Make calls `isActive` for a **Scenario** and `enabled` for a **Webhook**.
 
 _Avoid_: active, running, on
 
 **Disabled**:
 
-The state of a **Scenario** that is out of service, which is also the state
-after `create`.
+The state of a **Scenario** or a **Webhook** that is out of service. A
+**Scenario** is also **Disabled** after `create`.
 
 _Avoid_: inactive, paused, stopped, off
 
@@ -196,7 +215,9 @@ _Avoid_: unused folder, clean folder
 ## Relationships
 
 - A **Team** belongs to one **Organization**, and holds zero or more
-  **Scenarios** and **Folders**
+  **Scenarios**, **Folders** and **Webhooks**
+- A **Webhook** is used by at most one **Scenario**, and is **Enabled** or
+  **Disabled**
 - A **Folder** holds zero or more **Scenarios** and zero or more **Subfolders**
 - A **Subfolder** has exactly one **Parent folder**
 - A **Scenario** is in at most one **Folder**
@@ -209,8 +230,11 @@ _Avoid_: unused folder, clean folder
 ## Flagged ambiguities
 
 - "team" and "organization" are two levels of Make — resolved: the **Team**
-  holds the data and its ID is the only one read, and the **Organization** is
-  never read.
+  holds the data and scopes every command, and the **Organization** is read only
+  by the **Webhook** list, which keeps the **Team** as its scope.
+- "hook" is the name of a **Webhook** in the Make API (`/hooks`) — resolved: the
+  concept is a **Webhook**, and `hooks` is only the path of the API. A
+  **Trigger** is a different thing.
 - "log" is the name of an **Execution** in the Make API — resolved: the concept
   is an **Execution**, and `logs` is only the path of the API.
 - "start" and "stop" are the names of `enable` and `disable` in the Make API —
