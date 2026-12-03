@@ -148,6 +148,14 @@
       "badge": "indigo",
       "badge-foreground": "gray-1",
       "badge-inactive": "indigo-0"
+    },
+
+    // Sidequest
+    "sidequest": {
+      "icon": "orange-6",
+      "badge": "orange-6",
+      "badge-foreground": "orange-1",
+      "badge-inactive": "orange-0"
     }
   },
 

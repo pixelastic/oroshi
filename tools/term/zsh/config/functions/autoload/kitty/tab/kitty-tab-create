@@ -5,6 +5,7 @@
 # $ kitty-tab-create "Tab Name" --cwd /some/path             # Create in specific directory
 # $ kitty-tab-create "Tab Name" --cmd "kitty-helper-claude-start @/tmp/file.md"  # Custom command
 # $ kitty-tab-create "Tab Name" --var tangent=1              # Set a kitty user variable (repeatable)
+# $ kitty-tab-create "Tab Name" --sidequest=project/slug     # Mark the tab as a sidequest (sets the sidequest variable)
 # $ kitty-tab-create "Tab Name" --watcher /path/w.py         # Attach a kitty watcher file to the window (repeatable)
 setopt local_options err_return
 
@@ -13,11 +14,15 @@ zparseopts -E -D \
   -cwd:=flagCwd \
   -cmd:=flagCmd \
   -var+:=flagVar \
+  -sidequest:=flagSidequest \
   -watcher+:=flagWatcher
 
 local tabName="$1"
 local cwd=${flagCwd[2]:-current}
 local cmd=${flagCmd[2]}
+
+# zparseopts keeps the "=" of --sidequest=value
+local sidequest=${flagSidequest[2]#=}
 
 # Prefix custom commands with bin-zsh so autoloaded functions are available
 # (kitty-remote launch spawns a process, not a zsh shell)
@@ -35,6 +40,10 @@ fi
 local focusFlag="--keep-focus"
 [[ "$flagFocus" != "" ]] && focusFlag=""
 
+# Set the sidequest user variable when --sidequest is given
+local sidequestVar=()
+[[ "$sidequest" != "" ]] && sidequestVar=(--var "sidequest=$sidequest")
+
 kitty-remote launch \
   --type tab \
   --tab-title "$tabName" \
@@ -42,6 +51,7 @@ kitty-remote launch \
   $focusFlag \
   --cwd "$cwd" \
   "${flagVar[@]}" \
+  "${sidequestVar[@]}" \
   "${flagWatcher[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null

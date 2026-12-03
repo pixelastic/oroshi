@@ -84,6 +84,7 @@ if ! (
   kitty-tab-create \
     "$slug" \
     --cwd "$(git-worktree-path "$slug")" \
+    --sidequest="$projectName/$slug" \
     --cmd "kitty-helper-claude-start @$documentPath"
   ) &>| "$logPath"; then
   echoerr "sidequest: launch failed, see $logPath"

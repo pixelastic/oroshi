@@ -282,109 +282,87 @@ def test_separator_bg_equals_default_bg(mocker):
     assert result["separatorBg"] == 100
 
 
-# --- is_tangent / tangentMarker ---
+# --- build_tab_data: AI tabs ---
+
+_ICONS = {"claude-tangent": "T ", "claude-worker": "W "}
+_COLORS = {
+    "claude-tangent-badge": {"hex": "#f6e05e"},
+    "claude-tangent-badge-foreground": {"hex": "#422006"},
+    "claude-tangent-badge-inactive": {"hex": "#1a1a0f"},
+    "claude-worker-badge": {"hex": "#48bb78"},
+    "claude-worker-badge-foreground": {"hex": "#052e16"},
+    "claude-worker-badge-inactive": {"hex": "#0f1a0f"},
+    "claude-sidequest-badge": {"hex": "#f76707"},
+    "claude-sidequest-badge-foreground": {"hex": "#fff4e6"},
+    "claude-sidequest-badge-inactive": {"hex": "#2b1100"},
+}
+_PROJECTS = {"oroshi": {"icon": "O "}}
 
 
-def _make_boss(mocker, windows_user_vars, tab_id=7):
-    tab = MagicMock()
-    tab.windows = [MagicMock(user_vars=user_vars) for user_vars in windows_user_vars]
-    tab_manager = MagicMock()
-    tab_manager.tab_for_id.side_effect = lambda id: tab if id == tab_id else None
-    boss = MagicMock()
-    boss.all_tab_managers = [tab_manager]
-    mocker.patch("lib.tab_data.get_boss", return_value=boss)
-
-
-def test_is_tangent_true_when_a_window_has_the_tangent_variable(mocker):
-    _make_boss(mocker, [{"tangent": "1"}])
-    assert tab_data.is_tangent(7) is True
-
-
-def test_is_tangent_false_when_no_window_has_the_tangent_variable(mocker):
-    _make_boss(mocker, [{}, {"other": "1"}])
-    assert tab_data.is_tangent(7) is False
-
-
-def test_is_tangent_false_when_the_tab_is_unknown(mocker):
-    _make_boss(mocker, [{"tangent": "1"}])
-    assert tab_data.is_tangent(99) is False
-
-
-def _build_tangent_tab(mocker, isTangent, isActive=True):
+def _build_ai_tab(mocker, kind, isActive=True, title="my-slug"):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
-    mocker.patch("lib.tab_data.projects.get", return_value={})
-    mocker.patch("lib.tab_data.is_tangent", return_value=isTangent)
-    tab_data._icons = {"claude-tangent": "T "}
-    tab_data._colors = {
-        "claude-tangent-badge": {"hex": "#f6e05e"},
-        "claude-tangent-badge-foreground": {"hex": "#422006"},
-        "claude-tangent-badge-inactive": {"hex": "#1a1a0f"},
-    }
-    return tab_data.build_tab_data(_make_tab(is_active=isActive), _make_draw())
+    mocker.patch(
+        "lib.tab_data.projects.get", side_effect=lambda name: _PROJECTS.get(name, {})
+    )
+    mocker.patch("lib.tab_data.ai_tabs.kind_of", return_value=kind)
+    tab_data._icons = _ICONS
+    tab_data._colors = _COLORS
+    return tab_data.build_tab_data(
+        _make_tab(title=title, is_active=isActive), _make_draw()
+    )
 
 
-def test_build_tab_data_tangent_title_has_icon_and_slug(mocker):
-    result = _build_tangent_tab(mocker, True)
-    assert result["title"] == f" T {result['name']} "
+def test_tangent_title_has_icon_and_slug(mocker):
+    result = _build_ai_tab(mocker, ("tangent", "1"))
+    assert result["title"] == " T my-slug "
 
 
-def test_build_tab_data_active_tangent_uses_badge_colors(mocker):
-    result = _build_tangent_tab(mocker, True, isActive=True)
+def test_active_tangent_uses_badge_colors(mocker):
+    result = _build_ai_tab(mocker, ("tangent", "1"), isActive=True)
     assert (result["bg"], result["fg"]) == (0xF6E05E, 0x422006)
 
 
-def test_build_tab_data_inactive_tangent_uses_dim_colors(mocker):
-    result = _build_tangent_tab(mocker, True, isActive=False)
+def test_inactive_tangent_uses_dim_colors(mocker):
+    result = _build_ai_tab(mocker, ("tangent", "1"), isActive=False)
     assert (result["bg"], result["fg"]) == (0x1A1A0F, 0xF6E05E)
 
 
-def test_build_tab_data_non_tangent_keeps_its_title(mocker):
-    result = _build_tangent_tab(mocker, False)
-    assert result["title"] == f" {result['name']} "
+def test_worker_title_has_icon_and_slug(mocker):
+    result = _build_ai_tab(mocker, ("worker", "1"))
+    assert result["title"] == " W my-slug "
 
 
-# --- is_worker ---
-
-
-def test_is_worker_true_when_a_window_has_the_worker_variable(mocker):
-    _make_boss(mocker, [{"worker": "1"}])
-    assert tab_data.is_worker(7) is True
-
-
-def test_is_worker_false_when_a_tangent_window_has_no_worker_variable(mocker):
-    _make_boss(mocker, [{"tangent": "1"}])
-    assert tab_data.is_worker(7) is False
-
-
-def _build_worker_tab(mocker, isWorker, isActive=True):
-    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
-    mocker.patch("lib.tab_data.projects.get", return_value={})
-    mocker.patch("lib.tab_data.is_tangent", return_value=False)
-    mocker.patch("lib.tab_data.is_worker", return_value=isWorker)
-    tab_data._icons = {"claude-worker": "W "}
-    tab_data._colors = {
-        "claude-worker-badge": {"hex": "#48bb78"},
-        "claude-worker-badge-foreground": {"hex": "#052e16"},
-        "claude-worker-badge-inactive": {"hex": "#0f1a0f"},
-    }
-    return tab_data.build_tab_data(_make_tab(is_active=isActive), _make_draw())
-
-
-def test_build_tab_data_worker_title_has_icon_and_slug(mocker):
-    result = _build_worker_tab(mocker, True)
-    assert result["title"] == f" W {result['name']} "
-
-
-def test_build_tab_data_active_worker_uses_badge_colors(mocker):
-    result = _build_worker_tab(mocker, True, isActive=True)
+def test_active_worker_uses_badge_colors(mocker):
+    result = _build_ai_tab(mocker, ("worker", "1"), isActive=True)
     assert (result["bg"], result["fg"]) == (0x48BB78, 0x052E16)
 
 
-def test_build_tab_data_inactive_worker_uses_dim_colors(mocker):
-    result = _build_worker_tab(mocker, True, isActive=False)
+def test_inactive_worker_uses_dim_colors(mocker):
+    result = _build_ai_tab(mocker, ("worker", "1"), isActive=False)
     assert (result["bg"], result["fg"]) == (0x0F1A0F, 0x48BB78)
 
 
-def test_build_tab_data_non_worker_keeps_its_title(mocker):
-    result = _build_worker_tab(mocker, False)
-    assert result["title"] == f" {result['name']} "
+def test_sidequest_title_has_project_icon_and_slug(mocker):
+    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"))
+    assert result["title"] == " O my-slug "
+
+
+def test_active_sidequest_uses_badge_colors(mocker):
+    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"), isActive=True)
+    assert (result["bg"], result["fg"]) == (0xF76707, 0xFFF4E6)
+
+
+def test_inactive_sidequest_uses_dark_orange_background(mocker):
+    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"), isActive=False)
+    assert (result["bg"], result["fg"]) == (0x2B1100, 0xF76707)
+
+
+def test_sidequest_of_unknown_project_has_no_icon_but_orange_colors(mocker):
+    result = _build_ai_tab(mocker, ("sidequest", "ghost/my-slug"), isActive=True)
+    assert result["title"] == " my-slug "
+    assert (result["bg"], result["fg"]) == (0xF76707, 0xFFF4E6)
+
+
+def test_tab_without_ai_kind_keeps_its_title(mocker):
+    result = _build_ai_tab(mocker, None)
+    assert result["title"] == " my-slug "

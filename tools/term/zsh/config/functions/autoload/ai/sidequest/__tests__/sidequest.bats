@@ -109,6 +109,14 @@ mockLauncher() {
   [[ "$tabCall" != *"--focus"* ]]
 }
 
+@test "opens the tab with the sidequest variable set to project/slug" {
+  mockLauncher
+  bats_run_zsh "sidequest my-slug --project oroshi <<<'context'"
+  [[ "$status" -eq 0 ]]
+  local tabCall="$(grep '^TAB:' "$BATS_TMP_DIR/calls")"
+  [[ "$tabCall" == *"--sidequest=oroshi/my-slug"* ]]
+}
+
 @test "success: prints one line and hides the install output" {
   mockLauncher
   bats_run_zsh "sidequest my-slug --project oroshi <<<'context'"

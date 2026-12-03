@@ -207,6 +207,22 @@
     "ansi": 149,
     "hex": "#451a03"
   },
+  "claude-sidequest-badge": {
+    "ansi": 106,
+    "hex": "#c2410c"
+  },
+  "claude-sidequest-badge-foreground": {
+    "ansi": 101,
+    "hex": "#fed7aa"
+  },
+  "claude-sidequest-badge-inactive": {
+    "ansi": 100,
+    "hex": "#1a120f"
+  },
+  "claude-sidequest-icon": {
+    "ansi": 106,
+    "hex": "#c2410c"
+  },
   "claude-subagent-pending": {
     "ansi": 205,
     "hex": "#6b7280"
