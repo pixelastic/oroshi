@@ -1,0 +1,33 @@
+# Create a review run folder holding the diff and a copy of the spec
+# Usage:
+# $ review-start <ref> <spec>   # Prints the run folder path
+# <spec> is named PRD.md (kept as is) or NN-slug.md (saved as issue-NN.md)
+setopt local_options err_return
+
+local ref="$1"
+local spec="$2"
+
+local specName="${spec:t}"
+local specCopyName=""
+
+# PRD keeps its name
+[[ "$specName" == "PRD.md" ]] && specCopyName="PRD.md"
+
+# Issue loses its slug: 01-review-start.md becomes issue-01.md
+[[ "$specName" =~ '^([0-9]+)-.+\.md$' ]] && specCopyName="issue-${match[1]}.md"
+
+# Unknown spec name: stop before creating anything
+if [[ "$specCopyName" == "" ]]; then
+  echoerr "review-start: unsupported spec name '$specName', expected PRD.md or NN-slug.md"
+  return 1
+fi
+
+local worktree="${$(git-directory-root):t}"
+local timestamp="$(date +%Y-%m-%dT%H%M%S)"
+local runFolder="$OROSHI_FOLDER_STATE/claude/review/${timestamp}-${worktree}"
+
+mkdir -p "$runFolder"
+review-diff "$ref" >"$runFolder/diff.txt"
+cp "$spec" "$runFolder/$specCopyName"
+
+echo "$runFolder"
