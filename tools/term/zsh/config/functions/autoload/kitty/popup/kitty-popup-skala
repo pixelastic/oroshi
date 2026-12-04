@@ -1,5 +1,5 @@
 # Prompt for one command and add it to the Claude Code skills allowlist
-# Meant to run inside a Kitty popup (see alt+s in keybindings.conf)
+# Meant to run inside a Kitty popup (see alt+a in keybindings.conf)
 # Usage:
 # $ kitty-popup-skala    # Type a command; Enter adds it, Ctrl-C cancels
 setopt local_options err_return

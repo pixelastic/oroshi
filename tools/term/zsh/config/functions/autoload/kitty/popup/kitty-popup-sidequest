@@ -1,0 +1,8 @@
+# Prompt for a request and start a detached sidequest from it
+# Meant to run inside a Kitty popup (see alt+s in keybindings.conf)
+# The popup closes as soon as the request is validated.
+# Usage:
+# $ kitty-popup-sidequest    # Type a request, Enter; Ctrl-C cancels
+setopt local_options err_return
+
+node "${functions_source[$0]:A:h}/__lib/bin/kitty-popup-sidequest.js"
