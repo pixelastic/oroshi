@@ -50,6 +50,11 @@ Classify each finding in two groups:
 
 For each finding, cite the standard: file name + the specific rule
 
+## Step 4 — Write the report
+
+Write your final report to the report file path passed to you. The caller reads
+the file, not your reply. Do not modify any other file.
+
 ## Common Rationalizations
 
 | Rationalization                                        | Reality                                                                      |

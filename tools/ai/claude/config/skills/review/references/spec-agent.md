@@ -43,6 +43,11 @@ only partly implemented. Quote the spec line.
 **(b) Implemented but wrong** — requirements that appear implemented but where
 the implementation contradicts the spec. Quote the spec line.
 
+## Step 4 — Write the report
+
+Write your final report to the report file path passed to you. The caller reads
+the file, not your reply. Do not modify any other file.
+
 ## Common Rationalizations
 
 | Rationalization                                   | Reality                                                 |

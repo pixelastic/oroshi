@@ -9,8 +9,8 @@ description: Use when the user wants to review a branch, a PR, work-in-progress 
 
 Two-axis review of the diff between `HEAD` and a fixed point. Both axes run as
 parallel sub-agents so they don't pollute each other's context, then this skill
-aggregates their findings. A Haiku shadow of each axis runs alongside and saves
-its report to disk, so Haiku can be compared with Sonnet later.
+aggregates their findings. Each sub-agent writes its report to a file in a run
+folder.
 
 ## Core Workflow
 
@@ -38,52 +38,46 @@ its report to disk, so Haiku can be compared with Sonnet later.
 If `spec:` or `ref:` is absent and cannot be inferred from context, ask the user
 — do not silently infer.
 
-### Step 2 — Snapshot the inputs
+### Step 2 — Start the run
 
-**Goal:** Keep the diff and the spec, so the review can be replayed later.
+**Goal:** Create the run folder holding the diff and the spec copy.
 
-**Exit criterion:** The shadow directory holds `diff.txt` and the spec copy.
+**Exit criterion:** `runFolder` holds the path printed by `review-start`.
 
-1. Set `shadow` to
-   `$OROSHI_FOLDER_STATE/review-shadow/<YYYY-MM-DDTHHMMSS>-<worktree>`, where
-   `<worktree>` is `basename "$(git rev-parse --show-toplevel)"`. Create it.
-2. Run `review-diff <args> > <shadow>/diff.txt` via Bash. Do not read the file.
-3. Copy the `spec:` file to `<shadow>/spec.md`.
+Run `review-start <ref> <spec>` via Bash, with the resolved `ref:` and `spec:`
+values. Keep the folder path it prints as `runFolder`. Do not read the files in
+it.
 
 ### Step 3 — Spawn sub-agents
 
 **Goal:** Run Code Review and Spec Review in parallel without polluting each
-other's context. Run a Haiku shadow of each axis to compare its quality with
-Sonnet.
+other's context.
 
-**Exit criterion:** The two Sonnet sub-agents have returned their reports. The
-two shadow sub-agents have returned the fixed reply.
+**Exit criterion:** The two sub-agents have returned.
 
-Send a single message with four `Agent` tool calls. Use the `general-purpose`
-subagent for all four.
+Send a single message with two `Agent` tool calls. Use the `general-purpose`
+subagent for both. Do not set `model`.
 
-| Agent                | Brief                             | Description          | `model` | Report file               |
-| -------------------- | --------------------------------- | -------------------- | ------- | ------------------------- |
-| Code Review          | `references/code-agent.md`        | `Code review`        | (unset) | `<shadow>/sonnet-code.md` |
-| Spec Review          | `references/spec-agent.md`        | `Spec review`        | (unset) | `<shadow>/sonnet-spec.md` |
-| Code Review (shadow) | `references/code-agent-shadow.md` | `Code review shadow` | `haiku` | `<shadow>/haiku-code.md`  |
-| Spec Review (shadow) | `references/spec-agent-shadow.md` | `Spec review shadow` | `haiku` | `<shadow>/haiku-spec.md`  |
+| Agent       | Brief                      | Description   | Report file                  |
+| ----------- | -------------------------- | ------------- | ---------------------------- |
+| Code Review | `references/code-agent.md` | `Code review` | `<runFolder>/review-code.md` |
+| Spec Review | `references/spec-agent.md` | `Spec review` | `<runFolder>/review-spec.md` |
 
 Every prompt follows its brief and adds: "Write your final report to
 `<report file>`."
 
-The shadow briefs forbid any repo modification and end with a fixed reply
-(`No relevant output. Use the output from the <axis> Review agent.`), which
-tells the caller to use the Sonnet report instead.
-
-The shadow reports are for later comparison only. Never read them, display them
-or act on them.
+The reply of each sub-agent is not used. The report file is the output.
 
 ### Step 4 — Aggregate
 
 **Goal:** Present both reports side by side without merging or reranking.
 
 **Exit criterion:** Both reports displayed; one-line summary given.
+
+1. Run `review-end <runFolder>` via Bash. It prints the code report path, then
+   the spec report path. If it fails, a report is missing: tell the user which
+   one and stop.
+2. Read the two report files.
 
 Present the two reports under `## Code Review` and `## Spec Review` headings,
 verbatim or lightly cleaned. Do **not** merge or rerank findings — the two axes
@@ -106,20 +100,18 @@ End with a one-line summary: total findings per axis, and the worst single issue
 
 ## Common Rationalizations
 
-| Rationalization                                             | Reality                                                                    |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| "The two findings overlap, I'll merge them into one report" | Merged reports hide which axis a finding belongs to. Keep them separate.   |
-| "Spec findings are minor, not worth reporting"              | Spec drift compounds. Report everything; let the user dismiss.             |
-| "The Haiku shadow found something, I'll fix it too"         | Shadow reports are unproven. Never read them, display them or act on them. |
+| Rationalization                                             | Reality                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
+| "The two findings overlap, I'll merge them into one report" | Merged reports hide which axis a finding belongs to. Keep them separate. |
+| "Spec findings are minor, not worth reporting"              | Spec drift compounds. Report everything; let the user dismiss.           |
 
 ## Checklist
 
 - [ ] Args determined from user intent
-- [ ] `diff.txt` and `spec.md` saved in the shadow directory
-- [ ] Four sub-agents spawned in a single parallel message (two Sonnet, two
-      Haiku shadows)
+- [ ] `review-start` ran first and its folder path was kept
+- [ ] Two sub-agents spawned in a single parallel message, with no `model`
 - [ ] Each sub-agent ran `review-diff` itself — no diff pasted inline
-- [ ] Shadow reports not read, displayed or acted on
+- [ ] `review-end` ran after the sub-agents returned
 - [ ] Reports presented under separate `## Code Review` and `## Spec Review`
       headings
 - [ ] One-line summary at the end
