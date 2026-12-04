@@ -1,7 +1,7 @@
 # Check that a review run holds both reports, then print their paths
 # Usage:
 # $ review-end <runFolder>   # Prints the code report path, then the spec report path
-# Deletes nothing. Dropping the telemetry later means adding a deletion here.
+# Deletes nothing.
 setopt local_options err_return
 
 local runFolder="$1"
