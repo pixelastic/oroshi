@@ -54,10 +54,9 @@ describe('popupSidequest', () => {
     it('starts the call detached', async () => {
       await popupSidequest();
 
-      expect(__.run).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({ detached: true }),
-      );
+      expect(__.run).toHaveBeenCalledWith(expect.anything(), {
+        detached: true,
+      });
     });
 
     it('returns true without waiting for the call to end', async () => {
@@ -81,10 +80,10 @@ describe('popupSidequest', () => {
 
   describe('no request is given', () => {
     it.each([
-      { title: 'the answer is empty', answer: '' },
-      { title: 'the user cancels with Ctrl-C', answer: null },
-    ])('launches nothing when $title', async ({ answer }) => {
-      __.popupPrompt.mockReturnValue(answer);
+      { title: 'the answer is empty', input: '' },
+      { title: 'the user cancels with Ctrl-C', input: null },
+    ])('launches nothing when $title', async ({ input }) => {
+      __.popupPrompt.mockReturnValue(input);
 
       const actual = await popupSidequest();
 
