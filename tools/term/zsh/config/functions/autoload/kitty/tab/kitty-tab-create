@@ -1,4 +1,4 @@
-# Create a new Kitty tab with the given title
+# Create a new Kitty tab with the given title, right after the requesting tab
 # Usage:
 # $ kitty-tab-create "Tab Name"                              # Create new tab without focus
 # $ kitty-tab-create "Tab Name" --focus                      # Create and switch to new tab
@@ -55,6 +55,18 @@ local tangentVar=()
 local workerVar=()
 [[ "$worker" != "" ]] && workerVar=(--var "worker=$worker")
 
+# Kitty places a new tab after the active tab only, so focus the requester tab
+# first, then give focus back once the tab exists
+local requesterTabId=""
+[[ "$KITTY_WINDOW_ID" != "" ]] && requesterTabId="$(kitty-window-tab-id)"
+
+local previousTabId=""
+[[ "$requesterTabId" != "" ]] && previousTabId="$(kitty-tab-id)"
+
+local shouldMoveFocus=0
+[[ "$requesterTabId" != "" && "$requesterTabId" != "$previousTabId" ]] && shouldMoveFocus=1
+[[ $shouldMoveFocus == 1 ]] && kitty-remote focus-tab --match "id:$requesterTabId"
+
 kitty-remote launch \
   --type tab \
   --tab-title "$tabName" \
@@ -66,3 +78,8 @@ kitty-remote launch \
   "${workerVar[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null
+
+# Keep focus on the previous tab, unless --focus is passed
+[[ $shouldMoveFocus == 1 && "$flagFocus" == "" ]] && kitty-remote focus-tab --match "id:$previousTabId"
+# A false guard above would otherwise make the function exit non-zero
+return 0

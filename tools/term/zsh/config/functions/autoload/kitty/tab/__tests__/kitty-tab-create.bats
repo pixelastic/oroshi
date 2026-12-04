@@ -135,3 +135,58 @@ setup() {
   [[ "$status" -eq 0 ]]
   run ! grep -q "worker=" "$BATS_TMP_DIR/kitty-args"
 }
+
+# Mocks a requester tab (id 2) and an active tab (id 1) when the requester is
+# inactive, or one shared tab (id 1) when it is active. Logs each kitty-remote
+# call, one per line, in $BATS_TMP_DIR/kitty-calls
+mock_kitty_tabs() {
+  local requesterTabId="$1"
+
+  kitty-remote() { printf "%s\n" "$*" >>"$BATS_TMP_DIR/kitty-calls"; }
+  kitty-window-tab-id() { echo "$MOCK_REQUESTER_TAB_ID"; }
+  kitty-tab-id() { echo 1; }
+  bats_mock kitty-remote kitty-window-tab-id kitty-tab-id
+  bats_mock_env KITTY_WINDOW_ID 7
+  bats_mock_env MOCK_REQUESTER_TAB_ID "$requesterTabId"
+}
+
+@test "requester inactive: focuses the requester tab, launches, then refocuses the active tab" {
+  mock_kitty_tabs 2
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed -n 1p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:2" ]]
+  [[ "$(sed -n 3p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:1" ]]
+}
+
+@test "requester inactive: launches between the two focus calls" {
+  mock_kitty_tabs 2
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed -n 2p "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
+  [[ "$(wc -l <"$BATS_TMP_DIR/kitty-calls")" -eq 3 ]]
+}
+
+@test "requester active: launches without any focus-tab call" {
+  mock_kitty_tabs 1
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
+  run ! grep -q "focus-tab" "$BATS_TMP_DIR/kitty-calls"
+}
+
+@test "--focus: focuses the requester tab, launches, and does not refocus the previous tab" {
+  mock_kitty_tabs 2
+
+  bats_run_zsh "kitty-tab-create 'My Tab' --focus"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed -n 1p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:2" ]]
+  [[ "$(sed -n 2p "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
+  [[ "$(wc -l <"$BATS_TMP_DIR/kitty-calls")" -eq 2 ]]
+}
