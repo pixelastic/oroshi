@@ -4,6 +4,7 @@
 # $ png-alpha-remove --color black ./input.png                # → ./input.opaque.png (black bg)
 # $ png-alpha-remove --output ./out.png ./input.png           # → ./out.png
 setopt local_options err_return
+source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 
 zparseopts -E -D \
   -output:=flagOutput \
@@ -20,3 +21,6 @@ local input="$1"
 [[ "$output" == "" ]] && output="${input:a:r}.opaque.png"
 
 magick "$input" -background "$color" -alpha remove "$output"
+
+# The output is a new image, so it can be compressed
+removeCompressedMark "$output"

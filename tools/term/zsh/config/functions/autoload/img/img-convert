@@ -35,6 +35,7 @@ local -A CONVERTERS=(
   mmd:png mmd-to-png
 )
 local libFolder="${functions_source[$0]:A:h}/__lib"
+source "$libFolder/compressed.zsh"
 
 zparseopts -E -D \
   f=flagForce \
@@ -134,4 +135,7 @@ for input in $inputs; do
   fi
 
   mv --force $tempPath $outputPath
+
+  # A converted file is a new image, so it can be compressed
+  removeCompressedMark $outputPath
 done

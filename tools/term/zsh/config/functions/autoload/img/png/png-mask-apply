@@ -3,6 +3,7 @@
 # $ png-mask-apply ./image.png ./mask.png                       # → ./image.masked.png
 # $ png-mask-apply --output ./out.png ./image.png ./mask.png    # → ./out.png
 setopt local_options err_return
+source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 
 zparseopts -E -D \
   -output:=flagOutput
@@ -24,3 +25,6 @@ magick "$tmpMask" -resize "${dims}!" "$tmpMask"
 magick "$image" "$tmpMask" -compose CopyOpacity -composite -trim "$output"
 
 rm -f "$tmpMask"
+
+# The output is a new image, so it can be compressed
+removeCompressedMark "$output"

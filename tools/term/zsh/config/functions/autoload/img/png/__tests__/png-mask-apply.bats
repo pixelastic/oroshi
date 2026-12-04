@@ -19,3 +19,10 @@ setup() {
 	[[ "$status" -eq 0 ]]
 	[[ -f "$BATS_TMP_DIR/result.png" ]]
 }
+
+@test "the masked image of a marked image has no mark" {
+	local libFile="${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/img/__lib/compressed.zsh"
+	bats_run_zsh "source '$libFile' && addCompressedMark $BATS_TMP_DIR/image.png && png-mask-apply $BATS_TMP_DIR/image.png $BATS_TMP_DIR/mask.png && hasCompressedMark $BATS_TMP_DIR/image.masked.png"
+	[[ "$status" -eq 1 ]]
+	[[ -f "$BATS_TMP_DIR/image.masked.png" ]]
+}

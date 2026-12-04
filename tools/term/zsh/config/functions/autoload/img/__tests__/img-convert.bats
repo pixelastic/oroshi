@@ -143,3 +143,12 @@ setup() {
 	# No temporary file is left either
 	[[ "$(find "$BATS_TMP_DIR" -name "*tmp*" -type f)" == "" ]]
 }
+
+# Compressed mark
+
+@test "the converted image of a marked image has no mark, including PNG to JPG" {
+	local libFile="${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/img/__lib/compressed.zsh"
+	bats_run_zsh "source '$libFile' && addCompressedMark $BATS_TMP_DIR/a.png && img-convert --to jpg $BATS_TMP_DIR/a.png && hasCompressedMark $BATS_TMP_DIR/a.jpg"
+	[[ "$status" -eq 1 ]]
+	[[ -s "$BATS_TMP_DIR/a.jpg" ]]
+}
