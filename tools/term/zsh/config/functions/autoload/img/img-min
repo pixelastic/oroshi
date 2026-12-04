@@ -4,6 +4,7 @@
 # $ img-min ./path/to/file.png ./other.jpg   # Overwrites files
 setopt local_options err_return bare_glob_qual
 local inputs=($@)
+source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
 
 # Configuration
 local maxDifference=0.001
@@ -120,16 +121,6 @@ function cleanupFiles() {
   rm -f $leftoverFiles
 }
 
-# Mark a file as already compressed by adding a metadata comment
-function markAsAlreadyCompressed() {
-  local filepath=$1
-  exiftool \
-    -quiet \
-    -overwrite_original \
-    -Comment="oroshi_compressed" \
-    $filepath
-}
-
 # For each file passed as input
 for input in $inputs; do
   local originalFile=${input:a}
@@ -161,7 +152,7 @@ for input in $inputs; do
   findOptimalQuality $alphaFile $initialQuality
 
   # Add a comment to the file to flag it as already compressed
-  markAsAlreadyCompressed $OPTIMAL_FILE
+  addCompressedMark $OPTIMAL_FILE
 
   # Overwrite the source file with the new file
   mv -f $OPTIMAL_FILE $originalFile
