@@ -29,12 +29,6 @@ Format: `type(scope): description`
 Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
 `plan`
 
-- `plan` — creation or deletion of a ralph plan directory. A plan directory
-  holds `PRD.md`, `GUIDANCE.md`, `COMMIT_HINT.md`, `state.json` and
-  `issues/NN-*.md`. When the diff adds or removes these files, the type is
-  `plan`, never `feat`, `docs` or `chore`. The subject names the plan topic,
-  taken from the `issues/NN-*.md` file names. The body is always written.
-
 - Imperative mood, ≤72 characters
 - Must stand alone — someone reading `git log` should understand the change
   without the diff

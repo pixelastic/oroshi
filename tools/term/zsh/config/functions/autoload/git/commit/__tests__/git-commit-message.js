@@ -1,4 +1,4 @@
-import { exists, glob, read, tmpDirectory } from 'firost';
+import { exists, glob, read, remove, tmpDirectory } from 'firost';
 import { __, main } from '../__lib/git-commit-message.js';
 
 describe('git-commit-message', () => {
@@ -15,6 +15,8 @@ describe('git-commit-message', () => {
         .mockReturnValue([{ name: 'src/index.js', status: 'modified' }]),
     });
     vi.spyOn(__, 'formatMessage').mockReturnValue('feat: message');
+    vi.spyOn(__, 'isPlanCommit').mockReturnValue(false);
+    vi.spyOn(__, 'getPlanPrompt').mockReturnValue('plan prompt');
     vi.spyOn(process, 'exit').mockImplementation((code) => {
       throw new Error(`process.exit(${code})`);
     });
@@ -93,6 +95,22 @@ describe('git-commit-message', () => {
       expect(textFileContent).toEqual('prompt\n\nsome diff');
     });
 
+    it('adds the plan prompt between the prompt and the diff when creating a plan', async () => {
+      __.isPlanCommit.mockReturnValue(true);
+      let textFileContent = null;
+      __.askModel.mockImplementation(async (textFile) => {
+        textFileContent = await read(textFile);
+        return 'raw output';
+      });
+
+      await main('/plans/my-plan');
+
+      expect(__.isPlanCommit).toHaveBeenCalledWith('/plans/my-plan', [
+        { name: 'src/index.js', status: 'modified' },
+      ]);
+      expect(textFileContent).toEqual('prompt\n\nplan prompt\n\nsome diff');
+    });
+
     it('prints the formatted output of the Model', async () => {
       await main();
 
@@ -101,15 +119,23 @@ describe('git-commit-message', () => {
       expect(console.log).toHaveBeenCalledWith('feat: message');
     });
 
-    it('writes no record to the state folder', async () => {
-      const stateFolder = tmpDirectory('git-commit-message-state');
-      vi.stubEnv('OROSHI_FOLDER_STATE', stateFolder);
+    describe('with a state folder', () => {
+      let stateFolder;
+      beforeEach(() => {
+        stateFolder = tmpDirectory('git-commit-message-state');
+        vi.stubEnv('OROSHI_FOLDER_STATE', stateFolder);
+      });
+      afterEach(async () => {
+        vi.unstubAllEnvs();
+        await remove(stateFolder);
+      });
 
-      await main();
+      it('writes no record to the state folder', async () => {
+        await main();
 
-      const actual = await glob(`${stateFolder}/**/*`);
-      expect(actual).toEqual([]);
-      vi.unstubAllEnvs();
+        const actual = await glob(`${stateFolder}/**/*`);
+        expect(actual).toEqual([]);
+      });
     });
 
     it('removes the text file after a successful call', async () => {

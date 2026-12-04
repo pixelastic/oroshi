@@ -1,11 +1,12 @@
 import { _ } from 'golgoth';
-import { remove, tmpDirectory, write } from 'firost';
+import { absolute, dirname, read, remove, tmpDirectory, write } from 'firost';
 import { askModel } from './askModel.js';
 import { commitWithHint } from './commitWithHint.js';
 import { commitWithoutHint } from './commitWithoutHint.js';
 import { getRepo, init } from './config.js';
 import { formatMessage } from './format.js';
 import { getCommitHint } from './getCommitHint.js';
+import { isPlanCommit } from './isPlanCommit.js';
 
 export let __;
 
@@ -45,7 +46,14 @@ export async function main(repoPath) {
     process.exit(1);
   }
 
-  const input = `${prompt}\n\n${diff}`;
+  // Plans are committed in their own repo, the first commit must be typed plan
+  const isPlan = __.isPlanCommit(repoPath ?? process.cwd(), stagedFiles);
+  const planPrompt = isPlan ? await __.getPlanPrompt() : null;
+
+  const input = _.chain([prompt, planPrompt, diff])
+    .compact()
+    .join('\n\n')
+    .value();
   // A failure of the Model throws, which blocks the commit
   const output = await __.askModelWithTextFile(input);
   const commitMessage = __.formatMessage(output);
@@ -71,6 +79,12 @@ __ = {
     }
   },
   /**
+   * @returns {Promise<string>} Instruction for the commit that creates a plan
+   */
+  async getPlanPrompt() {
+    return await read(absolute(dirname(), '../__prompts/prompt-plan.md'));
+  },
+  /**
    * @returns {Promise<object>} Commit strategy (with or without hint)
    */
   async getStrategy() {
@@ -81,4 +95,5 @@ __ = {
   getRepo,
   askModel,
   formatMessage,
+  isPlanCommit,
 };
