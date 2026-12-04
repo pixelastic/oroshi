@@ -677,6 +677,7 @@
   "refactor-start",
   "review",
   "review-diff",
+  "review-start",
   "rg",
   "rmdir-guarded",
   "rm-guarded",

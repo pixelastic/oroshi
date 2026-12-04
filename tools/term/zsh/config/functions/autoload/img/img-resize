@@ -9,6 +9,7 @@
 # $ img-resize image.jpg 3000x5000 --upscale    # Force a resize to bigger image
 # $ img-resize image.jpg 200x250 --no-ratio     # Do not respect aspect ratio
 setopt local_options err_return
+source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
 zparseopts -E -D \
   -completion=flagCompletion \
   -no-ratio=flagNoRatio \
@@ -82,6 +83,9 @@ for input in $inputs; do
   magick mogrify \
     -resize "${finalDimensions}" \
     ${input:a}
+
+  # The resized file is a new image, so it can be compressed again
+  removeCompressedMark ${input:a}
   echo "✔ ${input} resized"
 done
 
