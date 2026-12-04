@@ -1,0 +1,19 @@
+# Check that a review run holds both reports, then print their paths
+# Usage:
+# $ review-end <runFolder>   # Prints the code report path, then the spec report path
+# Deletes nothing. Dropping the telemetry later means adding a deletion here.
+setopt local_options err_return
+
+local runFolder="$1"
+
+local reports=("$runFolder/review-code.md" "$runFolder/review-spec.md")
+
+# A missing report means a reviewer did not finish: name it and stop
+for report in $reports; do
+  if [[ ! -f "$report" ]]; then
+    echoerr "review-end: missing report '${report:t}' in $runFolder"
+    return 1
+  fi
+done
+
+print -l $reports
