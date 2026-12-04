@@ -3,8 +3,8 @@
 # $ img-min ./path/to/file.png               # Overwrites file, if the result is smaller
 # $ img-min ./path/to/file.png ./other.jpg   # Overwrites files, if the results are smaller
 setopt local_options err_return bare_glob_qual
-local inputs=($@)
 source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
+local inputs=($@)
 
 # Configuration
 local maxDifference=0.001
