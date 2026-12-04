@@ -1,12 +1,11 @@
 import { _ } from 'golgoth';
 import { remove, tmpDirectory, write } from 'firost';
+import { askModel } from './askModel.js';
 import { commitWithHint } from './commitWithHint.js';
 import { commitWithoutHint } from './commitWithoutHint.js';
 import { getRepo, init } from './config.js';
 import { formatMessage } from './format.js';
-import { generateWithShadows } from './generateWithShadows.js';
 import { getCommitHint } from './getCommitHint.js';
-import { saveShadowRecord } from './saveShadowRecord.js';
 
 export let __;
 
@@ -47,33 +46,26 @@ export async function main(repoPath) {
   }
 
   const input = `${prompt}\n\n${diff}`;
-  const results = await __.generateWithTextFile(input);
-  await __.saveShadowRecord({ input, results, repoRoot: repo.root });
-
-  // Sonnet is the only source of the printed message. When it failed, the
-  // record is already written: block the commit without printing anything
-  const sonnet = _.find(results, { name: 'sonnet' });
-  if (sonnet.error) {
-    throw sonnet.error;
-  }
-  const commitMessage = __.formatMessage(sonnet.output);
+  // A failure of the Model throws, which blocks the commit
+  const output = await __.askModelWithTextFile(input);
+  const commitMessage = __.formatMessage(output);
   console.log(commitMessage);
 }
 
 __ = {
   /**
-   * Ask every Model, with the text written to a temporary file.
-   * The file is removed whether the Models succeed or fail.
+   * Ask the Model, with the text written to a temporary file.
+   * The file is removed whether the Model succeeds or fails.
    * @param {string} text - Instruction followed by the diff
-   * @returns {Promise<object[]>} Result of each Model
+   * @returns {Promise<string>} Raw output of the Model
    */
-  async generateWithTextFile(text) {
+  async askModelWithTextFile(text) {
     const directory = tmpDirectory('git-commit-message');
     const textFile = `${directory}/prompt.md`;
     await write(text, textFile);
 
     try {
-      return await __.generateWithShadows(textFile);
+      return await __.askModel(textFile);
     } finally {
       await remove(directory);
     }
@@ -87,7 +79,6 @@ __ = {
   },
   init,
   getRepo,
-  generateWithShadows,
-  saveShadowRecord,
+  askModel,
   formatMessage,
 };
