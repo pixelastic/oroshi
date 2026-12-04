@@ -1,7 +1,7 @@
 # Compress images using lossy algorithm, without reducing perceived quality
 # Usage:
-# $ img-min ./path/to/file.png               # Overwrites file
-# $ img-min ./path/to/file.png ./other.jpg   # Overwrites files
+# $ img-min ./path/to/file.png               # Overwrites file, if the result is smaller
+# $ img-min ./path/to/file.png ./other.jpg   # Overwrites files, if the results are smaller
 setopt local_options err_return bare_glob_qual
 local inputs=($@)
 source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
@@ -150,6 +150,16 @@ for input in $inputs; do
 
   # Find the best quality in CURRENT_QUALITY
   findOptimalQuality $alphaFile $initialQuality
+
+  # Keep the source if the optimal file is not strictly smaller
+  local sourceSize="$(stat --format=%s $originalFile)"
+  local optimalSize="$(stat --format=%s $OPTIMAL_FILE)"
+  if (( optimalSize >= sourceSize )); then
+    echo "Image is already optimal"
+    addCompressedMark $originalFile
+    cleanupFiles $uuid
+    continue
+  fi
 
   # Add a comment to the file to flag it as already compressed
   addCompressedMark $OPTIMAL_FILE
