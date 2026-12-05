@@ -21,10 +21,10 @@ run_hook() {
 # Rewrite rules and allow-lists are tested in lib/solkan.bats
 
 @test "integration: allow rewrites the command and keeps the other tool input keys" {
-  run_hook <<<'{"tool_name":"Bash","tool_input":{"command":"rm -f a","description":"Remove a","timeout":5000,"run_in_background":true}}'
+  run_hook <<<'{"tool_name":"Bash","tool_input":{"command":"rmdir a","description":"Remove a","timeout":5000,"run_in_background":true}}'
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.permissionDecision' 'allow'
-  expect_json '.hookSpecificOutput.updatedInput.command' 'rm-guarded -f a'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'rmdir-guarded a'
   expect_json '.hookSpecificOutput.updatedInput.description' 'Remove a'
   expect_json '.hookSpecificOutput.updatedInput.timeout' '5000'
   expect_json '.hookSpecificOutput.updatedInput.run_in_background' 'true'

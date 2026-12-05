@@ -1,5 +1,5 @@
 # Solkan: judge a shell command before it runs
-# - Rewrite it: swap command names for their safe equivalents (rm becomes rm-guarded)
+# - Rewrite it: swap command names for their safe equivalents (rmdir becomes rmdir-guarded)
 # - Allow or reject it: check every command it runs against the allow-lists
 # This file gathers the lists for the current directory and session, runs Solkan, and reports the verdict
 # - getSolkanArgs: the list arguments for the working directory
@@ -14,7 +14,7 @@
 # solkanEvaluate sets SOLKAN_VERDICT, SOLKAN_COMMAND, SOLKAN_ALLOWED and SOLKAN_REJECTED, so call it directly, never inside $(...)
 # Usage:
 # $ source lib/solkan.zsh
-# $ solkanEvaluate "rm -f a"        # SOLKAN_VERDICT=allow, SOLKAN_COMMAND="rm-guarded -f a"
+# $ solkanEvaluate "rmdir a"        # SOLKAN_VERDICT=allow, SOLKAN_COMMAND="rmdir-guarded a"
 # $ solkanEvaluate "wget evil.com"  # SOLKAN_VERDICT=reject, SOLKAN_REJECTED=(wget)
 # $ solkanEvaluate --skip-token-saving "zsh-test a.bats"  # guard-rail rewrites only
 # $ getSolkanArgs                     # the Solkan list arguments, one per line

@@ -21,7 +21,7 @@ permission dialog. _Avoid_: deny, block, blacklist
 replace, substitute
 
 **rewrite list**: A map of command names to their replacements (e.g.
-`{"rm": "rm-guarded"}`), applied by **Solkan** wherever the command name
+`{"rmdir": "rmdir-guarded"}`), applied by **Solkan** wherever the command name
 appears. _Avoid_: replace list, substitution map, rename map
 
 **single command**: A command string for which **Solkan** reports exactly one

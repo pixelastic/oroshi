@@ -128,13 +128,13 @@ reject [] [wget,telnet]" ]]
 @test "solkanEvaluate applies the guard-rails, alone or in a compound command" {
   runSolkanScript <<'ZSH'
 rewriteOf 'git status'
-rewriteOf 'rm -f a'
+rewriteOf 'rmdir a'
 rewriteOf 'find . -name x | head'
 rewriteOf '/usr/bin/find . -name x'
 ZSH
   [[ "$status" -eq 0 ]]
   [[ "$output" == "allow: git status
-allow: rm-guarded -f a
+allow: rmdir-guarded a
 allow: find-guarded . -name x | head
 allow: /usr/bin/find . -name x" ]]
 }
@@ -164,7 +164,7 @@ allow: google-login-guarded --account perso | cat && google-login-guarded || ech
 rewriteOf 'zsh-test a.bats'
 rewriteOf 'zsh-test "a | b.bats"'
 rewriteOf --skip-token-saving 'zsh-test a.bats'
-rewriteOf --skip-token-saving 'rm -f a'
+rewriteOf --skip-token-saving 'rmdir a'
 rewriteOf 'zsh-test a.bats | head'
 rewriteOf 'zsh-test a.bats && echo ok'
 ZSH
@@ -172,7 +172,7 @@ ZSH
   [[ "$output" == 'allow: zsh-test-token-saving a.bats
 allow: zsh-test-token-saving "a | b.bats"
 allow: zsh-test a.bats
-allow: rm-guarded -f a
+allow: rmdir-guarded a
 allow: zsh-test a.bats | head
 allow: zsh-test a.bats && echo ok' ]]
 }
