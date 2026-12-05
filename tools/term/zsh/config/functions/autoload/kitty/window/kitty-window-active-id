@@ -1,0 +1,23 @@
+# Print the ID of the Active Window of the Active Tab
+# Usage:
+# $ kitty-window-active-id   # Print the Active Window id
+# The Active Window is the window flagged is_active in the tab flagged
+# is_active, with or without OS Window focus.
+# Returns: 1 (with a message on stderr) when no window is active
+setopt local_options err_return
+
+local windowId="$(kitty-remote ls | jq --raw-output '
+  .[0].tabs[]
+  | select(.is_active == true)
+  | .windows[]
+  | select(.is_active == true)
+  | .id
+')"
+
+# No active window: fail rather than print an empty id
+if [[ "$windowId" == "" ]]; then
+  echoerr "Error: No active window"
+  return 1
+fi
+
+echo "$windowId"

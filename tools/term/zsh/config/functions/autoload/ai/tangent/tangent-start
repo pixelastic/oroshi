@@ -53,7 +53,7 @@ mkdir -p "$directory"
 } >| "$directory/brief.md"
 
 tangentSetStatus "$directory" open
-print -r -- "$(kitty-window-id)" >| "$directory/window.txt"
+print -r -- "$(kitty-window-current-id)" >| "$directory/window.txt"
 
 kitty-tab-create \
   "$slug" \

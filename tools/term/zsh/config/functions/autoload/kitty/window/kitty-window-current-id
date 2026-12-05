@@ -1,0 +1,14 @@
+# Print the ID of the Current Window, the window running this shell
+# Usage:
+# $ kitty-window-current-id   # Print the Current Window id
+# No fallback to the Active Window.
+# Returns: 1 (with a message on stderr) when $KITTY_WINDOW_ID is empty
+setopt local_options err_return
+
+# Without a window there is no Current Window
+if [[ "$KITTY_WINDOW_ID" == "" ]]; then
+  echoerr "Error: KITTY_WINDOW_ID is empty, no current window"
+  return 1
+fi
+
+echo "$KITTY_WINDOW_ID"

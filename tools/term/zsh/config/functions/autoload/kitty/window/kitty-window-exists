@@ -9,6 +9,4 @@ if [[ "$windowName" == "" ]]; then
   return 2
 fi
 
-local windowId=$(kitty-window-id "$windowName")
-[[ "$windowId" == "" ]] && return 1
-return 0
+kitty-window-id-by-name "$windowName" &>/dev/null

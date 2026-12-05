@@ -11,7 +11,7 @@ local windowId=${flagWindow[2]}
 local color="$1"
 
 # Default to current window
-[[ "$windowId" == "" ]] && windowId="$(kitty-window-id)"
+[[ "$windowId" == "" ]] && windowId="$(kitty-window-current-id)"
 
 kitty-remote set-colors \
   --match "id:${windowId}" \

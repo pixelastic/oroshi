@@ -7,7 +7,7 @@ setopt local_options err_return
 local windowId="$1"
 
 # Default to current window
-[[ "$windowId" == "" ]] && windowId="$(kitty-window-id)"
+[[ "$windowId" == "" ]] && windowId="$(kitty-window-current-id)"
 
 kitty-remote set-colors \
   --match "id:${windowId}" \

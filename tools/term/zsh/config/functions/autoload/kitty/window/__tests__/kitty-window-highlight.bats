@@ -3,9 +3,9 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
 
-  kitty-window-id() { echo "42"; }
+  kitty-window-current-id() { echo "42"; }
   kitty-remote() { echo "$*" >"$BATS_TMP_DIR/kitty-args"; }
-  bats_mock kitty-window-id kitty-remote
+  bats_mock kitty-window-current-id kitty-remote
 }
 
 @test "passes correct color and current window id to kitty-remote set-colors" {

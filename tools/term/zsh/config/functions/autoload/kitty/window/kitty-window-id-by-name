@@ -1,0 +1,30 @@
+# Print the ID of the window with the given oroshi_windowName
+# Usage:
+# $ kitty-window-id-by-name {name}   # Print the id of the window with this name
+# Returns: 2 when called without name, 1 when no window has this name.
+# Both print a message on stderr
+setopt local_options err_return
+
+local windowName="$1"
+
+# A name is required
+if [[ "$windowName" == "" ]]; then
+  echoerr "Usage: kitty-window-id-by-name <name>"
+  return 2
+fi
+
+local windowId="$(kitty-remote ls | jq \
+  --raw-output \
+--arg name "$windowName" '
+  .[0].tabs[].windows[]
+  | select(.user_vars.oroshi_windowName == $name)
+  | .id
+')"
+
+# No window with this name: fail rather than print an empty id
+if [[ "$windowId" == "" ]]; then
+  echoerr "Error: No window named '$windowName'"
+  return 1
+fi
+
+echo "$windowId"

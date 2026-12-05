@@ -11,10 +11,10 @@ setup() {
   printf 'Which name wins?\n' >"$BATS_TMP_DIR/naming.md"
 
   # Fake Kitty: the main window is 42, and the tab call is logged
-  kitty-window-id() { echo "42"; }
+  kitty-window-current-id() { echo "42"; }
   kitty-tab-create() { echo "$*" >>"$BATS_TMP_DIR/tab-calls"; }
   git-worktree-create() { echo "$*" >>"$BATS_TMP_DIR/worktree-calls"; }
-  bats_mock kitty-window-id kitty-tab-create git-worktree-create
+  bats_mock kitty-window-current-id kitty-tab-create git-worktree-create
 }
 
 @test "writes the brief in the folder of the main session" {
