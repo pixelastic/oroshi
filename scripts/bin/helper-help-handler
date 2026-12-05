@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+# Print the documentation of the calling helper when it receives --help or -h
+# Usage:
+# $ source helper-help-handler || return 0   # First line of a helper
+# Sourced, never executed: return ends the source, exit would close the shell
+# Returns non-zero after printing the documentation, so the helper stops
+# Returns 0 and prints nothing when no help flag is in the helper arguments
+
+# zsh-lint disable-file=missingSetE
+
+# No help flag in the helper arguments
+[[ ${argv[(Ie)--help]} == 0 && ${argv[(Ie)-h]} == 0 ]] && return 0
+
+# The second entry of the function stack is the helper that sourced this file
+helper-documentation "${funcstack[2]}"
+return 1
