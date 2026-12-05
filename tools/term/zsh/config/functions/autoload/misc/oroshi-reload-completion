@@ -11,6 +11,6 @@ done
 
 # Clear the completion cache
 compdump
-\rm -f ~/.zcompdump 2>/dev/null
+rm -f ~/.zcompdump 2>/dev/null
 
 compinit -C

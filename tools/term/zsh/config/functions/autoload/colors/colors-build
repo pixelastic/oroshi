@@ -28,7 +28,7 @@ local -A familyRanges=(
 local -A colorsByName
 local -A colorsByNameHexa
 
-local kittyColors="$(\grep '^color' "$kittyConf")"
+local kittyColors="$(grep '^color' "$kittyConf")"
 for line in ${(f)kittyColors}; do
   local split=(${=line})
   local slot="${split[1]:5}"  # strip "color" prefix

@@ -6,7 +6,7 @@ source helper-help-handler || return 0
 setopt local_options err_return
 local input=$1
 
-local rawOutput="$(exiftool $input | \grep 'Animation Iterations')"
+local rawOutput="$(exiftool $input | grep 'Animation Iterations')"
 local split=(${(@s/:/)rawOutput})
 
 [[ $split[2] == " Infinite" ]] && return 0

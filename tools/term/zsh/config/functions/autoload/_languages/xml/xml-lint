@@ -44,7 +44,7 @@ lintStderr="$(xmllint --noout "${files[@]}" 2>&1)" || true
 # Parse xmllint stderr into unified JSON
 # Lines matching {file}:{line}: {message} are violations
 # Skip context lines (indented or pointer lines)
-local result="$(printf '%s' "$lintStderr" | \grep -E '^.+:[0-9]+: .+$' | jq -R -s '
+local result="$(printf '%s' "$lintStderr" | grep -E '^.+:[0-9]+: .+$' | jq -R -s '
   [split("\n")[] | select(length > 0)
     | capture("^(?<file>.+):(?<line>[0-9]+): (?<rawMsg>.+)$")
     | {

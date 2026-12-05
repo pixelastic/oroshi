@@ -615,6 +615,7 @@
   "nvim",
   "od",
   "oroshi-reload-fpath",
+  "oroshi-reload-path",
   "otfinfo",
   "pactl list",
   "pandoc",

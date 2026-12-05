@@ -11,7 +11,7 @@ local imageId="$1"
 local result="$(docker images \
   --format '{{.ID}}|{{.Repository}}:{{.Tag}}' \
   | sort \
-  | \grep "^${imageId}"
+  | grep "^${imageId}"
 )"
 
 # Exits with error code 1 if not found

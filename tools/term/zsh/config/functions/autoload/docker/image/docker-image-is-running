@@ -9,7 +9,7 @@ local imageName="$1"
 local result="$(
   docker container ls \
     --format '{{.Image}}' \
-  | \grep "^${imageName}"
+  | grep "^${imageName}"
 )"
 
 [[ $result == "" ]] && return 1

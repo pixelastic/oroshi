@@ -81,6 +81,6 @@ for inputFilepath in $files; do
     $pdftextArgs \
     "$inputFilepath" \
     - \
-    2> >(\grep -v "${knownErrorsPattern}" >&2) \
+    2> >(grep -v "${knownErrorsPattern}" >&2) \
     >"$outputFilepath"
 done

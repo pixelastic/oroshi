@@ -7,7 +7,7 @@ local imageName="$1"
 
 # Find the right line in the whole list
 local cacheFile=$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote.txt
-local rawLine="$(cat $cacheFile | \grep "^${imageName}▮")"
+local rawLine="$(cat $cacheFile | grep "^${imageName}▮")"
 
 # Display only the description
 local splitLine=(${(@s/▮/)rawLine})

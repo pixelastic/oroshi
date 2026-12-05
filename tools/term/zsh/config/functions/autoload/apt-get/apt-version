@@ -5,7 +5,7 @@ source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 
-local policyOutput="$(apt-cache policy $input | \grep 'Installed')"
+local policyOutput="$(apt-cache policy $input | grep 'Installed')"
 
 # No match, so no version to be found
 [[ $policyOutput == "" ]] && return 1

@@ -3,6 +3,7 @@
 # $ oroshi-reload-path            # Uses $OROSHI_ROOT
 # $ oroshi-reload-path [root]     # Uses given root instead
 function oroshi-reload-path() {
+  source helper-help-handler || return 0
   local root="${1:-$OROSHI_ROOT}"
 
   # Build the list of subdirs in ./scripts/bin
@@ -34,7 +35,7 @@ function oroshi-reload-path() {
 
   # Go
   if [[ -d ~/.gvm/gos ]]; then
-    eval "$(\grep 'gvm_go_name=' ~/.gvm/environments/default 2>/dev/null)"
+    eval "$(grep 'gvm_go_name=' ~/.gvm/environments/default 2>/dev/null)"
     local goBinariesPath=~/.gvm/gos/${gvm_go_name}/bin
   fi
 

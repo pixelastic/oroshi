@@ -25,7 +25,7 @@ local fullPath=${input:a}
 # PNG32:
 # 	This forces an output as PNG32, to avoid creating PNG8, for the sake of
 # 	consistency
-# 2> >(\grep -v '${knownErrorsPattern}' >&2)
+# 2> >(grep -v '${knownErrorsPattern}' >&2)
 # 	stderr is passed through a filter, to ignore some errors we know are
 # 	coming from corrupted PDFs, and there isn't much we can do about that.
 
@@ -41,4 +41,4 @@ magick \
   -alpha remove \
   -trim \
   PNG32:$output \
-  2> >(\grep -v "${knownErrorsPattern}" >&2)
+  2> >(grep -v "${knownErrorsPattern}" >&2)
