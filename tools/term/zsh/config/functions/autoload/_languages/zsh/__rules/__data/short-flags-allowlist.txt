@@ -1,0 +1,5 @@
+# Short flags permitted by the noShortFlags rule
+# One entry per line: command:-x
+local:-a
+local:-A
+local:-i
