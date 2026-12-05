@@ -1,5 +1,6 @@
 # Print the ID of the Current Tab, the tab that holds $KITTY_WINDOW_ID
-# Usage: kitty-tab-current-id
+# Usage:
+# $ kitty-tab-current-id
 # No fallback to the Active Tab.
 # Returns: 2 when $KITTY_WINDOW_ID is empty, 1 when no tab holds that window.
 # Both print a message on stderr

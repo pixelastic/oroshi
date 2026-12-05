@@ -1,5 +1,6 @@
 # Print the ID of the tab with the given title
-# Usage: kitty-tab-id-by-name <title>
+# Usage:
+# $ kitty-tab-id-by-name <title>
 # Returns: 2 when called without title, 1 when no tab has this title.
 # Both print a message on stderr
 setopt local_options err_return

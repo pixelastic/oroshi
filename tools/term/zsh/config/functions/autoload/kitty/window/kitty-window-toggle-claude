@@ -2,7 +2,7 @@
 # Each tab has its own Claude window stored in a "Claude" parking tab
 setopt local_options err_return
 colors-load-definitions
-local currentWindowId=$(kitty-window-current-id)
+local currentWindowId=$(kitty-window-active-id)
 local originWindowId=$(kitty-window-get-var "$currentWindowId" "oroshi_claudeOriginWindowId")
 
 # [CALLED FROM A CLAUDE WINDOW]
@@ -25,7 +25,7 @@ if [[ "$originWindowId" != "" ]]; then
 fi
 
 # [CALLED FROM A NORMAL WINDOW]
-local currentTabId=$(kitty-tab-current-id)
+local currentTabId=$(kitty-tab-active-id)
 local claudeWindowName="claude-${currentTabId}"
 
 # Create the claude tab if it doesn't yet exist

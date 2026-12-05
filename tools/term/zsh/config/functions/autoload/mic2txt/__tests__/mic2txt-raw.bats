@@ -25,10 +25,10 @@ setup() {
   better-ydotool() { :; }
   sleep() { :; }
   kitty-os-window-is-focused() { return 1; }
-  kitty-window-current-id() { echo "0"; }
+  kitty-window-active-id() { echo "0"; }
   kitty-window-highlight() { :; }
   kitty-window-highlight-reset() { :; }
-  bats_mock rec process-kill audio-play-oroshi mic2txt-autosubmit-mode-is-enabled mic2txt-autosubmit-mode-is-clipboard mic2txt-postprocess-mode mic2txt-postprocess-midjourney mic2txt-cancel mic2txt-paste focus-insert better-ydotool sleep kitty-os-window-is-focused kitty-window-current-id kitty-window-highlight kitty-window-highlight-reset
+  bats_mock rec process-kill audio-play-oroshi mic2txt-autosubmit-mode-is-enabled mic2txt-autosubmit-mode-is-clipboard mic2txt-postprocess-mode mic2txt-postprocess-midjourney mic2txt-cancel mic2txt-paste focus-insert better-ydotool sleep kitty-os-window-is-focused kitty-window-active-id kitty-window-highlight kitty-window-highlight-reset
 
   # A fake `echo` wav2txt binary, so starting a recording finds its binary
   mock_wav2txt_folder
@@ -126,9 +126,9 @@ mock_wav2txt_folder() {
 @test "saves kitty window ID when kitty is focused at start" {
   rm -f "$TMP_FOLDER/PID"
   kitty-os-window-is-focused() { return 0; }
-  kitty-window-current-id() { echo "42"; }
+  kitty-window-active-id() { echo "42"; }
   kitty-window-highlight() { echo "$@" > "$BATS_TMP_DIR/highlight-args"; }
-  bats_mock kitty-os-window-is-focused kitty-window-current-id kitty-window-highlight
+  bats_mock kitty-os-window-is-focused kitty-window-active-id kitty-window-highlight
 
   bats_run_zsh "mic2txt-raw --wav2txt echo"
   [[ "$status" -eq 0 ]]
@@ -138,9 +138,9 @@ mock_wav2txt_folder() {
 @test "highlights kitty window yellow when kitty is focused at start" {
   rm -f "$TMP_FOLDER/PID"
   kitty-os-window-is-focused() { return 0; }
-  kitty-window-current-id() { echo "42"; }
+  kitty-window-active-id() { echo "42"; }
   kitty-window-highlight() { echo "$@" > "$BATS_TMP_DIR/highlight-args"; }
-  bats_mock kitty-os-window-is-focused kitty-window-current-id kitty-window-highlight
+  bats_mock kitty-os-window-is-focused kitty-window-active-id kitty-window-highlight
 
   bats_run_zsh "mic2txt-raw --wav2txt echo"
   [[ "$status" -eq 0 ]]
@@ -172,10 +172,10 @@ mock_wav2txt_folder() {
 @test "does not highlight when kitty is focused at start in clipboard state" {
   rm -f "$TMP_FOLDER/PID"
   kitty-os-window-is-focused() { return 0; }
-  kitty-window-current-id() { echo "42"; }
+  kitty-window-active-id() { echo "42"; }
   mic2txt-autosubmit-mode-is-clipboard() { return 0; }
   kitty-window-highlight() { echo "called" > "$BATS_TMP_DIR/highlight-called"; }
-  bats_mock kitty-os-window-is-focused kitty-window-current-id mic2txt-autosubmit-mode-is-clipboard kitty-window-highlight
+  bats_mock kitty-os-window-is-focused kitty-window-active-id mic2txt-autosubmit-mode-is-clipboard kitty-window-highlight
 
   bats_run_zsh "mic2txt-raw --wav2txt echo"
   [[ "$status" -eq 0 ]]
@@ -185,9 +185,9 @@ mock_wav2txt_folder() {
 @test "does not create TARGET_WINDOW_ID when kitty is focused at start in clipboard state" {
   rm -f "$TMP_FOLDER/PID"
   kitty-os-window-is-focused() { return 0; }
-  kitty-window-current-id() { echo "42"; }
+  kitty-window-active-id() { echo "42"; }
   mic2txt-autosubmit-mode-is-clipboard() { return 0; }
-  bats_mock kitty-os-window-is-focused kitty-window-current-id mic2txt-autosubmit-mode-is-clipboard
+  bats_mock kitty-os-window-is-focused kitty-window-active-id mic2txt-autosubmit-mode-is-clipboard
 
   bats_run_zsh "mic2txt-raw --wav2txt echo"
   [[ "$status" -eq 0 ]]

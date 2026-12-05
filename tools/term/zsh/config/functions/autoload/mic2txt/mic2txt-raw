@@ -60,7 +60,7 @@ function startRecording() {
 
   # In a kitty window, we save where the focus is right now, so we can paste it
   # there at the end
-  local windowId="$(kitty-window-current-id)"
+  local windowId="$(kitty-window-active-id)"
   echo "$windowId" >${tmpFolder}/TARGET_WINDOW_ID
   kitty-window-highlight \
     --window "$windowId" \
