@@ -232,24 +232,6 @@ local function addSemicolonAtEndOfLine()
 end
 nmap(";", addSemicolonAtEndOfLine, "Add a semicolon at end of line")
 
--- Add REVIEW: comment
-local function addReviewComment()
-  -- Build the line
-  local commentString = F.bufferOption("commentstring")
-  local reviewText = commentString:gsub("%%s", "REVIEW: ")
-
-  -- Add it
-  local lineNumber = F.lineNumber()
-  F.addLines(reviewText)
-  F.indent(lineNumber)
-
-  -- Move cursor
-  local _, reviewEnd = F.line(lineNumber):find("REVIEW: ")
-  F.moveTo(lineNumber, reviewEnd + 1)
-  F.insertMode()
-end
-nmap("R", addReviewComment, "Add REVIEW comment above")
-
 -- Paste {{{
 local function smartPaste()
   local clipboard = vim.fn.getreg("+")

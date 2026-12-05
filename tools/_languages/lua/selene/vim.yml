@@ -9,6 +9,12 @@ globals:
   O:
     property: full-write
     any: true
+  O_TABLINE:
+    property: full-write
+    any: true
+  O_STATUSLINE:
+    property: full-write
+    any: true
   O_require:
     args:
       - type: string

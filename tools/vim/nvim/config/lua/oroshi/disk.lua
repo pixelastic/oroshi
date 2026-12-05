@@ -2,8 +2,8 @@ local autocmd = F.autocmd
 local ftplugin = F.ftplugin
 
 -- auto-read {{{
--- Check for changes on focus
-autocmd("FocusGained", function()
+-- Check for changes on focus and when switching tabs
+autocmd({ "FocusGained", "TabEnter" }, function()
   vim.cmd("checktime")
 end)
 -- Don't ask what to do if file changed from outside of nvim

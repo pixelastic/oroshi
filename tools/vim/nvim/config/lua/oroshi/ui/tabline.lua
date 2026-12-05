@@ -1,5 +1,5 @@
 vim.opt.tabpagemax = 1000 -- Do not limit max number of tabs open
-vim.opt.showtabline = 1 -- Only show tabs if more than one
+vim.opt.showtabline = 2 -- Always show tabs, even if only one
 vim.opt.tabline = "%!v:lua.O_TABLINE.main()" -- Use custom function
 
 O_TABLINE = {

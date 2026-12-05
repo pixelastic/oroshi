@@ -833,6 +833,7 @@
   "xset q",
   "xvfb-run",
   "xxd",
+  "yaml-lint",
   "yarn add",
   "yarn global list",
   "yarn install",
