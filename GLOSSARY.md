@@ -42,8 +42,9 @@ _Avoid_: number
 - [FZF](tools/term/zsh/config/functions/autoload/fzf/__docs/GLOSSARY.md) — FZF
   Scripts, Lifecycle Functions, FZF Helpers, Neovim API, and the ctrl-r history
   search
-- [Kitty Tab Bar](tools/term/kitty/config/GLOSSARY.md) — Tab Bar, Statusbar,
-  Redraw, Reload, Notify, Markers (Notification, Fullscreen, Status)
+- [Kitty Tab Bar](tools/term/kitty/config/GLOSSARY.md) — OS Window, Tab, Window,
+  Active vs Current, Tab Bar, Statusbar, Redraw, Reload, Notify, Markers
+  (Notification, Fullscreen, Status)
 - [npm](tools/term/zsh/config/functions/autoload/npm/__docs/GLOSSARY.md) —
   Published, Deprecated — registry states and their relationship
 - [Meetup Announce](tools/ai/claude/config/skills/meetup-announce/GLOSSARY.md) —

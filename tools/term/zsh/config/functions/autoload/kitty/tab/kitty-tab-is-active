@@ -1,0 +1,11 @@
+# Check if a tab is the Active Tab
+# Usage:
+# $ kitty-tab-is-active {tabId}   # Check the given tab
+# $ kitty-tab-is-active           # Check the Current Tab
+# Returns: 0 when the tab is the Active Tab, 1 when not
+setopt local_options err_return
+
+local tabId="$1"
+[[ "$tabId" == "" ]] && tabId="$(kitty-tab-current-id)"
+
+[[ "$tabId" == "$(kitty-tab-active-id)" ]]

@@ -1,0 +1,28 @@
+# Print the ID of the Current Tab, the tab that holds $KITTY_WINDOW_ID
+# Usage: kitty-tab-current-id
+# No fallback to the Active Tab.
+# Returns: 2 when $KITTY_WINDOW_ID is empty, 1 when no tab holds that window.
+# Both print a message on stderr
+setopt local_options err_return
+
+# Without a window there is no Current Tab
+if [[ "$KITTY_WINDOW_ID" == "" ]]; then
+  echoerr "Error: KITTY_WINDOW_ID is empty, no current tab"
+  return 2
+fi
+
+local tabId="$(kitty-remote ls | jq \
+  --raw-output \
+--arg windowId "$KITTY_WINDOW_ID" '
+  .[0].tabs[]
+  | select(.windows[].id == ($windowId | tonumber))
+  | .id
+')"
+
+# Window not found in any tab: fail rather than print an empty id
+if [[ "$tabId" == "" ]]; then
+  echoerr "Error: No tab holds window $KITTY_WINDOW_ID"
+  return 1
+fi
+
+echo "$tabId"

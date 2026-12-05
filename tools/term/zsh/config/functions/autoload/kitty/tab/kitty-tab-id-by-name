@@ -1,0 +1,29 @@
+# Print the ID of the tab with the given title
+# Usage: kitty-tab-id-by-name <title>
+# Returns: 2 when called without title, 1 when no tab has this title.
+# Both print a message on stderr
+setopt local_options err_return
+
+local title="$1"
+
+# A title is required
+if [[ "$title" == "" ]]; then
+  echoerr "Usage: kitty-tab-id-by-name <title>"
+  return 2
+fi
+
+local tabId="$(kitty-remote ls | jq \
+  --raw-output \
+--arg title "$title" '
+  .[0].tabs[]
+  | select(.title == $title)
+  | .id
+')"
+
+# No tab with this title: fail rather than print an empty id
+if [[ "$tabId" == "" ]]; then
+  echoerr "Error: No tab titled '$title'"
+  return 1
+fi
+
+echo "$tabId"

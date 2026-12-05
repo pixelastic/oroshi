@@ -66,6 +66,51 @@ immediately deleted. Lives at `$OROSHI_FOLDER_CACHE/kitty/beacons/reload`.
 
 _Avoid_: beacon, refresh file, trigger file, flag file
 
+**OS Window**:
+
+The Kitty window of the desktop, which holds the Tab Bar and the tabs. It has
+the keyboard focus or it does not. Oroshi assumes a single OS Window.
+
+_Avoid_: Kitty window, main window, application window
+
+**Tab**:
+
+A page of the OS Window, shown in the Tab Bar, that holds one or more Windows. A
+Tab is active or inactive; it is never focused.
+
+_Avoid_: page, focused tab
+
+**Active Tab**:
+
+The Tab that the OS Window currently displays, whether or not the OS Window has
+the focus.
+
+_Avoid_: focused tab, selected tab, visible tab
+
+**Current Tab**:
+
+The Tab that contains the Current Window, which is the Tab a script runs in.
+
+_Avoid_: caller tab, requester tab, own tab
+
+**Window**:
+
+A split of a Tab, as Kitty names it.
+
+_Avoid_: pane, split, OS window
+
+**Active Window**:
+
+The Window that is active in the Active Tab.
+
+_Avoid_: focused window, selected window
+
+**Current Window**:
+
+The Window a script runs in, identified by `$KITTY_WINDOW_ID`.
+
+_Avoid_: own window, caller window
+
 **Tab ID**:
 
 The integer identifier assigned by Kitty to a tab, unique among all currently
@@ -78,7 +123,7 @@ _Avoid_: tab index, window ID, tab number
 The action of alerting the user that something happened in a tab. A Notify plays
 an optional sound (respects sound-mode) and adds a Notification Marker to the
 tab. Triggered by hooks (e.g., Claude Code's `stop` and `notification` hooks)
-when the tab is not focused.
+when the OS Window has no focus or the tab is not the Active Tab.
 
 _Avoid_: alert, ping
 
@@ -94,7 +139,7 @@ _Avoid_: badge, indicator, tag, icon
 **Notification Marker**:
 
 A Marker signalling that something happened in a tab while the user was away.
-Added by a Notify. Auto-cleared after a short delay once the user focuses the
+Added by a Notify. Auto-cleared after a short delay once the user activates the
 tab.
 
 _Avoid_: attention marker, attention icon, notification icon, alert icon
@@ -170,14 +215,24 @@ _Avoid_: last window hook
   once per render cycle, then deletes them
 - A **Notify** adds a **Notification Marker** to a tab and optionally plays a
   sound
-- A **Notify** only fires when the target tab is not focused
+- A **Notify** only fires when the **OS Window** has no focus, or when the
+  target **Tab** is not the **Active Tab**
 - The **Notification Tab List** is a **State File** — read once per render cycle
   (at the start of each **Redraw**); its content determines which tabs display a
   **Notification Marker**
 - A **Notification Marker** is shown on a tab if and only if its **Tab ID** is
   present in the **Notification Tab List**
 - A **Notification Marker** is auto-cleared after a short delay once the user
-  focuses the tab
+  activates the tab
+- An **OS Window** has one or more **Tabs**, and exactly one of them is the
+  **Active Tab**
+- A **Tab** has one or more **Windows**; the **Active Window** is the active
+  **Window** of the **Active Tab**
+- The **Current Window** is in exactly one **Tab**, the **Current Tab**
+- The **Current Tab** may be inactive, for example when a worker runs in the
+  background
+- The **Current Window** equals the **Active Window** only when its **Tab** is
+  the **Active Tab** and it is the active **Window** of that **Tab**
 - A **Marker** is one of three kinds: **Notification Marker**, **Fullscreen
   Marker**, or **Status Marker**
 - A tab can have at most one **Status Marker** at a time; setting a new one
@@ -195,6 +250,17 @@ _Avoid_: last window hook
 - Claude Code has its own hook named `notification` — this is Claude Code's
   internal naming. Our **Notify** is the action that any hook (including Claude
   Code's `stop` and `notification` hooks) can trigger.
+- "focused" was used for both the **OS Window** and a **Tab** — resolved: only
+  the **OS Window** has the focus; a **Tab** is active or inactive. "Focused
+  tab" is retired, and `kitty-tab-focused` becomes `kitty-tab-is-active`.
+- `kitty-tab-id` and `kitty-window-id` mixed the **Current** and **Active**
+  notions — resolved: they split into `kitty-tab-current-id`,
+  `kitty-tab-active-id`, `kitty-tab-id-by-name`, `kitty-window-current-id`,
+  `kitty-window-active-id` and `kitty-window-id-by-name`.
+- "caller tab" and "requester tab" named the **Current Tab** — resolved: only
+  **Current Tab** remains.
+- Helpers read `.[0]`, so Oroshi assumes a single **OS Window**. With several,
+  each would have its own **Active Tab**.
 
 ## Example dialogue
 
@@ -213,3 +279,12 @@ _Avoid_: last window hook
 > sound-mode allows) and adds a **Notification Marker** to the tab. When you
 > switch to that tab, the **Notification Marker** auto-clears after a short
 > delay."
+
+> **Dev:** "A worker finishes while I read another tab. Which tab gets the
+> **Notification Marker**?" **Domain expert:** "The **Current Tab** of the
+> worker, because its script runs there. It is not the **Active Tab**, so the
+> **Notify** adds the marker."
+
+> **Dev:** "I am in another application and the worker's tab is the **Active
+> Tab**. Does the **Notify** fire?" **Domain expert:** "Yes — the **OS Window**
+> has no focus, so the **Notify** adds the marker even on the **Active Tab**."
