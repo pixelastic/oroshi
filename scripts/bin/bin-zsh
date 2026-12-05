@@ -4,6 +4,11 @@
 # $ bin-zsh git-branch-current           # Call function
 # $ bin-zsh git-branch-current --verbose  # With args
 # $ bin-zsh --alias ls                   # Resolve aliases before running
+
+# A help flag as first argument prints the documentation
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source helper-help-handler || return 0
+fi
 set -e
 
 zparseopts -E -D -- -alias=flagAlias

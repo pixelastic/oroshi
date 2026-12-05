@@ -357,6 +357,7 @@
   "go-fix",
   "go-lint",
   "go-module-root",
+  "go-run-oroshi",
   "go-test",
   "go-test-path",
   "go-test-token-saving",

@@ -3,6 +3,11 @@
 # Usage:
 # $ go-run-oroshi git-branch-push-pretty           # Build if needed, then run
 # $ go-run-oroshi git-branch-push-pretty --help     # Forward args to binary
+
+# A help flag as first argument prints the documentation
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source helper-help-handler || return 0
+fi
 setopt local_options err_return
 
 local commandName="$1"

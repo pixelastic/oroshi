@@ -1,5 +1,8 @@
 bats_load_library 'helper'
 
+# The tests build in the shared scripts/src folder, so the tests of this file run in order
+export BATS_NO_PARALLELIZE_WITHIN_FILE=true
+
 setup() {
   bats_tmp_dir
   bats_disable_worktree_aware
@@ -15,7 +18,7 @@ set -e
 local binaryName="bats-test-build-pwd"
 local srcDirectory="${OROSHI_ROOT}/scripts/src/${binaryName}"
 pwd > "$srcDirectory/dist/recorded-pwd"
-printf '#!/bin/sh\necho bats-ok' > "$srcDirectory/dist/$binaryName"
+printf '#!/bin/sh\necho bats-ok "$@"' > "$srcDirectory/dist/$binaryName"
 chmod +x "$srcDirectory/dist/$binaryName"
 SCRIPT
   chmod +x "$srcDir/build"
@@ -63,4 +66,40 @@ SCRIPT
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"nested-ok"* ]]
+}
+
+# First argument is a help flag
+@test "prints the documentation with --help as first argument" {
+  bats_run_zsh "go-run-oroshi --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Build-if-needed and run a structured Go binary from scripts/src/"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "prints the documentation with -h as first argument" {
+  bats_run_zsh "go-run-oroshi -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Build-if-needed and run a structured Go binary from scripts/src/"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "does not build or run any binary when the first argument is a help flag" {
+  bats_run_zsh "go-run-oroshi --help bats-test-build-pwd"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"bats-ok"* ]]
+  [[ "$output" != *"Rebuilding"* ]]
+  [[ ! -e "$OROSHI_ROOT/scripts/src/bats-test-build-pwd/dist/recorded-pwd" ]]
+}
+
+# Help flag comes later
+@test "forwards --help to the binary when it is not the first argument" {
+  bats_run_zsh "go-run-oroshi bats-test-build-pwd --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"bats-ok --help" ]]
+}
+
+@test "forwards -h to the binary when it is not the first argument" {
+  bats_run_zsh "go-run-oroshi bats-test-build-pwd -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"bats-ok -h" ]]
 }

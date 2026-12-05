@@ -69,3 +69,38 @@ setup() {
   bats_run_zsh "run-command-silent fake-command"
   [[ "$(cat "$BATS_TMP_DIR/zle-calls")" = "reset-prompt" ]]
 }
+
+# First argument is a help flag
+@test "prints the documentation with --help as first argument" {
+  bats_run_zsh "run-command-silent --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Run a command from a keybinding, without touching the command line or the history"* ]]
+  [[ "$output" == *"Usage"* ]]
+}
+
+@test "prints the documentation with -h as first argument" {
+  bats_run_zsh "run-command-silent -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Run a command from a keybinding, without touching the command line or the history"* ]]
+  [[ "$output" == *"Usage"* ]]
+}
+
+@test "does not run any command when the first argument is a help flag" {
+  bats_run_zsh "run-command-silent --help fake-command"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/command-calls" ]]
+  [[ ! -e "$BATS_TMP_DIR/zle-calls" ]]
+}
+
+# Help flag comes later
+@test "forwards --help to the command when it is not the first argument" {
+  bats_run_zsh "run-command-silent fake-command --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/command-calls")" = "--help" ]]
+}
+
+@test "forwards -h to the command when it is not the first argument" {
+  bats_run_zsh "run-command-silent fake-command -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/command-calls")" = "-h" ]]
+}

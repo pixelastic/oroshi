@@ -54,3 +54,38 @@ bats_load_library 'helper'
   # Without --alias, ls is the system ls, not better-ls
   [[ "$output" != *"better-ls"* ]]
 }
+
+# First argument is a help flag
+@test "prints the documentation with --help as first argument" {
+  bats_run_zsh "bin-zsh --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Call any autoloaded ZSH function from non-ZSH contexts"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "prints the documentation with -h as first argument" {
+  bats_run_zsh "bin-zsh -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Call any autoloaded ZSH function from non-ZSH contexts"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "does not run any command when the first argument is a help flag" {
+  bats_tmp_dir
+  bats_run_zsh "bin-zsh --help touch '$BATS_TMP_DIR/marker'"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/marker" ]]
+}
+
+# Help flag comes later
+@test "forwards --help to the command when it is not the first argument" {
+  bats_run_zsh "bin-zsh echo --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "--help" ]]
+}
+
+@test "forwards -h to the command when it is not the first argument" {
+  bats_run_zsh "bin-zsh echo -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "-h" ]]
+}

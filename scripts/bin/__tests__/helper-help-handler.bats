@@ -81,3 +81,13 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
+
+# Script caller
+@test "prints the documentation when a script sources it" {
+  mkdir -p "$BATS_TMP_DIR/bin"
+  printf '#!/usr/bin/env zsh\n# Fixture script title\n# Usage:\n# $ fixture-script arg\nsource helper-help-handler || return 0\necho BODY\n' > "$BATS_TMP_DIR/bin/fixture-script"
+  chmod +x "$BATS_TMP_DIR/bin/fixture-script"
+  bats_run_zsh "PATH=$BATS_TEST_DIRNAME/..:$BATS_TMP_DIR/bin:\$PATH; fixture-script --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == $'Fixture script title\nUsage:\n$ fixture-script arg' ]]
+}

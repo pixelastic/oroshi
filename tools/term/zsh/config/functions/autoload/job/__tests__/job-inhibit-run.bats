@@ -93,3 +93,38 @@ setup() {
   [[ "$(<"$BATS_TMP_DIR/events")" == "command" ]]
   [[ ! -e "$BATS_TMP_DIR/sleep-calls" ]]
 }
+
+# First argument is a help flag
+@test "prints the documentation with --help as first argument" {
+  bats_run_zsh "job-inhibit-run --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Run a command under the sleep lock, so the machine does not suspend during the run"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "prints the documentation with -h as first argument" {
+  bats_run_zsh "job-inhibit-run -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Run a command under the sleep lock, so the machine does not suspend during the run"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "does not run any command when the first argument is a help flag" {
+  bats_run_zsh "job-inhibit-run --help $BATS_TMP_DIR/scripts/ok.sh"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/inhibit-calls" ]]
+  [[ ! -e "$BATS_TMP_DIR/events" ]]
+}
+
+# Help flag comes later
+@test "forwards --help to the command when it is not the first argument" {
+  bats_run_zsh "job-inhibit-run $BATS_TMP_DIR/scripts/ok.sh --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/args")" == "--help" ]]
+}
+
+@test "forwards -h to the command when it is not the first argument" {
+  bats_run_zsh "job-inhibit-run $BATS_TMP_DIR/scripts/ok.sh -h"
+  [[ "$status" -eq 0 ]]
+  [[ "$(<"$BATS_TMP_DIR/args")" == "-h" ]]
+}
