@@ -2,17 +2,14 @@
 2026-09-14 Design a tab status marker system with colored symbols (blocked, waiting, done) domain:Kitty size:large id:kitty-tab-status
 2026-09-15 Upgrade Claude to latest version, evaluate if new color scheme is tolerable with git-file-watch domain:Misc size:large id:upgrade-claude
 2026-09-15 Remove terminal corruption workaround wrapper (no longer needed after upgrade) domain:Misc size:small id:fix-terminal-corruption p:upgrade-claude
-2026-09-14 Lint rule: prefer `\cmd` over `command cmd` for alias bypass domain:Zsh size:small id:zsh-lint-backslash
 2026-09-15 Evaluate Claude MCP Slack server for Slack interaction domain:Misc size:large id:slack-mcp
 2026-09-15 Build slack-* commands to read updates from a specific channel domain:Misc size:medium id:slack-reader p:slack-mcp
 2026-09-15 Fix /debug-script to support Node.js scripts with dependencies domain:Skills size:large id:debug-script-deps
 2026-09-15 Improve slack-writer skill with effective writing principles domain:Misc size:medium id:slack-writer p:slack-reader
 2026-09-15 Add CLI tools to add items to calendar domain:Misc size:large id:calendar-cli
 2026-09-15 Unify {lang}-fix and {lang}-lint --fix into a single pattern across all toolchains domain:Misc size:large id:fix-lint-gap
-2026-09-14 Lint rule: flag abbreviated variable names with allowlist domain:Zsh size:small id:zsh-lint-abbrev
 2026-09-15 Define test strategy: resolve London School vs integration testing, update test guidance domain:Misc size:large id:test-practices
 2026-09-14 Add endLine/endColumn to all existing linter JSON outputs domain:Zsh size:medium id:zsh-lint-endline
-2026-09-14 Lint rule: flag single-letter flags with allowlist domain:Zsh size:small id:zsh-lint-short-flags
 2026-09-15 Evaluate adding {lang}-min minification step to toolchains domain:Misc size:large id:lang-min
 2026-09-15 Update meetup-announce skill to use bullet points for scannability domain:Misc size:medium id:meetup-bulletpoints
 2026-09-15 Add skill rule: delegate log analysis and heavy search to subagents domain:Skills size:small id:claude-subagent-logs
@@ -31,16 +28,12 @@
 2026-09-14 Audit and fix `*-load-definition` calls that precede arg parsing domain:Zsh size:large id:zsh-load-order
 2026-09-14 Fix lint rule for `[[ ]] && { ...; return }` silent failure domain:Zsh size:small id:zsh-and-block
 2026-09-14 Extract `compdef-glob-from-type.zsh` into its own `__lib/` domain:Zsh size:medium id:zsh-compdef-lib
-2026-09-15 Always show tab bar even with a single buffer domain:Nvim size:small id:nvim-always-tab
 2026-09-15 Display context-badge in nvim via Ctrl-Shift-Y domain:Nvim size:medium id:nvim-context-badge
-2026-09-15 Remove Shift-R review comment feature (replaced by git-file-watch) domain:Nvim size:small id:nvim-remove-shift-r
 2026-09-15 Split monolithic keybindings file into per-domain modules domain:Nvim size:large id:nvim-refactor-keys
 2026-09-15 Evaluate if F.run needs a synchronous variant domain:Nvim size:large id:nvim-frun-sync
 2026-09-15 Add F.removePrefix() utility to strip path prefix domain:Nvim size:medium id:nvim-remove-prefix
 2026-09-15 Read icons from icons.json instead of hardcoded values domain:Nvim size:medium id:nvim-icons-json
-2026-09-15 Refactor fzf multi-file open to use tempfile instead of inline script domain:Nvim size:small id:nvim-fzf-tempfile
 2026-09-15 Refactor disk.lua: consistent sinklist pattern, extract fzf functions domain:Nvim size:large id:nvim-refactor-disk
-2026-09-15 Auto-reload buffer when switching nvim tabs domain:Nvim size:small id:nvim-reload-tab
 2026-09-15 Fix gutter color for deleted files domain:Nvim size:medium id:nvim-gutter-color
 2026-09-15 Investigate if COMMIT_HINT.md auto-deletion after commit is needed or already done domain:Nvim size:medium id:nvim-commit-hint
 2026-09-15 Audit and clean up private/ scripts and autoloaded functions domain:Misc size:large id:cleanup-private

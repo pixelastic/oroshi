@@ -807,6 +807,7 @@
   "video-stream-list",
   "video-stream-remove",
   "video-subtitle-list",
+  "video-subtitle-replace",
   "vitals",
   "vmstat",
   "vtracer",
