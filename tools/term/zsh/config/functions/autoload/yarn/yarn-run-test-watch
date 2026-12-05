@@ -1,5 +1,6 @@
 # This is wrapper around "yarn run test:watch"
 #
 # Using a custom function allows for specifying custom autocompletion
+source helper-help-handler || return 0
 setopt local_options err_return
 yarn run test:watch $@

@@ -1,12 +1,13 @@
 # Outputs the comment (commit message) associated with an image
 # Usage:
 # $ docker-image-comment oroshi:0.0.5         # Installing bat
+source helper-help-handler || return 0
 setopt local_options err_return
 local imageName="$1"
 
 local result="$(docker image inspect \
     --format '{{.Comment}}' \
-    $imageName
+  $imageName
 )"
 
 echo $result

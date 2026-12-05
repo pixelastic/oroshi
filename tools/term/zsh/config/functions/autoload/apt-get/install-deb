@@ -3,6 +3,7 @@
 # in order to work properly, and this script will attempt to download them.
 # Usage:
 # $ install-deb ./package.deb
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Extract the package, this will surely throw some dependency errors

@@ -3,6 +3,7 @@
 # Usage:
 # $ git-worktree-submodule-pointer-differs my-sub            # current directory
 # $ git-worktree-submodule-pointer-differs my-sub /path/to   # given worktree
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local submoduleName="$1"

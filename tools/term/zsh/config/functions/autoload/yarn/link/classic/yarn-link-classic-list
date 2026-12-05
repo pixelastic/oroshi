@@ -1,6 +1,7 @@
 # List all "registered" global modules
 # Note: This is only relevant when using Yarn v1
 # Stop if yarn isn't installed
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions
@@ -8,9 +9,9 @@ colors-load-definitions
 
 # Stop if not using yarn classic
 if yarn-version-is-berry; then
-	echo "⚠ This function is not supported in yarn Berry"
-	echo "Yarn Berry (2+) does not have a concept of registered list of modules to link"
-	return 1
+  echo "⚠ This function is not supported in yarn Berry"
+  echo "Yarn Berry (2+) does not have a concept of registered list of modules to link"
+  return 1
 fi
 
 local rawList="$(yarn-link-classic-list-raw --with-descriptions)"

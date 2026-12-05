@@ -1,6 +1,7 @@
 # Copy a bluesky-writer draft file to clipboard
 # Usage:
 # $ bluesky-writer-tick /path/to/draft.md
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local draftPath="$1"

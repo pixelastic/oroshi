@@ -9,6 +9,7 @@
 # $ git-issue-list --author renovate --label bug --limit 10
 # $ git-issue-list --date-min 2026-01-01 --date-max 2026-02-01
 # $ git-issue-list --repo pixelastic/imoen  # Another repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Read --repo without consuming it, because the raw command needs it too

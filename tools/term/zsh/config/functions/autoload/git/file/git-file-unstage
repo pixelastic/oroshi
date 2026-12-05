@@ -2,5 +2,6 @@
 # Usage:
 # $ git-file-unstage ./relative/path/to/file  # Unstage the file
 # $ git-file-unstage /absolute/path/to/file   # Unstage the file
+source helper-help-handler || return 0
 setopt local_options err_return
 git reset HEAD $@

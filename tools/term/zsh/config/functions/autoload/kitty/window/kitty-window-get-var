@@ -1,6 +1,7 @@
 # Get a user variable from a specific window
 # Usage: kitty-window-get-var <windowId> <varName>
 # Returns: the variable value or empty string if not set
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowId="$1"

@@ -5,6 +5,7 @@
 # $ fzf-helpers --options        # Print FZF options (one per line)
 # $ fzf-helpers --preview <name> # Print the documentation, as commented lines
 # $ fzf-helpers --postprocess    # Read selection from stdin, print helper names
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h}/__lib/init.zsh"
 source "${functions_source[$0]:A:h}/__lib/fzf-options-prompt-label.zsh"

@@ -10,6 +10,7 @@
 # follow the order of their Batch. The host icon shows for the NAS only.
 # The destination is not shown. The URL of a Download is never shown, because
 # its query string can hold a token
+source helper-help-handler || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/icon.zsh"

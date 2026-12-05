@@ -2,6 +2,7 @@
 # Usage:
 # $ git-branch-rename <new>           # rename current branch to <new>
 # $ git-branch-rename <old> <new>     # rename branch <old> to <new>
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Require at least one argument

@@ -1,11 +1,12 @@
 # Display list of local yarn binaries
+source helper-help-handler || return 0
 setopt local_options err_return
 local packageRoot="$(yarn-root)"
 local binFolder="${packageRoot}/node_modules/.bin"
 find \
-	$binFolder \
-	-maxdepth 1 \
-	-type l \
-	-printf "%f\n" \
-	2>/dev/null |
-	sort
+  $binFolder \
+  -maxdepth 1 \
+  -type l \
+  -printf "%f\n" \
+  2>/dev/null \
+  | sort

@@ -3,6 +3,7 @@
 # $ kitty-notify                          # Marker + default sound
 # $ kitty-notify --sound claude-stop.mp3  # Marker + custom sound
 # $ kitty-notify --sound no               # Marker only, no sound
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

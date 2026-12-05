@@ -3,6 +3,7 @@
 # $ documentation-tighten-start docs/a.md     # A Markdown file is its own target
 # $ documentation-tighten-start docs          # A directory maps to its entry file
 # $ documentation-tighten-start docs a.md     # Several paths give the union
+source helper-help-handler || return 0
 setopt local_options err_return
 
 ENTRY_NAMES=(README.md index.md INDEX.md SKILL.md)

@@ -29,6 +29,7 @@
 # the running Download. dl-cancel kills the second one, so the Batch goes on.
 # The private functions of __lib start with __dl. Only dl, dl-cancel, dl-list and
 # dl-list-raw are public.
+source helper-help-handler || return 0
 setopt local_options err_return pipe_fail extended_glob
 
 zparseopts -E -D \

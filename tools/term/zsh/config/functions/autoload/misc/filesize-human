@@ -1,4 +1,5 @@
 # Return the filesize in a human readable format
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Usage:
@@ -8,8 +9,8 @@ local filepath=$1
 local size="$(
 	stat \
 		--format="%s" \
-		$filepath |
-		numfmt \
+		$filepath \
+		| numfmt \
 			--to=si
 )"
 [[ $size[-1] == [0-9] ]] && size="${size}B"

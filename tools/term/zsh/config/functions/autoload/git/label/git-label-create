@@ -6,6 +6,7 @@
 # $ git-label-create bug --color d73a4a --description "Something is broken"
 # $ git-label-create bug --repo pixelastic/imoen
 # {"name","color","description"}
+source helper-help-handler || return 0
 setopt local_options err_return pipe_fail
 
 source "${functions_source[$0]:A:h}/__lib/label-print.zsh"

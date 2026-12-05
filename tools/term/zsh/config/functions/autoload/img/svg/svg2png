@@ -1,5 +1,6 @@
 # Convert svg files to png
 # Usage:
 # $ svg2png ./*.svg
+source helper-help-handler || return 0
 setopt local_options err_return
 img-convert --from svg --to png "$@"

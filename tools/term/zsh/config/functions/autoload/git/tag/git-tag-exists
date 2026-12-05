@@ -1,6 +1,7 @@
 # Check if at tag exists
 # Usage:
 # $ git-tag-exists v1.0   # Checks if specified tag exists
+source helper-help-handler || return 0
 setopt local_options err_return
 local tagName="$1"
 if [[ "$tagName" == '' ]]; then

@@ -1,6 +1,7 @@
 # Pick next eligible issue from state.json and output JSON for ralph skill
 # Usage:
 # $ ralph-start [<dir>]   # dir defaults to plan-directory output
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local dir="${1:-$(plan-directory)}"

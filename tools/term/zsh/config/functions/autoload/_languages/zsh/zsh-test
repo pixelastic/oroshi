@@ -6,6 +6,7 @@
 # $ zsh-test ./misc/                         # Expand directory, run all its tests
 # $ zsh-test --fail-fast ./misc/             # Stop at the first failing test
 # $ zsh-test --token-saving ./misc/          # Show only failures, or "All tests passed."
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D -- -fail-fast=flagFailFast -token-saving=flagTokenSaving

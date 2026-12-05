@@ -4,6 +4,7 @@
 # $ gslide-deck-delete https://docs.google.com/presentation/d/deckA/edit
 # $ gslide-deck-delete deckA
 # $ gslide-deck-delete deckA --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

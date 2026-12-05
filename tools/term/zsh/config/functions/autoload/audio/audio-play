@@ -1,6 +1,7 @@
 # Play an audio file
 # Usage:
 # $ audio-play ./path/to/file.mp3  # Plays in background, no window
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input="$1"

@@ -3,22 +3,23 @@
 # $ git-commit-colorize                    # {currentCommit}
 # $ git-commit-colorize upstream           # abcdef
 # $ git-commit-colorize --with-icon        #  abcdef
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-with-icon=flagWithIcon
+  -with-icon=flagWithIcon
 
 local isWithIcon=${#flagWithIcon}
 
 # Commit hash
 local commitHash="$1"
 if [[ $commitHash == '' ]]; then
-	commitHash="$(git-commit-current)"
+  commitHash="$(git-commit-current)"
 fi
 
 # If --with-icon is passed, we add an icon
 if [[ "$isWithIcon" == 1 ]]; then
-	colorize " $commitHash" git-commit
-	return
+  colorize " $commitHash" git-commit
+  return
 fi
 
 colorize "$commitHash" git-commit

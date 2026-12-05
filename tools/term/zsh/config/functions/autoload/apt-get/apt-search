@@ -2,6 +2,7 @@
 # Usage:
 #   $ apt-search zsh   # Display any software that matches zsh
 #   $ apt-search       # Provides a searchable list of software to install
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

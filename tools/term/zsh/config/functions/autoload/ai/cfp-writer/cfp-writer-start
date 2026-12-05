@@ -2,6 +2,7 @@
 # Usage:
 # $ cfp-writer-start
 # {"draftPath":"/tmp/oroshi/claude/cfp-writer/e8d0442d.md"}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local sessionDir="/tmp/oroshi/claude/cfp-writer"

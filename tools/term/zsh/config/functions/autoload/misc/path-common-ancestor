@@ -3,6 +3,7 @@
 # $ path-common-ancestor /home/tim/a/b /home/tim/a/c   # /home/tim/a
 # $ path-common-ancestor /tmp/x /home/tim/y             # /
 # $ path-common-ancestor /home/tim/a/b                  # /home/tim/a
+source helper-help-handler || return 0
 setopt local_options err_return
 
 [[ $# -eq 0 ]] && return 1

@@ -5,6 +5,7 @@
 # $ svg-lint --json ./path/to/file.svg       # Unified JSON output
 # $ svg-lint --fix ./path/to/file.svg        # Fix first, then report remaining
 # $ svg-lint ./src/                          # Expand directory to SVG files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

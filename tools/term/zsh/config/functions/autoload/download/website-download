@@ -1,6 +1,7 @@
 # Download a full website using wget
 # Usage:
 # $ website-download https://example.com
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local website="$1"

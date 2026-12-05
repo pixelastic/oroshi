@@ -3,6 +3,7 @@
 # $ prose-lint file.md                  # Lint a file
 # $ prose-lint "some text to check"     # Lint a string
 # $ prose-lint --profile blog file.md   # Lint with blog profile
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

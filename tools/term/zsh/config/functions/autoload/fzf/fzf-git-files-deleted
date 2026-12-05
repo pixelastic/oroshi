@@ -4,6 +4,7 @@
 # $ fzf-git-files-deleted --source         # Print deleted files (path▮colored path)
 # $ fzf-git-files-deleted --options        # Print FZF options
 # $ fzf-git-files-deleted --preview <file> # Show file content before deletion
+source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

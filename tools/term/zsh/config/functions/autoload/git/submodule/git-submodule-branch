@@ -2,6 +2,7 @@
 # Usage:
 # $ git-submodule-branch private              # Current repo
 # $ git-submodule-branch --repo /path private # Specific repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

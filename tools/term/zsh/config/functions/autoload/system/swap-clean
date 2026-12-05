@@ -1,6 +1,7 @@
 # Clear swap by turning it off and on again
 # Usage:
 # $ swap-clean
+source helper-help-handler || return 0
 setopt local_options err_return
 
 sudo swapoff -a

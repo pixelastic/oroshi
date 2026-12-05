@@ -5,6 +5,7 @@
 # $ js-fix ./src/                                     # Expand directory, fix all JS files
 # $ js-fix --stdout ./path/to/file.js                 # Output fixed code to stdout
 # $ js-fix --original-path /real/path.js /tmp/file.js # Resolve config from real path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

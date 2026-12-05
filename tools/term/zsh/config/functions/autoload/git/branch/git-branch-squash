@@ -6,6 +6,7 @@
 # $ git-branch-squash -f / --force    # Skip the pre-commit hook
 # $ git-branch-squash develop         # Squash from develop
 # $ git-branch-squash abcdef          # Squash from commit abcdef
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

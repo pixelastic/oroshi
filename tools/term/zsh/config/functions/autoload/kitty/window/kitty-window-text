@@ -1,6 +1,7 @@
 # Print the text currently displayed in a kitty window
 # Usage:
 # $ kitty-window-text 11   # Whole screen of window 11
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowId="$1"

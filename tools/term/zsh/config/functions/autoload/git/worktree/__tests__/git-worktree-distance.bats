@@ -3,6 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_git_dir 'my-repo'
   bats_git_worktree 'fix/bug'
+  bats_disable_worktree_aware
 }
 
 @test "returns ahead count when worktree has commits ahead of main" {

@@ -7,6 +7,7 @@
 # $ lua-lint --fix file.lua            # Auto-format via lua-fix, then lint
 # $ lua-lint lua/                      # Expand directory, lint all Lua files
 # $ lua-lint file.lua other-file.lua   # Multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

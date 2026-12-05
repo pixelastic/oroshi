@@ -2,10 +2,11 @@
 # Usage:
 # $ ebook-collection-add ./path/to/file.epub  # Add the file to the collection
 # $ ebook-collection-add ./file.epub --author "GAIMAN Neil" --name "Good Omens"
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-name:=flagName \
-	-author:=flagAuthor
+  -name:=flagName \
+  -author:=flagAuthor
 
 local authorName=${flagAuthor[2]}
 local bookName=${flagName[2]}
@@ -16,15 +17,15 @@ local basenameSplit=(${(@s/ - /)basename})
 
 # Need the author name
 if [[ $authorName == "" ]]; then
-	echo 'Use --author to specify the author name'
-	echo 'Use the syntax "LASTNAME First name"'
-	echo 'Example: --author "GAIMAN Neil"'
-	return 1
+  echo 'Use --author to specify the author name'
+  echo 'Use the syntax "LASTNAME First name"'
+  echo 'Example: --author "GAIMAN Neil"'
+  return 1
 fi
 if [[ $bookName == "" ]]; then
-	echo 'Use --name to specify the book name'
-	echo 'Example: --name "Good Omens"'
-	return 1
+  echo 'Use --name to specify the book name'
+  echo 'Example: --name "Good Omens"'
+  return 1
 fi
 
 # Create a directory for the author, like G/GAIMAN Neil

@@ -1,6 +1,7 @@
 # Pull main into current worktree and sync dependencies
 # Usage:
 # $ git-worktree-pull
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Abort if submodules in main are not clean/synced

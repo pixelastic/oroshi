@@ -1,18 +1,19 @@
 # Download only the audio of a given YouTube video
 # Usage:
 # $ youtube-audio-download ${videoId/videoUrl}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input="$1"
 
 # Handle both URLs and IDs
 if [[ $input != http* ]]; then
-	input="https://www.youtube.com/watch?v=${input}"
+  input="https://www.youtube.com/watch?v=${input}"
 fi
 
 yt-dlp \
-	--cookies-from-browser firefox \
-	--extract-audio \
-	--audio-format mp3 \
-	--output "%(title)s.%(ext)s" \
-	"$input"
+  --cookies-from-browser firefox \
+  --extract-audio \
+  --audio-format mp3 \
+  --output "%(title)s.%(ext)s" \
+  "$input"

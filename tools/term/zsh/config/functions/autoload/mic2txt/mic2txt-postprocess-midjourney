@@ -1,6 +1,7 @@
 # Turn a transcription into a Midjourney prompt
 # Usage:
 # $ echo "un chat roux sur un toit" | mic2txt-postprocess-midjourney
+source helper-help-handler || return 0
 setopt local_options err_return
 
 midjourney-prompt

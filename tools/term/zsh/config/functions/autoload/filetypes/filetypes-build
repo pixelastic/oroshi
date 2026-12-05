@@ -5,6 +5,7 @@
 # Output:
 #   dist/filetypes.json — {"key":{"color":{name,ansi,hex},"icon":{name,glyph},"bold":bool,...}}
 #   dist/filetypes.zsh  — FILETYPES[key:attr]=value
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"

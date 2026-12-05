@@ -1,6 +1,7 @@
 # Count how many open issues the current repo has
 # Usage:
 # $ git-issue-count
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Stop if not in a GitHub repo

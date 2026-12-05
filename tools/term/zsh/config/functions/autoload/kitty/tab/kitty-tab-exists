@@ -1,6 +1,7 @@
 # Check if a Kitty tab with the given title exists
 # Usage: kitty-tab-exists "Tab Name"
 # Returns: 0 if exists, 1 if not
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local tabName="$1"

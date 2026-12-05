@@ -6,6 +6,7 @@
 # $ toml-lint --fix file.toml        # Fix then report remaining
 # $ toml-lint src/                   # Expand directory, lint all TOML files
 # $ toml-lint file1.toml file2.toml  # Multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

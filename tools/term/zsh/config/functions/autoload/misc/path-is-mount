@@ -2,6 +2,7 @@
 # Usage:
 # $ path-is-mount ~/local/mount/hylea/_unsorted   # exit 0 (remote)
 # $ path-is-mount ~/local/www                     # exit 1 (local disk)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 REMOTE_FS_TYPES=(cifs smb3 nfs nfs4 fuse.sshfs)

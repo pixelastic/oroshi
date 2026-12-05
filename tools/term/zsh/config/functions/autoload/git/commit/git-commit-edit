@@ -2,6 +2,7 @@
 # Adds updated file, and allow changing the commit message
 # Usage:
 # $ git-commit-edit    # Update files and messages
+source helper-help-handler || return 0
 setopt local_options err_return
 git add .
 git commit --amend $@

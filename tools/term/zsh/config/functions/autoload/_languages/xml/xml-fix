@@ -6,6 +6,7 @@
 # $ xml-fix --stdout ./path/to/file.xml                 # Output fixed code to stdout
 # $ xml-fix --original-path /real/path.xml /tmp/file.xml # Resolve config from real path
 # $ xml-fix --filter is-svg file.svg                    # Use custom file filter
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

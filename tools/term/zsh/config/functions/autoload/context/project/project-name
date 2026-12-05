@@ -4,6 +4,7 @@
 # Usage:
 # $ project-name /path/inside/project    # Returns project name
 # $ project-name                         # Uses $PWD
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local reference="${1:-$PWD}"

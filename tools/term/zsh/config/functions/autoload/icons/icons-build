@@ -4,6 +4,7 @@
 # Output:
 #   dist/icons.zsh  — ICONS[key]="glyph"
 #   dist/icons.json — {"key":"glyph"}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"

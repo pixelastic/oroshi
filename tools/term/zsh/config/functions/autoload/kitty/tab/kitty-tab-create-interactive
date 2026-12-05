@@ -1,6 +1,7 @@
 # Interactively select a project using fzf and create a kitty tab
 # Usage:
 # $ kitty-tab-create-interactive            # Opens fzf to select project
+source helper-help-handler || return 0
 setopt local_options err_return
 
 echo -n "Tab name: "

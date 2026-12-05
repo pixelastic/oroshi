@@ -3,6 +3,7 @@
 # It reads the idle hint of the user, not the lock state
 # Usage:
 # $ job-suspend-idle
+source helper-help-handler || return 0
 setopt local_options err_return
 
 IDLE_SECONDS=300

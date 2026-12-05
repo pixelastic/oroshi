@@ -1,4 +1,5 @@
 # Reload all completion definitions
+source helper-help-handler || return 0
 setopt local_options err_return
 for item in $OROSHI_ROOT/tools/term/zsh/config/completion/compdef/*; do
   local functionName=${item:t}

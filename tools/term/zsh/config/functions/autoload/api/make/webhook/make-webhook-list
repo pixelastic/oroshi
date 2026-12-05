@@ -6,6 +6,7 @@
 # $ make-webhook-list "sync"
 # $ make-webhook-list "sync" --limit 10
 # $ make-webhook-list "sync" --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

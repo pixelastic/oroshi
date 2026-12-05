@@ -3,6 +3,7 @@
 # $ git-dependencies-update-node d34db33f
 # $ git-dependencies-update-node d34db33f --repo /path/to/repo
 # $ git-dependencies-update-node --repo /path/to/repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

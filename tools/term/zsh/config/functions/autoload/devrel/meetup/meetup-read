@@ -2,6 +2,7 @@
 # The JSON holds every non-empty Field, including the Attachment IDs, but not the Record ID
 # Usage:
 # $ meetup-read recXXX
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local recordId="$1"

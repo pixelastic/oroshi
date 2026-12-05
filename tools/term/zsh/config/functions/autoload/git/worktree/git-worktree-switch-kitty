@@ -2,6 +2,7 @@
 # Usage:
 # $ git-worktree-switch-kitty fix/bug   # → Kitty tab at Worktree path
 # $ git-worktree-switch-kitty main      # → Kitty tab at Git Repo Main
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local branch="$1"

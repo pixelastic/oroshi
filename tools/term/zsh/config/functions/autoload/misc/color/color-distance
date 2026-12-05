@@ -2,6 +2,7 @@
 # Usage:
 # $ color-delta "#FF0000" "#00FF00"   # 510
 # $ color-delta "FF0000" "FF001E"     # 30 (# optional)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local colorA="${1#\#}"

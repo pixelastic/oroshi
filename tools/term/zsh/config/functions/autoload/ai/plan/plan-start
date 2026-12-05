@@ -1,6 +1,7 @@
 # Ensure plan is created in a worktree, init plan dir in $OROSHI_PLANS_DIR
 # Usage:
 # $ plan-start [branchName]
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local branch="$1"

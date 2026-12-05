@@ -1,6 +1,7 @@
 # Force immediate Tab Bar Redraw via kitty set-tab-color hack
 # Usage:
 # $ kitty-redraw    # Redraw the Tab Bar for all tabs
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Write the Redraw Beacon

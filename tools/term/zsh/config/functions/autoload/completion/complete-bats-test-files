@@ -1,7 +1,8 @@
 # List bats test names for completion
+source helper-help-handler || return 0
 setopt local_options err_return
 local rawList="$(bats-test-list-raw)"
-[[ -z $rawList ]] && return 0
+[[ "$rawList" == "" ]] && return 0
 
 for rawLine in ${(f)rawList}; do
   local fields=(${(@ps/▮/)rawLine})

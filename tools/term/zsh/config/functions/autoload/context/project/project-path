@@ -3,6 +3,7 @@
 # Usage:
 # $ project-path my-project    # Returns /path/to/project/
 # $ project-path               # Uses current project
+source helper-help-handler || return 0
 setopt local_options err_return
 
 projects-load-definitions

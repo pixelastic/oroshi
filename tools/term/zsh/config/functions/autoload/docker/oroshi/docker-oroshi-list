@@ -1,6 +1,7 @@
 # Display the list of all oroshi images
 # Usage:
 # $ docker-oroshi-list
+source helper-help-handler || return 0
 setopt local_options err_return
 
 docker-image-list oroshi

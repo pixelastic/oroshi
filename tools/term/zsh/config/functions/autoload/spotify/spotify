@@ -2,6 +2,7 @@
 # See
 # https://stackoverflow.com/questions/10408816/how-do-i-use-the-nohup-command-without-getting-nohup-out
 # for nohup syntax
+source helper-help-handler || return 0
 setopt local_options err_return
 
 if spotify-is-running; then

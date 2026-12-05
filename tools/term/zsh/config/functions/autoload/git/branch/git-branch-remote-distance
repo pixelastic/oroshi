@@ -5,6 +5,7 @@
 # $ git-branch-remote-distance --repo /p   # current branch in specified repo
 # $ git-branch-remote-distance --repo /p main
 # Output: "ahead N, behind M"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local rawDistance="$(git-branch-remote-distance-raw "$@")"

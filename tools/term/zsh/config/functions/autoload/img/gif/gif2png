@@ -1,5 +1,6 @@
 # Convert gif files to png
 # Usage:
 # $ gif2png ./*.gif
+source helper-help-handler || return 0
 setopt local_options err_return
 img-convert --from gif --to png "$@"

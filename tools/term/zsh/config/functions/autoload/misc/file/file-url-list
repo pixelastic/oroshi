@@ -2,6 +2,7 @@
 # Usage:
 # $ file-url-list myfile.txt
 # $ file-url-list file1.txt file2.txt
+source helper-help-handler || return 0
 setopt local_options err_return
 
 cat "$@" \

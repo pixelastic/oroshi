@@ -1,5 +1,6 @@
 # Move a window to a different tab
 # Usage: kitty-window-move <windowId> <targetTabId>
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowId="$1"

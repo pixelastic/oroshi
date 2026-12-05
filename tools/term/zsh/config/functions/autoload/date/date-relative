@@ -3,6 +3,7 @@
 # Usage:
 # $ date-relative 2024-06-15T11:59:30Z   # 30 seconds ago
 # $ date-relative 2024-06-15T12:01:00Z   # in 60 seconds, for a future date
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local date="$1"

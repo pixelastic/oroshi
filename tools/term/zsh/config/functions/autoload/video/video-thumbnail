@@ -3,6 +3,7 @@
 # Usage:
 # $ video-thumbnail ./video.mp4              # Saves as ./video.png
 # $ video-thumbnail ./video.mp4 ./thumb.png  # Saves as ./thumb.png
+source helper-help-handler || return 0
 setopt local_options err_return
 
 FRAME_COUNT=16

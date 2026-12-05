@@ -3,6 +3,7 @@
 # Usage:
 # $ text-ansi-link-restore "$bareText" "${links[@]}"         # Echo the text
 # $ text-ansi-link-restore --reply "$bareText" "${links[@]}" # Write to $REPLY, no echo
+source helper-help-handler || return 0
 setopt local_options err_return extendedglob
 
 local flagReply=()

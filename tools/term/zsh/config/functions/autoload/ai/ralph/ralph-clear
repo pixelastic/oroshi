@@ -1,6 +1,7 @@
 # Clear ralph session lock
 # Usage:
 # $ ralph-clear [dir]   # dir defaults to the worktree plan directory, then cwd
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local rawArg="${1:-}"

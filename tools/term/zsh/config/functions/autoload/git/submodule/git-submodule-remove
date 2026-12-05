@@ -2,6 +2,7 @@
 # Usage:
 # $ git-submodule-remove ./path/to/submodule # Removes the submodule
 # $ git-submodule-remove ./one ./two         # Removes multiple submodules
+source helper-help-handler || return 0
 setopt local_options err_return
 
 cd "$(git-directory-root)" || return 0

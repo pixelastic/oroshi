@@ -3,6 +3,7 @@
 # $ git-issue-open                              # Opens the list of issues
 # $ git-issue-open 42                           # Opens issue 42
 # $ git-issue-open 42 --repo pixelastic/imoen   # Opens issue 42 of another repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

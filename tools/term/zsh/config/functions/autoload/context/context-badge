@@ -10,6 +10,7 @@
 # $ context-badge /path/inside/project --tangent my-tangent
 # $ context-badge /path/inside/project --worker my-worker
 # $ context-badge /path/outside/all    # empty output
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

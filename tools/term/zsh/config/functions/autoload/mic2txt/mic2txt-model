@@ -1,4 +1,5 @@
 # Display the current model used for mic2txt
+source helper-help-handler || return 0
 setopt local_options err_return
 
 mode-read mic2txt-model openai

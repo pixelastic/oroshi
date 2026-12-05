@@ -7,6 +7,7 @@
 # $ gcal-calendar-list-raw
 # $ gcal-calendar-list-raw --limit 10
 # $ gcal-calendar-list-raw --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

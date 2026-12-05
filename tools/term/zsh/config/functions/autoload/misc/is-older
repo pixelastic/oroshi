@@ -1,6 +1,7 @@
 # Succeed if specified file is older than the specified number of minutes
 # Usage:
 # $ is-older ./file.txt 60   # true if file is older than 60 minutes
+source helper-help-handler || return 0
 setopt local_options err_return
 local target=$1
 local duration=$2 # In minutes

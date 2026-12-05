@@ -1,18 +1,19 @@
 # Return a list of all binaries defined for a given package
 # Usage:
 # $ yarn-package-binaries ./path/to/package    # binaryName▮binaryPath
+source helper-help-handler || return 0
 setopt local_options err_return
 local inputPath=${1:a}
 local packageRoot="$(yarn-root "$inputPath")"
 
 jq -r \
-	'if .bin|type=="null" then 
-		empty 
+'if .bin|type=="null" then
+		empty
 	else
 		if .bin|type=="string" then
 			"\(.name)▮\(.bin)"
-		else 
-			.bin|to_entries[]|"\(.key)▮\(.value)" 
+		else
+			.bin|to_entries[]|"\(.key)▮\(.value)"
 		end
 	end' \
-	${packageRoot}/package.json
+  ${packageRoot}/package.json

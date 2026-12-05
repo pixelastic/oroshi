@@ -2,12 +2,13 @@
 # Usage:
 #   $ docker-alpine-version pipx           # Check pipx in alpine:latest
 #   $ docker-alpine-version pipx 3.21      # Check pipx in alpine:3.21
+source helper-help-handler || return 0
 setopt local_options err_return
 local packageName="$1"
 local alpineVersion="${2:-latest}"
 
 # Validate package name
-if [[ -z "$packageName" ]]; then
+if [[ "$packageName" == "" ]]; then
   echo "Error: Package name is required"
   echo "Usage: docker-alpine-version <package> [alpine-version]"
   return 1
@@ -26,7 +27,7 @@ local actualAlpineVersion=$(echo "$output" | head -1)
 local result=$(echo "$output" | tail -n +2 | \grep "^${packageName}-[0-9]" | head -1)
 
 # Check if package was found
-if [[ -z "$result" ]]; then
+if [[ "$result" == "" ]]; then
   echo "Package '${packageName}' not found in Alpine ${alpineVersion}"
   return 1
 fi

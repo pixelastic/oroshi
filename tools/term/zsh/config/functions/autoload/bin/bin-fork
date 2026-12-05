@@ -1,6 +1,7 @@
 # Run a command in the background, and write a lockfile while it executes
 # Usage:
 # $ bin-fork "yarn install" /tmp/yarn-install-in-progress
+source helper-help-handler || return 0
 setopt local_options err_return no_monitor
 zmodload zsh/system
 

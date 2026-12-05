@@ -3,32 +3,33 @@
 # $ docker-tag-colorize latest                      # latest
 # $ docker-tag-colorize latest --with-icon          #  latest
 # $ docker-tag-colorize 22.04 --with-icon           #  22.04
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions
 zparseopts -E -D \
-	-with-icon=flagWithIcon
+  -with-icon=flagWithIcon
 local isWithIcon=${#flagWithIcon}
 
 local tagName="$1"
 
 if [[ "$tagName" == "latest" ]]; then
-	local tagColor=$COLORS[docker-tag-latest]
+  local tagColor=$COLORS[docker-tag-latest]
 else
-	local tagColor=$COLORS[docker-tag]
+  local tagColor=$COLORS[docker-tag]
 fi
 
 # If --with-icon is not passed, we simply display the colored tag
 if [[ "$isWithIcon" != 1 ]]; then
-	colorize "$tagName" $tagColor
-	return
+  colorize "$tagName" $tagColor
+  return
 fi
 
 # If latest tag, we use a different icon
 if [[ "$tagName" == "latest" ]]; then
-	colorize " $tagName" $tagColor
-	return
+  colorize " $tagName" $tagColor
+  return
 else
-	colorize " $tagName" $tagColor
-	return
+  colorize " $tagName" $tagColor
+  return
 fi

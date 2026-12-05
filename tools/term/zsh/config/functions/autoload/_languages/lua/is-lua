@@ -2,6 +2,7 @@
 # Usage:
 # $ is-lua /path/to/init.lua       # exit 0 (.lua extension)
 # $ is-lua /path/to/script.py      # exit 1
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local filepath="$1"

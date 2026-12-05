@@ -4,6 +4,7 @@
 # $ phone-pickup-list --tag "blog post"        # Filter by tag
 # $ phone-pickup-list --is-processed 0         # Unprocessed only
 # $ phone-pickup-list --tag "blog post" --is-processed 0
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Guard: NOTION_PHONE_DB_ID must be set

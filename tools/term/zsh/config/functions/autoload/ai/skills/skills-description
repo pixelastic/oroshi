@@ -1,6 +1,7 @@
 # Extract the description from a skill's SKILL.md file
 # Usage:
 # $ skills-description blog-writing-guide
+source helper-help-handler || return 0
 setopt local_options err_return
 local skillName="$1"
 local skillFile="$HOME/.claude/skills/${skillName}/SKILL.md"
@@ -15,7 +16,7 @@ fi
 # Find the description line in the first 10 lines
 local grepResult=$(head -10 "$skillFile" | /usr/bin/grep -n '^description:' | head -1)
 
-if [[ -z "$grepResult" ]]; then
+if [[ "$grepResult" == "" ]]; then
   echo ""
   return
 fi

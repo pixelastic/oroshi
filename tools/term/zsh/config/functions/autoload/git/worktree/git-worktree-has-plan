@@ -2,6 +2,7 @@
 # Usage:
 # $ git-worktree-has-plan            # checks current context
 # $ git-worktree-has-plan /path/dir  # checks given path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local planDir="$(plan-directory "$@" 2>/dev/null)"

@@ -2,6 +2,7 @@
 # Usage:
 # $ html2pdf file.html
 # $ html2pdf one.html two.html
+source helper-help-handler || return 0
 setopt local_options err_return
 
 for file in "$@"; do

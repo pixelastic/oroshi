@@ -2,6 +2,7 @@
 # Usage:
 # $ python-test-path ./path/to/module.py                 # → /abs/path/to/__tests__/test_module.py
 # $ python-test-path ./path/to/__tests__/test_module.py  # Test file, returned as-is (absolute)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # No argument provided

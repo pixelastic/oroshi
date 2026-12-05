@@ -3,6 +3,7 @@
 # $ json-array "foo" "bar"          # ["foo","bar"]
 # $ json-array "${myArray[@]}"      # ZSH array to JSON array
 # $ json-array                      # []
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # No arguments

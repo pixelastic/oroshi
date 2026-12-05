@@ -7,6 +7,7 @@
 # $ git-issue-search --date-min 2026-01-01 --date-max 2026-02-01
 # $ git-issue-search --repo pixelastic/imoen  # Another repo
 # [{"id","title","state","date","author","url","labels","body"}]
+source helper-help-handler || return 0
 setopt local_options err_return
 
 DEFAULT_LIMIT=25

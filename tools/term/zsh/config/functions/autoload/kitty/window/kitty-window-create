@@ -4,6 +4,7 @@
 # $ kitty-window-create "myWindow" --tab 5                  # Create in specific tab
 # $ kitty-window-create "myWindow" --color "background=red" # With custom styling
 # $ kitty-window-create "myWindow" --cmd "claude"           # Launch with specific command
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -3,6 +3,7 @@
 # $ text-ansi-remove "Hello [33mWorld[0m"          # "Hello World"
 # $ echo "Hello [33mWorld[0m" | text-ansi-remove   # "Hello World"
 # $ text-ansi-remove --reply "colored text"        # Write to $REPLY, no echo
+source helper-help-handler || return 0
 setopt local_options err_return extendedglob
 
 zparseopts -E -D \

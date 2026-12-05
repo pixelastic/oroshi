@@ -11,6 +11,7 @@
 # $ circleci-run-list --project gh/pixelastic/firost --status failed
 # $ circleci-run-list --project gh/pixelastic/firost --limit 50
 # $ circleci-run-list --project gh/pixelastic/firost --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

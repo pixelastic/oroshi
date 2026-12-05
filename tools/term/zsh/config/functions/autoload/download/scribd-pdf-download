@@ -1,6 +1,7 @@
 # Download a PDF from scribd.com
 # Usage:
 # $ scribd-dl "https://www.scribd.com/ZZZ"
+source helper-help-handler || return 0
 setopt local_options err_return
 local url=$1
 local split=(${(@s_/_)url})
@@ -13,8 +14,8 @@ local CURRENT_PATH="$(pwd)";
 
 # Stop if scribd-dl not installed
 if [[ ! -d $SCRIBD_DL_PATH ]]; then
-	echo "✘ scribd-dl not installed in $SCRIBD_DL_PATH"
-	return 1
+  echo "✘ scribd-dl not installed in $SCRIBD_DL_PATH"
+  return 1
 fi
 
 # Go to the local scribd-dl install

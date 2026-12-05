@@ -1,6 +1,7 @@
 # Display a raw list of all local branches
 # Usage:
 # $ git-branch-list-raw       # branch▮hash▮remote▮ref▮ahead▮behind▮date▮message
+source helper-help-handler || return 0
 setopt local_options err_return
 local gitBranchFormat=""
 gitBranchFormat+="%(refname:short)▮"          # main

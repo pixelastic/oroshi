@@ -2,6 +2,7 @@
 # Usage:
 # $ mic2txt-raw --wav2txt wav2txt-openai   # Starts recording then...
 #   mic2txt-raw --wav2txt wav2txt-openai   # ...stops and transcribes
+source helper-help-handler || return 0
 setopt local_options err_return
 zmodload zsh/datetime
 

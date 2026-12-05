@@ -10,6 +10,7 @@
 #
 # Shellcheck does not support zsh by default, but many of the warning triggered
 # on bash also apply on zsh, so we simply silence the ones that are not relevant.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDir="${functions_source[$0]:A:h}"

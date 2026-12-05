@@ -1,6 +1,7 @@
 # Identify fonts in an image via the WhatFontIs API
 # Usage:
 # $ img-extract-fonts ./path/to/image.png
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # API key must be set

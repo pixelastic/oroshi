@@ -1,6 +1,7 @@
 # Print the command queued for the current Kitty window
 # Usage:
 # $ zsh-queue-read   # Print queued command, return 1 if none
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Not in a Kitty window, nothing can be queued

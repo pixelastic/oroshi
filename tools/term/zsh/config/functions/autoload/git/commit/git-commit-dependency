@@ -2,6 +2,7 @@
 # Usage:
 # $ git-commit-dependency firost  # dev(deps): Update firost to v4.0.0
 # $ git-commit-dependency # dev(deps): Update dependencies
+source helper-help-handler || return 0
 setopt local_options err_return
 local dependencyName=$1
 
@@ -11,9 +12,9 @@ if [[ $dependencyName == "" ]]; then
 fi
 
 local newVersion="$(
-  git diff package.json |
-    rg --context=0 --no-line-number "\+(.*)${dependencyName}" |
-    awk '{print $3}' |
-    tr -d '",'
+  git diff package.json \
+    | rg --context=0 --no-line-number "\+(.*)${dependencyName}" \
+    | awk '{print $3}' \
+    | tr -d '",'
 )"
 git-commit-create-all "dev(deps): Update ${dependencyName} to ${newVersion}"

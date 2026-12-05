@@ -7,6 +7,7 @@
 # $ kitty-tab-create "Tab Name" --sidequest=project/slug     # Mark the tab as a sidequest (sets the sidequest variable)
 # $ kitty-tab-create "Tab Name" --tangent=session/slug       # Mark the tab as a tangent (sets the tangent variable)
 # $ kitty-tab-create "Tab Name" --worker=session/slug        # Mark the tab as a worker (sets the worker variable)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -1,6 +1,7 @@
 # Remove all calibre custom columns from an epub's OPF metadata
 # Usage:
 # $ ebook-calibre-clean book.epub
+source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 
@@ -11,7 +12,7 @@ local tmpDir=$(mktemp -d)
 
 # Find OPF path from container.xml
 local opfPath=$(unzip -p "$input" META-INF/container.xml 2>/dev/null \
-  | grep --only-matching 'full-path="[^"]*"' \
+    | grep --only-matching 'full-path="[^"]*"' \
   | sed 's/full-path="//;s/"//')
 [[ "$opfPath" == "" ]] && opfPath="content.opf"
 

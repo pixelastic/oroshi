@@ -7,6 +7,7 @@
 # Usage:
 # $ echo "a/sub/x\na/y\nroot" | sort-filepaths
 # $ sort-filepaths "a/sub/x\na/y" "root"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Get input from stdin, or as arguments

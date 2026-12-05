@@ -3,6 +3,7 @@
 #
 # Usage:
 # $ ralph-auto-next [worktree]   # worktree defaults to the current directory
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local worktree="${1:-.}"

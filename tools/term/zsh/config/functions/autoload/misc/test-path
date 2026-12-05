@@ -3,6 +3,7 @@
 # Usage:
 # $ test-path ./path/to/module.js
 # $ test-path ./path/to/my-func
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local filePath="$1"

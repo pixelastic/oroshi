@@ -1,6 +1,7 @@
 # Check if one commit is a strict ancestor of another
 # Usage:
 # $ git-commit-is-before <commit-a> <commit-b>
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Same ref is not strictly before itself

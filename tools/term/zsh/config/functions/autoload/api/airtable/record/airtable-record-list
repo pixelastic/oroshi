@@ -5,6 +5,7 @@
 # $ airtable-record-list --baseId appXXX --tableId Meetups "{Name}='Paris'"
 # $ airtable-record-list --baseId appXXX --tableId tblXXX --limit 10
 # $ airtable-record-list --baseId appXXX --tableId Meetups --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

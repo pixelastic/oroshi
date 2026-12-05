@@ -2,6 +2,7 @@
 # Cache speed up the fzf search (~5s to generate)
 # Usage:
 # $ apt-packages-cache-generate
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

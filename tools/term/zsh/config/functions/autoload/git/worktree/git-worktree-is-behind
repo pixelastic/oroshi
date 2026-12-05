@@ -2,6 +2,7 @@
 # Usage:
 # $ git-worktree-is-behind                    # current worktree
 # $ git-worktree-is-behind /path/to/worktree
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local distanceOutput="$(git-worktree-distance "${1:-$PWD}")"

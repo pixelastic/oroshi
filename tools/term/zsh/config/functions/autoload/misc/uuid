@@ -2,6 +2,7 @@
 # Usage:
 # $ uuid          # "a1b2c3d4-..."
 # $ uuid --reply  # Write to $REPLY, no echo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local flagReply=()

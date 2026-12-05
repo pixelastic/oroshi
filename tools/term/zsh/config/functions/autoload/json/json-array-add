@@ -2,6 +2,7 @@
 # Usage:
 # $ json-array-add --input file.json 'value'           # append, even if already present
 # $ json-array-add --input file.json --unique 'value'  # append, then dedupe and sort the whole array
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

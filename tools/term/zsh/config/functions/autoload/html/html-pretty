@@ -2,12 +2,13 @@
 # Usage:
 # $ html-pretty ./path/to/file.html
 # $ cat ./path/to/file.html | html-pretty
+source helper-help-handler || return 0
 setopt local_options err_return
 local filepath=$1
 
 # Filepath given
 if [[ $filepath != "" ]]; then
-	prettier $filepath
+  prettier $filepath
 else
-	cat - | prettier --parser html
+  cat - | prettier --parser html
 fi

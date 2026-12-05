@@ -1,6 +1,7 @@
 # Display list of all helper names (autoloaded functions and bin scripts)
 # Usage:
 # $ complete-helpers
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local autoloadDirectory="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload"

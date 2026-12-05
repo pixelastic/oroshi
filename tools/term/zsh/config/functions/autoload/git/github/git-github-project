@@ -5,6 +5,7 @@
 # $ git-github-project /path/to/repo         # From given path
 # $ git-github-project --remote upstream     # From specific remote
 # $ git-github-project /path --remote upstream
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \
@@ -23,6 +24,6 @@ local remoteUrl="$(git-remote-url "${remoteUrlArgs[@]}")"
 [[ "$remoteUrl" == "" ]] && return 1
 
 # shellcheck disable=SC2016 # sed pattern is intentionally literal; no variable expansion needed
-echo "$remoteUrl" |
-sed --regexp-extended \
+echo "$remoteUrl" \
+  | sed --regexp-extended \
   's_^git@github\.com:__; s_^https://github\.com/__; s_\.git$__'

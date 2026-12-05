@@ -1,6 +1,7 @@
 # Display a raw list of all remote branches
 # Usage:
 # $ git-branch-list-remote-raw       # All remote branches with name/commit/date/message
+source helper-help-handler || return 0
 setopt local_options err_return
 local gitBranchFormat=""
 gitBranchFormat+="%(refname:short)▮"          # main
@@ -12,5 +13,5 @@ local currentRemote="$(git-remote-current)"
 git branch \
   --remote \
   --sort=-committerdate \
-  --format="${gitBranchFormat}" |
-  grep "^${currentRemote}/"
+  --format="${gitBranchFormat}" \
+  | grep "^${currentRemote}/"

@@ -2,6 +2,7 @@
 # Usage:
 # $ ebook-thumbnail ./book.epub              # Saves as ./book.png
 # $ ebook-thumbnail ./book.epub ./cover.png   # Saves as ./cover.png
+source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 local output="$2"

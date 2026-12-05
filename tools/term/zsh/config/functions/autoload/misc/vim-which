@@ -6,6 +6,7 @@
 #
 # Usage:
 # $ vim-which find-up
+source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 local target="$(which ${input})"
@@ -17,14 +18,14 @@ if [[ -f "$target" ]]; then
 fi
 
 # Is an alias, we follow it
-if [[ $target = "${input}: aliased to "* ]]; then
+if [[ $target == "${input}: aliased to "* ]]; then
   local aliasTarget="${target#*: aliased to }"
   vim-which "${aliasTarget}"
   return
 fi
 
 # Is a zsh function
-if [[ $target = "${input} () {"* ]]; then
+if [[ $target == "${input} () {"* ]]; then
   local zshFunctionsPath=$OROSHI_ROOT/tools/term/zsh/config/functions/autoload
   local functionPath="$(find ${zshFunctionsPath} -type f -name "${input}")"
   nvim "$functionPath"

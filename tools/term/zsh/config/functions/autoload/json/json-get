@@ -2,6 +2,7 @@
 # Usage:
 # $ json-get --input file.json '.key'      # from file
 # $ print -r -- "$json" | json-get '.key'  # from stdin
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

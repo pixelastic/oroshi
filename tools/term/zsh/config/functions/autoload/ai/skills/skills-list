@@ -1,6 +1,7 @@
 # Display the list of all globally installed skills with formatting
 # Usage:
 # $ skills-list
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

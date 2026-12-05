@@ -6,6 +6,7 @@
 #   0 — the caller should run
 #   1 — another call ran recently, the caller should skip
 #   2 — missing key
+source helper-help-handler || return 0
 setopt local_options err_return
 zmodload zsh/datetime
 zmodload -F zsh/stat b:zstat

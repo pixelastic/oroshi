@@ -3,6 +3,7 @@
 # $ subtitle-sync ./movie.srt                       # Uses ./movie.mkv
 # $ subtitle-sync ./movie.srt --video ./other.mkv
 # The SRT is rewritten only when ffsubsync succeeds
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local srt="$1"

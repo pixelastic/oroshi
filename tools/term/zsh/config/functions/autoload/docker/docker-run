@@ -4,6 +4,7 @@
 # $ docker-run --tty ubuntu    # Accepts flags
 # $ docker-run ubuntu --tty    # No matter where
 # $ docker-run ubuntu -- pwd   # Run pwd in the guest
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

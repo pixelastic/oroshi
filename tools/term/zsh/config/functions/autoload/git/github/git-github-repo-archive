@@ -1,6 +1,7 @@
 # Archives the specified repo
 # Usage:
 # $ git-github-repo-archive owner/repo
+source helper-help-handler || return 0
 setopt local_options err_return
 local repoName=$1
 

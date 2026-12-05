@@ -10,6 +10,7 @@
 # $ gslide-slide-download deckA --slideId g1a2b3
 # $ gslide-slide-download deckA --slideIndex 3 --output ./exports/intro.png
 # $ gslide-slide-download deckA --slideIndex 3 --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

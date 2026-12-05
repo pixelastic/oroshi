@@ -1,4 +1,5 @@
 # Display the current postprocess applied to mic2txt transcriptions
+source helper-help-handler || return 0
 setopt local_options err_return
 
 mode-read mic2txt-postprocess none

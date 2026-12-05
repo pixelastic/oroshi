@@ -1,6 +1,7 @@
 # Suggest files deleted in the last 3 months
 # Usage:
 # $ complete-git-files-deleted
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local rawList="$(git log \

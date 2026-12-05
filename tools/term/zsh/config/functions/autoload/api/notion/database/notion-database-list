@@ -4,6 +4,7 @@
 # $ notion-database-list https://www.notion.so/workspace/Meetups-3937be57b8fa80328fb5f25db51eaf21
 # $ notion-database-list databaseId --limit 10
 # $ notion-database-list databaseId --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

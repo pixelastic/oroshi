@@ -1,6 +1,7 @@
 # Find a todo item number by slug
 # Usage:
 # $ todo-find git-cleanup   # Prints the topydo item number for id:git-cleanup
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local slug="$1"

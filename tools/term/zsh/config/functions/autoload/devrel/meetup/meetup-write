@@ -7,6 +7,7 @@
 # Usage:
 # $ meetup-write --name "Datadog User Group Paris"
 # $ meetup-write --name "Datadog User Group Paris" --date 2026-12-01 --url https://example.com --notes "Talk TBD" --image ./logo.png --status confirmed
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

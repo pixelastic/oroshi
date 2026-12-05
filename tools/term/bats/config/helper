@@ -9,6 +9,10 @@ unset \
   GIT_OBJECT_DIRECTORY \
   GIT_WORK_TREE
 
+# Detach stdin so a pipe inherited from the caller (hooks, CI) can't leak into tests
+# A redirect on a helper call (bats_run_zsh cmd <<< "...") still takes precedence
+exec </dev/null
+
 bats_debug() {
   echo "==== DEBUG ===="
   echo "$output"
@@ -219,9 +223,8 @@ bats_run_zsh() {
   # Stop if no command provided
   [[ "$zshCommand" == "" ]] && return 1
 
-  # Detach stdin so a pipe inherited from the caller (hooks, CI) can't leak into the command
   # bats-lint disable=noRunZsh
-  run zsh -c "$zshCommand" </dev/null
+  run zsh -c "$zshCommand"
   return
 }
 

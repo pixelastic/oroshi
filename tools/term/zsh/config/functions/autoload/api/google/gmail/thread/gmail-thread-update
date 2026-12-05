@@ -14,6 +14,7 @@
 # $ gmail-thread-update threadId --read
 # $ gmail-thread-update threadId --unread
 # $ gmail-thread-update threadId --read --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

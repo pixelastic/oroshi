@@ -1,6 +1,7 @@
 # Extract colors and fonts from an image into a single JSON object
 # Usage:
 # $ img-extract ./path/to/image.png
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local imagePath="$1"

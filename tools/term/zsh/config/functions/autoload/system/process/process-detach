@@ -7,6 +7,7 @@
 # Usage:
 # $ process-detach ffplay -nodisp song.mp3
 # $ process-detach long-running-daemon --config file.conf
+source helper-help-handler || return 0
 setopt local_options err_return no_monitor
 
 # Execute the command with complete detachment:

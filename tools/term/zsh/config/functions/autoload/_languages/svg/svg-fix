@@ -5,6 +5,7 @@
 # $ svg-fix ./src/                                       # Expand directory, fix all SVG files
 # $ svg-fix --stdout ./path/to/file.svg                  # Output fixed code to stdout
 # $ svg-fix --original-path /real/path.svg /tmp/file.svg # Resolve config from real path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 xml-fix --filter is-svg "$@"

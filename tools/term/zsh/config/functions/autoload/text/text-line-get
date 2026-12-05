@@ -2,6 +2,7 @@
 # Usage:
 # $ text-line-get $myText $myLine
 # $ echo $myText | text-line-get $myLine
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local text="$1"

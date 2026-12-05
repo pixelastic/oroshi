@@ -1,6 +1,7 @@
 # Given two commit, display the one that is closer
 # Usage:
 # $ git-commit-closest {sha1} {sha2}
+source helper-help-handler || return 0
 setopt local_options err_return
 local sha1=$1
 local sha2=$2
@@ -14,5 +15,8 @@ dist1=$(git-commit-count $sha1)
 typeset -i dist2
 dist2=$(git-commit-count $sha2)
 
-[[ $dist1 -gt $dist2 ]] && echo $sha2 && exit 0
+if [[ $dist1 -gt $dist2 ]]; then
+  echo $sha2
+  exit 0
+fi
 echo $sha1

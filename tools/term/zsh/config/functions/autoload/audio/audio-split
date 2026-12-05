@@ -2,6 +2,7 @@
 # Usage:
 # $ audio-split input.wav                  # Split in two at silence near midpoint
 # $ audio-split --max-size 25M input.wav   # Split into chunks <= 25MB
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Detect all silence timestamps in an audio file

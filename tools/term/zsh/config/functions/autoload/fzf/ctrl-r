@@ -5,6 +5,7 @@
 # $ ctrl-r --regenerate-cache # Rebuild colored output cache (with spinner when foreground)
 # $ ctrl-r --options          # Print FZF options (one per line)
 # $ ctrl-r --postprocess      # Read raw▮colored selection from stdin, print raw command
+source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

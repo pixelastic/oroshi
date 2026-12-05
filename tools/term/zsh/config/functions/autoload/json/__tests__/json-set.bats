@@ -38,7 +38,7 @@ setup() {
 
 @test "write array: --array reads lines from stdin as JSON array" {
   echo '{}' > "$JSON_FILE"
-  bats_run_zsh "json-set --input $JSON_FILE '.tags' --array" <<< $'a\nb\nc'
+  bats_run_zsh "json-set --input $JSON_FILE '.tags' --array <<<$'a\nb\nc'"
   [[ "$status" -eq 0 ]]
   [[ "$(jq -r '.tags | type' "$JSON_FILE")" = "array" ]]
   [[ "$(jq -r '.tags[]' "$JSON_FILE")" = "$(printf 'a\nb\nc')" ]]
@@ -48,7 +48,7 @@ setup() {
 
 @test "value from stdin: third arg omitted reads value from stdin" {
   echo '{}' > "$JSON_FILE"
-  bats_run_zsh "json-set --input $JSON_FILE '.name'" <<< 'tim'
+  bats_run_zsh "json-set --input $JSON_FILE '.name' <<<'tim'"
   [[ "$status" -eq 0 ]]
   [[ "$(jq -r '.name' "$JSON_FILE")" = "tim" ]]
 }

@@ -2,6 +2,7 @@
 # Usage:
 # $ midjourney-fix "a cat --q 2"  # a cat --ar 16:9 --v 8.2
 # $ midjourney-fix <<<"a cat"     # Read the prompt from stdin
+source helper-help-handler || return 0
 setopt local_options err_return extended_glob
 
 # Removed in V8, or out of scope of the /midjourney-writer skill

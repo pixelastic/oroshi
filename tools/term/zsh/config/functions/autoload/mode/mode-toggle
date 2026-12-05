@@ -3,6 +3,7 @@
 # Usage:
 # $ mode-toggle sound disabled enabled                  # Cycles: disabled -> enabled -> disabled
 # $ mode-toggle mic2txt-model openai parakeet groq      # Cycles: openai -> parakeet -> groq -> openai
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local modeName=$1

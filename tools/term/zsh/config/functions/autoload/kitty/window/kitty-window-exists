@@ -1,6 +1,7 @@
 # Check if a Kitty window with the given oroshi_windowName exists
 # Usage: kitty-window-exists "windowName"
 # Returns: 0 if exists, 1 if not
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowName="$1"

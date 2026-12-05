@@ -3,6 +3,7 @@
 # Usage:
 # $ google-login-guarded                    # Prints the refusal, exit code 1
 # $ google-login-guarded --account perso    # Flags are ignored
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local reason="google-login is interactive: it opens a browser and waits for the user to sign in. An agent cannot run it."

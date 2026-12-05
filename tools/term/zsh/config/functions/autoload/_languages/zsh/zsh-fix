@@ -5,6 +5,7 @@
 # $ zsh-fix ./functions/                                       # Expand directory, fix all ZSH files
 # $ zsh-fix --stdout ./path/to/file.zsh                        # Output fixed code to stdout
 # $ zsh-fix --original-path /real/my-func .conform.123.my-func # Detect ZSH from real path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

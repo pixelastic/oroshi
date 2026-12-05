@@ -23,7 +23,7 @@ setup() {
 # --- stdin ---
 
 @test "counts elements from stdin, exit 0" {
-  bats_run_zsh "json-count" <<< '[{"a":1},{"b":2}]'
+  bats_run_zsh "echo '[{\"a\":1},{\"b\":2}]' | json-count"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "2" ]]
 }

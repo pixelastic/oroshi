@@ -1,6 +1,7 @@
 # Display a raw list of all remote tags
 # Usage:
 # $ git-tag-list-remote-raw       # All remote tags with name/commit
+source helper-help-handler || return 0
 setopt local_options err_return
 local gitBranchFormat=""
 gitBranchFormat+="%(refname:short)▮"          # main
@@ -12,11 +13,11 @@ gitBranchFormat+="%(committerdate:relative)▮" # 3 months ago
 gitBranchFormat+="%(contents:subject)▮"       # fix typo
 
 # git branch \
-#   --sort=-committerdate \
-#   --format="$gitBranchFormat"
+  #   --sort=-committerdate \
+  #   --format="$gitBranchFormat"
 local rawTagList="$(
-  git ls-remote --tags --quiet --sort=-creatordate |
-    \grep -v '\^{}$'
+  git ls-remote --tags --quiet --sort=-creatordate \
+    | \grep -v '\^{}$'
 )"
 for rawTag in ${(f)rawTagList}; do
   local splitLine=("${(@ps/\t/)rawTag}")

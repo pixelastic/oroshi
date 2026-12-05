@@ -5,6 +5,7 @@
 # Usage:
 # $ circleci-run-read 1bd4f068-b2f0-4769-8574-609c4e00ae6c
 # $ circleci-run-read 1bd4f068-b2f0-4769-8574-609c4e00ae6c --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

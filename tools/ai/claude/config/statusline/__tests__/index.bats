@@ -3,6 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
+  export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 
   NBSP=$'\u00a0'
   EN_SPACE=$'\u2002'

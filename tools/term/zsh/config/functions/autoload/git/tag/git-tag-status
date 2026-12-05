@@ -3,6 +3,7 @@
 # $ git-tag-status v1.0 abc123  # Status of the tag related to the commit
 # $ git-tag-status v1.0         # Status of the tag related to current commit
 # $ git-tag-status              # Status of the current related to current commit
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Possible status are:
@@ -26,45 +27,45 @@ local currentCommit="$(git-commit-current)"
 # Tag name
 local tagName="$1"
 if [[ $tagName == '' ]]; then
-	tagName="$currentTag"
+  tagName="$currentTag"
 fi
 
 # Commit Hash
 local commitHash="$2"
 if [[ $commitHash == '' ]]; then
-	commitHash="$currentCommit"
+  commitHash="$currentCommit"
 fi
 
 # Quickly stop if tag does not exist
 if ! git-tag-exists "$tagName"; then
-	echo "unknown"
-	return 0
+  echo "unknown"
+  return 0
 fi
 
 # Exact
 # The current commit is exactly where the specified commit points to
 local tagCommit="$(git-tag-commit $tagName)"
-if [[ "$currentCommit" = "$tagCommit" ]]; then
-	echo "exact"
-	return 0
+if [[ "$currentCommit" == "$tagCommit" ]]; then
+  echo "exact"
+  return 0
 fi
 
 local branchTags=($(git tag --sort=-creatordate --merged "$commitHash"))
 
 # Closest
 # The specified tag is exactly the first one in the list of tags of this branch
-if [[ "$tagName" = "$branchTags[1]" ]]; then
-	echo "closest"
-	return 0
+if [[ "$tagName" == "$branchTags[1]" ]]; then
+  echo "closest"
+  return 0
 fi
 
 # Parent
 # The specified tag is in the list of tags of this branch
 for branchTag in $branchTags; do
-	if [[ "$tagName" = "$branchTag" ]]; then
-		echo "parent"
-		return 0
-	fi
+  if [[ "$tagName" == "$branchTag" ]]; then
+    echo "parent"
+    return 0
+  fi
 done
 
 echo "unrelated"

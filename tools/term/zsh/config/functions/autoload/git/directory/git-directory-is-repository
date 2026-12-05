@@ -2,6 +2,7 @@
 # Usage:
 # $ git-directory-is-repository          # check current directory
 # $ git-directory-is-repository /path    # check given path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"

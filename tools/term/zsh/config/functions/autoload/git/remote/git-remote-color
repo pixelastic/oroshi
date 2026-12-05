@@ -2,6 +2,7 @@
 # Usage:
 # $ git-remote-color             # (current remote) blue
 # $ git-remote-color upstream    # blue
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

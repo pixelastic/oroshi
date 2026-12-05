@@ -1,6 +1,7 @@
 # Minify an html file
 # Usage:
 # $ htmlmint ./path/to/file.html    # Lint file
+source helper-help-handler || return 0
 setopt local_options err_return
 
 
@@ -9,4 +10,4 @@ html-minifier \
   --collapse-whitespace \
   --remove-attribute-quotes \
   --remove-redundant-attributes \
-  --use-short-doctype"
+  --use-short-doctype

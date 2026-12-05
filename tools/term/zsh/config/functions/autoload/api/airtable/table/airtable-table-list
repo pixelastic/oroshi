@@ -4,6 +4,7 @@
 # $ airtable-table-list --baseId appXXX
 # $ airtable-table-list --baseId appXXX --limit 10
 # $ airtable-table-list --baseId appXXX --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

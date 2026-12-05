@@ -3,34 +3,35 @@
 # $ dimensions image.jpg             # 1024x1024
 # $ dimensions movie.mp4             # 1024x1024
 # $ dimensions image.jpg movie.mp4 # Returns a table of the dimensions
+source helper-help-handler || return 0
 setopt local_options err_return
 local args=($@)
 local argCount=${#args}
 local input=$args[1]
 
 function getDimensions() {
-	local extension="${1:e}"
-	if [[ $extension =~ "avi|mkv|mp4|mpg|webm" ]]; then
-		video-dimensions $1
-		return
-	fi
-	img-dimensions $1
+  local extension="${1:e}"
+  if [[ $extension =~ "avi|mkv|mp4|mpg|webm" ]]; then
+    video-dimensions $1
+    return
+  fi
+  img-dimensions $1
 }
 
 # One file
 if [[ $argCount == 1 ]]; then
-	getDimensions $args[1]
-	return 0
+  getDimensions $args[1]
+  return 0
 fi
 
 # Multiple files
 local output=""
 for arg in $args; do
-	local dimensions="$(getDimensions $arg)"
-	output+="${arg:t}▮${dimensions}\n"
+  local dimensions="$(getDimensions $arg)"
+  output+="${arg:t}▮${dimensions}\n"
 done
 
 echo $output | column \
-	--separator "▮" \
-	--table \
-	--table-noheadings
+  --separator "▮" \
+  --table \
+  --table-noheadings

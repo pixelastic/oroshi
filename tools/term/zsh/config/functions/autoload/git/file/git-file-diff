@@ -5,9 +5,10 @@
 # $ git-file-diff package.json                     # Diff of package.json against last commit
 # $ git-file-diff package.json abcdef              # Diff of package.json against commit abcdef
 # $ git-file-diff package.json v1.24.3 v1.24.4     # Diff of package.json between two commit
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-staged=flagStaged
+  -staged=flagStaged
 
 local isStaged=${#flagStaged}
 
@@ -17,11 +18,11 @@ gitDiffArguments+=("--color-words")
 
 # No argument, we compare the whole directory
 if [[ $# == "0" ]]; then
-	# --staged is passed,
-	[[ $isStaged == "1" ]] && gitDiffArguments+=("--staged")
+  # --staged is passed,
+  [[ $isStaged == "1" ]] && gitDiffArguments+=("--staged")
 
-	git diff ${gitDiffArguments}
-	return
+  git diff ${gitDiffArguments}
+  return
 fi
 
 # If a file is passed, we compare that specific file against potential commits
@@ -30,7 +31,7 @@ local fromCommit=$2
 local toCommit=$3
 
 git diff \
-	${gitDiffArguments} \
-	${filepath} \
-	${fromCommit} \
-	${toCommit}
+  ${gitDiffArguments} \
+  ${filepath} \
+  ${fromCommit} \
+  ${toCommit}

@@ -3,6 +3,7 @@
 # From the Git Repo Main, opens the Worktree in a new Kitty tab running ralph
 # Usage:
 # $ plan-end <planDir>
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local planDirectory="$1"

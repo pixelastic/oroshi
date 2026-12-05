@@ -3,11 +3,12 @@
 # Usage:
 # $ process-tree        # Current process
 # $ process-tree 1234   # From specific PID
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local pid="${1:-$$}"
 
-local rawOutput="$(process-tree-raw "$pid" 2>/dev/null || true)"
+local rawOutput="$(process-tree-raw "$pid" 2>/dev/null)"
 
 # Nothing to display if process-tree-raw failed
 [[ "$rawOutput" == "" ]] && return 0

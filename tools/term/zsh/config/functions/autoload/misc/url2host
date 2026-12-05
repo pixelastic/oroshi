@@ -1,6 +1,7 @@
 # Extract hostname from a URL
 # Usage:
 # $ url2host https://example.com/path   # example.com
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local url=$1

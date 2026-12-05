@@ -1,6 +1,7 @@
 # List the subtitle tracks of a video, as JSON
 # Usage:
 # $ video-subtitle-list ./video.mkv    # [{"index":0,"language":"fre","title":"Français","codec":"subrip"}]
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input="$1"

@@ -6,6 +6,7 @@
 # $ go-lint --fix ./path/to/file.go    # Auto-fix then report remaining
 # $ go-lint ./path/to/dir/             # Expand directory to Go files
 # $ go-lint file1.go file2.go          # Multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

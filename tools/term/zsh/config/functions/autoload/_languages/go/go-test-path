@@ -2,6 +2,7 @@
 # Usage:
 # $ go-test-path foo.go          # Returns foo_test.go if it exists
 # $ go-test-path foo_test.go     # Returns foo_test.go directly
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputPath="${1:a}"

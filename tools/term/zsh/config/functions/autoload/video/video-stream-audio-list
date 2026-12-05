@@ -1,21 +1,22 @@
 # List all audio streams
 # Usage:
 # $ video-stream-audio-list ./path/video.mp4
+source helper-help-handler || return 0
 setopt local_options err_return
 local rawOutput=$(video-stream-audio-list-raw $1)
 
 local output="Index▮Codec▮Language\n"
 for rawLine in ${(f)rawOutput}; do
-	# Splitting the line into its various parts
-	local splitLine=(${(@s/▮/)rawLine})
-	local index=$splitLine[1]
-	local codec=$splitLine[2]
-	local language=$splitLine[3]
+  # Splitting the line into its various parts
+  local splitLine=(${(@s/▮/)rawLine})
+  local index=$splitLine[1]
+  local codec=$splitLine[2]
+  local language=$splitLine[3]
 
-	# Building the output row
-	local row="${index}▮${codec}▮${language}"
+  # Building the output row
+  local row="${index}▮${codec}▮${language}"
 
-	output+="$row\n"
+  output+="$row\n"
 done
 
 # Output as columns

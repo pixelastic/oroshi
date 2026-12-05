@@ -2,6 +2,7 @@
 # Usage:
 # $ git-tag-commit v1.0
 # Tag name
+source helper-help-handler || return 0
 setopt local_options err_return
 local tagName="$1"
 if [[ $tagName == '' ]]; then
@@ -11,7 +12,7 @@ fi
 local commitHash="$(git rev-list --abbrev-commit -1 "$tagName" 2>/dev/null)"
 
 # Error if can't find the commit
-if [[ $commitHash = '' ]]; then
+if [[ $commitHash == '' ]]; then
   return 1
 fi
 echo $commitHash

@@ -3,6 +3,7 @@
 # $ git-commit-list
 # $ git-commit-list --more
 # $ git-commit-list --all
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

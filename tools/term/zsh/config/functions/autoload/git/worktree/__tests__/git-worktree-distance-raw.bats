@@ -4,6 +4,7 @@ setup() {
   bats_git_dir 'my-repo'
   CURRENT="$BATS_TEST_DIRNAME/../git-worktree-distance-raw"
   bats_git_worktree 'fix/bug'
+  bats_disable_worktree_aware
 }
 
 @test "outputs 0▮0 for branch with no divergence from main" {

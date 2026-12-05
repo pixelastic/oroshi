@@ -1,4 +1,5 @@
 # List all local branches
+source helper-help-handler || return 0
 setopt local_options err_return
 local rawList="$(git-branch-list-raw)"
 

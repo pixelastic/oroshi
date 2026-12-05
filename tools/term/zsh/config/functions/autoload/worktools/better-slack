@@ -3,6 +3,7 @@
 # tray icon, notifications, and fullscreen title bar hiding.
 # Usage:
 # $ better-slack
+source helper-help-handler || return 0
 setopt local_options err_return
 
 slack --ozone-platform=x11 "$@" &>/dev/null &

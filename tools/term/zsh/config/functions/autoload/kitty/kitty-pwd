@@ -1,6 +1,7 @@
 # Print the cwd of the focused window in the focused tab
 # Usage:
 # $ kitty-pwd
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local cwd="$(kitty @ ls --match-tab state:focused \

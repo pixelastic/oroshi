@@ -2,6 +2,7 @@
 # Usage:
 # $ bundle-update
 # $ bundle-update nokogiri
+source helper-help-handler || return 0
 setopt local_options err_return
 bundle update "$@"
 rbenv rehash

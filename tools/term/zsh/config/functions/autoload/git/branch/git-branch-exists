@@ -5,6 +5,7 @@
 # $ git-branch-exists origin/main          # Check a remote branch
 # $ git-branch-exists origin/feat/actions  # Check a remote branch
 # $ git-branch-exists --repo /path main    # Check in a specific repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

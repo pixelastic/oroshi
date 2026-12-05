@@ -1,6 +1,7 @@
 # Print the local folder where a path's remote mount is attached
 # Usage:
 # $ path-mount-root ~/local/mount/hylea/_unsorted   # /home/tim/local/mount/hylea
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputPath="$1"

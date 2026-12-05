@@ -1,6 +1,7 @@
 # Create a new GitHub issue
 # Usage:
 # $ git-issue-create
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Stop if not in a GitHub repo

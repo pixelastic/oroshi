@@ -2,6 +2,7 @@
 # Usage:
 # $ meetup-announce-start <recordId>
 # {"draftDir":"/tmp/...","window":"early|last","meetup":{...},"messages":[...]}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local recordId="$1"

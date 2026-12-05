@@ -2,6 +2,7 @@
 # Usage:
 # $ todo-list            # All items, with domain column
 # $ todo-list Git        # Filter by domain, no domain column
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local domain="$1"

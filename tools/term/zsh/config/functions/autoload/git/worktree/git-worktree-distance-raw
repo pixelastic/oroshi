@@ -4,6 +4,7 @@
 # $ git-worktree-distance-raw /path/to/repo            # auto-detects branch
 # $ git-worktree-distance-raw --branch fix/bug         # explicit branch in PWD
 # $ git-worktree-distance-raw /path/to/repo --branch fix/bug
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

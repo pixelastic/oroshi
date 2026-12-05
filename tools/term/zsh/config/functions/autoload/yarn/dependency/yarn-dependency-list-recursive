@@ -4,6 +4,7 @@
 # This list is consumed by the autocomplete of commands like "yarn why"
 # Usage:
 # $ yarn-dependency-all-list-raw              # Only regular dependencies
+source helper-help-handler || return 0
 setopt local_options err_return
 local yarnLockPath="$(find-up --root $PWD yarn.lock)"
 # Explanation:
@@ -14,8 +15,8 @@ local yarnLockPath="$(find-up --root $PWD yarn.lock)"
 # - We ditch everything after the first @, to only keep package name
 # - We ditch starting quotes
 # - We deduplicate
-grep -vE '^( |#|$)' $yarnLockPath |
-	sed \
-		-e 's/@.*//' \
-		-e 's/^"//' |
-	uniq
+grep -vE '^( |#|$)' $yarnLockPath \
+  | sed \
+  -e 's/@.*//' \
+  -e 's/^"//' \
+  | uniq

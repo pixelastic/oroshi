@@ -1,3 +1,4 @@
 # Display list of all recursive local subdependencies
+source helper-help-handler || return 0
 setopt local_options err_return
 yarn-dependency-list-recursive

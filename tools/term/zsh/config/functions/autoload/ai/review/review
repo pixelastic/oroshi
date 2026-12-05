@@ -4,6 +4,7 @@
 # $ review <branch>     # Review branch vs its parent (or from HEAD)
 # $ review <sha>        # Review a specific commit
 # $ review <ref> <ref>  # Review a commit range
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local args="${(j: :)@}"

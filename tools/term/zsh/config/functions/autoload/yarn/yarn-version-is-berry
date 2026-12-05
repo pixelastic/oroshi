@@ -1,5 +1,6 @@
 # Returns true if we are using yarn berry (anything above yarn 1)
 # Usage:
 # $ yarn-version-is-berry           # true if using yarn 2+
+source helper-help-handler || return 0
 setopt local_options err_return
 yarn --version | grep --invert-match --quiet '^1'

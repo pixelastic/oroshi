@@ -3,9 +3,10 @@
 # $ pdf2img ./path/to/file.pdf # Creates one png file for each page of the
 # $ pdf2img --jpg ./path/to/file.pdf # Creates one jpg file for each page of the
 # $ pdf2img ./path/to/file.pdf 12 # Creates only a png file for page 12
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-jpg=flagJpg
+  -jpg=flagJpg
 
 local isJpg=${#flagJpg}
 
@@ -19,8 +20,8 @@ local filepath=${1:a}
 # If a page number is given, we need to first extract that page
 local pageNumber=$2
 if [[ $pageNumber != "" ]]; then
-	pdf-split $filepath $pageNumber
-	filepath="${filepath:r}_${pageNumber}.pdf"
+  pdf-split $filepath $pageNumber
+  filepath="${filepath:r}_${pageNumber}.pdf"
 fi
 
 # Output files
@@ -28,17 +29,17 @@ local pageCount="$(pdf-page-count $filepath)"
 local filepathBasename=${filepath:t:r}
 local outputFilepath="${filepathBasename}-%03d.${outputExtension}"
 if [[ $pageCount == "1" ]]; then
-	outputFilepath="${filepathBasename}.${outputExtension}"
+  outputFilepath="${filepathBasename}.${outputExtension}"
 fi
 
 convert \
-	-flatten \
-	-density 300 \
-	-quality 100 \
-	$filepath \
-	$outputFilepath
+  -flatten \
+  -density 300 \
+  -quality 100 \
+  $filepath \
+  $outputFilepath
 
 # Cleaning up specific page extracted
 if [[ $pageNumber != "" ]]; then
-	rm $filepath
+  rm $filepath
 fi

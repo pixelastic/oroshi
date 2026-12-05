@@ -10,6 +10,7 @@
 # $ fzf-claude-sessions --source --level <level> --scope <p>  # Print the lines of a level: sessions, worktrees or projects
 # $ fzf-claude-sessions --options                             # Print FZF options
 # $ fzf-claude-sessions --preview <id>                        # Usage summary of a line, with the same --level and --scope
+source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

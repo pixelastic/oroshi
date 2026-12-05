@@ -12,6 +12,7 @@
 # $ circleci-run-trigger --project gh/pixelastic/firost --branch renovate/tooling
 # $ circleci-run-trigger --project gh/pixelastic/firost --parameters '{"deploy_prod": true}'
 # $ circleci-run-trigger --project gh/pixelastic/firost --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

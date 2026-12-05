@@ -25,7 +25,7 @@ setup() {
 
 @test "stdin: scalar read returns value, exit 0" {
   local json='{"city":"Paris"}'
-  bats_run_zsh "json-get '.city'" <<< "$json"
+  bats_run_zsh "json-get '.city' <<<'$json'"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "Paris" ]]
 }

@@ -1,6 +1,7 @@
 # Checks if the specified repo is archived
 # Usage:
 # $ git-github-repo-is-archived owner/repo   # Return 0 if archived, 1 otherwise
+source helper-help-handler || return 0
 setopt local_options err_return
 local repoName=$1
 

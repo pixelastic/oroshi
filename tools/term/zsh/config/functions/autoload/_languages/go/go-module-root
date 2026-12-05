@@ -2,6 +2,7 @@
 # Usage:
 # $ go-module-root /path/to/file.go     # /path/to
 # $ go-module-root /path/to/pkg/        # /path/to (if go.mod is one level up)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputPath="${1:a}"

@@ -2,6 +2,7 @@
 # Usage :
 # $ git-branch-remove-remote branch
 # $ git-branch-remove-remote branch1 branch2
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputBranches="$*"

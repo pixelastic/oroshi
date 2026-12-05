@@ -2,6 +2,7 @@
 # Usage:
 # $ npm-name /path/to/project       # my-package
 # $ npm-name /path/to/monorepo      # @scope/lib (from lib/ workspace)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputPath=${1:a}

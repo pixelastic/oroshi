@@ -5,6 +5,7 @@
 # $ git-dependencies-update d34db33f
 # $ git-dependencies-update d34db33f --repo /path/to/repo
 # $ git-dependencies-update --repo /path/to/repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

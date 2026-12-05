@@ -1,6 +1,7 @@
 # Boolean: is the current (or given) path inside a git submodule?
 # Usage:
 # $ git-directory-is-submodule [path]
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"

@@ -4,6 +4,7 @@
 # $ toml-lint-fly fly.toml                    # Unified JSON array
 # $ toml-lint-fly config.toml fly.toml        # Only fly.toml is checked
 # $ toml-lint-fly config.toml other.toml      # [] (no fly.toml)
+source helper-help-handler || return 0
 setopt local_options err_return extendedglob
 
 local result=""

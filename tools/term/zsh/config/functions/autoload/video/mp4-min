@@ -2,6 +2,7 @@
 # Usage:
 # $ mp4-min file.mp4            # Compress one file
 # $ mp4-min file1.mp4 file2.mp4 # Compress several files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 for file in $@; do

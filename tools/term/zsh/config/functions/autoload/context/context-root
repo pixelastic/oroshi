@@ -5,6 +5,7 @@
 # $ context-root /path/inside/worktree      # Returns worktree root
 # $ context-root /path/inside/project       # Returns project root
 # $ context-root --reply /path/to/project   # Writes to $REPLY instead of stdout
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

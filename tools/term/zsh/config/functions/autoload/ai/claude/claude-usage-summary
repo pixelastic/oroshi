@@ -23,6 +23,7 @@
 #              estimatedTokens, biggest first. Estimates: calibrated ratio
 #              for text, a fixed amount for images and documents.
 #              Results without a matching call go under "unknown"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Count before zparseopts strips the flags

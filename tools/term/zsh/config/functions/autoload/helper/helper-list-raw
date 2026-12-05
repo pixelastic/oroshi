@@ -2,6 +2,7 @@
 # Usage:
 # $ helper-list-raw git branch   # Fuzzy-match "git branch" across all helpers
 # Output format: name▮description▮filepath
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # At least one argument required

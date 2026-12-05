@@ -1,5 +1,6 @@
 # Check if autosubmit mode is enabled
 # Returns 0 if enabled (the default), 1 otherwise (disabled or clipboard)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 [[ "$(mode-read mic2txt-autosubmit enabled)" == "enabled" ]]

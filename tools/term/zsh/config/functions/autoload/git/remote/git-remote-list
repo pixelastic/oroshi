@@ -1,6 +1,7 @@
 # Display the list of remotes
 # Usage:
 # $ git-remote-list
+source helper-help-handler || return 0
 setopt local_options err_return
 icons-load-definitions
 

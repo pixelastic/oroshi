@@ -1,14 +1,15 @@
 # Download all videos of a given playlist
 # Usage:
 # $ youtube-playlist-download ${playlistId/playlistUrl}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local args=($@)
 
 yt-dlp \
-	--no-warnings \
-	--format 'bestvideo[height<=720]+bestaudio/best[height<=720]' \
-	--merge-output-format mp4 \
-	--output "%(upload_date)s - %(title)s.%(ext)s" \
-	-- \
-	$args
+  --no-warnings \
+  --format 'bestvideo[height<=720]+bestaudio/best[height<=720]' \
+  --merge-output-format mp4 \
+  --output "%(upload_date)s - %(title)s.%(ext)s" \
+  -- \
+  $args

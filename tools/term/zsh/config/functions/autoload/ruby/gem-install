@@ -2,6 +2,7 @@
 # Usage:
 # $ gem-install rails
 # $ gem-install nokogiri -- --use-system-libraries
+source helper-help-handler || return 0
 setopt local_options err_return
 gem install "$@"
 rbenv rehash

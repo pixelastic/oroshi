@@ -7,6 +7,7 @@
 # $ git-directory-create-all --private ./npcs  # Same as -p
 # $ git-directory-create-all -a ./npcs         # Creates algolia/npcs and ./npcs
 # $ git-directory-create-all --algolia ./npcs  # Same as -a
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Parse args

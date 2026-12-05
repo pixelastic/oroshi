@@ -5,6 +5,7 @@
 # $ gslide-slide-list https://docs.google.com/presentation/d/deckA/edit
 # $ gslide-slide-list deckA
 # $ gslide-slide-list deckA --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

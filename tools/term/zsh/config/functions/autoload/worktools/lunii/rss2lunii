@@ -4,6 +4,7 @@
 # $ rss2lunii <url> --output-dir ~/Podcasts                # Download to specific directory
 # $ rss2lunii <url> --force-tts                            # Regenerate TTS audio
 # $ rss2lunii <url> --force-generate-episode-thumbnails    # Regenerate all episode thumbnails via SVG
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

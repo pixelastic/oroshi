@@ -6,6 +6,7 @@
 # $ python-lint --fix ./path/to/file.py    # python-fix, then report what remains
 # $ python-lint ./path/to/dir/             # Expand directory to Python files
 # $ python-lint file1.py file2.py          # Multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

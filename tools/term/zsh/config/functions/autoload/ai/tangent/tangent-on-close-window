@@ -3,6 +3,7 @@
 # $ tangent-on-close-window <main-session-id>/<slug>   # The tangent id, as the kitty watcher passes it
 # Does nothing when the tangent already ended, so the normal ending is never repeated.
 # Sets the status to closed with no conclusion.md, then tells the main session to update.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"

@@ -1,6 +1,7 @@
 # Node wrapper around bin/git-commit-message.js to ensure it runs in a Node environment
 # Usage:
 # $ git-commit-message
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # zsh-lint disable=noSplitLocal

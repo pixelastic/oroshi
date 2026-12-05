@@ -2,6 +2,7 @@
 # Usage:
 # $ png-mask-apply ./image.png ./mask.png                       # → ./image.masked.png
 # $ png-mask-apply --output ./out.png ./image.png ./mask.png    # → ./out.png
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 

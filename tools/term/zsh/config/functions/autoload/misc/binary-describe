@@ -3,6 +3,7 @@
 # Usage:
 # $ binary-describe cat       # "concatenate files and print on the standard output"
 # $ binary-describe anim_diff # "Lossy compression of digital photographic images"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local name="$1"

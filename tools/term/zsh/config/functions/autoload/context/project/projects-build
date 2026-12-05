@@ -2,6 +2,7 @@
 # Reads dist/colors.json to resolve color names to ansi/hex values
 # Usage:
 #   $ projects-build
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
@@ -25,22 +26,22 @@ function generateDistJson() {
     --argjson projects "$srcJson" \
     --argjson colors "$(cat "$distDir/colors.json")" \
   '$projects | to_entries | map(
-      .key as $projectName | .value as $projectData |
+      .key as $projectName | .value as $projectData
 
-      ($projectData.path // "") as $projectPath |
+      | ($projectData.path // "") as $projectPath
 
-      ($projectData.background | if . then $colors[.] else null end) as $bgColor |
-      ($projectData.foreground | if . then $colors[.] else null end) as $fgColor |
+      | ($projectData.background | if . then $colors[.] else null end) as $bgColor
+      | ($projectData.foreground | if . then $colors[.] else null end) as $fgColor
 
-      ($projectData.background |
-        if . then (gsub("-[0-9]+$"; "") + "-dark")
-        else null end) as $bgInactiveName |
-      ($bgInactiveName    | if . then $colors[.] else null end) as $bgInactiveColor |
+      | ($projectData.background
+        | if . then (gsub("-[0-9]+$"; "") + "-dark")
+        else null end) as $bgInactiveName
+      | ($bgInactiveName    | if . then $colors[.] else null end) as $bgInactiveColor
 
-      ($projectData.icon // "") as $projectIcon |
-      ($projectData.hideNameInPrompt // false) as $projectHideNameInPrompt |
+      | ($projectData.icon // "") as $projectIcon
+      | ($projectData.hideNameInPrompt // false) as $projectHideNameInPrompt
 
-      {
+      | {
         key: $projectName,
         value: (
           {
@@ -71,8 +72,8 @@ function generateDistJson() {
           }  else . end
         )
       }
-    ) | from_entries' |
-  jq --sort-keys '.' >"$distJson"
+    ) | from_entries' \
+    | jq --sort-keys '.' >"$distJson"
 }
 
 # Generate dist/projects.zsh from dist/projects.json
@@ -81,9 +82,9 @@ function generateDistZsh() {
     echo "# zsh-lint disable-file=commandTooLong"
     echo "typeset -gA PROJECTS"
     jq -r '
-      to_entries[] | .key as $projectName | .value |
+      to_entries[] | .key as $projectName | .value
 
-      (if .background then
+      | (if .background then
         "PROJECTS[\($projectName):background:name]=\"\(.background.name)\"",
         "PROJECTS[\($projectName):background:ansi]=\(.background.ansi)",
         "PROJECTS[\($projectName):background:hex]=\"\(.background.hex)\""

@@ -2,6 +2,7 @@
 # Usage:
 # $ png-trim ./path/to/file.png                   # Trims the file in place
 # $ png-trim ./path/to/file.png ./other-file.png  # Trims several files
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 local input=($@)

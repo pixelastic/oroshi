@@ -1,6 +1,7 @@
 # Check why a specific dependency is in a repo
 # Usage:
 # $ yarn-why eslint-plugin-jsdoc
+source helper-help-handler || return 0
 setopt local_options err_return
 local dependencyName="$1"
 yarn why "$dependencyName"

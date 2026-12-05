@@ -4,13 +4,14 @@
 # $ sort-files-by-weight /path/file.txt /path/img.jpg # Use specified paths
 # $ sort-files-by-weight --json                       # Output in JSON format
 # $ sort-files-by-weight --limit 30                   # Limit to the top 30
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \
   -json=flagJson \
   -limit:=flagLimit \
 
-local isJson=${#flagJson}
+  local isJson=${#flagJson}
 local limitCount=${flagLimit[2]}
 
 local inputs="$@"

@@ -2,6 +2,7 @@
 # Usage:
 # $ git-worktree-switch main      # → Git Repo Main
 # $ git-worktree-switch fix/bug   # → worktree for fix/bug
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local branch="$1"

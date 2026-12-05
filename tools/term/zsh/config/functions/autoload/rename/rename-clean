@@ -3,6 +3,7 @@
 # $ rename-clean "résumé.txt"       # Renames to "resume.txt"
 # $ rename-clean "song:title.mp3"   # Renames to "songtitle.mp3"
 # $ rename-clean *.txt              # Clean multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 for file in "$@"; do

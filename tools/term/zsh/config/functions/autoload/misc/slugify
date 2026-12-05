@@ -2,13 +2,17 @@
 # Usage:
 # $ slugify "The Eternal Obelisk"    # theEternalObelisk
 # $ slugify "example.com/path"       # exampleComPath
+source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 # Replace non-alphanumeric chars with spaces (collapses multiples), then word-split
 local words=(${=input//[^a-zA-Z0-9]/ })
 local result=""
-local isAllLower=0 isAllUpper=0 isMixedCase=0
-local lowerWord="" upperWord=""
+local isAllLower=0
+local isAllUpper=0
+local isMixedCase=0
+local lowerWord=""
+local upperWord=""
 for word in $words; do
   lowerWord="${(L)word}"
   upperWord="${(U)word}"

@@ -9,31 +9,32 @@
 # If several types apply (technically branches and tags are commits, and
 # branches and tags can share the same name), then they will be returned in the
 # by order of importance as above
+source helper-help-handler || return 0
 setopt local_options err_return
 local commitRef="$1"
 
 # Is it a remote branch?
 if git-remote-exists "$commitRef"; then
-	echo "remote"
-	exit 0
+  echo "remote"
+  exit 0
 fi
 
 # Is it a branch?
 if git-branch-exists "$commitRef"; then
-	echo "branch"
-	exit 0
+  echo "branch"
+  exit 0
 fi
 
 # Is it a tag?
 if git-tag-exists "$commitRef"; then
-	echo "tag"
-	exit 0
+  echo "tag"
+  exit 0
 fi
 
 # Is it even an object?
 if git-commit-exists "$commitRef"; then
-	echo "commit"
-	exit 0
+  echo "commit"
+  exit 0
 fi
 
 # Don't know what it is

@@ -3,6 +3,7 @@
 # $ helper-documentation slugify         # Description, details and usage of an autoloaded function or a script
 # $ helper-documentation --reply slugify # Write to $REPLY, no echo
 # Exits non-zero when the name is unknown
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local flagReply=()

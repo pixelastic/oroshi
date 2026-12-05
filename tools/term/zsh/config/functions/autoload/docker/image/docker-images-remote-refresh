@@ -5,6 +5,7 @@
 #
 # This is used by docker-images-list-remote to display the fuzzy list, as well
 # as by the autocomplete
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local cacheFolder=/tmp/oroshi/fzf/docker-images-remote

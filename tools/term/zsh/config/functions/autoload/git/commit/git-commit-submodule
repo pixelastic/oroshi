@@ -2,6 +2,7 @@
 # Usage:
 # $ git-commit-submodule ./scripts/bin/img           # Relative to CWD
 # $ git-commit-submodule /repo/scripts/bin/img       # Absolute path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local submodulePath="$1"

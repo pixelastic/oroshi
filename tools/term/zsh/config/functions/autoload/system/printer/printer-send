@@ -3,6 +3,7 @@
 # $ printer-send ./file.pdf              # Print on the printer matching the active SSID
 # $ printer-send ./a.pdf ./b.pdf         # Print several files in one job
 # Sends nothing and fails when no file is given or when any file is missing.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Printer queue to use for each known wifi network

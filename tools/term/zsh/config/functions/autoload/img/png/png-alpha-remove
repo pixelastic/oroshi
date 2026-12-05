@@ -3,6 +3,7 @@
 # $ png-alpha-remove ./input.png                              # → ./input.opaque.png (white bg)
 # $ png-alpha-remove --color black ./input.png                # → ./input.opaque.png (black bg)
 # $ png-alpha-remove --output ./out.png ./input.png           # → ./out.png
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 

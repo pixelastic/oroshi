@@ -2,6 +2,7 @@
 # Usage:
 # $ is-go /path/to/main.go       # exit 0 (.go extension)
 # $ is-go /path/to/script.py     # exit 1
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local filepath="$1"

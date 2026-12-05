@@ -6,6 +6,7 @@
 # $ gcal-calendar-list
 # $ gcal-calendar-list --limit 10
 # $ gcal-calendar-list --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

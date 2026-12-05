@@ -4,6 +4,7 @@
 # Usage:
 # $ git-github-api repos pulls/231   # Pull request 231 of the current repo
 # $ git-github-api repos issues      # Issues of the current repo
+source helper-help-handler || return 0
 setopt local_options err_return
 local namespace=$1
 local endpoint=$2

@@ -2,6 +2,7 @@
 # Usage:
 # $ xml-get --input file.xml '.rss.channel.title'  # from file
 # $ curl -s "$url" | xml-get '.rss.channel.title'  # from stdin
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

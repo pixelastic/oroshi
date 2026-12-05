@@ -4,6 +4,7 @@
 # $ json-lint --json file.json       # Unified JSON output
 # $ json-lint --fix file.json        # Fix then report remaining
 # $ json-lint src/                   # Expand directory, lint all JSON files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

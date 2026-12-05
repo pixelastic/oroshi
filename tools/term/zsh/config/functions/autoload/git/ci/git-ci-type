@@ -2,20 +2,21 @@
 # Usage:
 # git-ci-type                 # Returns CI type of the current repo
 # git-ci-type ./path/to/repo  # Returns CI type of the specified repo
+source helper-help-handler || return 0
 setopt local_options err_return
 local repoRoot=$1
 [[ $repoRoot == "" ]] && repoRoot="$(git-directory-root)"
 
 # CircleCI
 if [[ -f "$repoRoot/.circleci/config.yml" ]]; then
-	echo "circleci"
-	return
+  echo "circleci"
+  return
 fi
 
 # GitHub Actions
 if [[ -d "$repoRoot/.github/workflows" ]]; then
-	echo "actions"
-	return
+  echo "actions"
+  return
 fi
 
 echo "unknown"

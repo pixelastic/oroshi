@@ -2,6 +2,7 @@
 # Aliased as rmdir for safe directory removal
 # Usage:
 # $ rmdir-for-cli dir1 dir2
+source helper-help-handler || return 0
 setopt local_options err_return
 
 for arg in "$@"; do

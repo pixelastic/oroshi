@@ -5,6 +5,7 @@
 # $ docker-image-colorize alpine --with-icon                    #  alpine
 # $ docker-image-colorize alpine --with-icon --remote           #  alpine
 # $ docker-image-colorize ghcr.io/pixelastic/alpine --with-icon #  alpine
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

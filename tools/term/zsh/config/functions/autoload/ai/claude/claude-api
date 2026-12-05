@@ -5,6 +5,7 @@
 # $ claude-api --max-tokens 1024 "Short answer only"            # Custom token limit
 # $ claude-api --system "Be concise" "Explain gravity"          # With system prompt
 # $ echo "long content" | claude-api --system "Summarize this"  # Read from stdin
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Load the API key, in case we're called from outside of an interactive shell

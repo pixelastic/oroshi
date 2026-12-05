@@ -8,6 +8,7 @@
 # $ make-scenario-module-list-raw 925 --days 15
 # $ make-scenario-module-list-raw 925 --days 15 --app airtable
 # $ make-scenario-module-list-raw 925 --days 15 --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

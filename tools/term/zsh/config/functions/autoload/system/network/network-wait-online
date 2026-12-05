@@ -3,6 +3,7 @@
 # $ network-wait-online      # Wait up to 60 seconds (default timeout)
 # $ network-wait-online 120  # Wait up to 120 seconds
 # Exit 0 as soon as the machine is online, 1 when the timeout expires
+source helper-help-handler || return 0
 setopt local_options err_return
 local timeout="${1:-60}"
 local deadline=$(( SECONDS + timeout ))

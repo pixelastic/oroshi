@@ -5,6 +5,7 @@
 # $ fzf-git-files-dirty --options        # Print FZF options (one per line)
 # $ fzf-git-files-dirty --postprocess    # Read selection from stdin, print filepath
 # $ fzf-git-files-dirty --preview <file> # Show diff or file content for preview pane
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h}/__lib/init.zsh"
 source "${functions_source[$0]:A:h}/__lib/fzf-options-prompt-directory.zsh"

@@ -1,6 +1,7 @@
 # Count the prose words of a Markdown file
 # Usage:
 # $ markdown-wordcount file.md   # Print the number of prose words
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local file="$1"

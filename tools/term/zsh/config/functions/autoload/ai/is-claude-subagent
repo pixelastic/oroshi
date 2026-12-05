@@ -3,6 +3,7 @@
 # the preToolUse-Bash hook when agent_id is present in the hook's stdin JSON
 # Usage:
 # $ is-claude-subagent && echo "inside subagent"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 [[ "$CLAUDE_IS_SUBAGENT" == "1" ]]

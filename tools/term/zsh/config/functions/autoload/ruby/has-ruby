@@ -1,5 +1,6 @@
 # Check if Ruby is available
 # Usage:
 # $ has-ruby && echo "Ruby found"
+source helper-help-handler || return 0
 setopt local_options err_return
 [[ -v commands[ruby] ]]

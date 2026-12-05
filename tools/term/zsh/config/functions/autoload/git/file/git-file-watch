@@ -1,6 +1,7 @@
 # Auto-build and run the git-file-watch Go binary
 # Usage:
 # $ git-file-watch
+source helper-help-handler || return 0
 setopt local_options err_return
 
 go-run-oroshi git-file-watch "$@"

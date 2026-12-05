@@ -3,6 +3,7 @@
 # $ tangent-close-tab   # Takes no argument, tangent-end queues it
 # Runs in the zsh that takes over after Claude stops, where CLAUDE_CODE_SESSION_ID is unset.
 # Keeps the tab when it is not a tangent tab, so closing never touches another tab.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local ownTabId="$(kitty-window-tab-id)"

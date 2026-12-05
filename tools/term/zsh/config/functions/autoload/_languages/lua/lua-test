@@ -6,6 +6,7 @@
 # $ lua-test module.lua __tests__/module_spec.lua # Mixed inputs (deduplicated)
 # $ lua-test --fail-fast ./path/to/dir/          # Stop at the first failing spec
 # $ lua-test --token-saving ./path/to/dir/       # Show only failures, or "All tests passed."
+source helper-help-handler || return 0
 setopt local_options err_return bare_glob_qual
 
 zparseopts -E -D -fail-fast=flagFailFast -token-saving=flagTokenSaving

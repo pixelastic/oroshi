@@ -2,6 +2,7 @@
 # Usage:
 # $ git-file-test                  # Run tests for all dirty files
 # $ git-file-test --token-saving   # Forward --token-saving to every {lang}-test
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D -- -token-saving=flagTokenSaving

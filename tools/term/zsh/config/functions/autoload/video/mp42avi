@@ -1,6 +1,7 @@
 # Convert an MP4 file to AVI format
 # Usage:
 # $ mp42avi file.mp4
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input=$1

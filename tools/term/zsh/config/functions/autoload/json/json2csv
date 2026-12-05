@@ -1,4 +1,5 @@
 # Convert a JSON file into a CSV
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Usage:

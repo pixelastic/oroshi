@@ -1,6 +1,7 @@
 # Listen to changes done in dconf/gsettings
 # Usage:
 # $ dconf-watch
+source helper-help-handler || return 0
 setopt local_options err_return
 
 dconf watch /

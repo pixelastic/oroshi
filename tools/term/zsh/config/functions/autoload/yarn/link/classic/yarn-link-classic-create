@@ -4,11 +4,12 @@
 # $ yarn-link-classic-create ./path/to/reddinx   # Adds reddinx to the list of registered packages
 # $ yarn-link-classic-create                     # Adds current module to the list
 # Stop if not using yarn classic
+source helper-help-handler || return 0
 setopt local_options err_return
 if yarn-version-is-berry; then
-	echo "⚠ This function is not supported in yarn Berry"
-	echo "Yarn Berry (2+) does not have a concept of registered list of modules to link"
-	return 1
+  echo "⚠ This function is not supported in yarn Berry"
+  echo "Yarn Berry (2+) does not have a concept of registered list of modules to link"
+  return 1
 fi
 
 # Store current path, so we can get back there later
@@ -23,8 +24,8 @@ local modulePath=${1:a}
 
 # We try to move to the defined folder
 if ! cd $modulePath; then
-	echo "⚠ Folder $modulePath does not exist"
-	return 1
+  echo "⚠ Folder $modulePath does not exist"
+  return 1
 fi
 
 # We add it to the list, using the Yarn Classic (v1) binary that called this

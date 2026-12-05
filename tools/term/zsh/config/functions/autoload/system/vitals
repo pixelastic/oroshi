@@ -1,6 +1,7 @@
 # Display system vitals dashboard with color-coded values
 # Usage:
 # $ vitals
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Thresholds: [warning, error] — values below warning are green

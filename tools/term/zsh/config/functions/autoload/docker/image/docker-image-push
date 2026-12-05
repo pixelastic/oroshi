@@ -1,6 +1,7 @@
 # Push a docker image to GitHub
 # Usage:
 # $ docker-image-push ghcr.io/pixelastic/alpine    # Push the image
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local imageName="$1"

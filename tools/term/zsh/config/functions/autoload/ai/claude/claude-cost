@@ -11,6 +11,7 @@
 # - dayOfMonth     Day of the month, UTC
 # - dynamicLimit   Previous month perDay times dayOfMonth
 # - unknownModels  Sorted model ids missing from the price table, costing 0
+source helper-help-handler || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/claude-cost-sync.zsh"

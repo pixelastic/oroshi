@@ -33,12 +33,12 @@ _mock_in_worktree() {
 
 # Side-effect mocks shared by all tests; calls recorded in calls.txt
 _mock_side_effects() {
-	claude-api() { echo "plan(my-feature): update plan artifacts"; }
+	git-commit-message() { echo "plan(my-feature): update plan artifacts"; }
 	context-root() { cat "$BATS_TMP_DIR/context-root.txt" 2>/dev/null; }
 	claude-stop() { echo "claude-stop $*" >> "$BATS_TMP_DIR/calls.txt"; }
 	kitty-notify() { echo "kitty-notify $*" >> "$BATS_TMP_DIR/calls.txt"; }
 	kitty-tab-create() { echo "kitty-tab-create $*" >> "$BATS_TMP_DIR/calls.txt"; }
-	bats_mock claude-api context-root claude-stop kitty-notify kitty-tab-create
+	bats_mock git-commit-message context-root claude-stop kitty-notify kitty-tab-create
 }
 
 # Guards
@@ -76,8 +76,8 @@ _mock_side_effects() {
 @test "commit message comes from git-commit-message, not hardcoded" {
 	local planDirectory="$(_mock_plan_repo)"
 	_mock_side_effects
-	claude-api() { echo "plan(my-feature): add PRD and issues"; }
-	bats_mock claude-api
+	git-commit-message() { echo "plan(my-feature): add PRD and issues"; }
+	bats_mock git-commit-message
 
 	bats_run_zsh "plan-end $planDirectory"
 	[[ "$status" -eq 0 ]]

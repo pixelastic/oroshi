@@ -1,6 +1,7 @@
 # Rename files with zero-padded sequential numbers
 # Usage:
 # $ rename-number *.jpg   # Renames to 0000.jpg, 0001.jpg, ...
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local index=0

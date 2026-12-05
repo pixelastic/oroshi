@@ -1,7 +1,11 @@
 bats_load_library 'helper'
 
+setup() {
+  bats_tmp_dir
+}
+
 @test "empty array: no output, exits 0" {
-  bats_run_zsh "json2stylish" <<<'[]'
+  bats_run_zsh "json2stylish <<<'[]'"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
@@ -10,7 +14,8 @@ bats_load_library 'helper'
   local input='[
     {"file":"/src/app.go","code":"unused","level":"error","line":3,"column":5,"message":"var x is unused"}
   ]'
-  bats_run_zsh "json2stylish" <<<"$input"
+  printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
+  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # File header (absolute path when no --root)
   [[ "$output" == *"/src/app.go"* ]]
@@ -26,7 +31,8 @@ bats_load_library 'helper'
     {"file":"/src/a.go","code":"unused","level":"error","line":1,"column":1,"message":"unused a"},
     {"file":"/src/b.go","code":"unused","level":"error","line":2,"column":3,"message":"unused b"}
   ]'
-  bats_run_zsh "json2stylish" <<<"$input"
+  printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
+  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # Both files appear as headers
   [[ "$output" == *"/src/a.go"* ]]
@@ -41,7 +47,8 @@ bats_load_library 'helper'
     {"file":"/src/test.go","code":"SC2086","level":"error","line":3,"column":10,"message":"Missing double quotes"},
     {"file":"/src/test.go","code":"SC2154","level":"warn","line":100,"column":1,"message":"Variable not assigned"}
   ]'
-  bats_run_zsh "json2stylish" <<<"$input"
+  printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
+  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # Level column starts at the same byte offset in both violation lines
   local line1="$(printf '%s\n' "$output" | grep 'error')"
@@ -55,7 +62,8 @@ bats_load_library 'helper'
   local input='[
     {"file":"/home/tim/project/src/app.go","code":"unused","level":"error","line":3,"column":5,"message":"var x is unused"}
   ]'
-  bats_run_zsh "json2stylish --root /home/tim/project/" <<<"$input"
+  printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
+  bats_run_zsh "json2stylish --root /home/tim/project/ < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # File header shows relative path
   [[ "$output" == *"src/app.go"* ]]

@@ -1,8 +1,9 @@
 # Check if given file is a pdf
 # Usage:
 # $ is-pdf ./path/to/file.pdf    # True if file is a pdf
+source helper-help-handler || return 0
 setopt local_options err_return
 local input=$1
 
-file $input |
-  grep --quiet ": PDF document"
+file $input \
+  | grep --quiet ": PDF document"

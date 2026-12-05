@@ -5,6 +5,7 @@
 # $ git-file-list-dirty-raw                        # current directory
 # $ git-file-list-dirty-raw /path                  # from given path
 # $ git-file-list-dirty-raw --include-submodules   # include submodule dirty files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

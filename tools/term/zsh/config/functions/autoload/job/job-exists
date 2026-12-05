@@ -2,6 +2,7 @@
 # Usage:
 # $ job-exists scan   # exit 0: oroshi-job-scan.timer is in the unit folder
 # $ job-exists nope   # exit 1
+source helper-help-handler || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"

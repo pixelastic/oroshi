@@ -1,4 +1,5 @@
 # List all local Docker images (including their tags)
+source helper-help-handler || return 0
 setopt local_options err_return
 local suggestions="$(\
   docker images \
@@ -6,7 +7,7 @@ local suggestions="$(\
   | sort \
     --field-separator '|' \
     --key 1,1d \
-    --key 2,2r
+  --key 2,2r
 )"
 
 for line in ${(f)suggestions}; do

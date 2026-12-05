@@ -5,6 +5,7 @@
 # $ go-fix ./pkg/                                     # Expand directory, fix all Go files
 # $ go-fix --stdout ./path/to/file.go                 # Output fixed code to stdout
 # $ go-fix --original-path /real/path.go /tmp/file.go # Resolve config from real path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

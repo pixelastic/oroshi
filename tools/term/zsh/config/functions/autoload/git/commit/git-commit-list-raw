@@ -1,6 +1,7 @@
 # Machine-readable list of commits: shortHash▮relativeDate▮authorName▮subject
 # Usage:
 # $ git-commit-list-raw
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # No commits in repo

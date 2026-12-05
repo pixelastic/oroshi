@@ -3,6 +3,7 @@
 # Usage:
 # $ audio-play-oroshi slow.mp3
 # $ audio-play-oroshi warcraft/jobsdone.mp3
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Return early if sound is disabled

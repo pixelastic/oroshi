@@ -2,9 +2,10 @@
 # Usage:
 # $ git-message-colorize "fix stuff"                  # fix stuff
 # $ git-message-colorize "fix stuff" --with-icon      #  fix stuff
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-with-icon=flagWithIcon
+  -with-icon=flagWithIcon
 
 local isWithIcon=${#flagWithIcon}
 
@@ -12,14 +13,14 @@ local isWithIcon=${#flagWithIcon}
 local message="$1"
 # We need a message passed
 if [[ $message == '' ]]; then
-	return 0
+  return 0
 fi
 # }}}
 
 # If --with-icon is not passed, we simply display the colored message
 if [[ "$isWithIcon" != 1 ]]; then
-	colorize "$message" git-message
-	return
+  colorize "$message" git-message
+  return
 fi
 
 # Otherwise we add the icon

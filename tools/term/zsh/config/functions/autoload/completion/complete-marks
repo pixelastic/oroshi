@@ -1,6 +1,7 @@
 # List marks for completion (marks only, no projects)
 # Usage:
 # $ complete-marks
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local rawMarks="$(mark-list-raw)"

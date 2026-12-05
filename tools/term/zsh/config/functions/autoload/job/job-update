@@ -12,6 +12,7 @@
 # $ job-update --name scan --once --date "2026-12-01 09:30"
 # $ job-update --name scan --debug
 # $ job-update --name scan --no-debug
+source helper-help-handler || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"

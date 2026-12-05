@@ -3,6 +3,7 @@
 # Usage:
 # $ git-worktree-submodule-preflight            # current directory
 # $ git-worktree-submodule-preflight /path/to   # given worktree path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local worktreePath="${1:-$PWD}"

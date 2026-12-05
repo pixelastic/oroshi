@@ -1,4 +1,5 @@
 # Toggle the postprocess applied to mic2txt transcriptions
+source helper-help-handler || return 0
 setopt local_options err_return
 
 mode-toggle mic2txt-postprocess none midjourney

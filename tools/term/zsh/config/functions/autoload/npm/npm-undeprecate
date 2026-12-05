@@ -1,6 +1,7 @@
 # Remove deprecation notice from an npm package
 # Usage:
 # $ npm-undeprecate my-package
+source helper-help-handler || return 0
 setopt local_options err_return
 local packageName=$1
 

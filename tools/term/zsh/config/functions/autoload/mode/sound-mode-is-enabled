@@ -1,6 +1,7 @@
 # Check if "Sound Mode" is enabled
 # Usage:
 # $ sound-mode-is-enabled && echo "on"  # Exits 0 if enabled, 1 if disabled
+source helper-help-handler || return 0
 setopt local_options err_return
 
 mode-is-enabled sound

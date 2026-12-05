@@ -1,6 +1,7 @@
 # Merges current branch with specified one
 # Usage:
 # $ git-branch-merge develop
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local otherBranch=$1

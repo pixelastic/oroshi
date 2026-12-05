@@ -3,6 +3,7 @@
 # $ video-subtitle-find ./video.mkv --subtitleLang fr                         # 0
 # $ video-subtitle-find ./video.mkv --subtitleLang fr --subtitleName Forcés   # 1
 # Fails, and prints nothing, when no track matches
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local video="$1"

@@ -6,6 +6,7 @@
 #   filetypes-key app.js             # → js
 #   filetypes-key src/app.js         # → js (filepath: uses tail)
 #   filetypes-key Makefile           # → "" (no extension)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local filename="${1:t}"

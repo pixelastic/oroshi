@@ -230,7 +230,7 @@ BASH
   eval "$(_mock_curl)"
   bats_mock curl
 
-  bats_run_zsh "claude-api" <<<"hello from stdin"
+  bats_run_zsh "claude-api <<<'hello from stdin'"
   [[ "$status" -eq 0 ]]
   local args=$(cat "$BATS_TMP_DIR/curl.log")
   [[ "$args" == *"hello from stdin"* ]]
@@ -241,7 +241,7 @@ BASH
   bats_mock curl
 
   head -c 300000 /dev/zero | tr '\0' 'a' > "$BATS_TMP_DIR/big.txt"
-  bats_run_zsh "claude-api" < "$BATS_TMP_DIR/big.txt"
+  bats_run_zsh "claude-api < $BATS_TMP_DIR/big.txt"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "Hello from Claude" ]]
   local args=$(cat "$BATS_TMP_DIR/curl.log")
@@ -252,7 +252,7 @@ BASH
   eval "$(_mock_curl)"
   bats_mock curl
 
-  bats_run_zsh "claude-api 'positional content'" <<<"stdin content"
+  bats_run_zsh "claude-api 'positional content' <<<'stdin content'"
   [[ "$status" -eq 0 ]]
   local args=$(cat "$BATS_TMP_DIR/curl.log")
   [[ "$args" == *"positional content"* ]]

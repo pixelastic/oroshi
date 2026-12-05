@@ -2,6 +2,7 @@
 # Usage:
 # $ git-submodule-list-raw            # current repo
 # $ git-submodule-list-raw /path/to   # given repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetDir="${1:-.}"

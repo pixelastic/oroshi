@@ -1,6 +1,7 @@
 # Decode a base64 string
 # Usage:
 # $ base64-decode "aGVsbG8="   # hello
+source helper-help-handler || return 0
 setopt local_options err_return
 
 print -rn -- $1 | base64 --decode

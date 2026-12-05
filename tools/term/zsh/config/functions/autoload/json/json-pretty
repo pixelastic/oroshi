@@ -3,6 +3,7 @@
 # $ json-pretty '{"key":"value"}'         # as argument
 # $ print -r -- "$json" | json-pretty     # from stdin
 # $ json-pretty --input file.json         # from file
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

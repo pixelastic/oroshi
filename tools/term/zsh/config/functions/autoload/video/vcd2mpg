@@ -2,6 +2,7 @@
 # Usage:
 # $ vcd2mpg file.bin            # Convert one file
 # $ vcd2mpg file1.bin file2.bin # Convert several files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # vcdxrip is required

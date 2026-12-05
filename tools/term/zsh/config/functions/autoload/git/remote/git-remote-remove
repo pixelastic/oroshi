@@ -2,6 +2,7 @@
 # Usage:
 # $ git-remote-remove pixelastic         # Removes the pixelastic remote
 # $ git-remote-remove hades superliminal # Removes both remotes
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # A remote name is needed

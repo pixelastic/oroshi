@@ -28,7 +28,7 @@ setup() {
 }
 
 @test "reads the description from stdin" {
-  bats_run_zsh "midjourney-prompt" <<<'un chat roux sur un toit'
+  bats_run_zsh "midjourney-prompt <<<'un chat roux sur un toit'"
   [[ "$status" -eq 0 ]]
   grep --quiet --fixed-strings --line-regexp 'un chat roux sur un toit' "$BATS_TMP_DIR/claude-api.log"
 }
@@ -100,7 +100,7 @@ setup() {
 }
 
 @test "reads the description from stdin with --clipboard" {
-  bats_run_zsh "midjourney-prompt --clipboard" <<<'un chat roux sur un toit'
+  bats_run_zsh "midjourney-prompt --clipboard <<<'un chat roux sur un toit'"
   grep --quiet --fixed-strings --line-regexp 'un chat roux sur un toit' "$BATS_TMP_DIR/claude-api.log"
 }
 

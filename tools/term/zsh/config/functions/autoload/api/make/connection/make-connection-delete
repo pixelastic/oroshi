@@ -4,6 +4,7 @@
 # $ make-connection-delete 123
 # $ make-connection-delete 123 --force
 # $ make-connection-delete 123 --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

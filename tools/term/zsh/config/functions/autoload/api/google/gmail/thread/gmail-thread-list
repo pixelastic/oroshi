@@ -7,6 +7,7 @@
 # $ gmail-thread-list
 # $ gmail-thread-list --limit 10
 # $ gmail-thread-list --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zmodload zsh/datetime

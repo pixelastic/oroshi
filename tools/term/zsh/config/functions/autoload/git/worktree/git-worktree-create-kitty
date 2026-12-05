@@ -2,6 +2,7 @@
 # The calling shell never changes directory
 # Usage:
 # $ git-worktree-create-kitty fix/bug   # → Kitty tab running git-worktree-create fix/bug
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local branch="$1"

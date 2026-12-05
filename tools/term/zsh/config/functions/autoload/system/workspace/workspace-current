@@ -1,6 +1,7 @@
 # Get the current workspace number
 # Usage:
 # $ workspace-current   # 5
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Note: wmctrl uses 0-indexed workspaces

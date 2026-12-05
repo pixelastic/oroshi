@@ -1,6 +1,7 @@
 # Load FILETYPES associative array into memory
 # No-op if already populated (allows test injection via mock)
 # Usage: filetypes-load-definitions
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Stop if already loaded

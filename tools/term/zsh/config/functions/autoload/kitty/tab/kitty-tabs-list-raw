@@ -1,6 +1,7 @@
 # View list of all kitty tabs
 # Usage:
 # $ kitty-tabs-list-raw   # View list of all tabs
+source helper-help-handler || return 0
 setopt local_options err_return
 kitty @ ls \
   | jq -r '.[0].tabs[] | [.id, .title] | join("▮")'

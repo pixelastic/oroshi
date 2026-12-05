@@ -2,6 +2,7 @@
 # Usage:
 # $ gem-update         # Update all gems
 # $ gem-update rails   # Update specific gem
+source helper-help-handler || return 0
 setopt local_options err_return
 gem update "$@"
 rbenv rehash

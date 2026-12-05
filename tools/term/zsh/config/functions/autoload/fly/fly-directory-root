@@ -1,10 +1,11 @@
 # Find the root directory containing fly.toml
 # Usage:
 # $ fly-directory-root   # Returns path to directory containing fly.toml
+source helper-help-handler || return 0
 setopt local_options err_return
 local configPath="$(fly-config-path)"
 
-if [[ -z "$configPath" ]]; then
+if [[ "$configPath" == "" ]]; then
   return 1
 fi
 

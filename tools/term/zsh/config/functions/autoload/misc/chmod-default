@@ -3,6 +3,7 @@
 # $ chmod-default file.txt dir/    # Apply to specific targets
 # $ chmod-default -r dir/           # Recursively apply to dir contents
 # $ chmod-default --recursive dir/  # Same, long form
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local CHMOD_FILE=664

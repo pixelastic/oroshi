@@ -8,6 +8,7 @@
 # $ markdown-lint --fix file.md        # Fix then report remaining
 # $ markdown-lint docs/                # Expand directory, lint all Markdown files
 # $ markdown-lint file1.md file2.md    # Multiple files
+source helper-help-handler || return 0
 setopt local_options local_traps err_return
 
 local OROSHI_CONFIG="$OROSHI_ROOT/tools/_languages/markdown/markdownlint/config/markdownlint-cli2.jsonc"

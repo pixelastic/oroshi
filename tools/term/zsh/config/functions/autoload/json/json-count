@@ -2,6 +2,7 @@
 # Usage:
 # $ json-count file.json           # From file
 # $ cat file.json | json-count     # From stdin
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Read from stdin if piped

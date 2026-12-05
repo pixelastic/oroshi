@@ -2,6 +2,7 @@
 # Meant to run inside a Kitty popup (see alt+a in keybindings.conf)
 # Usage:
 # $ kitty-popup-skala    # Type a command; Enter adds it, Ctrl-C cancels
+source helper-help-handler || return 0
 setopt local_options err_return
 
 node "${functions_source[$0]:A:h}/__lib/bin/kitty-popup-skala.js"

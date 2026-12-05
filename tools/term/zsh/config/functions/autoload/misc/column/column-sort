@@ -9,6 +9,7 @@
 # tab-separated prefix prepended to each line. sort operates on that prefix
 # (with per-key numeric/reverse modifiers), then cut strips it, leaving the
 # original lines in sorted order.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input="$(cat -)"

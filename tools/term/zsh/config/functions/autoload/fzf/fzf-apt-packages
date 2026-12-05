@@ -6,6 +6,7 @@
 # $ fzf-apt-packages --source --installed     # Print installed packages (one per line)
 # $ fzf-apt-packages --options                # Print FZF options (one per line)
 # $ fzf-apt-packages --postprocess            # Read raw selection from stdin, print package name
+source helper-help-handler || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h}/__lib/init.zsh"
 source "${functions_source[$0]:A:h}/__lib/fzf-options-prompt-label.zsh"

@@ -1,6 +1,7 @@
 # Display a list of all tags
 # Usage:
 # $ git-tag-list        # All tags
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

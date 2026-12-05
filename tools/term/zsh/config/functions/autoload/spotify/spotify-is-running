@@ -1,9 +1,10 @@
 # Check if spotify is currently running
 # Usage:
 # $ spotify-is-running   # return 0 if currently running
+source helper-help-handler || return 0
 setopt local_options err_return
 
-spotify-dbus current |
-\grep --silent "Error: Spotify is not running" &&
+spotify-dbus current \
+  | \grep --silent "Error: Spotify is not running" &&
 return 1
 return 0

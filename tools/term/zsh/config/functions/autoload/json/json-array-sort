@@ -23,6 +23,7 @@
 #     "print",
 #     "printf"
 #   ]
+source helper-help-handler || return 0
 setopt local_options err_return
 local input
 
@@ -38,10 +39,10 @@ echo "["
 # add a trailing comma to the last line so all lines are uniform,
 # sort with --version-sort (just like in nvim),
 # then remove the trailing comma from the new last line to be valid JSON
-echo "$input" |
-  jq '.' |
-  sed '1d;$d' |
-  sed '$s/$/,/' |
-  sort --version-sort |
-  sed '$s/,$//'
+echo "$input" \
+  | jq '.' \
+  | sed '1d;$d' \
+  | sed '$s/$/,/' \
+  | sort --version-sort \
+  | sed '$s/,$//'
 echo "]"

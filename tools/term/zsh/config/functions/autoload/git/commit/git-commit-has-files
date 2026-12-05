@@ -3,6 +3,7 @@
 # $ git-commit-has-files a.txt b.txt          # Check in HEAD
 # $ git-commit-has-files --commit abc123 a.txt # Check in specific commit
 # $ git-commit-has-files --repo /path a.txt    # Check in different repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

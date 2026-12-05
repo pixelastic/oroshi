@@ -3,6 +3,7 @@
 # $ airtable-record-delete recXXX --baseId appXXX --tableId Meetups
 # $ airtable-record-delete recXXX --baseId appXXX --tableId tblXXX
 # $ airtable-record-delete recXXX --baseId appXXX --tableId Meetups --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

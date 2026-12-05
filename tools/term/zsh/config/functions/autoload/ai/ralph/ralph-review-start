@@ -1,6 +1,7 @@
 # Output the review range and PRD path of a plan as JSON for the ralph-review skill
 # Usage:
 # $ ralph-review-start [<dir>]   # dir defaults to ".", a plan dir or any path plan-directory resolves (e.g. a worktree)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local dir="${1:-.}"

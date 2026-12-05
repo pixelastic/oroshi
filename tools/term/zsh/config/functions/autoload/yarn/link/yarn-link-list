@@ -3,6 +3,7 @@
 # $ yarn-link-list            # Display list of all locally linked yarn
 # modules
 # Stop if yarn isn't installed
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

@@ -2,6 +2,7 @@
 # Usage:
 # $ png-min ./path/to/file.png
 # $ png-min ./*.png
+source helper-help-handler || return 0
 setopt local_options err_return
 
 img-min "$@"

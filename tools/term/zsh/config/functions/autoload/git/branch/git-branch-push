@@ -5,6 +5,7 @@
 # $ git-branch-push main origin      # Pushes branch main to remote origin
 # $ git-branch-push --force          # Also pass in flags
 # $ git-branch-push --repo /path     # Pushes from given repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

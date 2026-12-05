@@ -2,6 +2,7 @@
 # Usage:
 #   ralph-is-running [planDir]   # planDir inferred from plan-directory if omitted
 # Silent — no output, exit code only.
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local planDir="$1"

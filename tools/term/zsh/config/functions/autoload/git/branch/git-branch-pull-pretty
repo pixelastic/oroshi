@@ -2,6 +2,7 @@
 # Usage:
 # $ git-branch-pull-pretty           # Pull the current branch
 # $ git-branch-pull-pretty develop   # Pull a specific branch and switch to it
+source helper-help-handler || return 0
 setopt local_options err_return
 
 go-run-oroshi git-branch-pull-pretty "$@"

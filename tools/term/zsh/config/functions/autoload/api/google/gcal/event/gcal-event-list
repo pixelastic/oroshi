@@ -10,6 +10,7 @@
 # $ gcal-event-list --calendarId work@group.calendar.google.com
 # $ gcal-event-list --limit 10
 # $ gcal-event-list --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions

@@ -2,6 +2,7 @@
 # Usage:
 # $ kitty-window-set-var 123 "foo=bar"                    # Set one variable
 # $ kitty-window-set-var 123 "foo=bar" "baz=qux"          # Set multiple variables
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowId="$1"

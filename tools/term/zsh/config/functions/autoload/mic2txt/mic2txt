@@ -3,6 +3,7 @@
 # Usage:
 # $ mic2txt   # Starts recording then...
 #   mic2txt   # ...stops the recording and display the transcription
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local mic2txtModel=$(mic2txt-model)

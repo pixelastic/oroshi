@@ -3,6 +3,7 @@
 # $ gslide-deck-rename https://docs.google.com/presentation/d/deckA/edit "Roadmap 2027"
 # $ gslide-deck-rename deckA "Roadmap 2027"
 # $ gslide-deck-rename deckA "Roadmap 2027" --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

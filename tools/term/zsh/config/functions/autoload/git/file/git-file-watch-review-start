@@ -1,6 +1,7 @@
 # Output simplified JSON of review comments (without commitHash)
 # Usage:
 # $ git-file-watch-review-start
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local slug="$(context-slug)"

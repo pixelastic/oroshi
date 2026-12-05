@@ -2,6 +2,7 @@
 # Usage:
 # $ git-file-resurrect path/to/file
 # $ git-file-resurrect /absolute/path/to/file
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # No path given

@@ -2,6 +2,7 @@
 # Usage:
 # $ echoerr "something went wrong"
 # $ echoerr -n "prompt without newline"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # zsh-lint disable=useEchoerr

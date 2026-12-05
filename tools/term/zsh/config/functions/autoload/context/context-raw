@@ -6,6 +6,7 @@
 # $ context-raw --project myapp                  # myapp▮▮/repos/myproject
 # $ context-raw --branch feat/x                  # myproject▮feat/x▮/repos/myproject
 # $ context-raw --reply                          # writes to $REPLY instead of stdout
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

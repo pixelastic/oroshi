@@ -2,6 +2,7 @@
 # Usage:
 # $ watch-and-reload ./file1.txt ./file2.txt 'something && ls'
 # $ watch-and-reload yarn-link-list-raw   # Automatically watch the autoloaded file definition and reload function definition between each call
+source helper-help-handler || return 0
 setopt local_options err_return
 local commandToRun=$@[-1]
 local filesToWatch=(${(@)@[1,-2]})

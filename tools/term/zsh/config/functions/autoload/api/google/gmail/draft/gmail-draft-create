@@ -20,6 +20,7 @@
 # $ gmail-draft-create --to a@b.c --subject "Hello" --body "Hi" --account perso
 # $ gmail-draft-create --threadId <id> --body "Thanks"  # Threaded reply
 # $ gmail-draft-create --threadId <id> --body-file ./reply.md --subject "Re: New"  # New subject
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

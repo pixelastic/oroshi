@@ -2,6 +2,7 @@
 # Empty if the path is not inside a submodule
 # Usage:
 # $ git-directory-superproject [path]
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"

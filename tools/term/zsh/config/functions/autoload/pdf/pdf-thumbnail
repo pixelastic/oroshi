@@ -2,6 +2,7 @@
 # Usage:
 # $ pdf-thumbnail ./file.pdf              # Saves as ./file.png
 # $ pdf-thumbnail ./file.pdf ./file.jpg   # Saves as ./file.jpg
+source helper-help-handler || return 0
 setopt local_options err_return
 local input="$1"
 local output="$2"
@@ -36,8 +37,8 @@ knownErrorsPattern+='Short look-up table in the Indexed color space was padded w
 knownErrorsPattern+='Output may be incorrect'
 
 magick \
-	"${fullPath}[0]" \
-	-alpha remove \
-	-trim \
-	PNG32:$output \
-	2> >(\grep -v "${knownErrorsPattern}" >&2)
+  "${fullPath}[0]" \
+  -alpha remove \
+  -trim \
+  PNG32:$output \
+  2> >(\grep -v "${knownErrorsPattern}" >&2)

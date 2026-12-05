@@ -1,4 +1,5 @@
 # Check if current repo is currently rebasing
+source helper-help-handler || return 0
 setopt local_options err_return
 local targetPath="${1:-$PWD}"
 local gitDir="$(git-directory-gitdir "$targetPath")"

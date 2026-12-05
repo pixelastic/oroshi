@@ -1,6 +1,7 @@
 # Suggest the commands not yet in the Claude Code skills allowlist
 # Usage:
 # $ complete-skills-allowlist-add
+source helper-help-handler || return 0
 setopt local_options err_return
 local allowlistFile="${OROSHI_ROOT}/tools/ai/claude/config/hooks/allow-list.json"
 

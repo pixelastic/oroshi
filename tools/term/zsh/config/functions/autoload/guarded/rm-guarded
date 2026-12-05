@@ -6,6 +6,7 @@
 # $ rm-guarded -rf dir/           # Delete dir if all files in HEAD
 # $ rm-guarded -f a.txt b.txt     # Flags forwarded to /bin/rm
 # $ rm-guarded /tmp/scratch.txt   # Delete file under a free root
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Folders where deleting is always allowed (the folder itself stays protected)

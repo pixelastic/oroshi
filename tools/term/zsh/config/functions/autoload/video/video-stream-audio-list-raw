@@ -1,14 +1,15 @@
 # List all audio streams in raw form
 # Usage:
 # $ video-stream-audio-list-raw ./path/video.mp4
+source helper-help-handler || return 0
 setopt local_options err_return
 local inputFile=$1
 # First, we get the list of all audio streams, with their code and language
 local rawOutput=$(
   video-info "$inputFile" | jq -r '
-    .streams[] |
-    select(.codec_type == "audio") |
-    "\(.codec_name)▮\(.tags.language)"'
+    .streams[]
+    | select(.codec_type == "audio")
+    | "\(.codec_name)▮\(.tags.language)"'
 )
 
 # Then, we display them, indexed from 0

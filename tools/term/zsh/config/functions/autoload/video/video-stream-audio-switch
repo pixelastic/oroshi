@@ -4,6 +4,7 @@
 # $ video-stream-audio-switch ./path/video.mp4 4
 # Set the first stream as default
 # $ video-stream-audio-switch ./path/video.mp4
+source helper-help-handler || return 0
 setopt local_options err_return
 local fileInput=$1
 local defaultStream=$2
@@ -15,21 +16,21 @@ local ffmpegArguments=()
 # Rebuild the full list of other streams
 local allAudioChannelsRaw=$(video-stream-audio-list-raw $1)
 for rawLine in ${(f)allAudioChannelsRaw}; do
-	local splitLine=(${(@s/▮/)rawLine})
-	local index=$splitLine[1]
-	# Skip the default stream
-	[[ $index == "$defaultStream" ]] && continue
-	ffmpegArguments+=(-map 0:a:${index})
+  local splitLine=(${(@s/▮/)rawLine})
+  local index=$splitLine[1]
+  # Skip the default stream
+  [[ $index == "$defaultStream" ]] && continue
+  ffmpegArguments+=(-map 0:a:${index})
 done
 
 ffmpeg \
-	-i $fileInput \
-	-loglevel quiet \
-	-y \
-	-codec copy \
-	-map 0:v \
-	-map 0:a:${defaultStream} \
-	$ffmpegArguments \
-	$fileOutputTmp
+  -i $fileInput \
+  -loglevel quiet \
+  -y \
+  -codec copy \
+  -map 0:v \
+  -map 0:a:${defaultStream} \
+  $ffmpegArguments \
+  $fileOutputTmp
 
 mv $fileOutputTmp $fileInput

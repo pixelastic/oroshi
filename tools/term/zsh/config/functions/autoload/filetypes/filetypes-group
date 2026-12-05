@@ -3,6 +3,7 @@
 # Usage:
 # $ filetypes-group ./path/to/file.png          # image
 # $ filetypes-group --reply ./path/to/file.png   # Write to $REPLY, no echo
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
   -reply=flagReply

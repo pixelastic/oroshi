@@ -25,7 +25,7 @@ setup() {
 
 @test "stdin: scalar read returns value, exit 0" {
   local xml='<root><city>Paris</city></root>'
-  bats_run_zsh "xml-get '.root.city'" <<< "$xml"
+  bats_run_zsh "xml-get '.root.city' <<<'$xml'"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "Paris" ]]
 }

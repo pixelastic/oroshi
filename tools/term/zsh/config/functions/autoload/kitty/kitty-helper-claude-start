@@ -3,6 +3,7 @@
 # $ kitty-helper-claude-start
 # $ kitty-helper-claude-start "@/file.md"
 # $ kitty-helper-claude-start --permission-mode acceptEdits "@/file.md"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # Start from the git root to make resuming sessions easier

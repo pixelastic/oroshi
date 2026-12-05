@@ -1,6 +1,7 @@
 # Prefix a file with a string, separated by " - "
 # Usage:
 # $ rename-prefix file.mp3 2024   # Renames to "2024 - file.mp3"
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local file="$1"

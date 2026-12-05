@@ -3,6 +3,7 @@
 # $ html-get source.html ".litem_name a"           # Output JSON structure
 # $ html-get source.html ".litem_name a" href       # Output attributes as list
 # $ cat source.html | html-get ".litem_name a"      # Pipe input
+source helper-help-handler || return 0
 setopt local_options err_return
 
 if [[ $# == 0 ]]; then

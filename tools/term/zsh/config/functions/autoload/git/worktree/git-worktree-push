@@ -2,6 +2,7 @@
 # Runs submodule preflight, pushes changed submodules, then merges
 # Usage:
 # $ git-worktree-push
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local currentBranch="$(git-branch-current)"

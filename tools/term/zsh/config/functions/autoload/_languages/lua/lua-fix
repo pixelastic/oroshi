@@ -5,6 +5,7 @@
 # $ lua-fix ./lua/                                             # Expand directory, fix all Lua files
 # $ lua-fix --stdout ./path/to/file.lua                        # Output fixed code to stdout
 # $ lua-fix --original-path /real/init.lua .conform.123.init   # Detect Lua from real path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local STYLUA_CONFIG="$OROSHI_ROOT/tools/_languages/lua/stylua/config/stylua.toml"

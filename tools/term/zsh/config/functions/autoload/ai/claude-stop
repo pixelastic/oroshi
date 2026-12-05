@@ -3,6 +3,7 @@
 # Usage:
 # $ claude-stop                     # Stop Claude
 # $ claude-stop --next "echo done"  # Stop Claude, then run "echo done" in the shell
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

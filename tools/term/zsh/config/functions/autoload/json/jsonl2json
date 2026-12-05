@@ -1,6 +1,7 @@
 # Convert a .jsonl file to .json
 # Usage:
 # $ jsonl2json masks.jsonl         # Creates masks.json
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputFile="${1:a}"

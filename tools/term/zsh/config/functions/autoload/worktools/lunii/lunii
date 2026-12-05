@@ -1,4 +1,5 @@
 # Opens the Studio web UI to transfer files to the Lunii box
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local STUDIO_BINARY=~/local/etc/lunii-studio/studio-linux.sh

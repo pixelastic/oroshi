@@ -2,6 +2,7 @@
 # Usage:
 # $ rar-repair file.rar
 # $ rar-repair file.cbr
+source helper-help-handler || return 0
 setopt local_options err_return
 
 for file in "$@"; do

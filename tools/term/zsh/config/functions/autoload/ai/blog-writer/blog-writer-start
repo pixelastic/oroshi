@@ -2,6 +2,7 @@
 # Usage:
 # $ blog-writer-start my-article
 # {"folder":"…/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/draft.md","images":"…/images"}
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local slug="$1"

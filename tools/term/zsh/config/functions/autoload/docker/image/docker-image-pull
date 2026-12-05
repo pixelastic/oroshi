@@ -3,6 +3,7 @@
 # $ docker-image-pull ubuntu         # Pulls the image
 # $ docker-image-pull ubuntu alpine  # Pulls multiple images
 # $ docker-image-pull                # Exposes a fuzzy finder of images
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local images="$@"

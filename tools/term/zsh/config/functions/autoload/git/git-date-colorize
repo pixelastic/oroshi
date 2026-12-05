@@ -2,9 +2,10 @@
 # Usage:
 # $ git-date-colorize "3 months, 2 days ago"             # 3 m., 2d.
 # $ git-date-colorize "3 months, 2 days ago" --with-icon #  3m., 2d.
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-with-icon=flagWithIcon
+  -with-icon=flagWithIcon
 
 local isWithIcon=${#flagWithIcon}
 
@@ -12,7 +13,7 @@ local isWithIcon=${#flagWithIcon}
 local rawDate="$1"
 # We need a date passed
 if [[ $rawDate == '' ]]; then
-	return 0
+  return 0
 fi
 local displayDate="$rawDate"
 displayDate="${displayDate/ ago/}"
@@ -29,8 +30,8 @@ displayDate="${displayDate/ minutes/mn}"
 
 # If --with-icon is not passed, we simply display the colored date
 if [[ "$isWithIcon" != 1 ]]; then
-	colorize "$displayDate" date
-	return
+  colorize "$displayDate" date
+  return
 fi
 
 # Otherwise we add the icon

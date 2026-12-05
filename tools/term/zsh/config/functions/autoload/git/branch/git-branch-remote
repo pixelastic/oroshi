@@ -4,6 +4,7 @@
 # $ git-branch-remote main         # Remote of main branch
 # $ git-branch-remote --repo /path # Remote of current branch in given repo
 # $ git-branch-remote main --repo /path
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

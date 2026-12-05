@@ -6,6 +6,7 @@
 # $ js-lint --fix ./path/to/file.js    # js-fix, then report what remains
 # $ js-lint ./path/to/dir/             # Expand directory to JS files
 # $ js-lint file1.js file2.js          # Multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

@@ -6,6 +6,7 @@
 # $ ctrl-shift-g --postprocess         # Read file:line▮display from stdin, print file:line
 # $ ctrl-shift-g --fold-toggle         # Toggle fold mode (called by FZF execute-silent)
 # $ ctrl-shift-g --prompt              # Print current prompt string (called by FZF transform-prompt)
+source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

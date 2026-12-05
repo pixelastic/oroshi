@@ -2,6 +2,7 @@
 # Usage:
 # $ video-index-fix file.avi            # Fix one file
 # $ video-index-fix file1.avi file2.avi # Fix several files
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # mencoder is required

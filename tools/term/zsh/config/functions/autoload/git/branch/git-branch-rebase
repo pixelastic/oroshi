@@ -4,6 +4,7 @@
 # $ git-branch-rebase main master        # Rebase master if main does not exist
 # $ git-branch-rebase main --keep-local  # Prefer local updates over remote
 # $ git-branch-rebase main --keep-remote # Prefer remote updates over local
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

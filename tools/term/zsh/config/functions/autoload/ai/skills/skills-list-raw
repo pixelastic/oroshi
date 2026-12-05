@@ -2,11 +2,12 @@
 # Usage:
 # $ skills-list-raw
 # Output format: name▮description▮type
+source helper-help-handler || return 0
 setopt local_options err_return
 local skillsDir=~/.claude/skills
 
 for skillPath in "$skillsDir"/*; do
-  local name=$(basename "$skillPath")
+  local name="${skillPath:t}"
   local description=$(skills-description "$name")
 
   # Determine type: custom if symlink, community otherwise

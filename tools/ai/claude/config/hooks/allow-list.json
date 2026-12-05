@@ -75,6 +75,7 @@
   "claude-cost",
   "claude-history chat",
   "claude-is-suggestion-patched",
+  "claude-session-dir",
   "claude-session-list-raw",
   "claude-stop",
   "claude-usage-report",

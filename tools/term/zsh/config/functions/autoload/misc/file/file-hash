@@ -2,6 +2,7 @@
 # Reads only the first 1 MB for speed on large files
 # Usage:
 # $ file-hash /path/to/file
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input="$1"

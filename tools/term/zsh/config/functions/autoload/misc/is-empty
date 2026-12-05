@@ -3,6 +3,7 @@
 # Usage:
 # $ echo "hello world" | is-empty      # false
 # $ echo "" | is-empty                 # true
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # read returns 1 on EOF (empty pipe) — || true prevents err_return from triggering

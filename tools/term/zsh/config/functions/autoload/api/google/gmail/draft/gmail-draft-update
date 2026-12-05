@@ -15,6 +15,7 @@
 # $ gmail-draft-update draftId --subject "New subject"
 # $ gmail-draft-update draftId --to a@b.c --body "New body"
 # $ gmail-draft-update draftId --body-file ./body.md --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

@@ -3,6 +3,7 @@
 # $ git-pullrequest-reopen 42
 # $ git-pullrequest-reopen 42 --repo pixelastic/imoen
 # {"id","state"}
+source helper-help-handler || return 0
 setopt local_options err_return pipe_fail
 
 zparseopts -E -D \

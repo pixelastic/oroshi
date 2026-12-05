@@ -2,5 +2,6 @@
 # Usage:
 # $ git-file-forget ./path/to/file     # Forget single file
 # $ git-file-forget file1 file2        # Forget multiple files
+source helper-help-handler || return 0
 setopt local_options err_return
 git rm --cached "${@}"

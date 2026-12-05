@@ -1,6 +1,7 @@
 # Convert a TOML file to JSON
 # Usage:
 # $ toml2json config.toml    # JSON to stdout
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local input=$1

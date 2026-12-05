@@ -2,6 +2,7 @@
 # Usage:
 # $ png-mask-create ./photo.png                       # → ./photo.mask.png
 # $ png-mask-create --output ./out.png ./photo.png    # → ./out.png
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

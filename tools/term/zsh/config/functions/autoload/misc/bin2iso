@@ -1,6 +1,7 @@
 # Convert a .bin disc image to .iso format
 # Usage:
 # $ bin2iso file.bin
+source helper-help-handler || return 0
 setopt local_options err_return
 
 # bchunk is required

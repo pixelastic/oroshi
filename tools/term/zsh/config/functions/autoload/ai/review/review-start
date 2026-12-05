@@ -2,6 +2,7 @@
 # Usage:
 # $ review-start <ref> <spec>   # Prints the run folder path
 # <spec> is named PRD.md (kept as is) or NN-slug.md (saved as issue-NN.md)
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local ref="$1"

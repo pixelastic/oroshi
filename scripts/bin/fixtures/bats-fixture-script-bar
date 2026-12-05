@@ -1,4 +1,5 @@
 #!/usr/bin/env zsh
 # Fixture: middle of the foo→bar→baz script chain
+source helper-help-handler || return 0
 set -e
 bats-fixture-script-baz

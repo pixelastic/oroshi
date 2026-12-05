@@ -2,12 +2,13 @@
 # Usage:
 # $ git-submodule-colorize private                 # private
 # $ git-submodule-colorize --with-icon             # $ICONS[git-submodule] private
+source helper-help-handler || return 0
 setopt local_options err_return
 
 colors-load-definitions
 icons-load-definitions
 zparseopts -E -D \
-	-with-icon=flagWithIcon
+  -with-icon=flagWithIcon
 local isWithIcon=${#flagWithIcon}
 
 # Submodule name
@@ -15,8 +16,8 @@ local submoduleName="$1"
 
 # If --with-icon is not passed, we simply display the colored branch
 if [[ "$isWithIcon" != 1 ]]; then
-	colorize "$submoduleName" $COLORS[git-submodule]
-	return
+  colorize "$submoduleName" $COLORS[git-submodule]
+  return
 fi
 
 # Fallback on unknown status

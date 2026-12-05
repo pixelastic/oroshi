@@ -5,6 +5,7 @@
 # $ date-expand --last 2024-02   # 2024-02-29
 # $ date-expand --last 2024      # 2024-12-31
 # $ date-expand 2024-02-15       # 2024-02-15
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D -last=flagLast

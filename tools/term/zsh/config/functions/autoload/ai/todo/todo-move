@@ -1,6 +1,7 @@
 # Move a todo item from one domain to another
 # Usage:
 # $ todo-move git-cleanup Nvim   # Changes domain:Git to domain:Nvim on item with id:git-cleanup
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local slug="$1"

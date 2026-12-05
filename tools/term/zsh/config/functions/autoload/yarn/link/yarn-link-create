@@ -5,21 +5,22 @@
 # manually here
 # Usage:
 # $ yarn-link-create ./path/to/module   # Link current project to module
+source helper-help-handler || return 0
 setopt local_options err_return
 local modulePath="${1:a}"
 
 # Stop if not a linkable directory
 if [[ ! -e "${modulePath}/package.json" ]]; then
-	echo "✗ Unable to find a package.json in ${modulePath}"
-	return 1
+  echo "✗ Unable to find a package.json in ${modulePath}"
+  return 1
 fi
 
 local moduleName="$(yarn-package-name "$modulePath")"
 
 # Stop if already linked
 if yarn-link-exists ${moduleName}; then
-	echo "✗ ${moduleName} is already linked"
-	return 1
+  echo "✗ ${moduleName} is already linked"
+  return 1
 fi
 
 
@@ -37,13 +38,13 @@ local moduleBinaries="$(yarn-package-binaries "$modulePath")"
 
 mkdir -p ${nodeModulesFolder}/.bin
 for rawLine in ${(f)moduleBinaries}; do
-	local split=(${(@s/▮/)rawLine})
-	local binaryName=$split[1]
-	local binaryPath=$split[2]
+  local split=(${(@s/▮/)rawLine})
+  local binaryName=$split[1]
+  local binaryPath=$split[2]
 
-	rm -f ${nodeModulesFolder}/.bin/${binaryName}
-	ln -fs \
-		../${moduleName}/${binaryPath} \
-		${nodeModulesFolder}/.bin/${binaryName}
-	echo "Symlinking local binary ${binaryName}"
+  rm -f ${nodeModulesFolder}/.bin/${binaryName}
+  ln -fs \
+    ../${moduleName}/${binaryPath} \
+    ${nodeModulesFolder}/.bin/${binaryName}
+  echo "Symlinking local binary ${binaryName}"
 done

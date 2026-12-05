@@ -2,12 +2,13 @@
 # Usage:
 # $ url2img https://example.com              # Saves to exampleCom.png
 # $ url2img https://example.com output.png   # Saves to output.png
+source helper-help-handler || return 0
 setopt local_options err_return
 local url=$1
 
 # Generate default filename from URL slug if not provided
 local defaultOutput
-if [[ -z "$2" ]]; then
+if [[ "$2" == "" ]]; then
   # Remove protocol using zsh pattern substitution
   local urlWithoutProtocol=$url
   urlWithoutProtocol=${url#http://}
@@ -19,13 +20,13 @@ fi
 local output=${2:-$defaultOutput}
 
 # Check if API key is set
-if [[ -z "$MICROLINK_API_KEY" ]]; then
+if [[ "$MICROLINK_API_KEY" == "" ]]; then
   echo "Error: MICROLINK_API_KEY environment variable is not set"
   return 1
 fi
 
 # Check if URL is provided
-if [[ -z "$url" ]]; then
+if [[ "$url" == "" ]]; then
   echo "Usage: url2img <url> [output-file]"
   return 1
 fi

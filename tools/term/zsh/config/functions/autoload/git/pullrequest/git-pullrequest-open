@@ -3,6 +3,7 @@
 # $ git-pullrequest-open                              # Opens PR page
 # $ git-pullrequest-open 42                           # Opens PR 42
 # $ git-pullrequest-open 42 --repo pixelastic/imoen   # Opens PR 42 of another repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -2,9 +2,10 @@
 # Usage:
 # $ yarn-script-list-raw                      # List of all available scripts to use with yarn run
 # Parse options
+source helper-help-handler || return 0
 setopt local_options err_return
 zparseopts -E -D \
-	-with-descriptions=flagWithDescriptions
+  -with-descriptions=flagWithDescriptions
 
 local isWithDescriptions=${#flagWithDescriptions}
 
@@ -27,7 +28,7 @@ local output="$(
 local yarnRoot="$(git-directory-root)"
 local rootPackageJson="${yarnRoot}/package.json"
 if [[ -e $rootPackageJson && $rootPackageJson != "$localPackageJson" ]]; then
-	local globalScripts="$(
+  local globalScripts="$(
 		jq -r \
 			'.scripts
 				| to_entries[]
@@ -36,7 +37,7 @@ if [[ -e $rootPackageJson && $rootPackageJson != "$localPackageJson" ]]; then
 			' \
 			${rootPackageJson}
 	)"
-	output="${globalScripts}\n${output}"
+  output="${globalScripts}\n${output}"
 fi
 
 echo $output

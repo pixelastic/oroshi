@@ -2,6 +2,7 @@
 # Each element is {"id": "recXXX", "fields": {…}}; an empty array means no match
 # Usage:
 # $ meetup-search datadog
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local text="$1"

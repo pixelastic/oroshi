@@ -2,6 +2,7 @@
 # Usage:
 # $ git-branch-color             # (current branch)
 # $ git-branch-color main        # main branch color
+source helper-help-handler || return 0
 setopt local_options err_return
 colors-load-definitions
 

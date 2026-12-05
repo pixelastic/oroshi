@@ -3,6 +3,7 @@
 # $ process-name              # Current process
 # $ process-name 1234         # "zsh"
 # $ process-name --reply 1234 # Write to $REPLY, no echo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

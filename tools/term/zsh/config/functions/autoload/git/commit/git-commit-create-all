@@ -4,6 +4,7 @@
 # $ git-commit-create-all "Commit message"     # Stage + commit all with message
 # $ git-commit-create-all -n "Commit message"  # Can pass arguments to git commit
 # $ git-commit-create-all --repo /path "msg"   # Stage + commit in given repo
+source helper-help-handler || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

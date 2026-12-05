@@ -11,6 +11,7 @@
 # Each sessions line reads: id▮title▮date, newest first
 # Each worktrees line reads: path▮name▮sessionCount, Git Repo Main first
 # Each projects line reads: name▮name▮sessionCount, sorted by name
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local level="$1"

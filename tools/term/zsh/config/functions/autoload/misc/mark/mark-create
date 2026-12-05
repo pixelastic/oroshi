@@ -3,6 +3,7 @@
 # Usage:
 # $ mark-create           # Uses current dirname
 # $ mark-create my-name   # Explicit name
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local name="${1:-${PWD:t}}"

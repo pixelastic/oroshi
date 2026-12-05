@@ -3,6 +3,7 @@
 # $ subtitle-sync-score ./movie.srt                       # 1234.567
 # $ subtitle-sync-score ./movie.srt --video ./other.mkv
 # Does not rewrite the SRT. Fails, and prints nothing, when ffsubsync fails
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local srt="$1"

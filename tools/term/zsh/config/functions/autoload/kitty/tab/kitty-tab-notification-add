@@ -1,7 +1,8 @@
 # Add tab to notification list
 # Usage:
 # $ kitty-tab-notification-add {tabId}   # Add specific tab
-# $ kitty-tab-notification-add           # Add Current Tab
+# $ kitty-tab-notification-add           # Add current tab
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local tabId=$1

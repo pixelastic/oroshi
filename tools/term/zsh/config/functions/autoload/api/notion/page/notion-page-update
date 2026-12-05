@@ -5,6 +5,7 @@
 # $ notion-page-update --pageId pageId --data-file ./changes.json
 # $ notion-page-update --pageId https://www.notion.so/workspace/Meetup-3e07be57b8fa81bcb066c0275ed4b363 --data-file ./changes.json
 # $ notion-page-update --pageId pageId --data-file ./changes.json --account perso
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local libDir="${functions_source[$0]:A:h:h}/__lib"

@@ -3,6 +3,7 @@
 # Labels: ~ Modified, - Deleted, + New file
 # Usage:
 # $ complete-git-files-dirty
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local rawFiles="$(git-file-list-dirty-raw)"

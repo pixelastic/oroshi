@@ -2,6 +2,7 @@
 # Usage:
 # $ video-has-sound file.mkv        # Exit 0 if sound, 1 if not
 # $ video-has-sound file1 file2     # Print check/cross per file
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local inputs=($@)
