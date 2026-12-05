@@ -13,10 +13,10 @@ local isFlash=${#flagFlash}
 # Nothing to save if no live Kitty answers remote control
 kitty-is-running || return 0
 
-local dumpDir="$OROSHI_FOLDER_STATE/kitty"
-local dumpPath="$dumpDir/session.kitty-session"
-mkdir -p "$dumpDir"
-local tmpPath="$(mktemp "$dumpDir/session.kitty-session.XXXXXX")"
+local dumpDirectory="$OROSHI_FOLDER_STATE/kitty"
+local dumpPath="$dumpDirectory/session.kitty-session"
+mkdir -p "$dumpDirectory"
+local tmpPath="$(mktemp "$dumpDirectory/session.kitty-session.XXXXXX")"
 
 # Flash all windows green with --flash
 if [[ $isFlash == 1 ]]; then

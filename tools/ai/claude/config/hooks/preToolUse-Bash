@@ -20,14 +20,14 @@
 # - echo "rm -rf /"                      -> accept (rm is a string, not a command)
 # - time echo "test"                     -> accept (time is ignored)
 
-local hookDir="${0:A:h}"
+local hookDirectory="${0:A:h}"
 
-source "${hookDir}/lib/input.zsh"
-source "${hookDir}/lib/log.zsh"
-source "${hookDir}/lib/permission.zsh"
-source "${hookDir}/lib/solkan.zsh"
-source "${hookDir}/lib/approval-memory.zsh"
-source "${hookDir}/lib/hacks.zsh"
+source "${hookDirectory}/lib/input.zsh"
+source "${hookDirectory}/lib/log.zsh"
+source "${hookDirectory}/lib/permission.zsh"
+source "${hookDirectory}/lib/solkan.zsh"
+source "${hookDirectory}/lib/approval-memory.zsh"
+source "${hookDirectory}/lib/hacks.zsh"
 
 # Parse input and set up the session
 hookInit

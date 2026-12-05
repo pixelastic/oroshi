@@ -18,11 +18,11 @@ local repoName="$(git-directory-name)"
 local branchSlug="$(git-branch-slug "$branch")"
 [[ "$branchSlug" == "" ]] && return 1
 
-local worktreeDir="${OROSHI_WORKTREES_DIR}/${repoName}--${branchSlug}"
+local worktreeDirectory="${OROSHI_WORKTREES_DIR}/${repoName}--${branchSlug}"
 
 # If worktree already exists, cd into it (idempotent)
-if [[ -d "$worktreeDir" ]]; then
-  cd "$worktreeDir"
+if [[ -d "$worktreeDirectory" ]]; then
+  cd "$worktreeDirectory"
   return 0
 fi
 
@@ -30,9 +30,9 @@ fi
 git-branch-exists "$branch" || git branch "$branch" main
 
 # Create
-git worktree add "$worktreeDir" "$branch" &> /dev/null
+git worktree add "$worktreeDirectory" "$branch" &> /dev/null
 
-cd "$worktreeDir"
+cd "$worktreeDirectory"
 
 # Sync all dependencies (node, ruby, submodules)
 git-dependencies-update

@@ -5,9 +5,9 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 
-local targetDir="${1:-.}"
+local targetDirectory="${1:-.}"
 
-local gitRoot="$(git-directory-root "$targetDir")"
+local gitRoot="$(git-directory-root "$targetDirectory")"
 # Run from gitRoot so submodule paths are relative to the repo root
 local rawList="$(git -C "$gitRoot" submodule status)"
 

@@ -12,7 +12,7 @@ zparseopts -E -D \
   f=flagDiscard \
   r=flagDiscard
 
-local mountDirs=(
+local mountDirectories=(
   "/home/$USER/local/mount/s3"
   "/home/$USER/local/mount/gdrive"
 )
@@ -24,8 +24,8 @@ for arg in "$@"; do
   local isMountedFile=0
 
   # Check if file is a remote mount
-  for mountDir in $mountDirs; do
-    if [[ "$filepath" == $mountDir/* ]]; then
+  for mountDirectory in $mountDirectories; do
+    if [[ "$filepath" == $mountDirectory/* ]]; then
       isMountedFile=1
       break
     fi

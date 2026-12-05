@@ -5,7 +5,7 @@ disk.
 
 1. Draft vertical slices — thin tracer bullets through all layers
 2. Confirm slices with user — validate granularity and order
-3. Write issues, state, and guidance — persist to `<planDir>`
+3. Write issues, state, and guidance — persist to `<planDirectory>`
 4. Write `COMMIT_HINT.md` — describe goal and scope
 
 ---
@@ -67,7 +67,7 @@ writing issue files once the user approves the breakdown.
 **Goal:** Persist issues and metadata to disk.
 
 **Exit criterion:** All issue files, `state.json`, and `GUIDANCE.md` created in
-`<planDir>`.
+`<planDirectory>`.
 
 - Create one issue per slice following
   [the issue template](./templates/issues-XX-slug.template.md)
@@ -81,10 +81,10 @@ writing issue files once the user approves the breakdown.
 
 ## Write COMMIT_HINT.md
 
-Write `COMMIT_HINT.md` to `<planDir>/COMMIT_HINT.md`. Load the **commit hint**
-reference from the `/ralph` skill for format and rules. Derive Goal from the
-PRD's Problem Statement. Suggested type is `plan(<slug>)` where slug is the plan
-directory name.
+Write `COMMIT_HINT.md` to `<planDirectory>/COMMIT_HINT.md`. Load the **commit
+hint** reference from the `/ralph` skill for format and rules. Derive Goal from
+the PRD's Problem Statement. Suggested type is `plan(<slug>)` where slug is the
+plan directory name.
 
 ## Checklist
 

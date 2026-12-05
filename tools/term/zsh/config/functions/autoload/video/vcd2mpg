@@ -14,27 +14,27 @@ fi
 
 for file in $@; do
   file=${file:a}
-  local fileDir=${file:h}
-  local tmpDir="${file:h}/__tmp${$}__"
+  local fileDirectory=${file:h}
+  local tmpDirectory="${file:h}/__tmp${$}__"
   local cueFile=${file:r}.cue
   local basename=${file:t:r}
 
   # Create a subdir for the conversion
-  mkdir $tmpDir
-  cd $tmpDir
+  mkdir $tmpDirectory
+  cd $tmpDirectory
 
-  echo "Converting $basename in $tmpDir"
+  echo "Converting $basename in $tmpDirectory"
   vcdxrip -v -p -b "$file" -c "$cueFile"
 
   # Rename each created mpg
   local i=0
-  for mpg in $tmpDir/*.mpg; do
+  for mpg in $tmpDirectory/*.mpg; do
     i=$(($i+1))
-    local loopName="${fileDir}/${basename} - ${(l:2:0)i}.mpg"
+    local loopName="${fileDirectory}/${basename} - ${(l:2:0)i}.mpg"
     echo "Renaming extracted file #$i"
     mv $mpg $loopName
   done
 
   # Clean up
-  rm -drf $tmpDir
+  rm -drf $tmpDirectory
 done

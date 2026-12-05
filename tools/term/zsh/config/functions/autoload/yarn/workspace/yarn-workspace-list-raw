@@ -26,8 +26,8 @@ for glob in ${(f)workspaceGlobs}; do
   # Expand glob relative to git root
   local matches=("${gitRoot}"/${~glob}(/N))
 
-  for workspaceDir in "${matches[@]}"; do
-    local workspacePackageJson="${workspaceDir}/package.json"
+  for workspaceDirectory in "${matches[@]}"; do
+    local workspacePackageJson="${workspaceDirectory}/package.json"
 
     # Skip dirs without package.json
     [[ ! -r "$workspacePackageJson" ]] && continue
@@ -40,7 +40,7 @@ for glob in ${(f)workspaceGlobs}; do
 
     local name="$(jq -r '.name // ""' "$workspacePackageJson")"
     local description="$(jq -r '.description // ""' "$workspacePackageJson")"
-    local relativePath="${workspaceDir#"${gitRoot}"/}"
+    local relativePath="${workspaceDirectory#"${gitRoot}"/}"
 
     byName[$name]="${name}▮${relativePath}▮${description}"
   done

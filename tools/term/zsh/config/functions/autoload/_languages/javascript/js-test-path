@@ -10,13 +10,13 @@ local filePath="$1"
 # No argument provided
 [[ "$filePath" == "" ]] && return 1
 
-local parentDir="${filePath:h:t}"
+local parentDirectory="${filePath:h:t}"
 
 # Not a JS file
 is-js "$filePath" || return 1
 
 # If the file is already a test (in __tests__), return it directly
-if [[ "$parentDir" == "__tests__" ]]; then
+if [[ "$parentDirectory" == "__tests__" ]]; then
   [[ ! -f "$filePath" ]] && return 1
   echo "$filePath"
   return

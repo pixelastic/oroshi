@@ -8,7 +8,7 @@ local input="$1"
 # Only applies to epubs
 [[ ${input:e} != 'epub' ]] && return 0
 
-local tmpDir=$(mktemp -d)
+local tmpDirectory=$(mktemp -d)
 
 # Find OPF path from container.xml
 local opfPath=$(unzip -p "$input" META-INF/container.xml 2>/dev/null \
@@ -16,11 +16,11 @@ local opfPath=$(unzip -p "$input" META-INF/container.xml 2>/dev/null \
   | sed 's/full-path="//;s/"//')
 [[ "$opfPath" == "" ]] && opfPath="content.opf"
 
-unzip -p "$input" "$opfPath" > "$tmpDir/opf" 2>/dev/null
+unzip -p "$input" "$opfPath" > "$tmpDirectory/opf" 2>/dev/null
 
 # Nothing to clean if no calibre custom metadata
-if ! grep --quiet 'calibre:user_metadata' "$tmpDir/opf"; then
-  rm -rf "$tmpDir"
+if ! grep --quiet 'calibre:user_metadata' "$tmpDirectory/opf"; then
+  rm -rf "$tmpDirectory"
   return 0
 fi
 
@@ -30,11 +30,11 @@ awk '
   /calibre:user_metadata/ { skip=1; next }
   skip && index($0, "/opf:meta") > 0 { skip=0; next }
   !skip { print }
-' "$tmpDir/opf" > "$tmpDir/opf_clean"
+' "$tmpDirectory/opf" > "$tmpDirectory/opf_clean"
 
-local inputAbs="${input:a}"
-mkdir -p "$tmpDir/${opfPath:h}"
-cp "$tmpDir/opf_clean" "$tmpDir/$opfPath"
-(cd "$tmpDir" && zip --update "$inputAbs" "$opfPath" &>/dev/null)
+local inputAbsolute="${input:a}"
+mkdir -p "$tmpDirectory/${opfPath:h}"
+cp "$tmpDirectory/opf_clean" "$tmpDirectory/$opfPath"
+(cd "$tmpDirectory" && zip --update "$inputAbsolute" "$opfPath" &>/dev/null)
 
-rm -rf "$tmpDir"
+rm -rf "$tmpDirectory"

@@ -15,9 +15,9 @@ if git-worktree-is-oroshi $kittyPwd; then
 fi
 
 # Write the Reload Beacon
-local beaconDir="$OROSHI_FOLDER_CACHE/kitty/beacons"
-mkdir -p "${beaconDir}"
-echo "$reloadPath" > "${beaconDir}/reload"
+local beaconDirectory="$OROSHI_FOLDER_CACHE/kitty/beacons"
+mkdir -p "${beaconDirectory}"
+echo "$reloadPath" > "${beaconDirectory}/reload"
 
 # Force immediate tab bar redraw
 kitty-redraw

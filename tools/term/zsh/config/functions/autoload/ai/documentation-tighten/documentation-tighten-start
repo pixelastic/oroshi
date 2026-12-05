@@ -16,17 +16,17 @@ fi
 
 local targets=()
 for arg in "$@"; do
-  local absPath="${arg:A}"
+  local absolutePath="${arg:A}"
   local entry=""
 
   # A Markdown file is its own entry
-  [[ -f "$absPath" && "$absPath" == *.md ]] && entry="$absPath"
+  [[ -f "$absolutePath" && "$absolutePath" == *.md ]] && entry="$absolutePath"
 
   # A directory maps to the first entry file it holds
-  if [[ -d "$absPath" ]]; then
+  if [[ -d "$absolutePath" ]]; then
     for name in $ENTRY_NAMES; do
-      [[ ! -f "$absPath/$name" ]] && continue
-      entry="$absPath/$name"
+      [[ ! -f "$absolutePath/$name" ]] && continue
+      entry="$absolutePath/$name"
       break
     done
   fi

@@ -5,10 +5,10 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"
-local gitDir="$(git-directory-gitdir "$targetPath")"
+local gitDirectory="$(git-directory-gitdir "$targetPath")"
 
 # If not a git directory, can't be a worktree
-[[ "$gitDir" == "" ]] && return 1
+[[ "$gitDirectory" == "" ]] && return 1
 # If the git directory is inside a .git/worktrees/ path, it's a linked worktree
-[[ "$gitDir" == *".git/worktrees/"* ]] && return 0
+[[ "$gitDirectory" == *".git/worktrees/"* ]] && return 0
 return 1

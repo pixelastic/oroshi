@@ -5,10 +5,10 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 
-local sessionDir="/tmp/oroshi/claude/bluesky-writer"
-mkdir --parents "$sessionDir"
+local sessionDirectory="/tmp/oroshi/claude/bluesky-writer"
+mkdir --parents "$sessionDirectory"
 
 local id="$(uuidgen)"
-local draftPath="$sessionDir/$id.md"
+local draftPath="$sessionDirectory/$id.md"
 
 jo draftPath="$draftPath"

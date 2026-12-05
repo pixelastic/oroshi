@@ -2,16 +2,20 @@
 # Usage:
 # $ helper-help-missing-list   # One filepath per line, non-zero when there is any
 # Looks at the autoload folders and at the zsh scripts of scripts/bin
+source helper-help-handler || return 0
 setopt local_options err_return extended_glob
 
-local autoloadDir="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload"
-local privateAutoloadDir="$OROSHI_ROOT/private/tools/term/zsh/config/functions/autoload"
-local scriptsDir="$OROSHI_ROOT/scripts/bin"
+local autoloadDirectory="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload"
+local privateAutoloadDirectory="$OROSHI_ROOT/private/tools/term/zsh/config/functions/autoload"
+local scriptsDirectory="$OROSHI_ROOT/scripts/bin"
 
 local missing=()
 local filepath
 # The private folder may be absent, so unmatched globs expand to nothing
-for filepath in $autoloadDir/**/*(.N) $privateAutoloadDir/**/*(.N) $scriptsDir/**/*(.N); do
+for filepath in \
+  $autoloadDirectory/**/*(.N) \
+  $privateAutoloadDirectory/**/*(.N) \
+  $scriptsDirectory/**/*(.N); do
   # Tests and documentation are not helpers
   [[ "${filepath#"$OROSHI_ROOT"}" == *__* ]] && continue
 
@@ -20,8 +24,8 @@ for filepath in $autoloadDir/**/*(.N) $privateAutoloadDir/**/*(.N) $scriptsDir/*
 
   # Only zsh scripts are ours, others are binaries or node and bash scripts
   local firstLine=""
-  [[ "$filepath" == $scriptsDir/* ]] && firstLine="$(head --lines=1 "$filepath")"
-  [[ "$filepath" == $scriptsDir/* && "$firstLine" != *zsh* ]] && continue
+  [[ "$filepath" == $scriptsDirectory/* ]] && firstLine="$(head --lines=1 "$filepath")"
+  [[ "$filepath" == $scriptsDirectory/* && "$firstLine" != *zsh* ]] && continue
 
   [[ "$(<$filepath)" != *helper-help-handler* ]] && missing+=("$filepath")
 done

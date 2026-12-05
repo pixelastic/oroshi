@@ -8,11 +8,11 @@ setopt local_options err_return
 local inputPath="${1:a}"
 
 # Resolve starting directory
-local searchDir="$inputPath"
-[[ ! -d "$searchDir" ]] && searchDir="${searchDir:h}"
+local searchDirectory="$inputPath"
+[[ ! -d "$searchDirectory" ]] && searchDirectory="${searchDirectory:h}"
 
 # No go.mod found
-local goModPath="$(find-up go.mod --root "$searchDir")"
+local goModPath="$(find-up go.mod --root "$searchDirectory")"
 [[ "$goModPath" == "" ]] && return 1
 
 echo "${goModPath:h}"

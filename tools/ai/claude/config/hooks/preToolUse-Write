@@ -6,10 +6,10 @@
 # Auto-allow file operations on whitelisted paths
 # Reads hook JSON from stdin, writes hookSpecificOutput JSON to stdout
 
-local hookDir="${0:A:h}"
+local hookDirectory="${0:A:h}"
 
-source "${hookDir}/lib/input.zsh"
-source "${hookDir}/lib/permission.zsh"
+source "${hookDirectory}/lib/input.zsh"
+source "${hookDirectory}/lib/permission.zsh"
 
 # Parse input and set up the session
 hookInit

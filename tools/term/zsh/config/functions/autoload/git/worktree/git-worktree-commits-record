@@ -8,17 +8,17 @@ setopt local_options err_return
 
 local worktreePath="${1:-$PWD}"
 local branch="$(git-branch-current "$worktreePath")"
-local planDir="$(plan-directory "$worktreePath" 2>/dev/null)"
+local planDirectory="$(plan-directory "$worktreePath" 2>/dev/null)"
 
 # No plan directory to write to
-[[ "$planDir" == "" ]] && return 0
+[[ "$planDirectory" == "" ]] && return 0
 
 # Nothing to record when no commit is ahead of main
 local aheadCommits="$(git -C "$worktreePath" rev-list --reverse "main..${branch}")"
 [[ "$aheadCommits" == "" ]] && return 0
 
-local commitsFile="$planDir/commits.json"
-mkdir -p "$planDir"
+local commitsFile="$planDirectory/commits.json"
+mkdir -p "$planDirectory"
 [[ ! -f "$commitsFile" ]] && print '[]' > "$commitsFile"
 
 # Keep the order, oldest first, and skip the commits that are already recorded

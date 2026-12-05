@@ -12,8 +12,8 @@ local maxDifference=0.001
 local initialQuality=60
 
 # Setup
-local tmpDir=/tmp/oroshi/img-min
-mkdir -p $tmpDir
+local tmpDirectory=/tmp/oroshi/img-min
+mkdir -p $tmpDirectory
 
 # compressPNG {{{
 # Compress a PNG file to the given quality, and returns the path to the
@@ -117,7 +117,7 @@ function getNextQuality() {
 # Note: (N) prevents a zsh warning if the glob does not match anything
 function cleanupFiles() {
   local uuid=$1
-  local leftoverFiles=(${tmpDir}/${uuid}*(N))
+  local leftoverFiles=(${tmpDirectory}/${uuid}*(N))
   [[ $leftoverFiles == "" ]] && return
   rm -f $leftoverFiles
 }
@@ -139,7 +139,7 @@ for input in $inputs; do
   cleanupFiles $uuid
 
   # We work on a copy of the original file
-  local alphaFile="${tmpDir}/${uuid}.${extension}"
+  local alphaFile="${tmpDirectory}/${uuid}.${extension}"
   cp $originalFile $alphaFile
 
   # Global variables we'll be playing with until we find the optimal quality

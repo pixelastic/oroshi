@@ -28,11 +28,11 @@ function prettier-fix() {
   local projectRoot=""
   if [[ $isGlobal -eq 0 ]]; then
     # Resolve config from original path or first file
-    local configDir="${1:a:h}"
-    [[ $originalPath != "" ]] && configDir="${originalPath:h}"
+    local configDirectory="${1:a:h}"
+    [[ $originalPath != "" ]] && configDirectory="${originalPath:h}"
 
     # Set project root to the top-level yarn root (if present)
-    local yarnRoot="$(yarn-root $configDir --force)"
+    local yarnRoot="$(yarn-root $configDirectory --force)"
     [[ $yarnRoot != "" ]] && projectRoot="$yarnRoot"
   fi
 

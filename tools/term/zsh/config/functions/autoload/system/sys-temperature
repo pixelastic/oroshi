@@ -11,18 +11,18 @@ zparseopts -E -D \
 local isReply=${#flagReply}
 
 # Discover thinkpad hwmon by name
-local thinkpadDir=""
-local hwmonDir
-for hwmonDir in /sys/class/hwmon/hwmon*/; do
-  local name="$(cat "$hwmonDir/name" 2>/dev/null)"
-  [[ "$name" == "thinkpad" ]] && thinkpadDir="$hwmonDir"
+local thinkpadDirectory=""
+local hwmonDirectory
+for hwmonDirectory in /sys/class/hwmon/hwmon*/; do
+  local name="$(cat "$hwmonDirectory/name" 2>/dev/null)"
+  [[ "$name" == "thinkpad" ]] && thinkpadDirectory="$hwmonDirectory"
 done
 
 # CPU temp from thinkpad hwmon (match by label)
 local result="?"
-if [[ "$thinkpadDir" != "" ]]; then
+if [[ "$thinkpadDirectory" != "" ]]; then
   local labelFile
-  for labelFile in "$thinkpadDir"temp*_label(N); do
+  for labelFile in "$thinkpadDirectory"temp*_label(N); do
     [[ "$(cat "$labelFile" 2>/dev/null)" != "CPU" ]] && continue
     local raw="$(cat "${labelFile%_label}_input" 2>/dev/null)"
     [[ "$raw" != "" ]] && result=$(( raw / 1000 ))

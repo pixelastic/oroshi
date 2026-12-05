@@ -11,6 +11,8 @@ declare -A OROSHI_AUTOLOADED_FUNCTIONS_BACKUP
 declare -a OROSHI_AUTOLOADED_FPATH
 
 function oroshi-reload-fpath() {
+  source helper-help-handler || return 0
+  setopt local_options bare_glob_qual
   local rootPath="$OROSHI_ROOT"
   # If a root is provided, use it instead
   [[ "$1" != "" ]] && rootPath="$1"
@@ -75,9 +77,9 @@ function oroshi-reload-fpath() {
   done
 
   # Also add completion/compdef to fpath so completion functions survive worktree deletion
-  local compdefDir="$configPath/completion/compdef"
-  if [[ -d "$compdefDir" ]]; then
-    fpath+=("$compdefDir")
-    OROSHI_AUTOLOADED_FPATH+=("$compdefDir")
+  local compdefDirectory="$configPath/completion/compdef"
+  if [[ -d "$compdefDirectory" ]]; then
+    fpath+=("$compdefDirectory")
+    OROSHI_AUTOLOADED_FPATH+=("$compdefDirectory")
   fi
 }

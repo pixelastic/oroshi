@@ -10,9 +10,10 @@
 # $ logInput bash     # last-bash-input.json
 # $ logInput monitor  # last-monitor-input.json
 function logInput() {
+  source helper-help-handler || return 0
   local name="$1"
-  local logDir="${OROSHI_FOLDER_CACHE}/claude/hooks"
+  local logDirectory="${OROSHI_FOLDER_CACHE}/claude/hooks"
 
-  mkdir -p "$logDir"
-  jq '.' <<<"$CLAUDE_HOOK_INPUT" >"${logDir}/last-${name}-input.json"
+  mkdir -p "$logDirectory"
+  jq '.' <<<"$CLAUDE_HOOK_INPUT" >"${logDirectory}/last-${name}-input.json"
 }

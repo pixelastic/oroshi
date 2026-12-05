@@ -5,9 +5,9 @@
 set -e
 
 # Configuration
-configDir="${0:h}/config"
-qmkDir="${HOME}/local/src/qmk_firmware"
-keymapDir="${qmkDir}/keyboards/ymdk/ymd09/keymaps/custom"
+configDirectory="${0:h}/config"
+qmkDirectory="${HOME}/local/src/qmk_firmware"
+keymapDirectory="${qmkDirectory}/keyboards/ymdk/ymd09/keymaps/custom"
 
 # Check QMK is installed
 if ! command -v qmk &>/dev/null; then
@@ -16,17 +16,17 @@ if ! command -v qmk &>/dev/null; then
 fi
 
 # Check config files exist
-if [[ ! -f "${configDir}/keymap.c" ]]; then
-  echo "Error: keymap.c not found in ${configDir}"
+if [[ ! -f "${configDirectory}/keymap.c" ]]; then
+  echo "Error: keymap.c not found in ${configDirectory}"
   exit 1
 fi
 
 # Create custom keymap directory
-mkdir -p "${keymapDir}"
+mkdir -p "${keymapDirectory}"
 
 # Copy configuration files
 echo "==> Copying keymap files..."
-rsync --archive --checksum "${configDir}/" "${keymapDir}/"
+rsync --archive --checksum "${configDirectory}/" "${keymapDirectory}/"
 
 # Compile firmware
 echo "==> Compiling firmware..."
@@ -34,4 +34,4 @@ qmk compile -kb ymdk/ymd09 -km custom
 
 echo ""
 echo "✓ Compilation successful!"
-echo "Firmware: ${qmkDir}/.build/ymdk_ymd09_custom.hex"
+echo "Firmware: ${qmkDirectory}/.build/ymdk_ymd09_custom.hex"

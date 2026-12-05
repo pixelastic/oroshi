@@ -23,46 +23,46 @@ fi
 local mainPath="$(git-worktree-main)"
 local repoName="$(git-directory-name)"
 
-local oldDir="$(git-worktree-path "$oldBranch")"
+local oldDirectory="$(git-worktree-path "$oldBranch")"
 local newSlug="$(git-branch-slug "$newBranch")"
-local newDir="${OROSHI_WORKTREES_DIR}/${repoName}--${newSlug}"
+local newDirectory="${OROSHI_WORKTREES_DIR}/${repoName}--${newSlug}"
 
-local oldPlanDir="$(plan-directory --project "$repoName" --branch "$oldBranch")"
-local newPlanDir="$(plan-directory --project "$repoName" --branch "$newBranch")"
+local oldPlanDirectory="$(plan-directory --project "$repoName" --branch "$oldBranch")"
+local newPlanDirectory="$(plan-directory --project "$repoName" --branch "$newBranch")"
 
 # Stop if oldBranch is not a worktree
-[[ "$oldDir" == "" ]] && return 1
+[[ "$oldDirectory" == "" ]] && return 1
 
 # Stop if newBranch already exists
 git-branch-exists "$newBranch" && return 1
 
-# Stop if newDir already exists
-[[ -d "$newDir" ]] && return 1
+# Stop if newDirectory already exists
+[[ -d "$newDirectory" ]] && return 1
 
 # Stop if renaming the plan would overwrite an existing dir
-[[ -d "$oldPlanDir" && -d "$newPlanDir" ]] && return 1
+[[ -d "$oldPlanDirectory" && -d "$newPlanDirectory" ]] && return 1
 
 # Rename branch
 git-branch-rename "$oldBranch" "$newBranch"
 
 # Rename external plan dir
-if [[ -d "$oldPlanDir" ]]; then
-  mv "$oldPlanDir" "$newPlanDir"
+if [[ -d "$oldPlanDirectory" ]]; then
+  mv "$oldPlanDirectory" "$newPlanDirectory"
 fi
 
 # Snapshot submodule paths before the move breaks cross-references
 local submoduleLines=""
-if git-directory-has-submodules "$oldDir"; then
-  submoduleLines="$(git-submodule-list-raw "$oldDir")"
+if git-directory-has-submodules "$oldDirectory"; then
+  submoduleLines="$(git-submodule-list-raw "$oldDirectory")"
 fi
 
 # Move directory and update all git tracking
-mv "$oldDir" "$newDir"
-print "$newDir/.git" > "$mainPath/.git/worktrees/${oldDir:t}/gitdir"
+mv "$oldDirectory" "$newDirectory"
+print "$newDirectory/.git" > "$mainPath/.git/worktrees/${oldDirectory:t}/gitdir"
 
 # Fix submodule cross-references broken by the directory move
 if [[ "$submoduleLines" != "" ]]; then
-  local trackingDir="$mainPath/.git/worktrees/${oldDir:t}"
+  local trackingDirectory="$mainPath/.git/worktrees/${oldDirectory:t}"
 
   local rawLine
   for rawLine in ${(f)submoduleLines}; do
@@ -70,27 +70,28 @@ if [[ "$submoduleLines" != "" ]]; then
     local subPath="$rawParts[1]"
 
     # Update submodule .git file to point to renamed worktree dir
-    [[ -f "$newDir/$subPath/.git" ]] && \
-      sed --in-place "s/${oldDir:t}/${newDir:t}/g" "$newDir/$subPath/.git"
+    [[ -f "$newDirectory/$subPath/.git" ]] && \
+      sed --in-place "s/${oldDirectory:t}/${newDirectory:t}/g" "$newDirectory/$subPath/.git"
 
     # Update module tracking config to point to renamed worktree dir
-    [[ -f "$trackingDir/modules/$subPath/config" ]] && \
-      sed --in-place "s/${oldDir:t}/${newDir:t}/g" "$trackingDir/modules/$subPath/config"
+    [[ -f "$trackingDirectory/modules/$subPath/config" ]] && \
+      sed --in-place "s/${oldDirectory:t}/${newDirectory:t}/g" \
+      "$trackingDirectory/modules/$subPath/config"
   done
 fi
 
-mv "$mainPath/.git/worktrees/${oldDir:t}" "$mainPath/.git/worktrees/${newDir:t}"
-print "gitdir: $mainPath/.git/worktrees/${newDir:t}" > "$newDir/.git"
+mv "$mainPath/.git/worktrees/${oldDirectory:t}" "$mainPath/.git/worktrees/${newDirectory:t}"
+print "gitdir: $mainPath/.git/worktrees/${newDirectory:t}" > "$newDirectory/.git"
 git -C "$mainPath" worktree prune
 
 # Navigate to new directory if currently inside the old worktree
-if [[ "$PWD" == "$oldDir"* ]]; then
+if [[ "$PWD" == "$oldDirectory"* ]]; then
   # If the shell loaded its functions from the old worktree, reload from the
   # new path before cd, so chpwd hooks can resolve autoloaded functions
-  if [[ "$OROSHI_ROOT" == "$oldDir"* ]]; then
-    export OROSHI_ROOT="$newDir"
+  if [[ "$OROSHI_ROOT" == "$oldDirectory"* ]]; then
+    export OROSHI_ROOT="$newDirectory"
     oroshi-reload-fpath "$OROSHI_ROOT"
     oroshi-reload-path "$OROSHI_ROOT"
   fi
-  cd "$newDir"
+  cd "$newDirectory"
 fi

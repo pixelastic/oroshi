@@ -9,13 +9,13 @@ setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
 local srcJsonc="$themingRoot/src/icons.jsonc"
-local distDir="$themingRoot/dist"
-local distZsh="$distDir/icons.zsh"
-local distJson="$distDir/icons.json"
+local distDirectory="$themingRoot/dist"
+local distZsh="$distDirectory/icons.zsh"
+local distJson="$distDirectory/icons.json"
 local srcJson="$(jsonc2json "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
-mkdir -p "$distDir"
+mkdir -p "$distDirectory"
 
 # Generate dist/icons.json — flat {key: glyph}, keys sorted
 # A default key is also exported on the name of its object {{{

@@ -17,23 +17,23 @@ fi
 
 local root="$(git-directory-root)"
 local currentBranch="$(git-branch-current)"
-local planDir="$(plan-directory)"
+local planDirectory="$(plan-directory)"
 
 # Init plan repo if it doesn't exist yet
-if [[ ! -d "$planDir/.git" ]]; then
-  mkdir -p "$planDir"
-  git -C "$planDir" init \
+if [[ ! -d "$planDirectory/.git" ]]; then
+  mkdir -p "$planDirectory"
+  git -C "$planDirectory" init \
     --quiet
-  git -C "$planDir" commit \
+  git -C "$planDirectory" commit \
     --quiet \
     --allow-empty \
     --message "init"
 fi
 
 # Init state.json, never overwrite
-[[ ! -f "$planDir/state.json" ]] && print '{"issues":[]}' > "$planDir/state.json"
+[[ ! -f "$planDirectory/state.json" ]] && print '{"issues":[]}' > "$planDirectory/state.json"
 
 jo \
   worktreePath="$root" \
   branch="$currentBranch" \
-  planDir="$planDir/"
+  planDirectory="$planDirectory/"

@@ -65,12 +65,12 @@ local realFilepath="$inputFilepath"
 
 # Input is stdin, output is stdout
 if [[ $isContentPiped == 1 ]]; then
-  local tmpDir="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
-  mkdir -p "${tmpDir}"
+  local tmpDirectory="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
+  mkdir -p "${tmpDirectory}"
 
   # Use the real filepath name if provided, otherwise default name
-  local tmpFile="${tmpDir}/${realFilepath:t}"
-  [[ $realFilepath == "" ]] && tmpFile="${tmpDir}/template.gohtml"
+  local tmpFile="${tmpDirectory}/${realFilepath:t}"
+  [[ $realFilepath == "" ]] && tmpFile="${tmpDirectory}/template.gohtml"
 
   cat >$tmpFile
 
@@ -80,7 +80,7 @@ if [[ $isContentPiped == 1 ]]; then
   # Output result
   /usr/bin/cat "$tmpFile"
   local exitCode=$?
-  rm -rf "$tmpDir"
+  rm -rf "$tmpDirectory"
   return $exitCode
 fi
 
@@ -91,9 +91,9 @@ if [[ $isInPlace == 1 ]]; then
 fi
 
 # Input is a file, output to stdout
-local tmpDir="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
-mkdir -p "${tmpDir}"
-local tmpFile="${tmpDir}/${inputFilepath:t}"
+local tmpDirectory="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
+mkdir -p "${tmpDirectory}"
+local tmpFile="${tmpDirectory}/${inputFilepath:t}"
 
 # Copy file to temp
 cp "$inputFilepath" "$tmpFile"
@@ -104,5 +104,5 @@ applyFormatters "$tmpFile"
 # Output result
 /usr/bin/cat "$tmpFile"
 local exitCode=$?
-rm -rf "$tmpDir"
+rm -rf "$tmpDirectory"
 return $exitCode

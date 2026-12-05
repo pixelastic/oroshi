@@ -10,9 +10,9 @@ zparseopts -D -E -- -disable-prefix:=flagDisablePrefix
 local disablePrefix="${flagDisablePrefix[2]}"
 
 # Split remaining args into rules (before --) and files (after --)
-local sepIdx="${@[(i)--]}"
-local -a rules=("${@[1,$((sepIdx-1))]}")
-local -a rawFiles=("${@[$((sepIdx+1)),-1]}")
+local sepIndex="${@[(i)--]}"
+local -a rules=("${@[1,$((sepIndex-1))]}")
+local -a rawFiles=("${@[$((sepIndex+1)),-1]}")
 
 # Separator used in Rule Output lines; export so subshells see it
 export _SEP=$'\u25ae'

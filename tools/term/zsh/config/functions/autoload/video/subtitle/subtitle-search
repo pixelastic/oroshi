@@ -14,7 +14,7 @@ zparseopts -E -D \
 
 local video="$1"
 local language="${flagLanguage[2]:-en}"
-local downloadDir="${flagDownload[2]}"
+local downloadDirectory="${flagDownload[2]}"
 
 # Abort if the video does not exist
 if [[ ! -f "$video" ]]; then
@@ -29,9 +29,9 @@ local python="${SUBTITLE_SEARCH_PYTHON:-$(head --lines 1 "$subliminalCommand")}"
 python="${python#\#!}"
 
 local scriptArgs=("${functions_source[$0]:A:h}/__lib/subtitle-search.py" "$video" --language "$language")
-if [[ "$downloadDir" != "" ]]; then
-  mkdir --parents "$downloadDir"
-  scriptArgs+=(--download "$downloadDir")
+if [[ "$downloadDirectory" != "" ]]; then
+  mkdir --parents "$downloadDirectory"
+  scriptArgs+=(--download "$downloadDirectory")
 fi
 
 local errorFile="$(mktemp)"

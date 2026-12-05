@@ -4,14 +4,15 @@
 # Usage:
 # $ getRalphSegment ~/www/worktrees/foo  # REPLY holds the plan badge and the auto icon
 function getRalphSegment() {
-  local currentDir="$1"
+  source helper-help-handler || return 0
+  local currentDirectory="$1"
 
   REPLY=""
 
   icons-load-definitions
   colors-load-definitions
 
-  local planDirectory="$(plan-directory "$currentDir")"
+  local planDirectory="$(plan-directory "$currentDirectory")"
 
   # No plan: no segment
   [[ "$planDirectory" == "" ]] && return 0

@@ -41,7 +41,7 @@ Read [03-issues.md](./references/03-issues.md) and follow all sub-steps.
 
 **Goal:** End the planning session and hand off to ralph.
 
-**Exit criterion:** `plan-end <planDir>` called.
+**Exit criterion:** `plan-end <planDirectory>` called.
 
 Make sure all PRD, issues and other plan files are saved.
 
@@ -49,8 +49,8 @@ Then run `plan-end` alone, from the current directory, in its own Bash call. It
 will:
 
 - Commit all plan files
-- Launches `/ralph <planDir>` in a fresh Claude session: same window if already
-  in the Worktree, otherwise a new Kitty tab
+- Launches `/ralph <planDirectory>` in a fresh Claude session: same window if
+  already in the Worktree, otherwise a new Kitty tab
 - stops Claude
 
 Do NOT manually commit or ask for commit permission — `plan-end` handles staging
@@ -74,4 +74,4 @@ and committing. Just run it.
       [01-understand.md](./references/01-understand.md))
 - [ ] Step 2 checklist complete (see [02-prd.md](./references/02-prd.md))
 - [ ] Step 3 checklist complete (see [03-issues.md](./references/03-issues.md))
-- [ ] `plan-end <planDir>` called
+- [ ] `plan-end <planDirectory>` called

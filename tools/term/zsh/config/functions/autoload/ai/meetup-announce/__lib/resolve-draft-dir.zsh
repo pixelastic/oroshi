@@ -11,19 +11,19 @@ function resolve-draft-dir() {
   local meetupName="$2"
 
   local draftRoot="$OROSHI_FOLDER_STATE/claude/meetup-announce"
-  local draftDir="$draftRoot/$recordId"
-  local stateFile="$draftDir/state.json"
+  local draftDirectory="$draftRoot/$recordId"
+  local stateFile="$draftDirectory/state.json"
 
   # Existing draft directory — update meetupName and return
-  if [[ -d "$draftDir" ]]; then
+  if [[ -d "$draftDirectory" ]]; then
     local updated="$(jq --arg name "$meetupName" '.meetupName = $name' "$stateFile")"
     echo "$updated" > "$stateFile"
-    echo "$draftDir"
+    echo "$draftDirectory"
     return 0
   fi
 
   # New draft directory — create folder structure + state.json
-  mkdir -p "$draftDir/assets"
+  mkdir -p "$draftDirectory/assets"
 
   local messageIds=("${earlyMessages[@]}" "${lastMessages[@]}")
 
@@ -40,5 +40,5 @@ function resolve-draft-dir() {
     }' \
     > "$stateFile"
 
-  echo "$draftDir"
+  echo "$draftDirectory"
 }

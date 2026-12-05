@@ -6,28 +6,28 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 local worktreePath="$1"
-local planDir="$(plan-directory "$worktreePath" 2>/dev/null)"
+local planDirectory="$(plan-directory "$worktreePath" 2>/dev/null)"
 
 # No plan directory, so no record of the pushed commits
-[[ "$planDir" == "" ]] && return 0
+[[ "$planDirectory" == "" ]] && return 0
 
 # Nothing to archive if no commit of the worktree was pushed
-local commitsFile="$planDir/commits.json"
+local commitsFile="$planDirectory/commits.json"
 [[ ! -f "$commitsFile" ]] && return 0
 local commits=(${(f)"$(jq --raw-output '.[]' "$commitsFile")"})
 [[ ${#commits} -eq 0 ]] && return 0
 
 local slug="${worktreePath:t}"
 local timestamp="$(date '+%Y-%m-%d_%H-%M')"
-local archiveDir="$OROSHI_WORKTREE_ARCHIVES_DIR/${timestamp}_${slug}"
+local archiveDirectory="$OROSHI_WORKTREE_ARCHIVES_DIR/${timestamp}_${slug}"
 
 # Move the plan dir, which holds the pushed commits, to the archive
-mkdir -p "${archiveDir:h}"
-mv "$planDir" "$archiveDir"
+mkdir -p "${archiveDirectory:h}"
+mv "$planDirectory" "$archiveDirectory"
 
 # Generate commit log, from the commits that were pushed (oldest first)
 local logFormat='%h %as%n%n%s%n%n%b%n---'
 git -C "$worktreePath" log \
   --no-walk=unsorted \
   --format="$logFormat" \
-  "${commits[@]}" > "$archiveDir/COMMITS.md"
+  "${commits[@]}" > "$archiveDirectory/COMMITS.md"

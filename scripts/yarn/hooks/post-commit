@@ -5,11 +5,11 @@
 # $ post-commit   # called automatically by git
 set -e
 
-local planDir="$(plan-directory)"
+local planDirectory="$(plan-directory)"
 # Not in a ralph worktree, nothing to do
-[[ "$planDir" == "" ]] && exit 0
+[[ "$planDirectory" == "" ]] && exit 0
 
-hintPath="${planDir%/}/COMMIT_HINT.md"
+hintPath="${planDirectory%/}/COMMIT_HINT.md"
 # Hint absent, nothing to do
 if [[ -f "$hintPath" ]]; then
   rm "$hintPath"

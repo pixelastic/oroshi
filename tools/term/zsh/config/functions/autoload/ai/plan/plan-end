@@ -2,7 +2,7 @@
 # Inside the plan's Worktree, queues `ralph` to run next
 # From the Git Repo Main, opens the Worktree in a new Kitty tab running ralph
 # Usage:
-# $ plan-end <planDir>
+# $ plan-end <planDirectory>
 source helper-help-handler || return 0
 setopt local_options err_return
 

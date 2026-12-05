@@ -2,11 +2,11 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 local targetPath="${1:-$PWD}"
-local gitDir="$(git-directory-gitdir "$targetPath")"
+local gitDirectory="$(git-directory-gitdir "$targetPath")"
 
 # a folder rebase-apply is created during a rebase, and a rebase-merge during
 # an interactive one
 
-[[ -d ${gitDir}/rebase-apply ]] && return 0
-[[ -d ${gitDir}/rebase-merge ]] && return 0
+[[ -d ${gitDirectory}/rebase-apply ]] && return 0
+[[ -d ${gitDirectory}/rebase-merge ]] && return 0
 return 1

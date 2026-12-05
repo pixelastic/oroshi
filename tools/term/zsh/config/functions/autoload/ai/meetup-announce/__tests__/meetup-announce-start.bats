@@ -32,10 +32,10 @@ setup() {
 
 # -- Happy path --
 
-@test "returns valid JSON with draftDir, window, meetup, and messages fields" {
+@test "returns valid JSON with draftDirectory, window, meetup, and messages fields" {
   bats_run_zsh "meetup-announce-start recABC123"
   [[ "$status" -eq 0 ]]
-  expect_json '.draftDir' "$DRAFT_DIR"
+  expect_json '.draftDirectory' "$DRAFT_DIR"
   expect_json '.window' 'early'
   expect_json '.meetup.name' 'Paris Meetup'
   expect_json '.messages | length' '1'

@@ -4,8 +4,8 @@
 # $ generate-syntax
 set -e
 
-local currentDir=${0:a:h}
-local inputFile="$currentDir/lua/oroshi/colorscheme/syntax.lua"
+local currentDirectory=${0:a:h}
+local inputFile="$currentDirectory/lua/oroshi/colorscheme/syntax.lua"
 local outputFile="$OROSHI_ROOT/tools/term/zsh/config/theming/dist/neovim-syntax.json"
 
 # UI-specific group prefixes to skip

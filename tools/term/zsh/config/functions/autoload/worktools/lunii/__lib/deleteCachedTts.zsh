@@ -1,11 +1,12 @@
 # Delete cached TTS files so studio-pack-generator regenerates them
-# Usage: deleteCachedTts <packDir>
+# Usage: deleteCachedTts <packDirectory>
 function deleteCachedTts() {
-  local packDir=$1
+  setopt local_options bare_glob_qual
+  local packDirectory=$1
 
   local files=(
-    "$packDir"/**/*-generated.item.mp3(N)
-    "$packDir"/**/*-generated.item.wav(N)
+    "$packDirectory"/**/*-generated.item.mp3(N)
+    "$packDirectory"/**/*-generated.item.wav(N)
   )
   if [[ ${#files} -gt 0 ]]; then
     rm -f $files

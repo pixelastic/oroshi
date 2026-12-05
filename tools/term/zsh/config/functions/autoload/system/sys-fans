@@ -11,19 +11,19 @@ zparseopts -E -D \
 local isReply=${#flagReply}
 
 # Discover thinkpad hwmon by name
-local thinkpadDir=""
-local hwmonDir
-for hwmonDir in /sys/class/hwmon/hwmon*/; do
-  local name="$(cat "$hwmonDir/name" 2>/dev/null)"
-  [[ "$name" == "thinkpad" ]] && thinkpadDir="$hwmonDir"
+local thinkpadDirectory=""
+local hwmonDirectory
+for hwmonDirectory in /sys/class/hwmon/hwmon*/; do
+  local name="$(cat "$hwmonDirectory/name" 2>/dev/null)"
+  [[ "$name" == "thinkpad" ]] && thinkpadDirectory="$hwmonDirectory"
 done
 
 local avg="?"
 local fan1="?"
 local fan2="?"
-if [[ "$thinkpadDir" != "" ]]; then
-  local raw1="$(cat "${thinkpadDir}fan1_input" 2>/dev/null)"
-  local raw2="$(cat "${thinkpadDir}fan2_input" 2>/dev/null)"
+if [[ "$thinkpadDirectory" != "" ]]; then
+  local raw1="$(cat "${thinkpadDirectory}fan1_input" 2>/dev/null)"
+  local raw2="$(cat "${thinkpadDirectory}fan2_input" 2>/dev/null)"
   [[ "$raw1" != "" ]] && fan1=$raw1
   [[ "$raw2" != "" ]] && fan2=$raw2
 

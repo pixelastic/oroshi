@@ -4,8 +4,8 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 
-local scriptDir="${functions_source[$0]:A:h}"
-source "$scriptDir/__rules/rule-no-vim-deepcopy.zsh"
+local scriptDirectory="${functions_source[$0]:A:h}"
+source "$scriptDirectory/__rules/rule-no-vim-deepcopy.zsh"
 
 # The schema wants absolute paths
 local -a files=("${@:a}")

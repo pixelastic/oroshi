@@ -10,11 +10,11 @@ setopt local_options err_return
 zparseopts -E -D \
   -force-tts=flagForceTts \
   -force-generate-episode-thumbnails=flagForceGenerateEpisodeThumbnails \
-  -output-dir:=flagOutputDir
+  -output-dir:=flagOutputDirectory
 
 local isForceTts=${#flagForceTts}
 local isForceGenerateEpisodeThumbnails=${#flagForceGenerateEpisodeThumbnails}
-local outputDir="${flagOutputDir[2]:-.}"
+local outputDirectory="${flagOutputDirectory[2]:-.}"
 
 local url="$1"
 
@@ -25,29 +25,29 @@ if [[ "$url" == "" ]]; then
 fi
 
 # Source helper functions
-local libDir="${functions_source[$0]:A:h}/__lib"
-source "$libDir/deleteCachedTts.zsh"
-source "$libDir/downloadAndProcessRss.zsh"
-source "$libDir/generateEpisodeThumbnails.zsh"
-source "$libDir/getRssTitle.zsh"
-source "$libDir/localizeEpisodesFolder.zsh"
-source "$libDir/repackAsZip.zsh"
-source "$libDir/resizeToLunii.zsh"
-source "$libDir/resizePodcastThumbnail.zsh"
+local libDirectory="${functions_source[$0]:A:h}/__lib"
+source "$libDirectory/deleteCachedTts.zsh"
+source "$libDirectory/downloadAndProcessRss.zsh"
+source "$libDirectory/generateEpisodeThumbnails.zsh"
+source "$libDirectory/getRssTitle.zsh"
+source "$libDirectory/localizeEpisodesFolder.zsh"
+source "$libDirectory/repackAsZip.zsh"
+source "$libDirectory/resizeToLunii.zsh"
+source "$libDirectory/resizePodcastThumbnail.zsh"
 
 local packTitle="$(getRssTitle "$url")"
-local packDir="./${packTitle}"
+local packDirectory="./${packTitle}"
 
 (
-  cd "$outputDir"
+  cd "$outputDirectory"
 
-  [[ $isForceTts -eq 1 ]] && deleteCachedTts "$packDir"
+  [[ $isForceTts -eq 1 ]] && deleteCachedTts "$packDirectory"
 
   downloadAndProcessRss "$url"
-  localizeEpisodesFolder "$packDir"
-  local -a generateArgs=("$packDir")
+  localizeEpisodesFolder "$packDirectory"
+  local -a generateArgs=("$packDirectory")
   [[ $isForceGenerateEpisodeThumbnails -eq 1 ]] && generateArgs+=(--force-generate-all)
   generateEpisodeThumbnails "${generateArgs[@]}"
-  resizePodcastThumbnail "$packDir"
-  repackAsZip "$packDir"
+  resizePodcastThumbnail "$packDirectory"
+  repackAsZip "$packDirectory"
 )

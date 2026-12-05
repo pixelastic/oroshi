@@ -31,7 +31,7 @@ setup() {
   # JSON output
   expect_json '.worktreePath' "$BATS_TMP_DIR"
   expect_json '.branch' 'feature/my-feature'
-  expect_json '.planDir' "$planDir/"
+  expect_json '.planDirectory' "$planDir/"
   expect_json 'keys | length' '3'
 }
 

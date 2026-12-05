@@ -22,17 +22,17 @@ if [[ "$key" == "" ]]; then
   return 2
 fi
 
-local lockDir="${OROSHI_FOLDER_STATE}/bin-debounce/${key}"
-mkdir -p "${lockDir:h}"
+local lockDirectory="${OROSHI_FOLDER_STATE}/bin-debounce/${key}"
+mkdir -p "${lockDirectory:h}"
 
 # No lock yet: mkdir is atomic, so only one of several concurrent calls can
 # create it
-mkdir "$lockDir" 2>/dev/null && return 0
+mkdir "$lockDirectory" 2>/dev/null && return 0
 
 # Lock is recent, another call already ran
-local lockTime="$(zstat +mtime "$lockDir")"
+local lockTime="$(zstat +mtime "$lockDirectory")"
 (( EPOCHSECONDS - lockTime < wait )) && return 1
 
 # Lock is stale, replace it
-rmdir "$lockDir" 2>/dev/null
-mkdir "$lockDir" 2>/dev/null
+rmdir "$lockDirectory" 2>/dev/null
+mkdir "$lockDirectory" 2>/dev/null

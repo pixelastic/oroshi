@@ -4,10 +4,10 @@
 # $ tools/ai/claude/config/themes/generate-theme
 set -e
 
-local currentDir=${0:a:h}
+local currentDirectory=${0:a:h}
 
 mkdir -p ~/.claude/themes
 
 colors-template-render \
-  $currentDir/src/oroshi.json \
+  $currentDirectory/src/oroshi.json \
   >~/.claude/themes/oroshi.json

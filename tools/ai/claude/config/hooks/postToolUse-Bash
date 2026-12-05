@@ -13,11 +13,11 @@
 # Env overrides for testing:
 #   CLAUDE_SESSIONS_DIR — defaults to /tmp/oroshi/claude/sessions
 
-local hookDir="${0:A:h}"
+local hookDirectory="${0:A:h}"
 
-source "${hookDir}/lib/input.zsh"
-source "${hookDir}/lib/approval-memory.zsh"
-source "${hookDir}/lib/guarded.zsh"
+source "${hookDirectory}/lib/input.zsh"
+source "${hookDirectory}/lib/approval-memory.zsh"
+source "${hookDirectory}/lib/guarded.zsh"
 
 # Parse input and set up the session
 hookInit

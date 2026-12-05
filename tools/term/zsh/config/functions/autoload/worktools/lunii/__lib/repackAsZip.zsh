@@ -1,7 +1,7 @@
 # Second pass: repack the folder into a proper Studio zip
-# Usage: repackAsZip <packDir>
+# Usage: repackAsZip <packDirectory>
 function repackAsZip() {
-  local packDir=$1
+  local packDirectory=$1
 
   studio-pack-generator \
     --skip-audio-convert \
@@ -10,5 +10,5 @@ function repackAsZip() {
     --skip-image-item-gen \
     --skip-extract-image-from-mp-3 \
     --output-folder . \
-    "$packDir"
+    "$packDirectory"
 }

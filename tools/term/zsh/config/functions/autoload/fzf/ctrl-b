@@ -136,9 +136,9 @@ function fzf-preview() {
     local dirPart="${cmdPath:h}"
     local filePart="${cmdPath:t}"
     colorize --reply " ${dirPart}/" directory
-    local coloredDir="$REPLY"
+    local coloredDirectory="$REPLY"
     colorize --reply "$filePart" executable
-    echo "${coloredDir}${REPLY}"
+    echo "${coloredDirectory}${REPLY}"
     colorize " system command" comment
     echo ""
 

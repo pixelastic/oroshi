@@ -24,7 +24,7 @@ mkdir -p "${vocabLink:h}"
 ln -sfn "$SRC_DIR/vocabularies/oroshi" "$vocabLink"
 
 # Sync third-party style packages if any are missing
-local stylesDir="$VALE_DIR/styles"
+local stylesDirectory="$VALE_DIR/styles"
 local packagesLine="$(grep '^Packages' "$defaultFile")"
 local packages=(${(s:,:)packagesLine#*= })
 local needsSync="0"
@@ -32,7 +32,7 @@ for pkg in "${packages[@]}"; do
   pkg="${pkg// /}"
   # URL packages: extract directory name from zip filename
   [[ "$pkg" == http* ]] && pkg="${pkg:t:r}"
-  [[ ! -d "$stylesDir/$pkg" ]] && needsSync="1"
+  [[ ! -d "$stylesDirectory/$pkg" ]] && needsSync="1"
 done
 [[ "$needsSync" == "1" ]] && vale sync --config "$defaultFile"
 

@@ -4,9 +4,9 @@
 # Output format: name▮description▮type
 source helper-help-handler || return 0
 setopt local_options err_return
-local skillsDir=~/.claude/skills
+local skillsDirectory=~/.claude/skills
 
-for skillPath in "$skillsDir"/*; do
+for skillPath in "$skillsDirectory"/*; do
   local name="${skillPath:t}"
   local description=$(skills-description "$name")
 

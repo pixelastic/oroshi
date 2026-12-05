@@ -5,7 +5,7 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 local containerName="ssh-mock"
-local mockDir="$OROSHI_ROOT/tools/basics/ssh/mock"
+local mockDirectory="$OROSHI_ROOT/tools/basics/ssh/mock"
 
 # Already running
 if docker-container-is-running "$containerName"; then
@@ -19,7 +19,7 @@ docker build \
   --build-arg "USER_ID=$(id -u)" \
   --build-arg "GROUP_ID=$(id -g)" \
   --tag "$containerName" \
-  "$mockDir"
+  "$mockDirectory"
 
 # Create the sandbox folder (otherwise Docker creates it, as root...)
 mkdir --parents /tmp/sandbox

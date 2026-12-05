@@ -8,8 +8,8 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"
-local gitDir="$(git-directory-gitdir "$targetPath")"
-local rebaseRoot="${gitDir}/rebase-merge"
+local gitDirectory="$(git-directory-gitdir "$targetPath")"
+local rebaseRoot="${gitDirectory}/rebase-merge"
 
 # Only interactive rebases (rebase-merge) have this structured data
 [[ ! -d "$rebaseRoot" ]] && return 1

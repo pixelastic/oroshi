@@ -36,10 +36,10 @@ if [[ "$issueJson" == "null" || "$issueJson" == "" ]]; then
   return 0
 fi
 
-local absDir="${dir:A}"
+local absoluteDirectory="${dir:A}"
 jq -n \
   --argjson issue "$issueJson" \
-  --arg dir "$absDir" \
+  --arg dir "$absoluteDirectory" \
   --argjson doneCount "${fields[1]}" \
   --argjson totalCount "${fields[2]}" \
 '{

@@ -10,24 +10,24 @@ local flagReply=()
 zparseopts -E -D \
   -reply=flagReply
 
-local refDir="${1:-$PWD}"
+local refDirectory="${1:-$PWD}"
 # git -C requires a directory; normalize file paths to their parent dir
-[[ -f "$refDir" ]] && refDir="${refDir:h}"
+[[ -f "$refDirectory" ]] && refDirectory="${refDirectory:h}"
 
-local commonDir="$(git -C "$refDir" rev-parse --git-common-dir 2>/dev/null)"
-[[ "$commonDir" == "" ]] && return 1
+local commonDirectory="$(git -C "$refDirectory" rev-parse --git-common-dir 2>/dev/null)"
+[[ "$commonDirectory" == "" ]] && return 1
 
-# --git-common-dir returns a relative path from refDir (or "." in main repo)
+# --git-common-dir returns a relative path from refDirectory (or "." in main repo)
 # Resolve to absolute, normalize any "..", then take parent
-local absCommonDir
-if [[ "$commonDir" == /* ]]; then
-  absCommonDir="$commonDir"
+local absoluteCommonDirectory
+if [[ "$commonDirectory" == /* ]]; then
+  absoluteCommonDirectory="$commonDirectory"
 else
-  absCommonDir="$refDir/$commonDir"
+  absoluteCommonDirectory="$refDirectory/$commonDirectory"
 fi
 
 if [[ ${#flagReply} == "1" ]]; then
-  REPLY="${absCommonDir:a:h}"
+  REPLY="${absoluteCommonDirectory:a:h}"
 else
-  echo "${absCommonDir:a:h}"
+  echo "${absoluteCommonDirectory:a:h}"
 fi

@@ -25,22 +25,23 @@ function sessionIsWorker() {
 }
 
 function getContextSegment() {
-  local currentDir="$1"
+  source helper-help-handler || return 0
+  local currentDirectory="$1"
   local sessionId="$2"
 
   # Tangent session: tangent badge named after its slug, whatever tab it runs in
   local directory
   if directory="$(tangentFindDirectory "$sessionId")"; then
-    REPLY="$(context-badge "$currentDir" --tangent "${directory:t}")"
+    REPLY="$(context-badge "$currentDirectory" --tangent "${directory:t}")"
     return 0
   fi
 
   # Worker session: worker badge named after its slug, whatever tab it runs in
   if directory="$(workerFindDirectory "$sessionId")"; then
-    REPLY="$(context-badge "$currentDir" --worker "${directory:t}")"
+    REPLY="$(context-badge "$currentDirectory" --worker "${directory:t}")"
     return 0
   fi
 
   # Normal session: plain badge
-  REPLY="$(context-badge "$currentDir")"
+  REPLY="$(context-badge "$currentDirectory")"
 }

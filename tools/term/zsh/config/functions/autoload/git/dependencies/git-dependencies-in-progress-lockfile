@@ -21,10 +21,10 @@ local language="$1"
 local slug="$(context-slug "$repoPath")"
 
 # Ensure parent directory exists
-local parentDir="${OROSHI_FOLDER_STATE}/git-dependencies-update"
-mkdir -p "$parentDir"
+local parentDirectory="${OROSHI_FOLDER_STATE}/git-dependencies-update"
+mkdir -p "$parentDirectory"
 
-local result="${parentDir}/${slug}--${language}.lock"
+local result="${parentDirectory}/${slug}--${language}.lock"
 
 if [[ $isReply == "1" ]]; then
   REPLY="$result"

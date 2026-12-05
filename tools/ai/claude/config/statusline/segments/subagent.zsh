@@ -4,6 +4,7 @@
 # Usage:
 # $ getSubagentSegment abc-123  # REPLY holds the dots for session abc-123
 function getSubagentSegment() {
+  source helper-help-handler || return 0
   local sessionId="$1"
 
   REPLY=""
@@ -11,12 +12,12 @@ function getSubagentSegment() {
   icons-load-definitions
   colors-load-definitions
 
-  local sessionDir="$(claude-session-dir "$sessionId")"
+  local sessionDirectory="$(claude-session-dir "$sessionId")"
 
   # No session: no sub-agents to show
-  [[ "$sessionDir" == "" ]] && return 0
+  [[ "$sessionDirectory" == "" ]] && return 0
 
-  local stateFile="${sessionDir}/statusline.json"
+  local stateFile="${sessionDirectory}/statusline.json"
 
   # Missing or invalid state file: no sub-agents to show
   [[ ! -f "$stateFile" ]] && return 0

@@ -23,7 +23,7 @@ done
 
 # Real values from files, fake values for session data
 if [[ "$1" == "--dry-run" ]]; then
-  local currentDir="$PWD"
+  local currentDirectory="$PWD"
   local modelName="Sonnet 4.6"
   local modelId="claude-sonnet-5-5"
   local totalCost=0
@@ -33,7 +33,7 @@ if [[ "$1" == "--dry-run" ]]; then
   local cacheWarm="true"
 else
   local stdinData=$(cat)
-  local currentDir=$(echo "$stdinData" | jq -r '.workspace.current_dir')
+  local currentDirectory=$(echo "$stdinData" | jq -r '.workspace.current_dir')
   local modelName=$(echo "$stdinData" | jq -r '.model.display_name')
   local modelId=$(echo "$stdinData" | jq -r '.model.id // ""')
   local totalCost=$(echo "$stdinData" | jq -r '.cost.total_cost_usd // 0 | . * 10000 | round / 10000')
@@ -52,7 +52,7 @@ local statusline=()
 # }}}
 
 # Context (badge of the project and workflow)
-getContextSegment "$currentDir" "$sessionId"
+getContextSegment "$currentDirectory" "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Messages since the last compaction
@@ -92,7 +92,7 @@ getSubagentSegment "$sessionId"
 # statusline+=("$displaySession")
 
 # Ralph plan progress and auto mode
-getRalphSegment "$currentDir"
+getRalphSegment "$currentDirectory"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Right part, read as month cost, mcp then model

@@ -6,8 +6,8 @@
 set -e
 
 # Configuration
-qmkDir="${HOME}/local/src/qmk_firmware"
-firmwareFile="${qmkDir}/.build/ymdk_ymd09_custom.hex"
+qmkDirectory="${HOME}/local/src/qmk_firmware"
+firmwareFile="${qmkDirectory}/.build/ymdk_ymd09_custom.hex"
 
 # Check QMK is installed
 if ! command -v qmk &>/dev/null; then

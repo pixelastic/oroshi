@@ -21,10 +21,10 @@ fi
 
 local timestamps=($@)
 local baseName="${inputFile:t:r}"
-local inputDir="${inputFile:h}"
+local inputDirectory="${inputFile:h}"
 
 for timestamp in $timestamps; do
-  local outputFile="${inputDir}/${baseName}-${timestamp}.png"
+  local outputFile="${inputDirectory}/${baseName}-${timestamp}.png"
 
   # Skip if output already exists (unless --force)
   if [[ -f "$outputFile" ]] && [[ $isForce == "0" ]]; then

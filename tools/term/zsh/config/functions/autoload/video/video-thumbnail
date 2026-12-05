@@ -27,7 +27,7 @@ local interval=$(($durationInt / ($FRAME_COUNT + 1)))
 [[ $interval -lt 1 ]] && interval=1
 
 # Extract frames by seeking directly to each timestamp (parallel)
-local tmpDir="$(mktemp -d)"
+local tmpDirectory="$(mktemp -d)"
 for i in {1..$FRAME_COUNT}; do
   local timestamp=$(($i * $interval))
   ffmpeg \
@@ -36,7 +36,7 @@ for i in {1..$FRAME_COUNT}; do
     -i "$input" \
     -frames:v 1 \
     -y \
-    "${tmpDir}/frame_$(printf '%03d' $i).png" &
+    "${tmpDirectory}/frame_$(printf '%03d' $i).png" &
 done
 wait
 
@@ -44,10 +44,10 @@ wait
 ffmpeg \
   -v quiet \
   -start_number 1 \
-  -i "${tmpDir}/frame_%03d.png" \
+  -i "${tmpDirectory}/frame_%03d.png" \
   -vf "scale=240:-1,tile=4x4" \
   -frames:v 1 \
   -y \
   "$output"
 
-rm -rf "$tmpDir"
+rm -rf "$tmpDirectory"

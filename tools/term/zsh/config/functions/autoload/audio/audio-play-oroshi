@@ -9,5 +9,5 @@ setopt local_options err_return
 # Return early if sound is disabled
 sound-mode-is-enabled || return 0
 
-local soundsDir=$OROSHI_ROOT/tools/audio/sounds/config
-audio-play "${soundsDir}/$1"
+local soundsDirectory=$OROSHI_ROOT/tools/audio/sounds/config
+audio-play "${soundsDirectory}/$1"

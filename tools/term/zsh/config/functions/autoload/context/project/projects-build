@@ -7,9 +7,9 @@ setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
 local srcJsonc="$themingRoot/src/projects.jsonc"
-local distDir="$themingRoot/dist"
-local distJson="$distDir/projects.json"
-local distZsh="$distDir/projects.zsh"
+local distDirectory="$themingRoot/dist"
+local distJson="$distDirectory/projects.json"
+local distZsh="$distDirectory/projects.zsh"
 
 # Sort src/projects.jsonc in-place
 local tmpSrc="$(mktemp)"
@@ -18,13 +18,13 @@ jsonc2json "$srcJsonc" | jq --sort-keys '.' >"$tmpSrc" && mv "$tmpSrc" "$srcJson
 local srcJson="$(jsonc2json "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
-mkdir -p "$distDir"
+mkdir -p "$distDirectory"
 
 # Generate dist/projects.json
 function generateDistJson() {
   jq -n \
     --argjson projects "$srcJson" \
-    --argjson colors "$(cat "$distDir/colors.json")" \
+    --argjson colors "$(cat "$distDirectory/colors.json")" \
   '$projects | to_entries | map(
       .key as $projectName | .value as $projectData
 

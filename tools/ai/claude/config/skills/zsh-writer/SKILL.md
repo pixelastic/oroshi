@@ -120,16 +120,16 @@ local output=""
 for rawLine in ${(f)rawFiles}; do
   local fields=(${(@ps/▮/)rawLine})
   local name=$fields[1]
-  local dir=$fields[2]
+  local directory=$fields[2]
   local ext=$fields[3]
 
-  local parentDir="${dir:t}"  # zsh modifier: last path component
+  local parentDirectory="${directory:t}"  # zsh modifier: last path component
 
   local color=$COLOR_DEFAULT
   [[ "$ext" == "ts" ]] && color=$COLOR_FILE_TS
   [[ "$ext" == "zsh" ]] && color=$COLOR_FILE_ZSH
 
-  output+="$(colorize "$name" $color)▮$parentDir▮$ext\n"
+  output+="$(colorize "$name" $color)▮$parentDirectory▮$ext\n"
 done
 
 table $output

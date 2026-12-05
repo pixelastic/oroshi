@@ -11,18 +11,18 @@ setopt local_options err_return
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
 local srcJsonc="$themingRoot/src/filetypes.jsonc"
 local srcJson="$(jsonc2json "$srcJsonc")"
-local distDir="$themingRoot/dist"
-local distJson="$distDir/filetypes.json"
-local distZsh="$distDir/filetypes.zsh"
+local distDirectory="$themingRoot/dist"
+local distJson="$distDirectory/filetypes.json"
+local distZsh="$distDirectory/filetypes.zsh"
 
-mkdir -p "$distDir"
+mkdir -p "$distDirectory"
 
 # Generate dist/filetypes.json — resolved color/icon objects, keys sorted {{{
 function generateDistJson() {
   jq -n \
     --argjson src "$srcJson" \
-    --argjson colors "$(cat "$distDir/colors.json")" \
-    --argjson icons "$(cat "$distDir/icons.json")" \
+    --argjson colors "$(cat "$distDirectory/colors.json")" \
+    --argjson icons "$(cat "$distDirectory/icons.json")" \
   '
     [$src | to_entries[]
       | .key as $name

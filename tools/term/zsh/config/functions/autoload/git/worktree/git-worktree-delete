@@ -32,8 +32,8 @@ for branch in "${branches[@]}"; do
   fi
 
   # Block deletion if a ralph session is active (not bypassed by --force)
-  local planDir="$(plan-directory "$worktreePath" 2>/dev/null)"
-  if [[ "$planDir" != "" ]] && ralph-is-running "$planDir"; then
+  local planDirectory="$(plan-directory "$worktreePath" 2>/dev/null)"
+  if [[ "$planDirectory" != "" ]] && ralph-is-running "$planDirectory"; then
     echo "✘ Cannot delete worktree: ralph session is active in $branch. Stop the session first."
     return 1
   fi

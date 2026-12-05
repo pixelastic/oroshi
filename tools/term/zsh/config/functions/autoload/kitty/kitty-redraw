@@ -5,9 +5,9 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 # Write the Redraw Beacon
-local beaconDir="$OROSHI_FOLDER_CACHE/kitty/beacons"
-mkdir -p "${beaconDir}"
-touch "${beaconDir}/redraw"
+local beaconDirectory="$OROSHI_FOLDER_CACHE/kitty/beacons"
+mkdir -p "${beaconDirectory}"
+touch "${beaconDirectory}/redraw"
 
 # Force kitty redraw
 kitty @ set-tab-color --match all active_bg=NONE

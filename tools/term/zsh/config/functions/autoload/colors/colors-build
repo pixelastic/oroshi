@@ -10,9 +10,9 @@ setopt local_options err_return
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
 local kittyConf="${OROSHI_ROOT}/tools/term/kitty/config/colors.conf"
 local srcJsonc="${themingRoot}/src/colors.jsonc"
-local distDir="$themingRoot/dist"
-local distZsh="$distDir/colors.zsh"
-local distJson="$distDir/colors.json"
+local distDirectory="$themingRoot/dist"
+local distZsh="$distDirectory/colors.zsh"
+local distJson="$distDirectory/colors.json"
 local srcJson="$(jsonc2json "$srcJsonc")"
 
 # Slot→family mapping: decade start → family name {{{
@@ -99,7 +99,7 @@ for aliasName rawName in "${(@kv)aliasColors}"; do
 done
 # }}}
 
-mkdir -p "$distDir"
+mkdir -p "$distDirectory"
 
 # Generate dist/colors.json {{{
 function generateDistJson() {

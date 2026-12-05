@@ -1,7 +1,7 @@
 # Initialize a meetup-announce draft and output JSON with all data the skill needs
 # Usage:
 # $ meetup-announce-start <recordId>
-# {"draftDir":"/tmp/...","window":"early|last","meetup":{...},"messages":[...]}
+# {"draftDirectory":"/tmp/...","window":"early|last","meetup":{...},"messages":[...]}
 source helper-help-handler || return 0
 setopt local_options err_return
 
@@ -17,9 +17,9 @@ fi
 local callingTabId="$(kitty-window-tab-id)"
 
 # Source internal lib functions
-local libDir="${functions_source[$0]:A:h}/__lib"
-source "$libDir/resolve-draft-dir.zsh"
-source "$libDir/compute-schedule.zsh"
+local libDirectory="${functions_source[$0]:A:h}/__lib"
+source "$libDirectory/resolve-draft-dir.zsh"
+source "$libDirectory/compute-schedule.zsh"
 
 # Read meetup data from Airtable
 local meetupJson="$(meetup-read "$recordId")"
@@ -36,20 +36,23 @@ local startTime="$(jq -r '.startTime' <<< "$meetupJson")"
 local eventDateTime="${eventDate} ${startTime}"
 
 # Create or reuse draft directory
-local draftDir="$(resolve-draft-dir "$recordId" "$meetupName")"
+local draftDirectory="$(resolve-draft-dir "$recordId" "$meetupName")"
 
 # Compute which messages to write
 local today="$(date +%Y-%m-%d)"
-local scheduleJson="$(compute-schedule --event-date "$eventDateTime" --today "$today" --state "$draftDir/state.json")"
+local scheduleJson="$(compute-schedule --event-date "$eventDateTime" --today "$today" --state "$draftDirectory/state.json")"
 local window="$(echo "$scheduleJson" | jq -r '.window')"
 local messagesJson="$(echo "$scheduleJson" | jq -c '.messages')"
 
 # Open a Kitty split cd'd to the draft directory
-kitty-window-create "meetup-announce" --tab "$callingTabId" --location vsplit --cwd "$draftDir"
+kitty-window-create "meetup-announce" \
+  --tab "$callingTabId" \
+  --location vsplit \
+  --cwd "$draftDirectory"
 
 # Output combined JSON for the skill
 jo \
-  draftDir="$draftDir" \
+  draftDirectory="$draftDirectory" \
   window="$window" \
   meetup="$meetupJson" \
   messages="$messagesJson"

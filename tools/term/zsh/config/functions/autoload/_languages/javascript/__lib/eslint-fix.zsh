@@ -57,10 +57,10 @@ function eslint-fix() {
   fi
 
   # Resolve config from original path or first file
-  local configDir="${1:a:h}"
-  [[ $originalPath != "" ]] && configDir="${originalPath:h}"
+  local configDirectory="${1:a:h}"
+  [[ $originalPath != "" ]] && configDirectory="${originalPath:h}"
 
-  local projectRoot="$(yarn-root $configDir --force)"
+  local projectRoot="$(yarn-root $configDirectory --force)"
 
   local configFile="$(__eslint-config "$projectRoot")"
 

@@ -10,20 +10,20 @@ zparseopts -E -D \
   -force=flagForce
 
 local isForce=${#flagForce}
-local targetDir="${1:-.}"
-targetDir="${targetDir:a}"
+local targetDirectory="${1:-.}"
+targetDirectory="${targetDirectory:a}"
 
 # Check if directory exists
-if [[ ! -d "$targetDir" ]]; then
-  echoerr "Error: Directory does not exist: $targetDir"
+if [[ ! -d "$targetDirectory" ]]; then
+  echoerr "Error: Directory does not exist: $targetDirectory"
   return 1
 fi
 
 # Get all files (not directories) in the target directory
-local files=("${targetDir}"/*(N.))
+local files=("${targetDirectory}"/*(N.))
 
 if [[ ${#files[@]} -eq 0 ]]; then
-  echo "No files found in: $targetDir"
+  echo "No files found in: $targetDirectory"
   return 0
 fi
 
@@ -32,13 +32,13 @@ typeset -A dirMap
 local moveCount=0
 
 for file in "${files[@]}"; do
-  local monthDir=$(date -r "$file" +%Y-%m)
+  local monthDirectory=$(date -r "$file" +%Y-%m)
   local fileName="${file:t}"
 
-  if [[ "${dirMap[$monthDir]}" == "" ]]; then
-    dirMap[$monthDir]="$fileName"
+  if [[ "${dirMap[$monthDirectory]}" == "" ]]; then
+    dirMap[$monthDirectory]="$fileName"
   else
-    dirMap[$monthDir]="${dirMap[$monthDir]}"$'\n'"$fileName"
+    dirMap[$monthDirectory]="${dirMap[$monthDirectory]}"$'\n'"$fileName"
   fi
 
   ((moveCount++))
@@ -47,12 +47,12 @@ done
 # Display results
 if [[ $isForce -eq 1 ]]; then
   # Force mode: move files and show progress
-  for monthDir in ${(k)dirMap}; do
-    local targetSubdir="${targetDir}/${monthDir}"
+  for monthDirectory in ${(k)dirMap}; do
+    local targetSubdir="${targetDirectory}/${monthDirectory}"
 
     mkdir -p "$targetSubdir"
-    for fileName in ${(f)dirMap[$monthDir]}; do
-      local sourcePath="${targetDir}/${fileName}"
+    for fileName in ${(f)dirMap[$monthDirectory]}; do
+      local sourcePath="${targetDirectory}/${fileName}"
       local targetPath="${targetSubdir}/${fileName}"
       mv "$sourcePath" "$targetPath"
     done
@@ -61,10 +61,10 @@ if [[ $isForce -eq 1 ]]; then
 fi
 
 # Dry-run mode: show tree structure
-for monthDir in ${(ko)dirMap}; do
-  echo "${monthDir}/"
+for monthDirectory in ${(ko)dirMap}; do
+  echo "${monthDirectory}/"
 
-  for fileName in ${(f)dirMap[$monthDir]}; do
+  for fileName in ${(f)dirMap[$monthDirectory]}; do
     echo "  ${fileName}"
   done
 done

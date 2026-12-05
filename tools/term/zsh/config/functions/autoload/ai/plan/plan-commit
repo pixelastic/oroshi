@@ -11,14 +11,14 @@ local commitMessage="$1"
 shift
 
 # Resolve plan directory, forwarding remaining args to plan-directory
-local planDir="$(plan-directory "$@" 2>/dev/null)"
-[[ "$planDir" == "" ]] && return 0
+local planDirectory="$(plan-directory "$@" 2>/dev/null)"
+[[ "$planDirectory" == "" ]] && return 0
 
 # No plan directory on disk for this context
-[[ ! -d "$planDir" ]] && return 0
+[[ ! -d "$planDirectory" ]] && return 0
 
 # Nothing to commit if plan repo is clean
-! git-directory-is-dirty "$planDir" && return 0
+! git-directory-is-dirty "$planDirectory" && return 0
 
-git -C "$planDir" add --all
-git -C "$planDir" commit --quiet --message "$commitMessage"
+git -C "$planDirectory" add --all
+git -C "$planDirectory" commit --quiet --message "$commitMessage"

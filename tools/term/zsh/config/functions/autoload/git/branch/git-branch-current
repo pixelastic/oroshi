@@ -5,8 +5,8 @@
 # $ git-branch-current           # Returns 1 if not in a git repo
 source helper-help-handler || return 0
 setopt local_options err_return
-local repoDir="${1:-$PWD}"
-local branchName="$(git -C "$repoDir" rev-parse --abbrev-ref HEAD 2>/dev/null)"
+local repoDirectory="${1:-$PWD}"
+local branchName="$(git -C "$repoDirectory" rev-parse --abbrev-ref HEAD 2>/dev/null)"
 
 # No result? Then we might not be in a git repo
 if [[ $branchName == "" ]]; then
@@ -17,8 +17,8 @@ fi
 # - rebasing
 # - on a detached HEAD state
 if [[ $branchName == "HEAD" ]]; then
-  if git-rebase-in-progress "$repoDir"; then
-    local rawInfo="$(git-rebase-info-raw "$repoDir")"
+  if git-rebase-in-progress "$repoDirectory"; then
+    local rawInfo="$(git-rebase-info-raw "$repoDirectory")"
     local headName="${${(@s/▮/)rawInfo}[3]}"
     branchName=${headName:11}
   else

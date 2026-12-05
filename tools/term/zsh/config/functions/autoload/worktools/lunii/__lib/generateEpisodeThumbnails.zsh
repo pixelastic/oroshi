@@ -1,24 +1,24 @@
 # Generate episode thumbnails: duplicate source thumbnails get Claude SVG, unique ones get resized
 # Usage:
-# $ generateEpisodeThumbnails <packDir>                          # Auto-detect duplicates
-# $ generateEpisodeThumbnails <packDir> --force-generate-all     # Delete cache and force SVG for all
+# $ generateEpisodeThumbnails <packDirectory>                          # Auto-detect duplicates
+# $ generateEpisodeThumbnails <packDirectory> --force-generate-all     # Delete cache and force SVG for all
 function generateEpisodeThumbnails() {
-  setopt local_options err_return
+  setopt local_options err_return bare_glob_qual
 
-  local packDir=$1
+  local packDirectory=$1
   local isForceGenerateAll=0
   [[ "${2:-}" == "--force-generate-all" ]] && isForceGenerateAll=1
-  local episodesDir="$packDir/Choose your story"
+  local episodesDirectory="$packDirectory/Choose your story"
 
   local svgStyle="Monochrome, white shapes on black background. Flat shapes, no gradients, no shadows. Playful and rounded, child-friendly. One central object or scene. viewBox 0 0 320 240."
 
   # Clear cached PNGs when forcing regeneration
-  local cachedPngs=("$episodesDir"/*.item.png(N))
+  local cachedPngs=("$episodesDirectory"/*.item.png(N))
   [[ $isForceGenerateAll -eq 1 && ${#cachedPngs} -gt 0 ]] && rm -f $cachedPngs
 
   # Collect JPEGs (.jpeg and .jpg) that still need a PNG
   local jpegsToProcess=()
-  for jpeg in "$episodesDir"/*.item.jpeg(N) "$episodesDir"/*.item.jpg(N); do
+  for jpeg in "$episodesDirectory"/*.item.jpeg(N) "$episodesDirectory"/*.item.jpg(N); do
     local pngPath="${jpeg:r}.png"
 
     # Skip if PNG already exists
@@ -29,7 +29,7 @@ function generateEpisodeThumbnails() {
 
   # Nothing to generate — clean up source JPEGs that have a PNG and return
   if [[ ${#jpegsToProcess} -eq 0 ]]; then
-    _cleanupSourceJpegs "$episodesDir"
+    _cleanupSourceJpegs "$episodesDirectory"
     return 0
   fi
 
@@ -72,7 +72,7 @@ function generateEpisodeThumbnails() {
     fi
   done
 
-  _cleanupSourceJpegs "$episodesDir"
+  _cleanupSourceJpegs "$episodesDirectory"
 }
 
 # Remove source JPEGs that have a corresponding PNG

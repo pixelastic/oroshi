@@ -121,28 +121,28 @@ function fzf-history-update-cache() {
   # Nothing to do if already up to date
   [[ $HISTORY_DIFF_COUNT -eq 0 ]] && return 0
 
-  local lockDir="$CTRLR_DIR/colorize.lock"
+  local lockDirectory="$CTRLR_DIR/colorize.lock"
 
   # If there is already a lock directory, it's probably because another update
   # process is running.
-  if [[ -d "$lockDir" ]]; then
+  if [[ -d "$lockDirectory" ]]; then
     local isOwnerAlive="1"
 
     # We check if the process that created the lock is still alive.
     # If not, it is a corrupted lock and we can remove it
-    local lockPid="$(cat "$lockDir/pid")"
+    local lockPid="$(cat "$lockDirectory/pid")"
     if ! kill -0 "$lockPid" 2>/dev/null; then
       isOwnerAlive="0"
-      rm -rf "$lockDir"
+      rm -rf "$lockDirectory"
     fi
   fi
 
   # Create the directory. If fails (because lock already in place), we stop.
-  if ! mkdir "$lockDir" 2>/dev/null; then
+  if ! mkdir "$lockDirectory" 2>/dev/null; then
     echo "Cache updating already in progress"
     return 0
   fi
-  print -- "$$" >"$lockDir/pid"
+  print -- "$$" >"$lockDirectory/pid"
 
   # Generate new entries
   local -a newEntries
@@ -176,7 +176,7 @@ function fzf-history-update-cache() {
   echo "$CURRENT_HISTORY_LINE_COUNT" >"$CTRLR_DIR/last-history-line-count"
 
   # Release mutex
-  rm -rf "$lockDir"
+  rm -rf "$lockDirectory"
 }
 
 # Full cache rebuild from scratch

@@ -13,6 +13,6 @@ local sessionId="${1:-$CLAUDE_SESSION_ID}"
 # No session: no session directory
 [[ "$sessionId" == "" ]] && return 0
 
-local sessionsDir="${CLAUDE_SESSIONS_DIR:-/tmp/oroshi/claude/sessions}"
+local sessionsDirectory="${CLAUDE_SESSIONS_DIR:-/tmp/oroshi/claude/sessions}"
 
-print -r -- "${sessionsDir:A}/${sessionId}"
+print -r -- "${sessionsDirectory:A}/${sessionId}"
