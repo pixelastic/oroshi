@@ -15,7 +15,7 @@ if [[ "$processName" == "" ]]; then
   return 2
 fi
 
-local tabId=${flagTab[2]:-$(kitty-tab-id)}
+local tabId=${flagTab[2]:-$(kitty-tab-current-id)}
 
 local windowId=$(kitty-remote ls | jq -r --arg tabId "$tabId" --arg proc "$processName" '
   .[0].tabs[]

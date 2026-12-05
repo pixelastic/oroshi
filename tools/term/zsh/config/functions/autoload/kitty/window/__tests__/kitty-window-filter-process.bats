@@ -7,8 +7,8 @@ setup() {
   export MOCK_KITTY_JSON='[{"tabs":[{"id":1,"windows":[{"id":10,"foreground_processes":[{"cmdline":["zsh"]}]},{"id":11,"foreground_processes":[{"cmdline":["/usr/bin/claude"]}]}]},{"id":2,"windows":[{"id":20,"foreground_processes":[{"cmdline":["nvim"]}]}]}]}]'
 
   kitty-remote() { cat <<<"$MOCK_KITTY_JSON"; }
-  kitty-tab-id() { echo "1"; }
-  bats_mock kitty-remote kitty-tab-id
+  kitty-tab-current-id() { echo "1"; }
+  bats_mock kitty-remote kitty-tab-current-id
 }
 
 @test "finds window by process name in current tab" {

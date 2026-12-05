@@ -455,8 +455,6 @@
   "kitty-tab-active-id",
   "kitty-tab-create",
   "kitty-tab-current-id",
-  "kitty-tab-focus",
-  "kitty-tab-id",
   "kitty-tab-id-by-name",
   "kitty-tab-is-active",
   "kitty-tab-layout",

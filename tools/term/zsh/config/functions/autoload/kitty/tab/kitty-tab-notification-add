@@ -1,11 +1,11 @@
 # Add tab to notification list
 # Usage:
 # $ kitty-tab-notification-add {tabId}   # Add specific tab
-# $ kitty-tab-notification-add           # Add current tab
+# $ kitty-tab-notification-add           # Add Current Tab
 setopt local_options err_return
 
 local tabId=$1
-[[ $tabId == "" ]] && tabId="$(kitty-tab-id)"
+[[ $tabId == "" ]] && tabId="$(kitty-tab-current-id)"
 
 local notificationFile=$OROSHI_FOLDER_CACHE/kitty/notification
 

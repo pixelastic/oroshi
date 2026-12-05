@@ -7,7 +7,7 @@ local originWindowId=$(kitty-window-get-var "$currentWindowId" "oroshi_claudeOri
 
 # [CALLED FROM A CLAUDE WINDOW]
 if [[ "$originWindowId" != "" ]]; then
-  local claudeTabId=$(kitty-tab-id "claude")
+  local claudeTabId=$(kitty-tab-id-by-name "claude")
   local originTabLayout=$(kitty-window-get-var "$currentWindowId" "oroshi_claudeOriginTabLayout")
 
   # Revert previous layout if not stack
@@ -25,14 +25,14 @@ if [[ "$originWindowId" != "" ]]; then
 fi
 
 # [CALLED FROM A NORMAL WINDOW]
-local currentTabId=$(kitty-tab-id)
+local currentTabId=$(kitty-tab-current-id)
 local claudeWindowName="claude-${currentTabId}"
 
 # Create the claude tab if it doesn't yet exist
 if ! kitty-tab-exists "claude"; then
   kitty-tab-create "claude" --layout grid
 fi
-local claudeTabId=$(kitty-tab-id "claude")
+local claudeTabId=$(kitty-tab-id-by-name "claude")
 
 # Create the Claude window if it doesn't yet exist
 if ! kitty-window-exists "$claudeWindowName"; then

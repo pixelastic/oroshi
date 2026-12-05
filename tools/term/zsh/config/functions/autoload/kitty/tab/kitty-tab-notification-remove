@@ -1,10 +1,10 @@
 # Remove tab from notification list
 # Usage:
 # $ kitty-tab-notification-remove {tabId}   # Remove specific tab
-# $ kitty-tab-notification-remove           # Remove current tab
+# $ kitty-tab-notification-remove           # Remove Current Tab
 setopt local_options err_return
 local tabId=$1
-[[ $tabId == "" ]] && tabId="$(kitty-tab-id)"
+[[ $tabId == "" ]] && tabId="$(kitty-tab-current-id)"
 
 # Return early if file doesn't exist
 local notificationFile=$OROSHI_FOLDER_CACHE/kitty/notification

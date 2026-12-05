@@ -1,4 +1,4 @@
-# Add a Notification Marker (if tab not focused) and play a sound
+# Add a Notification Marker (if OS Window unfocused or Current Tab inactive) and play a sound
 # Usage:
 # $ kitty-notify                          # Marker + default sound
 # $ kitty-notify --sound claude-stop.mp3  # Marker + custom sound
@@ -10,10 +10,13 @@ zparseopts -E -D \
 
 local sound=${flagSound[2]:-notification.mp3}
 
-# Add Notification Marker only when tab is not focused
+# Add Notification Marker unless the OS Window is focused and the Current Tab is active
 function _notify-marker() {
-  local tabId="$(kitty-window-tab-id)"
-  kitty-tab-focused "$tabId" && return
+  local tabId="$(kitty-tab-current-id)"
+
+  # No Current Tab: nothing to mark
+  [[ "$tabId" == "" ]] && return
+  kitty-os-window-is-focused && kitty-tab-is-active "$tabId" && return
 
   kitty-tab-notification-add "$tabId"
 }

@@ -6,9 +6,9 @@ setopt local_options err_return
 
 local tabId="$1"
 
-# If no ID provided, get current tab ID
+# If no ID provided, get Current Tab ID
 if [[ "$tabId" == "" ]]; then
-  tabId=$(kitty-tab-id)
+  tabId=$(kitty-tab-current-id)
 fi
 
 kitty-remote ls \

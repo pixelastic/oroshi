@@ -50,3 +50,18 @@ setup() {
 
   [[ "$status" -eq 0 ]]
 }
+
+@test "remove: targets the current tab, not the active tab, without argument" {
+  mkdir -p "$BATS_TMP_DIR/kitty"
+  printf "7\n42\n" >"$BATS_TMP_DIR/kitty/notification"
+  kitty-tab-current-id() { echo "42"; }
+  kitty-tab-active-id() { echo "7"; }
+  kitty-redraw() { :; }
+  bats_mock kitty-tab-current-id kitty-tab-active-id kitty-redraw
+
+  bats_run_zsh "kitty-tab-notification-remove"
+
+  [[ "$status" -eq 0 ]]
+  run ! grep -q "^42$" "$BATS_TMP_DIR/kitty/notification"
+  grep -q "^7$" "$BATS_TMP_DIR/kitty/notification"
+}

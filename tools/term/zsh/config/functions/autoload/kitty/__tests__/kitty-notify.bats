@@ -3,24 +3,25 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
 
-  # Default mocks: tab not focused, tabId=42
-  kitty-window-tab-id() { echo "42"; }
-  kitty-tab-focused() { return 1; }
+  # Default mocks: OS Window focused, current tab 42, active tab 7
+  kitty-tab-current-id() { echo "42"; }
+  kitty-os-window-is-focused() { return 0; }
+  kitty-tab-is-active() { return 1; }
   kitty-tab-notification-add() { echo "$1" > "$BATS_TMP_DIR/notification-add-arg"; }
   audio-play-oroshi() { echo "$1" > "$BATS_TMP_DIR/sound-played"; }
-  bats_mock kitty-window-tab-id kitty-tab-focused kitty-tab-notification-add audio-play-oroshi
+  bats_mock kitty-tab-current-id kitty-os-window-is-focused kitty-tab-is-active kitty-tab-notification-add audio-play-oroshi
 }
 
-# When tab is not focused
+# When the current tab is not the active tab
 
-@test "adds a Notification Marker when tab is not focused" {
+@test "adds a Notification Marker to the current tab when it is not active" {
   bats_run_zsh "kitty-notify"
 
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/notification-add-arg")" == "42" ]]
 }
 
-@test "plays the sound when --sound is provided and tab is not focused" {
+@test "plays the sound when --sound is provided and the tab is not active" {
   bats_run_zsh "kitty-notify --sound claude-stop.mp3"
 
   [[ "$status" -eq 0 ]]
@@ -41,11 +42,24 @@ setup() {
   [[ ! -f "$BATS_TMP_DIR/sound-played" ]]
 }
 
-# When tab is focused
+# When the OS Window has no focus
 
-@test "does not add a Notification Marker when tab is focused" {
-  kitty-tab-focused() { return 0; }
-  bats_mock kitty-tab-focused
+@test "adds a Notification Marker when the OS Window has no focus, even on the active tab" {
+  kitty-os-window-is-focused() { return 1; }
+  kitty-tab-is-active() { return 0; }
+  bats_mock kitty-os-window-is-focused kitty-tab-is-active
+
+  bats_run_zsh "kitty-notify"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/notification-add-arg")" == "42" ]]
+}
+
+# When the OS Window is focused and the current tab is active
+
+@test "does not add a Notification Marker when the OS Window is focused and the tab is active" {
+  kitty-tab-is-active() { return 0; }
+  bats_mock kitty-tab-is-active
 
   bats_run_zsh "kitty-notify"
 
@@ -53,9 +67,9 @@ setup() {
   [[ ! -f "$BATS_TMP_DIR/notification-add-arg" ]]
 }
 
-@test "still plays the sound when tab is focused and --sound is provided" {
-  kitty-tab-focused() { return 0; }
-  bats_mock kitty-tab-focused
+@test "still plays the sound when the tab is active and --sound is provided" {
+  kitty-tab-is-active() { return 0; }
+  bats_mock kitty-tab-is-active
 
   bats_run_zsh "kitty-notify --sound claude-stop.mp3"
 
@@ -65,9 +79,19 @@ setup() {
 
 # Error resilience
 
-@test "returns 0 and still plays sound when kitty-window-tab-id fails" {
-  kitty-window-tab-id() { return 1; }
-  bats_mock kitty-window-tab-id
+@test "adds no Notification Marker when kitty-tab-current-id prints nothing" {
+  kitty-tab-current-id() { return 0; }
+  bats_mock kitty-tab-current-id
+
+  bats_run_zsh "kitty-notify"
+
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/notification-add-arg" ]]
+}
+
+@test "returns 0 and still plays sound when kitty-tab-current-id fails" {
+  kitty-tab-current-id() { return 1; }
+  bats_mock kitty-tab-current-id
 
   bats_run_zsh "kitty-notify --sound claude-stop.mp3"
 
