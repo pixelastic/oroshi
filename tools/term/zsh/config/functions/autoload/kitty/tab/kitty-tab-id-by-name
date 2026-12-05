@@ -3,6 +3,7 @@
 # $ kitty-tab-id-by-name <title>
 # Returns: 2 when called without title, 1 when no tab has this title.
 # Both print a message on stderr
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local title="$1"

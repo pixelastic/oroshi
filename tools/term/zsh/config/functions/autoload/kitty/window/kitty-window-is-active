@@ -3,6 +3,7 @@
 # $ kitty-window-is-active {windowId}   # Check the given window
 # $ kitty-window-is-active              # Check the Current Window
 # Returns: 0 when the window is the Active Window, 1 when not
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local windowId="$1"

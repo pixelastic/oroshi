@@ -3,6 +3,7 @@
 # $ kitty-tab-active-id
 # The Active Tab is the tab flagged is_active, with or without OS Window focus.
 # Returns: 1 (with a message on stderr) when no tab is active
+source helper-help-handler || return 0
 setopt local_options err_return
 
 local tabId="$(kitty-remote ls | jq --raw-output '
