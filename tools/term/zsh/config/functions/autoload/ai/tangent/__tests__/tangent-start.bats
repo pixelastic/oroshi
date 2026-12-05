@@ -91,3 +91,22 @@ setup() {
   [[ "$(cat "$BATS_TMP_DIR/tab-calls")" == *"--tangent=main-1/cache-question"* ]]
   [[ "$(cat "$BATS_TMP_DIR/tab-calls")" != *"--watcher"* ]]
 }
+
+@test "OS Window without focus: exits 0" {
+  jo -a "$(jo -p id=1 is_active=true is_focused=false windows="$(jo -a "$(jo id=5)")")" \
+    | jq --compact-output '[{tabs: .}]' >"$BATS_TMP_DIR/ls.json"
+  # Like Kitty, fail when a tab expression matches nothing
+  kitty-remote() {
+    [[ "$1" == "ls" ]] && { cat "$BATS_TMP_DIR/ls.json"; return 0; }
+    echo "$*" >>"$BATS_TMP_DIR/kitty-calls"
+    [[ "$*" == *"--match id:" ]] && return 1
+    return 0
+  }
+  bats_mock kitty-remote
+  bats_mock_env KITTY_WINDOW_ID 5
+  bats_unmock kitty-tab-create
+
+  bats_run_zsh "tangent-start $BATS_TMP_DIR/cache-question.md"
+  [[ "$status" -eq 0 ]]
+  run ! grep -q -- "--match id:$" "$BATS_TMP_DIR/kitty-calls"
+}

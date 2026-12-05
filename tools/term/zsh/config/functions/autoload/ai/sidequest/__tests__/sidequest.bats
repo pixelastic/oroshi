@@ -148,3 +148,24 @@ mockLauncher() {
   [[ "$status" -eq 1 ]]
   [[ ! -e "$BATS_TMP_DIR/calls" ]]
 }
+
+@test "OS Window without focus: exits 0 and prints the success message" {
+  mockLauncher
+  jo -a "$(jo -p id=1 is_active=true is_focused=false windows="$(jo -a "$(jo id=5)")")" \
+    | jq --compact-output '[{tabs: .}]' >"$BATS_TMP_DIR/ls.json"
+  # Like Kitty, fail when a tab expression matches nothing
+  kitty-remote() {
+    [[ "$1" == "ls" ]] && { cat "$BATS_TMP_DIR/ls.json"; return 0; }
+    echo "$*" >>"$BATS_TMP_DIR/kitty-calls"
+    [[ "$*" == *"--match id:" ]] && return 1
+    return 0
+  }
+  bats_mock kitty-remote
+  bats_mock_env KITTY_WINDOW_ID 5
+  bats_unmock kitty-tab-create
+
+  bats_run_zsh "sidequest my-slug --project oroshi <<<'context'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == 'Sidequest created in tab `my-slug`' ]]
+  run ! grep -q -- "--match id:$" "$BATS_TMP_DIR/kitty-calls"
+}

@@ -155,6 +155,18 @@ bats_mock() {
   unset -f "$@"
 }
 
+# bats_unmock <fn1> [fn2 ...]
+# Removes functions from $BATS_TMP_DIR/mock.zsh so the real ones run again.
+# Use it when a test needs the real function that setup() mocked.
+# Usage: bats_unmock my_fn
+bats_unmock() {
+  local mockFile="$BATS_TMP_DIR/mock.zsh"
+  local name
+  for name in "$@"; do
+    perl -0pi -e "s/^\Q$name\E \\(\\) .*?^\\}\\n//ms" "$mockFile"
+  done
+}
+
 # bats_mock_env <var> <value>
 # Appends an export to $BATS_TMP_DIR/mock.zsh so subprocesses launched by bats_run_zsh pick it up.
 # Usage: bats_mock_env "MY_VAR" "my_value"

@@ -2,6 +2,7 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  bats_mock_env KITTY_WINDOW_ID ""
 }
 
 @test "no --cmd: kitty-remote called with zsh" {
@@ -136,21 +137,37 @@ setup() {
   run ! grep -q "worker=" "$BATS_TMP_DIR/kitty-args"
 }
 
-# Mocks a requester tab (id 2) and an active tab (id 1) when the requester is
-# inactive, or one shared tab (id 1) when it is active. Logs each kitty-remote
-# call, one per line, in $BATS_TMP_DIR/kitty-calls
+# Mocks a current tab (id given) and an active tab (id 1). The current tab is
+# the active tab when both ids are 1. Logs each kitty-remote call, one per line,
+# in $BATS_TMP_DIR/kitty-calls
 mock_kitty_tabs() {
-  local requesterTabId="$1"
+  local currentTabId="$1"
 
   kitty-remote() { printf "%s\n" "$*" >>"$BATS_TMP_DIR/kitty-calls"; }
-  kitty-window-tab-id() { echo "$MOCK_REQUESTER_TAB_ID"; }
-  kitty-tab-id() { echo 1; }
-  bats_mock kitty-remote kitty-window-tab-id kitty-tab-id
+  kitty-tab-current-id() { echo "$MOCK_CURRENT_TAB_ID"; }
+  kitty-tab-active-id() { echo 1; }
+  bats_mock kitty-remote kitty-tab-current-id kitty-tab-active-id
   bats_mock_env KITTY_WINDOW_ID 7
-  bats_mock_env MOCK_REQUESTER_TAB_ID "$requesterTabId"
+  bats_mock_env MOCK_CURRENT_TAB_ID "$currentTabId"
 }
 
-@test "requester inactive: focuses the requester tab, launches, then refocuses the active tab" {
+# Mocks `kitty-remote ls` with two tabs where no tab is_focused (OS Window in
+# the background). Tab 1 is active, tab 2 holds window 7. Logs the other calls.
+mock_kitty_unfocused() {
+  jo -a \
+    "$(jo -p id=1 is_active=true is_focused=false windows="$(jo -a "$(jo id=5)")")" \
+    "$(jo -p id=2 is_active=false is_focused=false windows="$(jo -a "$(jo id=7)")")" \
+    | jq --compact-output '[{tabs: .}]' >"$BATS_TMP_DIR/ls.json"
+
+  kitty-remote() {
+    [[ "$1" == "ls" ]] && { cat "$BATS_TMP_DIR/ls.json"; return 0; }
+    printf "%s\n" "$*" >>"$BATS_TMP_DIR/kitty-calls"
+  }
+  bats_mock kitty-remote
+  bats_mock_env KITTY_WINDOW_ID 7
+}
+
+@test "current tab inactive: focuses the current tab, launches, then refocuses the active tab" {
   mock_kitty_tabs 2
 
   bats_run_zsh "kitty-tab-create 'My Tab'"
@@ -160,7 +177,7 @@ mock_kitty_tabs() {
   [[ "$(sed -n 3p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:1" ]]
 }
 
-@test "requester inactive: launches between the two focus calls" {
+@test "current tab inactive: launches between the two focus calls" {
   mock_kitty_tabs 2
 
   bats_run_zsh "kitty-tab-create 'My Tab'"
@@ -170,7 +187,7 @@ mock_kitty_tabs() {
   [[ "$(wc -l <"$BATS_TMP_DIR/kitty-calls")" -eq 3 ]]
 }
 
-@test "requester active: launches without any focus-tab call" {
+@test "current tab active: launches without any focus-tab call" {
   mock_kitty_tabs 1
 
   bats_run_zsh "kitty-tab-create 'My Tab'"
@@ -180,7 +197,7 @@ mock_kitty_tabs() {
   run ! grep -q "focus-tab" "$BATS_TMP_DIR/kitty-calls"
 }
 
-@test "--focus: focuses the requester tab, launches, and does not refocus the previous tab" {
+@test "--focus: focuses the current tab, launches, and does not refocus the active tab" {
   mock_kitty_tabs 2
 
   bats_run_zsh "kitty-tab-create 'My Tab' --focus"
@@ -189,4 +206,36 @@ mock_kitty_tabs() {
   [[ "$(sed -n 1p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:2" ]]
   [[ "$(sed -n 2p "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
   [[ "$(wc -l <"$BATS_TMP_DIR/kitty-calls")" -eq 2 ]]
+}
+
+@test "no KITTY_WINDOW_ID: launches without any focus-tab call" {
+  mock_kitty_tabs 2
+  bats_mock_env KITTY_WINDOW_ID ""
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
+}
+
+@test "no tab is focused: creates the tab and exits 0" {
+  mock_kitty_unfocused
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed -n 1p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:2" ]]
+  [[ "$(sed -n 2p "$BATS_TMP_DIR/kitty-calls")" == "launch "* ]]
+  [[ "$(sed -n 3p "$BATS_TMP_DIR/kitty-calls")" == "focus-tab --match id:1" ]]
+}
+
+@test "active tab not found: creates no tab and exits non-zero" {
+  mock_kitty_unfocused
+  jq '.[0].tabs[].is_active = false' "$BATS_TMP_DIR/ls.json" >"$BATS_TMP_DIR/ls2.json"
+  mv "$BATS_TMP_DIR/ls2.json" "$BATS_TMP_DIR/ls.json"
+
+  bats_run_zsh "kitty-tab-create 'My Tab'"
+
+  [[ "$status" -ne 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/kitty-calls" ]]
 }

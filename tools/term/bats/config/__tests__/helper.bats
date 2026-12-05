@@ -135,3 +135,23 @@ setup() {
 
   [[ "$BATS_GIT_DIR" == "$original" ]]
 }
+
+@test "unmock: the real function runs again" {
+  bats-fixture-function-baz() { echo "mocked"; }
+  bats_mock bats-fixture-function-baz
+  bats_unmock bats-fixture-function-baz
+
+  bats_run_zsh "bats-fixture-function-foo"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/_languages/bats/bats-fixture-function-baz" ]]
+}
+
+@test "unmock: keeps the other mocks" {
+  bats-fixture-function-baz() { echo "mocked"; }
+  bats-fixture-function-bar() { echo "bar mocked"; }
+  bats_mock bats-fixture-function-baz bats-fixture-function-bar
+  bats_unmock bats-fixture-function-baz
+
+  bats_run_zsh "bats-fixture-function-foo"
+  [[ "$output" == "bar mocked" ]]
+}
