@@ -1,5 +1,7 @@
 # Short flags permitted by the noShortFlags rule
-# One entry per line: command:-x
+# One entry per line:
+# - command:-x permits one flag of a command
+# - command permits every short flag of a command
 local:-a
 local:-A
 local:-i

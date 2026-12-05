@@ -55,6 +55,105 @@ run_this_rule() {
   expect_clean
 }
 
+# Replace the allowlist with the given lines for the next run_this_rule call
+use_allowlist() {
+  bats_tmp_dir
+  printf '%s\n' "$@" > "$BATS_TMP_DIR/allowlist.txt"
+  echo "_zshLintShortFlagsAllowlist='$BATS_TMP_DIR/allowlist.txt'" > "$BATS_TMP_DIR/mock.zsh"
+}
+
+@test "flags each letter of a grouped flag" {
+  use_allowlist '# empty'
+  run_this_rule 'rm -rf dir'
+  [[ "$output" == *"rm"*"-r"* ]]
+  [[ "$output" == *"rm"*"-f"* ]]
+}
+
+@test "flags only the letters missing from the allowlist" {
+  use_allowlist 'rm:-r'
+  run_this_rule 'rm -rf dir'
+  [[ "$output" == *"rm"*"-f"* ]]
+  [[ "$output" != *"-r"* ]]
+}
+
+@test "clean when every letter of a grouped flag is allowed" {
+  use_allowlist 'rm:-r' 'rm:-f'
+  run_this_rule 'rm -rf dir'
+  expect_clean
+}
+
+@test "clean when the whole command is in the allowlist" {
+  use_allowlist 'rm'
+  run_this_rule 'rm -rf dir'
+  expect_clean
+}
+
+@test "whole command entry does not permit other commands" {
+  use_allowlist 'rm'
+  run_this_rule 'ls -l'
+  expect_rule_violation noShortFlags 1
+}
+
+@test "checks a flag with an attached value on its leading letter" {
+  use_allowlist '# empty'
+  run_this_rule 'head -n5 file'
+  [[ "$output" == *"head"*"-n"* ]]
+}
+
+@test "clean when the leading letter of an attached value is allowed" {
+  use_allowlist 'head:-n'
+  run_this_rule 'head -n5 file'
+  expect_clean
+}
+
+@test "flags local -a unless local:-a is allowed" {
+  use_allowlist '# empty'
+  run_this_rule 'local -a items'
+  expect_rule_violation noShortFlags 1
+}
+
+@test "clean for test operators inside [[ ]]" {
+  use_allowlist '# empty'
+  run_this_rule '[[ -f "$file" && -d "$dir" && -e "$path" ]]'
+  expect_clean
+}
+
+@test "clean for test operators after if" {
+  use_allowlist '# empty'
+  run_this_rule 'if [[ -f "$file" ]]; then'
+  expect_clean
+}
+
+@test "clean for test operators after while" {
+  use_allowlist '# empty'
+  run_this_rule 'while [[ -d "$dir" ]]; do'
+  expect_clean
+}
+
+@test "clean for test operators after a negation" {
+  use_allowlist '# empty'
+  run_this_rule '! [[ -f "$file" ]]'
+  expect_clean
+}
+
+@test "flags a short flag on the command after if" {
+  use_allowlist '# empty'
+  run_this_rule 'if ls -l; then'
+  [[ "$output" == *"ls"*"-l"* ]]
+}
+
+@test "clean for a double dash" {
+  use_allowlist '# empty'
+  run_this_rule 'git checkout -- file'
+  expect_clean
+}
+
+@test "clean for a negative number argument" {
+  use_allowlist '# empty'
+  run_this_rule 'sleep -1'
+  expect_clean
+}
+
 @test "line number is correct" {
   run_this_rule '' 'ls -l'
   expect_rule_violation noShortFlags 2
