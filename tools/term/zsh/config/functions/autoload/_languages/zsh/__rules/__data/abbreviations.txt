@@ -1,0 +1,12 @@
+# Abbreviations flagged by the noAbbreviatedNames rule
+# One entry per line: type, abbreviated form, expansion
+# - suffix matches after a lowercase letter, before an uppercase letter or the end
+# - prefix matches at the start, before an uppercase letter
+suffix Dir Directory
+prefix abs absolute
+prefix cfg config
+suffix Cfg Config
+prefix msg message
+suffix Msg Message
+prefix idx index
+suffix Idx Index
