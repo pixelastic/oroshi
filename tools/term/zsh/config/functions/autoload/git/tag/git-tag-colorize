@@ -2,7 +2,7 @@
 # Usage:
 # $ git-tag-colorize                    # {currentTag}
 # $ git-tag-colorize main               # v1.0
-# $ git-tag-colorize --with-icon        # $ICONS[git-tag] v1.0
+# $ git-tag-colorize --with-icon        # $ICONS[git-tag-default] v1.0
 # $ git-tag-colorize --with-icon --zsh  # zsh prompt codes
 source helper-help-handler || return 0
 setopt local_options err_return
@@ -53,7 +53,7 @@ fi
 
 # Parent: The tag is somewhere in the branch ancestry
 if [[ "$tagStatus" == "parent" ]]; then
-  colorize "$ICONS[git-tag] $tagName" $COLORS[git-tag-parent] "${zshFlag[@]}"
+  colorize "$ICONS[git-tag-default] $tagName" $COLORS[git-tag-parent] "${zshFlag[@]}"
   return
 fi
 

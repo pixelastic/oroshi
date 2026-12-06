@@ -20,7 +20,7 @@ type CommandRunner func(name string, args ...string) (string, error)
 type Theme struct {
 	colors    map[string]int
 	hexColors map[string]string
-	icons     map[string]string
+	icons     map[string]any
 	filetypes map[string]filetypeEntry // keyed by extension (e.g. "go") or exact filename (e.g. ".envrc")
 	runner    CommandRunner
 }
@@ -98,13 +98,18 @@ func (t *Theme) Hex(name string) string {
 	return t.hexColors[name]
 }
 
-// Icon returns the glyph for a named icon.
-func (t *Theme) Icon(name string) (string, error) {
-	icon, ok := t.icons[name]
-	if !ok {
-		return "", fmt.Errorf("unknown icon: %s", name)
+// Icon returns the glyph for an icon written as a dotted path (git.branch.ahead).
+func (t *Theme) Icon(path string) (string, error) {
+	var node any = t.icons
+	for _, key := range strings.Split(path, ".") {
+		branch, _ := node.(map[string]any)
+		node = branch[key]
 	}
-	return icon, nil
+	glyph, ok := node.(string)
+	if !ok {
+		return "", fmt.Errorf("unknown icon: %s", path)
+	}
+	return glyph, nil
 }
 
 // Lipgloss resolves a color token to a lipgloss.Color.
@@ -218,12 +223,12 @@ func loadColors(distributionDir string) (map[string]int, map[string]string, erro
 	return colors, hexColors, nil
 }
 
-func loadIcons(distributionDir string) (map[string]string, error) {
+func loadIcons(distributionDir string) (map[string]any, error) {
 	raw, err := os.ReadFile(filepath.Join(distributionDir, "icons.json"))
 	if err != nil {
 		return nil, fmt.Errorf("reading icons.json: %w", err)
 	}
-	var icons map[string]string
+	var icons map[string]any
 	if err := json.Unmarshal(raw, &icons); err != nil {
 		return nil, fmt.Errorf("parsing icons.json: %w", err)
 	}

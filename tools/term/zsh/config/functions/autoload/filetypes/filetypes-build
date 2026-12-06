@@ -1,5 +1,6 @@
 # Build dist/filetypes.json and dist/filetypes.zsh from src/filetypes.jsonc
-# Reads dist/colors.json and dist/icons.json to resolve color/icon keys.
+# Reads dist/colors.json and dist/icons.json to resolve color keys and icon
+# dotted paths.
 # Usage:
 #   $ filetypes-build
 # Output:
@@ -24,6 +25,9 @@ function generateDistJson() {
     --argjson colors "$(cat "$distDirectory/colors.json")" \
     --argjson icons "$(cat "$distDirectory/icons.json")" \
   '
+    # Glyph of an icon written as a dotted path (filetype.image)
+    def icon($path): $icons | getpath($path | split("."));
+
     [$src | to_entries[]
       | .key as $name
       | .value as $group
@@ -35,7 +39,7 @@ function generateDistJson() {
         key: $name,
         value: {
           color: { name: $gColor, ansi: $colors[$gColor].ansi, hex: $colors[$gColor].hex },
-          icon: { name: $gIcon, glyph: $icons[$gIcon] },
+          icon: { name: $gIcon, glyph: icon($gIcon) },
           bold: $gBold
         }
       },
@@ -47,7 +51,7 @@ function generateDistJson() {
             key: (. | ascii_downcase | gsub("[.]";"_")),
             value: {
               color: { name: $gColor, ansi: $colors[$gColor].ansi, hex: $colors[$gColor].hex },
-              icon: { name: $gIcon, glyph: $icons[$gIcon] },
+              icon: { name: $gIcon, glyph: icon($gIcon) },
               bold: $gBold,
               pattern: ("*." + .),
               group: $name
@@ -61,7 +65,7 @@ function generateDistJson() {
             key: (.filename | ascii_downcase | gsub("[.]";"_")),
             value: {
               color: { name: $c, ansi: $colors[$c].ansi, hex: $colors[$c].hex },
-              icon: { name: $i, glyph: $icons[$i] },
+              icon: { name: $i, glyph: icon($i) },
               bold: $b,
               pattern: .filename,
               group: $name
@@ -75,7 +79,7 @@ function generateDistJson() {
             key: (.extension | ascii_downcase | gsub("[.]";"_")),
             value: {
               color: { name: $c, ansi: $colors[$c].ansi, hex: $colors[$c].hex },
-              icon: { name: $i, glyph: $icons[$i] },
+              icon: { name: $i, glyph: icon($i) },
               bold: $b,
               pattern: ("*." + .extension),
               group: $name

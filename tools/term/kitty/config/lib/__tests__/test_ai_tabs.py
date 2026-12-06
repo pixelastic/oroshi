@@ -81,8 +81,8 @@ def test_badge_colors_worker_inactive():
 
 
 def test_icon_source_of_tangent_and_worker_is_their_icon_key():
-    assert ai_tabs.icon_source("tangent") == "claude-tangent"
-    assert ai_tabs.icon_source("worker") == "claude-worker"
+    assert ai_tabs.icon_source("tangent") == "claude.tangent"
+    assert ai_tabs.icon_source("worker") == "claude.worker"
 
 
 def test_icon_source_of_sidequest_is_the_project():

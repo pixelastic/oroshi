@@ -106,7 +106,7 @@ def test_build_tab_data_is_active(mocker):
 def test_build_tab_data_is_fullscreen_when_stack(mocker):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
-    tab_data._icons = {"kitty-tab-fullscreen": "F "}
+    tab_data._icons = {"kitty": {"tab-fullscreen": "F "}}
     result = tab_data.build_tab_data(_make_tab(layout_name="stack"), _make_draw())
     assert result["isFullscreen"] is True
 
@@ -152,7 +152,7 @@ def test_title_without_project_icon(mocker):
 def test_notification_marker_uses_notification_icon_key(mocker):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
-    tab_data._icons = {"kitty-tab-marker-notification": "! "}
+    tab_data._icons = {"kitty": {"tab-marker-notification": "! "}}
     tabState["notificationIds"] = {"1"}
     tab_data._colors = {"ai-default": {"ansi": 146}}
     mocker.patch("lib.tab_data.ansi_to_kitty", return_value=1)
@@ -164,7 +164,7 @@ def test_notification_marker_uses_notification_icon_key(mocker):
 def test_title_appends_fullscreen_icon_with_trailing_space(mocker):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
-    tab_data._icons = {"kitty-tab-fullscreen": "F "}
+    tab_data._icons = {"kitty": {"tab-fullscreen": "F "}}
     result = tab_data.build_tab_data(
         _make_tab(title="neovim", layout_name="stack"), _make_draw()
     )
@@ -175,8 +175,7 @@ def test_title_fullscreen_icon_before_notification_marker(mocker):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
     tab_data._icons = {
-        "kitty-tab-marker-notification": "! ",
-        "kitty-tab-fullscreen": "F ",
+        "kitty": {"tab-marker-notification": "! ", "tab-fullscreen": "F "}
     }
     tabState["notificationIds"] = {"1"}
     tab_data._colors = {"ai-default": {"ansi": 146}}
@@ -191,7 +190,7 @@ def test_title_fullscreen_icon_before_notification_marker(mocker):
 def test_no_notification_marker_when_tab_not_in_notificationIds(mocker):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch("lib.tab_data.projects.get", return_value={})
-    tab_data._icons = {"kitty-tab-marker-notification": "! "}
+    tab_data._icons = {"kitty": {"tab-marker-notification": "! "}}
     tabState["notificationIds"] = set()
     result = tab_data.build_tab_data(_make_tab(tab_id=1, title="neovim"), _make_draw())
     assert result["notificationMarker"] == ""
@@ -289,9 +288,8 @@ def test_separator_bg_equals_default_bg(mocker):
 # --- build_tab_data: AI tabs ---
 
 _ICONS = {
-    "claude-tangent": "T ",
-    "claude-worker": "W ",
-    "kitty-tab-marker-notification": "! ",
+    "claude": {"tangent": "T ", "worker": "W "},
+    "kitty": {"tab-marker-notification": "! "},
 }
 _COLORS = {
     "claude-tangent-badge": {"hex": "#f6e05e"},
@@ -399,3 +397,12 @@ def test_marker_fg_is_ai_default_on_inactive_sidequest(mocker):
 def test_marker_fg_is_ai_default_on_active_non_sidequest(mocker):
     result = _build_marker_tab(mocker, ("tangent", "1"), True)
     assert result["markerFg"] == 1460
+
+
+# --- resolve_icon ---
+
+
+def test_resolve_icon_resolves_a_dotted_path():
+    tab_data._icons = {"claude": {"threshold": {"cost": "$"}}, "badge": "B"}
+    assert tab_data.resolve_icon("claude.threshold.cost") == "$"
+    assert tab_data.resolve_icon("badge") == "B"

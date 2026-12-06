@@ -33,7 +33,7 @@ fi
 
 # If --with-icon is passed, we display a different icon based on if the container
 # is local or remote
-local containerIcon="$ICONS[docker-container] "
+local containerIcon="$ICONS[docker-container-default] "
 [[ $state == "running" ]] && containerIcon="$ICONS[docker-container-run] "
 [[ $state == "exited" ]] && containerIcon="$ICONS[docker-pause] "
 

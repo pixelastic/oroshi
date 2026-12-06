@@ -21,12 +21,12 @@ func (s themeStyler) Branch(name string) string {
 	if err != nil {
 		color = fallbackColor
 	}
-	return s.render("git-branch", name, lipgloss.Color(strconv.Itoa(color)))
+	return s.render("git.branch.default", name, lipgloss.Color(strconv.Itoa(color)))
 }
 
 // Tag renders the tag icon and name in the color of tags.
 func (s themeStyler) Tag(name string) string {
-	return s.render("git-tag", name, s.theme.Lipgloss("git-tag"))
+	return s.render("git.tag.default", name, s.theme.Lipgloss("git-tag"))
 }
 
 func (s themeStyler) render(iconName string, text string, color lipgloss.Color) string {

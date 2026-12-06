@@ -4,23 +4,23 @@ colors-load-definitions
 icons-load-definitions
 
 # Display project ruby version
-# - $ICONS[ruby] (red) if no global ruby
-# - $ICONS[ruby] (orange) if no global rbenv
+# - $ICONS[ruby-default] (red) if no global ruby
+# - $ICONS[ruby-default] (orange) if no global rbenv
 # - {nothing} if not a ruby repo (no .ruby-version)
-# - $ICONS[ruby] X.Y.Z (red) if local version isn't installed
-# - $ICONS[ruby] X.Y.Z (green) if local and current match
+# - $ICONS[ruby-default] X.Y.Z (red) if local version isn't installed
+# - $ICONS[ruby-default] X.Y.Z (green) if local and current match
 function oroshi-prompt-populate:ruby_version() {
   OROSHI_PROMPT_PARTS[ruby_version]=""
 
   # Not even a system-wide ruby installation
   if [[ ! -v commands[ruby] ]]; then
-    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[error]}$ICONS[ruby] %f"
+    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[error]}$ICONS[ruby-default] %f"
     return
   fi
 
   # No Rbenv
   if [[ ! -v commands[rbenv] ]]; then
-    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[warning]}$ICONS[ruby] %f"
+    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[warning]}$ICONS[ruby-default] %f"
     return
   fi
 
@@ -35,12 +35,12 @@ function oroshi-prompt-populate:ruby_version() {
 
   # Local version is in use
   if rbenv version-name &>/dev/null; then
-    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[success]}$ICONS[ruby] $expectedVersion%f"
+    OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[success]}$ICONS[ruby-default] $expectedVersion%f"
     return
   fi
 
   # Local version is not even installed
-  OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[error]}$ICONS[ruby] $expectedVersion%f"
+  OROSHI_PROMPT_PARTS[ruby_version]="%F{$COLORS[error]}$ICONS[ruby-default] $expectedVersion%f"
 }
 
 # Check if a bundle install is in progress

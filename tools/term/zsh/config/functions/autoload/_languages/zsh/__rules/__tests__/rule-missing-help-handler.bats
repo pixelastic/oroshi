@@ -2,7 +2,9 @@ bats_load_library 'helper'
 bats_load_library 'rules-helper'
 
 run_this_rule() {
-  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-help-handler.zsh" "zshLintRule_missingHelpHandler" "test.zsh" "$@"
+  bats_tmp_dir
+  mkdir -p "$BATS_TMP_DIR/tools/term/zsh/config/functions/autoload"
+  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-help-handler.zsh" "zshLintRule_missingHelpHandler" "tools/term/zsh/config/functions/autoload/test" "$@"
 }
 
 @test "flags function without the help handler" {
@@ -37,8 +39,16 @@ run_this_rule() {
 
 @test "clean — skips files in any folder starting with __" {
   bats_tmp_dir
-  mkdir -p "$BATS_TMP_DIR/some/__anything"
-  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-help-handler.zsh" "zshLintRule_missingHelpHandler" "some/__anything/helper.zsh" \
+  mkdir -p "$BATS_TMP_DIR/tools/term/zsh/config/functions/autoload/__anything"
+  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-help-handler.zsh" "zshLintRule_missingHelpHandler" "tools/term/zsh/config/functions/autoload/__anything/helper" \
     'echo no handler here'
+  expect_clean
+}
+
+@test "clean — skips files outside the autoload dir (e.g. compdef)" {
+  bats_tmp_dir
+  mkdir -p "$BATS_TMP_DIR/tools/term/zsh/config/completion/compdef"
+  run_rule "${BATS_TEST_DIRNAME}/../rule-missing-help-handler.zsh" "zshLintRule_missingHelpHandler" "tools/term/zsh/config/completion/compdef/_foo" \
+    '#compdef' 'echo no handler here'
   expect_clean
 }

@@ -6,7 +6,7 @@ function _git-remotes() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-git-remotes)"})
-  local label=" $ICONS[git-remote]  Remotes "
+  local label=" $ICONS[git-remote-default]  Remotes "
   local header="$(completion-header git-remote black "$label")"
   _describe -V "$header" suggestions
 }

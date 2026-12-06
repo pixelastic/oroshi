@@ -6,7 +6,7 @@ function _git-branches-local() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-git-branches-local)"})
-  local label=" $ICONS[git-branch] Local branches "
+  local label=" $ICONS[git-branch-default] Local branches "
   local header="$(completion-header git-branch white "$label")"
   _describe -V "$header" suggestions
 }

@@ -6,7 +6,7 @@ function _git-tags-remote() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-git-tags-remote)"})
-  local label=" $ICONS[git-tag] Remote tags "
+  local label=" $ICONS[git-tag-default] Remote tags "
   local header="$(completion-header git-remote black "$label")"
   _describe -V "$header" suggestions
 }

@@ -107,7 +107,7 @@ function fzf-options() {
   local label="Sessions"
   [[ "$level" == "worktrees" ]] && label="Worktrees"
   [[ "$level" == "projects" ]] && label="Projects"
-  local prompt="$(fzf-options-prompt-label claude "$label" yellow yellow-dark)"
+  local prompt="$(fzf-options-prompt-label claude-default "$label" yellow yellow-dark)"
   echo "--prompt=${prompt}"
   echo "--with-nth=2"
   echo "--preview=bin-zsh fzf-claude-sessions --preview {1} --level ${level} --scope ${(q)scope}"

@@ -3,8 +3,10 @@ import { __, separators } from '../separators.js';
 describe('separators', () => {
   beforeEach(() => {
     vi.spyOn(__, 'readIcons').mockReturnValue({
-      'table-separator': '▮',
-      'table-separator-secondary': '▯',
+      'table-separator': {
+        default: '▮',
+        secondary: '▯',
+      },
     });
   });
 

@@ -2,11 +2,11 @@
   // Text files
   "text": {
     "color": "amber",
-    "icon": "filetype-text",
+    "icon": "filetype.text",
     "patterns": [
       "txt",
       "vtt",
-      {"extension": "md", "icon": "filetype-md"},
+      {"extension": "md", "icon": "filetype.md"},
       {"filename": "CODEOWNERS"},
       {"filename": "LICENSE"},
       {"filename": "MAINTAINERS"},
@@ -17,7 +17,7 @@
   // Source code and markup
   "script": {
     "color": "violet-3",
-    "icon": "filetype-script",
+    "icon": "filetype.script",
     "patterns": [
       "au3",
       "bash",
@@ -54,11 +54,11 @@
       "yaml",
       "yml",
       "zsh",
-      {"extension": "go", "color": "sky-5", "icon": "filetype-go"},
-      {"extension": "js", "color": "yellow-4", "icon": "filetype-js"},
+      {"extension": "go", "color": "sky-5", "icon": "filetype.go"},
+      {"extension": "js", "color": "yellow-4", "icon": "filetype.js"},
       {"extension": "mod", "color": "sky-6"},
-      {"extension": "vim", "icon": "filetype-vim"},
-      {"extension": "vue", "color": "green-4", "icon": "filetype-vue"},
+      {"extension": "vim", "icon": "filetype.vim"},
+      {"extension": "vue", "color": "green-4", "icon": "filetype.vue"},
       {"filename": "Dockerfile"},
       {"filename": "Gemfile"},
       {"filename": "Guardfile"},
@@ -70,7 +70,7 @@
   // Config and dotfiles
   "config": {
     "color": "violet-4",
-    "icon": "filetype-config",
+    "icon": "filetype.config",
     "patterns": [
       "cfg",
       "conf",
@@ -97,7 +97,7 @@
   // Fonts
   "font": {
     "color": "pink-6",
-    "icon": "filetype-font",
+    "icon": "filetype.font",
     "patterns": [
       "eot",
       "otf",
@@ -110,7 +110,7 @@
   // Images
   "image": {
     "color": "pink",
-    "icon": "filetype-image",
+    "icon": "filetype.image",
     "patterns": [
       "avif",
       "bmp",
@@ -126,7 +126,7 @@
   "audio": {
     "bold": true,
     "color": "blue-5",
-    "icon": "filetype-audio",
+    "icon": "filetype.audio",
     "patterns": [
       "m4a",
       "mp3",
@@ -139,7 +139,7 @@
   "video": {
     "bold": true,
     "color": "blue",
-    "icon": "filetype-video",
+    "icon": "filetype.video",
     "patterns": [
       "avi",
       "mkv",
@@ -152,7 +152,7 @@
   "archive": {
     "bold": true,
     "color": "green",
-    "icon": "filetype-archive",
+    "icon": "filetype.archive",
     "patterns": [
       "7z",
       "bz2",
@@ -180,7 +180,7 @@
   "pdf": {
     "bold": true,
     "color": "yellow-6",
-    "icon": "filetype-pdf",
+    "icon": "filetype.pdf",
     "patterns": [
       "pdf"
     ]
@@ -190,7 +190,7 @@
   "ebook": {
     "bold": true,
     "color": "cyan-5",
-    "icon": "filetype-ebook",
+    "icon": "filetype.ebook",
     "patterns": [
       "epub",
       {"extension": "mobi", "bold": false}
@@ -201,7 +201,7 @@
   "binary": {
     "bold": true,
     "color": "blue",
-    "icon": "filetype-binary",
+    "icon": "filetype.binary",
     "patterns": [
       "exe"
     ]
@@ -210,7 +210,7 @@
   // Generated, lock, and log files
   "minor": {
     "color": "neutral",
-    "icon": "filetype-minor",
+    "icon": "filetype.minor",
     "patterns": [
       "js.map",
       "lock",

@@ -4,7 +4,7 @@
 # $ git-branch-colorize main                    # main
 # $ git-branch-colorize feat/x --worktree        # worktree icon + normal branch color
 # $ git-branch-colorize --with-icon             # $ICONS[git-remote-need-push] main
-# $ git-branch-colorize origin/develop --remote # $ICONS[git-branch] origin/remote
+# $ git-branch-colorize origin/develop --remote # $ICONS[git-branch-default] origin/remote
 source helper-help-handler || return 0
 setopt local_options err_return
 
@@ -43,7 +43,7 @@ fi
 
 # Worktree flag: normal branch color with worktree-specific icon
 if [[ "$isWorktree" == "1" ]]; then
-  colorize "$ICONS[git-worktree] $branchName" $branchColor "${zshFlag[@]}"
+  colorize "$ICONS[git-worktree-default] $branchName" $branchColor "${zshFlag[@]}"
   return
 fi
 
@@ -55,7 +55,7 @@ fi
 
 # For remote branches, color as a remote
 if [[ $isRemote == '1' ]]; then
-  colorize "$ICONS[git-branch] $branchName" $branchColor "${zshFlag[@]}"
+  colorize "$ICONS[git-branch-default] $branchName" $branchColor "${zshFlag[@]}"
   return
 fi
 

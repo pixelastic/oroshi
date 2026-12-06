@@ -16,35 +16,37 @@ setup() {
   }' >"$THEMING_DIR/dist/colors.json"
 
   jq -n '{
-    "filetype-text":   "T",
-    "filetype-md":     "M",
-    "filetype-image":  "I",
-    "filetype-js":     "J",
-    "filetype-script": "S"
+    "filetype": {
+      "text":   "T",
+      "md":     "M",
+      "image":  "I",
+      "js":     "J",
+      "script": "S"
+    }
   }' >"$THEMING_DIR/dist/icons.json"
 
   # Minimal filetypes.json:
-  #   text: amber/filetype-text; patterns: md (icon override), txt, .gitignore (filename)
-  #   image: yellow-6/filetype-image; patterns: png
-  #   script: amber/filetype-script; patterns: js (color+icon override)
+  #   text: amber/filetype.text; patterns: md (icon override), txt, .gitignore (filename)
+  #   image: yellow-6/filetype.image; patterns: png
+  #   script: amber/filetype.script; patterns: js (color+icon override)
   jq -n '{
     "image": {
       "color": "yellow-6",
-      "icon": "filetype-image",
+      "icon": "filetype.image",
       "patterns": ["png"]
     },
     "script": {
       "color": "amber",
-      "icon": "filetype-script",
+      "icon": "filetype.script",
       "patterns": [
-        {"extension": "js", "color": "yellow", "icon": "filetype-js"}
+        {"extension": "js", "color": "yellow", "icon": "filetype.js"}
       ]
     },
     "text": {
       "color": "amber",
-      "icon": "filetype-text",
+      "icon": "filetype.text",
       "patterns": [
-        {"extension": "md", "icon": "filetype-md"},
+        {"extension": "md", "icon": "filetype.md"},
         "txt",
         {"filename": ".gitignore"}
       ]
@@ -152,7 +154,7 @@ setup() {
 @test "dist/filetypes.json: group entry has resolved icon object" {
   bats_run_zsh "filetypes-build"
   run jq -r '.image.icon.name' "$THEMING_DIR/dist/filetypes.json"
-  [[ "$output" = "filetype-image" ]]
+  [[ "$output" = "filetype.image" ]]
   run jq -r '.image.icon.glyph' "$THEMING_DIR/dist/filetypes.json"
   [[ "$output" = "I" ]]
 }
@@ -178,7 +180,7 @@ setup() {
   run jq -r '.js.color.name' "$THEMING_DIR/dist/filetypes.json"
   [[ "$output" = "yellow" ]]
   run jq -r '.js.icon.name' "$THEMING_DIR/dist/filetypes.json"
-  [[ "$output" = "filetype-js" ]]
+  [[ "$output" = "filetype.js" ]]
 }
 
 @test "dist/filetypes.json: filename entry has literal pattern" {
@@ -202,7 +204,7 @@ setup() {
     "group": "text",
     "icon": {
       "glyph": "T",
-      "name": "filetype-text"
+      "name": "filetype.text"
     },
     "pattern": ".gitignore"
   },
@@ -215,7 +217,7 @@ setup() {
     },
     "icon": {
       "glyph": "I",
-      "name": "filetype-image"
+      "name": "filetype.image"
     }
   },
   "js": {
@@ -228,7 +230,7 @@ setup() {
     "group": "script",
     "icon": {
       "glyph": "J",
-      "name": "filetype-js"
+      "name": "filetype.js"
     },
     "pattern": "*.js"
   },
@@ -242,7 +244,7 @@ setup() {
     "group": "text",
     "icon": {
       "glyph": "M",
-      "name": "filetype-md"
+      "name": "filetype.md"
     },
     "pattern": "*.md"
   },
@@ -256,7 +258,7 @@ setup() {
     "group": "image",
     "icon": {
       "glyph": "I",
-      "name": "filetype-image"
+      "name": "filetype.image"
     },
     "pattern": "*.png"
   },
@@ -269,7 +271,7 @@ setup() {
     },
     "icon": {
       "glyph": "S",
-      "name": "filetype-script"
+      "name": "filetype.script"
     }
   },
   "text": {
@@ -281,7 +283,7 @@ setup() {
     },
     "icon": {
       "glyph": "T",
-      "name": "filetype-text"
+      "name": "filetype.text"
     }
   },
   "txt": {
@@ -294,7 +296,7 @@ setup() {
     "group": "text",
     "icon": {
       "glyph": "T",
-      "name": "filetype-text"
+      "name": "filetype.text"
     },
     "pattern": "*.txt"
   }

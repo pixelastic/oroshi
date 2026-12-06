@@ -6,7 +6,7 @@ function _docker-images-remote() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-docker-images-remote)"})
-  local label=" $ICONS[docker-image] Docker remote images "
+  local label=" $ICONS[docker-image-default] Docker remote images "
   local header="$(completion-header docker-image-remote white "$label")"
   _describe -V "$header" suggestions
 }

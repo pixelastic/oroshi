@@ -30,7 +30,7 @@ KITTY_CONF="$OROSHI_ROOT/tools/term/kitty/config/colors.conf"
 PALETTE_REGEX="^(red|green|yellow|blue|purple|cyan|pink|lime|orange|indigo|fuchsia|teal|amber|emerald|sky|violet|gray|slate|neutral|stone)(-[0-9]|-dark)?$"
 RESET="\e[0m"
 
-local sep="${ICONS[table-separator]}"
+local sep="${ICONS[table-separator-default]}"
 local arrow="${ICONS[separator-arrow]}"
 local iconName="${ICONS[colors-name]}"
 local iconHex="${ICONS[colors-hex]}"
@@ -68,7 +68,8 @@ for colorName in ${(ko)COLORS}; do
   fi
 
   # Alias entry (with optional icon)
-  local icon="${ICONS[$colorName]}"
+  # A parent icon (git-branch) is stored under its default key (git-branch-default)
+  local icon="${ICONS[$colorName]:-${ICONS[$colorName-default]}}"
   aliasEntries+="${colorValue}▮${colorName}▮${colorValueHex}▮${icon}"$'\n'
 done
 

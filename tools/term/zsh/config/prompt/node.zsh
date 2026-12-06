@@ -14,24 +14,24 @@ function oroshi-prompt-populate:node_monorepo() {
 
 # Display project node version
 #
-# - $ICONS[node] (red) if no global node
+# - $ICONS[node-default] (red) if no global node
 #
 # When not in a node repo
 # - {nothing} if nvm hasn't been loaded
-# - $ICONS[node] (green) if using the default version
-# - $ICONS[node] X.Y.Z (violet) if using a specific node version
+# - $ICONS[node-default] (green) if using the default version
+# - $ICONS[node-default] X.Y.Z (violet) if using a specific node version
 #
 # When in a node repo
-# - $ICONS[node] X.Y.Z (grey) if local version detected, but nvm hasn't been loaded
-# - $ICONS[node] X.Y.Z (red) if local version isn't installed
-# - $ICONS[node] X.Y.Z (yellow) if local and current don't match
-# - $ICONS[node] X.Y.Z (green) if local and current match
+# - $ICONS[node-default] X.Y.Z (grey) if local version detected, but nvm hasn't been loaded
+# - $ICONS[node-default] X.Y.Z (red) if local version isn't installed
+# - $ICONS[node-default] X.Y.Z (yellow) if local and current don't match
+# - $ICONS[node-default] X.Y.Z (green) if local and current match
 function oroshi-prompt-populate:node_version() {
   OROSHI_PROMPT_PARTS[node_version]=""
 
   # Not even a global node installation
   if [[ ! -v commands[node] ]]; then
-    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[error]}$ICONS[node] %f"
+    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[error]}$ICONS[node-default] %f"
     return
   fi
 
@@ -50,12 +50,12 @@ function oroshi-prompt-populate:node_version() {
 
     # Using default version
     if [[ $nvmDefaultVersion == "$nvmCurrentVersion" ]]; then
-      OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[info]}$ICONS[node] %f"
+      OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[info]}$ICONS[node-default] %f"
       return
     fi
 
     # Custom version
-    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[info]}$ICONS[node] $nvmCurrentVersion%f"
+    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[info]}$ICONS[node-default] $nvmCurrentVersion%f"
     return
 
 
@@ -65,13 +65,13 @@ function oroshi-prompt-populate:node_version() {
 
   # If nvm isn't loaded, we display in gray
   if [[ $OROSHI_NVM_LOADED == "0" ]]; then
-    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[comment]}$ICONS[node] $expectedVersion%f"
+    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[comment]}$ICONS[node-default] $expectedVersion%f"
     return
   fi
 
   # Local version is not even installed
   if [[ ! -d ~/.nvm/versions/node/v${expectedVersion} ]]; then
-    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[error]}$ICONS[node] $expectedVersion%f"
+    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[error]}$ICONS[node-default] $expectedVersion%f"
     return
   fi
 
@@ -79,10 +79,10 @@ function oroshi-prompt-populate:node_version() {
 
   # Local version is different than the current node version
   if [[ $currentVersion != "$expectedVersion" ]]; then
-    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[warning]}$ICONS[node] $expectedVersion%f"
+    OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[warning]}$ICONS[node-default] $expectedVersion%f"
     return
   fi
 
   # Local version is the same as the one in use
-  OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[success]}$ICONS[node] $expectedVersion%f"
+  OROSHI_PROMPT_PARTS[node_version]+="%F{$COLORS[success]}$ICONS[node-default] $expectedVersion%f"
 }

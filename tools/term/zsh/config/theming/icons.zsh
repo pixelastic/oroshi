@@ -36,7 +36,7 @@ ICONS[nvim-tab-separator]=""
 ICONS[nvim-notification-separator]=""
 
 # Claude
-ICONS[claude]="●"
+ICONS[claude-default]="●"
 ICONS[claude-mcp-context7]="c7"
 
 # ----- Tools / Languages
@@ -53,7 +53,7 @@ ICONS[git-branch-ahead]=""
 ICONS[git-branch-behind]=""
 ICONS[git-branch-current]=""
 ICONS[git-branch-dependabot]=""
-ICONS[git-branch]=""
+ICONS[git-branch-default]=""
 ICONS[git-changes]="±"
 ICONS[git-commit]="ﰖ"
 ICONS[git-file-dirty]=""
@@ -67,24 +67,24 @@ ICONS[git-remote-gone]=""
 ICONS[git-remote-need-pull]=""
 ICONS[git-remote-need-push]=""
 ICONS[git-remote-unpushed]=""
-ICONS[git-remote]=""
+ICONS[git-remote-default]=""
 ICONS[git-stash]=""
 ICONS[git-submodule]=""
 ICONS[git-tag-closest]="󱈤"
 ICONS[git-tag-unrelated]=""
-ICONS[git-tag]=""
+ICONS[git-tag-default]=""
 ICONS[git-worktree-current]=""
-ICONS[git-worktree]="󰌪"
+ICONS[git-worktree-default]="󰌪"
 
 # Docker
 ICONS[docker-run]=""
-ICONS[docker-container]=""
+ICONS[docker-container-default]=""
 ICONS[docker-container-run]="󱉺"
 ICONS[docker-container-pause]=""
 ICONS[docker-stop]=""
-ICONS[docker-image]="G"
+ICONS[docker-image-default]="G"
 ICONS[docker-hash]=""
-ICONS[docker-image]=""
+ICONS[docker-image-default]=""
 ICONS[docker-image-remote]=""
 ICONS[docker-image-github]=""
 ICONS[docker-image-oroshi]=""
@@ -99,7 +99,7 @@ ICONS[statusbar-ping]=""
 ICONS[statusbar-ping-offline]=""
 
 # Node
-ICONS[node]=""
+ICONS[node-default]=""
 ICONS[node-version-current]=""
 ICONS[node-install-in-progress]=""
 ICONS[node-package]=""
@@ -108,7 +108,7 @@ ICONS[node-link]=""
 ICONS[node-js]=""
 
 # Ruby
-ICONS[ruby]=""
+ICONS[ruby-default]=""
 ICONS[ruby-install-in-progress]=""
 
 # ----- Misc
@@ -123,7 +123,7 @@ ICONS[video-stream-audio]=" "
 
 # Separators
 ICONS[separator-arrow]=""
-ICONS[separator-slant]=""
+ICONS[separator-slant-default]=""
 ICONS[separator-slant-reverse]=""
 
 # Filetypes

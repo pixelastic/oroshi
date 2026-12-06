@@ -116,11 +116,13 @@
 
   // Git
   "git": {
-    "branch-ahead":      "",
-    "branch-behind":     "",
-    "branch-current":    "",
-    "branch-dependabot": "",
-    "branch":            "",
+    "branch": {
+      "default": "",
+      "ahead": "",
+      "behind": "",
+      "current": "",
+      "dependabot": ""
+    },
     "changes":           "±",
     "check": {
       "failure": "",
@@ -138,36 +140,46 @@
       "open": ""
     },
     "rebase":            "",
-    "remote-current":    "",
-    "remote-detached":   "",
-    "remote-diverged":   "",
-    "remote-gone":       "",
-    "remote-need-pull":  "",
-    "remote-need-push":  "",
-    "remote-unpushed":   "",
-    "remote":            "",
+    "remote": {
+      "default": "",
+      "current": "",
+      "detached": "",
+      "diverged": "",
+      "gone": "",
+      "need-pull": "",
+      "need-push": "",
+      "unpushed": ""
+    },
     "stash":             "",
     "submodule":         "",
-    "tag-closest":       "󱈤",
-    "tag-unrelated":     "",
-    "tag":               "",
-    "worktree-current":  "",
-    "worktree":          "󰌪"
+    "tag": {
+      "default": "",
+      "closest": "󱈤",
+      "unrelated": ""
+    },
+    "worktree": {
+      "default": "󰌪",
+      "current": ""
+    }
   },
 
   // Docker
   "docker": {
     "run":             "",
-    "container":       "",
-    "container-run":   "󱉺",
-    "container-pause": "",
+    "container": {
+      "default": "",
+      "run": "󱉺",
+      "pause": ""
+    },
     "stop":            "",
-    "image":           "",
-    "hash":            "",
-    "image-remote":    "",
-    "image-github":    "",
-    "image-oroshi":    "",
-    "image-orphan":    ""
+    "image": {
+      "default": "",
+      "remote": "",
+      "github": "",
+      "oroshi": "",
+      "orphan": ""
+    },
+    "hash":            ""
   },
 
   // Node
@@ -199,8 +211,10 @@
   "jump":              "󰐃",
   "plan":              " ",
   "video-stream-audio": " ",
-  "table-separator":    "▮",
-  "table-separator-secondary": "▯",
+  "table-separator": {
+    "default": "▮",
+    "secondary": "▯"
+  },
 
   // Gmail
   "gmail": {
@@ -222,8 +236,10 @@
   // Separators
   "separator": {
     "arrow":         "",
-    "slant":         "",
-    "slant-reverse": ""
+    "slant": {
+      "default": "",
+      "reverse": ""
+    }
   },
 
   // Filetypes

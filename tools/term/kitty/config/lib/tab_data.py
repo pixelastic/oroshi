@@ -1,3 +1,5 @@
+from functools import reduce
+
 from kitty.tab_bar import DrawData, TabBarData, as_rgb
 
 from lib import ai_tabs, files, projects
@@ -16,6 +18,11 @@ def init():
     _colors = files.read_json(_COLORS_PATH)
 
 
+# Glyph of an icon written as a dotted path (claude.subagent)
+def resolve_icon(path):
+    return reduce(lambda node, key: node[key], path.split("."), _icons)
+
+
 # Kitty RGB value of a named theme color, from its hex
 def theme_color(name):
     return as_rgb(int(_colors[name]["hex"].lstrip("#"), 16))
@@ -26,7 +33,7 @@ def theme_color(name):
 def ai_tab_icon(kind, value):
     iconSource = ai_tabs.icon_source(kind)
     if iconSource != "project":
-        return _icons[iconSource]
+        return resolve_icon(iconSource)
     return projects.get(value.partition("/")[0]).get("icon", "")
 
 
@@ -61,12 +68,12 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     # Build the title with icon, name, and fullscreen suffix
     title = f" {icon}{name} "
     if isFullscreen:
-        title = f"{title}{_icons['kitty-tab-fullscreen']}"
+        title = f"{title}{resolve_icon('kitty.tab-fullscreen')}"
 
     # Notification marker drawn separately with its own color
     notificationMarker = ""
     if isNotification:
-        notificationMarker = _icons["kitty-tab-marker-notification"]
+        notificationMarker = resolve_icon("kitty.tab-marker-notification")
 
     tabData = {
         "id": id,

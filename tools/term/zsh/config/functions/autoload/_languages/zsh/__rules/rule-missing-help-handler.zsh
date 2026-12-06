@@ -15,6 +15,10 @@ function zshLintRule_missingHelpHandler() {
   local firstLine="${content%%$'\n'*}"
   [[ "$firstLine" =~ '^#!' ]] && return 0
 
+  # Only applies to autoloaded functions
+  is-zsh-autoload-function "$file"
+  [[ "$REPLY" != "1" ]] && return 0
+
   # Pass if the handler is sourced on a non-comment line
   local line
   for line in "${(@f)content}"; do

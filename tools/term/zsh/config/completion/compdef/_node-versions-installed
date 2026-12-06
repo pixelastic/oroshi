@@ -8,7 +8,7 @@ function _node-versions-installed() {
   lazyloadNvm
 
   local suggestions=(${(f)"$(complete-node-versions-installed)"})
-  local label=" $ICONS[node] node versions "
+  local label=" $ICONS[node-default] node versions "
   local header="$(completion-header language-node white "$label")"
   _describe -V "$header" suggestions
 }

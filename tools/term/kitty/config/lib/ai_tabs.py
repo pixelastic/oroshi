@@ -1,18 +1,18 @@
 from kitty.boss import get_boss
 
 # AI tab kinds, keyed by the user variable their start script sets on the window.
-# "icon" is a key of icons.json, or "project" for the icon of the project named
-# in the variable value. "badge", "badgeForeground" and "badgeInactive" are keys
-# of colors.json
+# "icon" is a dotted path in icons.json, or "project" for the icon of the project
+# named in the variable value. "badge", "badgeForeground" and "badgeInactive" are
+# keys of colors.json
 _KINDS = {
     "tangent": {
-        "icon": "claude-tangent",
+        "icon": "claude.tangent",
         "badge": "claude-tangent-badge",
         "badgeForeground": "claude-tangent-badge-foreground",
         "badgeInactive": "claude-tangent-badge-inactive",
     },
     "worker": {
-        "icon": "claude-worker",
+        "icon": "claude.worker",
         "badge": "claude-worker-badge",
         "badgeForeground": "claude-worker-badge-foreground",
         "badgeInactive": "claude-worker-badge-inactive",
@@ -47,7 +47,7 @@ def kind_of(tab_id):
     return None
 
 
-# Source of the icon of a kind: a key of icons.json, or "project"
+# Source of the icon of a kind: a dotted path in icons.json, or "project"
 def icon_source(kind):
     return _KINDS[kind]["icon"]
 

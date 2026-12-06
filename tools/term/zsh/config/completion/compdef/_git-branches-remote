@@ -6,7 +6,7 @@ function _git-branches-remote() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-git-branches-remote)"})
-  local label=" $ICONS[git-branch] Remote branches "
+  local label=" $ICONS[git-branch-default] Remote branches "
   local header="$(completion-header git-remote black "$label")"
   _describe -V "$header" suggestions
 }

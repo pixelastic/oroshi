@@ -78,7 +78,7 @@ JSONC
 
 # --- Default key ---
 
-@test "an object with a default key exports it on the object name" {
+@test "an object with a default key does not export an alias on the object name" {
   cat >"$THEMING_DIR/src/icons.jsonc" <<'JSONC'
 {
   "git": {
@@ -90,6 +90,49 @@ JSONC
 }
 JSONC
   bats_run_zsh "icons-build"
-  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \${ICONS[git-pullrequest]} \${ICONS[git-pullrequest-default]} \${ICONS[git-pullrequest-open]}"
-  [[ "${lines[0]}" = "A A B" ]]
+  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \"[\${ICONS[git-pullrequest]}] \${ICONS[git-pullrequest-default]} \${ICONS[git-pullrequest-open]}\""
+  [[ "${lines[0]}" = "[] A B" ]]
+  run jq --raw-output '.git.pullrequest | type' "$THEMING_DIR/dist/icons.json"
+  [[ "$output" = "object" ]]
+}
+
+# --- Nested JSON ---
+
+@test "dist/icons.json mirrors the nesting of the source" {
+  cat >"$THEMING_DIR/src/icons.jsonc" <<'JSONC'
+{
+  "claude": {
+    "default": "A",
+    "mcp": {
+      "context7": "B"
+    }
+  }
+}
+JSONC
+  bats_run_zsh "icons-build"
+  run jq --raw-output '.claude.default, .claude.mcp.context7' "$THEMING_DIR/dist/icons.json"
+  [[ "${lines[0]}" = "A" ]]
+  [[ "${lines[1]}" = "B" ]]
+}
+
+@test "dist/icons.json has no flat dashed key" {
+  bats_run_zsh "icons-build"
+  run jq --raw-output 'keys | join(",")' "$THEMING_DIR/dist/icons.json"
+  [[ "$output" = "badge,git" ]]
+}
+
+@test "dist/icons.zsh joins nested keys with dashes" {
+  cat >"$THEMING_DIR/src/icons.jsonc" <<'JSONC'
+{
+  "claude": {
+    "default": "A",
+    "mcp": {
+      "context7": "B"
+    }
+  }
+}
+JSONC
+  bats_run_zsh "icons-build"
+  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \${ICONS[claude-default]} \${ICONS[claude-mcp-context7]}"
+  [[ "${lines[0]}" = "A B" ]]
 }

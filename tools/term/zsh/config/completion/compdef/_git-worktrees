@@ -6,7 +6,7 @@ function _git-worktrees() {
   icons-load-definitions
 
   local suggestions=(${(f)"$(complete-git-worktrees)"})
-  local label=" $ICONS[git-worktree] Worktrees "
+  local label=" $ICONS[git-worktree-default] Worktrees "
   local header="$(completion-header git-worktree white "$label")"
   _describe -V "$header" suggestions
 }

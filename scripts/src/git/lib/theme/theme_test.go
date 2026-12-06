@@ -19,7 +19,7 @@ func TestLoadsColorsAndIconsFromDistributionDirectory(t *testing.T) {
 
 	ansi, err := theme.Color("git-branch")
 	require.NoError(t, err)
-	icon, err := theme.Icon("git-branch-ahead")
+	icon, err := theme.Icon("git.branch.ahead")
 	require.NoError(t, err)
 
 	assert.Equal(t, 73, ansi)
@@ -232,7 +232,7 @@ func setupTestFiles(t *testing.T) string {
 	require.NoError(t, os.MkdirAll(dir, 0o755))
 
 	colorsJSON := `{"git-branch": {"ansi": 73, "hex": "#5fafaf"}, "git-remote": {"ansi": 42, "hex": "#00d787"}, "plain": {"ansi": 99}}`
-	iconsJSON := `{"git-branch-ahead": "UP", "git-branch-behind": "DOWN"}`
+	iconsJSON := `{"git": {"branch": {"ahead": "UP", "behind": "DOWN"}}}`
 	filetypesJSON := `{
 		"go": {"bold": true, "color": {"ansi": 35, "hex": "#38a169"}, "icon": {"glyph": "G"}, "pattern": "*.go"},
 		"zsh": {"bold": false, "color": {"ansi": 173, "hex": "#a78bfa"}, "icon": {"glyph": "Z"}, "pattern": "*.zsh"},
@@ -245,4 +245,13 @@ func setupTestFiles(t *testing.T) string {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "icons.json"), []byte(iconsJSON), 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "filetypes.json"), []byte(filetypesJSON), 0o644))
 	return root
+}
+
+func TestReturnsErrorWhenIconPathIsNotAGlyph(t *testing.T) {
+	theme, err := Load(setupTestFiles(t), nil)
+	require.NoError(t, err)
+
+	_, iconErr := theme.Icon("git.branch")
+
+	assert.Error(t, iconErr)
 }

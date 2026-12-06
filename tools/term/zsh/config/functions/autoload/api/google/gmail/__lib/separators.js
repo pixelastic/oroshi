@@ -12,8 +12,8 @@ const ICONS_RELATIVE_PATH = 'tools/term/zsh/config/theming/dist/icons.json';
 export async function separators() {
   const icons = await __.readIcons();
   return {
-    field: icons['table-separator'],
-    list: icons['table-separator-secondary'],
+    field: icons['table-separator'].default,
+    list: icons['table-separator'].secondary,
   };
 }
 

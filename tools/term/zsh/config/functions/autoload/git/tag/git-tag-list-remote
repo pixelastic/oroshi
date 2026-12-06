@@ -31,7 +31,7 @@ for rawLine in ${(f)rawList}; do
   # Note: git-tag-colorize works ok when it needs to chose the color of one
   # tag, but quickly get slow when it needs to color a lot of them, so we take
   # a shortcut and always use the same color
-  row+="$(colorize "$ICONS[git-tag] $tagName" $COLORS[git-tag])▮"
+  row+="$(colorize "$ICONS[git-tag-default] $tagName" $COLORS[git-tag])▮"
 
   # Hash
   row+="$(git-commit-colorize $commitHash --with-icon)▮"
