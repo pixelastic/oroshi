@@ -51,7 +51,8 @@ For a domain without a reference, run `helper-list <domain>`.
 
 Domains, APIs and SaaS: `git-github`
 
-Domains, local and misc: `git`
+Domains, local and misc: `git`, `docker`, `yarn`, `npm`, `img`, `video`,
+`audio`, `pdf`, `ebook`, `json`, `kitty`, `network`, `process`
 
 ## Throw-away scripts
 
