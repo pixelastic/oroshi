@@ -156,11 +156,11 @@ source ${0:A:h}/hooks/index.zsh
 function _cursor-cmd() {
   colors-load-definitions
   # shellcheck disable=SC1083
-  print -n "\e[2 q\e]12;${COLORS[emerald:hex]}\a"
+  print -n "${OROSHI_CURSOR_NON_BLINKING}\e]12;${COLORS[emerald:hex]}\a"
 }
 function _cursor-ins() {
   colors-load-definitions
   # shellcheck disable=SC1083
-  print -n "\e[2 q\e]12;${COLORS[yellow:hex]}\a"
+  print -n "${OROSHI_CURSOR_NON_BLINKING}\e]12;${COLORS[yellow:hex]}\a"
 }
 # }}}

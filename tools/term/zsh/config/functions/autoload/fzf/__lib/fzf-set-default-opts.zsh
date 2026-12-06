@@ -40,6 +40,8 @@ function fzf-set-default-opts() {
   "
 
   # Generic options
+  # - Forces a non-blinking cursor
+  # shellcheck disable=SC1001
   local fzfOptionBase="\
     --ansi \
     --height=100% \
@@ -54,6 +56,7 @@ function fzf-set-default-opts() {
     --bind 'shift-down:half-page-down' \
     --bind 'home:first' \
     --bind 'end:last' \
+    --bind 'start:execute-silent(printf %s \"\$OROSHI_CURSOR_NON_BLINKING\" > /dev/tty)' \
     --bind 'ctrl-l:clear-query+first' \
     --bind 'bspace:backward-delete-char+first' \
   "
