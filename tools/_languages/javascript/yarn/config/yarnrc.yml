@@ -1,5 +1,5 @@
 # Force pinning version numbers (no ^ nor ~)
-defaultSemverRangePrefix: ""
+defaultSemverRangePrefix: ''
 
 # My own packages, I accept to not wait 24h of shelf time that is configured by
 # default before accepting a package.

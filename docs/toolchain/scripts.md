@@ -14,7 +14,12 @@ They live in `tools/term/zsh/config/functions/autoload/_languages/{lang}/`, one
 directory per language.
 
 Naming convention: `{lang}` is the short language identifier (e.g. `zsh`, `js`,
-`python`, `go`, `json`, `toml`, `markdown`, etc).
+`python`, `go`, `json`, `toml`, `yml`, `markdown`, etc).
+
+YAML uses the identifier `yml` (`is-yml`, `yml-lint`, `yml-fix`). `.yml` is the
+preferred and only supported YAML extension: the toolchain ignores `.yaml`
+files, and the repository tracks none. The external YAML tool installers (e.g.
+`yamllint`, `yq`) stay in `tools/_languages/yaml/`.
 
 ---
 

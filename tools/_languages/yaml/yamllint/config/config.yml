@@ -8,4 +8,4 @@ rules:
   # So for now, we'll just disable the rule to prevent an infinite loop between
   # prettier and yamllint
   document-start: disable
-  comments: { min-spaces-from-content: 1 }
+  comments: {min-spaces-from-content: 1}

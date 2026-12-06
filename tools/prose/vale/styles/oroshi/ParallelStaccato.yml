@@ -12,10 +12,10 @@ tokens:
 
   # "Noun verbs. Noun verbs."
   # "Shippers scan. Practitioners read." "Engineers build. Managers ship."
-  - "\\b[A-Z][a-z]+ [a-z]+s?\\. [A-Z][a-z]+ [a-z]+s?\\."
+  - '\b[A-Z][a-z]+ [a-z]+s?\. [A-Z][a-z]+ [a-z]+s?\.'
 
   # "The noun verbs. The noun verbs."
-  - "\\bThe [a-z]+ [a-z]+s?\\. The [a-z]+ [a-z]+s?\\."
+  - '\bThe [a-z]+ [a-z]+s?\. The [a-z]+ [a-z]+s?\.'
 
   # "Noun verb-phrase. Noun doesn't/don't/can't/won't/isn't/aren't."
   # "Content carries the personality. Chrome doesn't."
@@ -36,4 +36,4 @@ tokens:
   # Only flagged for verbs commonly used this way.
   # scales/works/counts are dropped here: MicDrop owns the pronoun
   # one-liner ("It works.", "That scales.") and fires on them already.
-  - "\\b[A-Z][a-z]+ (?:ships?|breaks?|builds?|flows?|lands?|wins?|fails?|scans?|reads?|stays?|drops?|clicks?|runs?|falls?|grows?|fades?|leads?|hits?|fits?|stops?|starts?|moves?|waits?|holds?|lives?|dies?|rises?|shines?|shifts?|sticks?|stands?|spreads?|bends?|flips?|snaps?|locks?|fires?|loads?|calls?|pulls?|push(?:es)?|pays?|sells?|talks?|walks?)\\."
+  - '\b[A-Z][a-z]+ (?:ships?|breaks?|builds?|flows?|lands?|wins?|fails?|scans?|reads?|stays?|drops?|clicks?|runs?|falls?|grows?|fades?|leads?|hits?|fits?|stops?|starts?|moves?|waits?|holds?|lives?|dies?|rises?|shines?|shifts?|sticks?|stands?|spreads?|bends?|flips?|snaps?|locks?|fires?|loads?|calls?|pulls?|push(?:es)?|pays?|sells?|talks?|walks?)\.'
