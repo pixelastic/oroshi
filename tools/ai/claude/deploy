@@ -35,6 +35,16 @@ for skillDirectory in $SKILL_DIRECTORIES; do
 done
 # }}}
 
+# References {{{
+# Symlink the whole folder, so new reference files are picked up without a redeploy
+ln \
+  --force \
+  --no-dereference \
+  --symbolic \
+  $CONFIG_DIR/references \
+  ~/.claude/references
+# }}}
+
 # Output styles {{{
 mkdir --parents ~/.claude/output-styles
 for oroshiPath in $CONFIG_DIR/output-styles/*.md; do

@@ -44,28 +44,12 @@
 
 ## Helpers
 
-Prefer dedicated CLI helpers, over raw calls or MCP servers:
+Helpers exist for the domains below. Prefer them over raw commands and MCP
+servers. Before using a domain, read `~/.claude/references/<domain>.md`.
 
-| Instead of…                | Use helpers from domain… |
-| -------------------------- | ------------------------ |
-| `git` complex pipelines    | `git`                    |
-| `convert`, `imagemagick`   | `img`                    |
-| `yarn` multi-step commands | `yarn`                   |
-| `ffmpeg` pipelines         | `audio`, `video`         |
-| `docker` commands          | `docker`                 |
-| MCP Google                 | `gmail`                  |
-| MCP Atlassian              | `confluence`             |
+For a domain without a reference, run `helper-list <domain>`.
 
-Discover helpers with `helper-list <domain> [action]` — all returned helpers are
-in PATH and callable directly:
-
-- `helper-list git branch` — find git branch helpers
-- `helper-list img` — list all image helpers
-
-Read the flags and usage of a helper with `helper-documentation <name>`.
-
-Use matching helpers over raw commands; if none match, fall back to standard
-tools.
+Domains, APIs and SaaS: `git-github`
 
 ## Throw-away scripts
 
