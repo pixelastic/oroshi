@@ -1,7 +1,6 @@
 2026-09-15 Add lint rule: one named export per file, allow barrel and helper files domain:JavaScript size:large id:js-single-export
 2026-09-14 Design a tab status marker system with colored symbols (blocked, waiting, done) domain:Kitty size:large id:kitty-tab-status
-2026-09-15 Upgrade Claude to latest version, evaluate if new color scheme is tolerable with git-file-watch domain:Misc size:large id:upgrade-claude
-2026-09-15 Remove terminal corruption workaround wrapper (no longer needed after upgrade) domain:Misc size:small id:fix-terminal-corruption p:upgrade-claude
+2026-09-15 Upgrade Claude to latest version, evaluate if new color scheme is tolerable with git-file-watch domain:Misc size:large
 2026-09-15 Evaluate Claude MCP Slack server for Slack interaction domain:Misc size:large id:slack-mcp
 2026-09-15 Build slack-* commands to read updates from a specific channel domain:Misc size:medium id:slack-reader p:slack-mcp
 2026-09-15 Fix /debug-script to support Node.js scripts with dependencies domain:Skills size:large id:debug-script-deps
@@ -12,7 +11,6 @@
 2026-09-14 Add endLine/endColumn to all existing linter JSON outputs domain:Zsh size:medium id:zsh-lint-endline
 2026-09-15 Evaluate adding {lang}-min minification step to toolchains domain:Misc size:large id:lang-min
 2026-09-15 Update meetup-announce skill to use bullet points for scannability domain:Misc size:medium id:meetup-bulletpoints
-2026-09-15 Add skill rule: delegate log analysis and heavy search to subagents domain:Skills size:small id:claude-subagent-logs
 2026-09-15 Extract shared Go helpers across git-branch-pretty, git-file-watch, git-commit-diffstat domain:Git size:large id:go-shared-helpers
 2026-09-14 Route mic2txt transcription to the active Kitty panel domain:Kitty size:medium id:mic2txt-routing
 2026-09-14 Keybinding to send text under cursor to grammar/typo fixer domain:Misc size:medium id:autofix-cursor
@@ -26,7 +24,6 @@
 2026-09-15 Add CLAUDE.md with test/lint commands to aberlaas project scaffolding domain:JavaScript size:medium id:aberlaas-claude-md
 2026-09-15 Add lint rule: destructure method results instead of chaining .property, e.g. `const { x } = method()` domain:JavaScript size:large id:js-destructure
 2026-09-14 Audit and fix `*-load-definition` calls that precede arg parsing domain:Zsh size:large id:zsh-load-order
-2026-09-14 Fix lint rule for `[[ ]] && { ...; return }` silent failure domain:Zsh size:small id:zsh-and-block
 2026-09-14 Extract `compdef-glob-from-type.zsh` into its own `__lib/` domain:Zsh size:medium id:zsh-compdef-lib
 2026-09-15 Display context-badge in nvim via Ctrl-Shift-Y domain:Nvim size:medium id:nvim-context-badge
 2026-09-15 Split monolithic keybindings file into per-domain modules domain:Nvim size:large id:nvim-refactor-keys
@@ -42,8 +39,6 @@
 2026-09-15 Finish crsearch: search Critical Role subtitles and jump to exact moments domain:Ideas size:large id:crsearch
 2026-09-21 Add gslide-comment-add script to post comments anchored to slides/elements. BLOCKED: Slides API insertComment is Developer Preview only (requires paid Google Workspace). Wait for GA release. Drive Comments v3 cannot anchor on Slides. domain:Google size:medium id:gslide-comment
 2026-09-25 Reduce height of Claude Code slash-command skills list (now dozens shown vs ~5 before, takes too much screen space) domain:Claude size:small id:slash-menu
-2026-09-27 Worktree merge output: color extensionless executable files with the executable color (currently white) domain:Git size:small id:worktree-exec-color
-2026-09-29 Fix aberlaas readme: it stacks a new 'DO NOT EDIT MANUALLY' banner on each run when .README.template.md self-includes {file:README.md} (emulation repo has 6 banners) domain:JavaScript size:small id:readme-banner
 2026-10-03 Status bar: show running background shells next to running sub-agents, with a different icon and color domain:Claude size:medium id:statusbar-shells
 2026-10-03 Investigate pulsing running sub-agents in the status line (opacity or color fade, like Claude's blinking dot); depends on status bar refresh rate domain:Claude size:medium id:agent-pulse p:statusbar-shells
 2026-10-07 Refactor all Claude hooks (preToolUse and postToolUse): split mixed concerns into single-concern functions or separate hooks, no behavior change domain:Claude size:large id:hooks-split

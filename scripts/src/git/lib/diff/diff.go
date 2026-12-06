@@ -21,12 +21,13 @@ const (
 
 // FileChange holds structured diff data for a single file.
 type FileChange struct {
-	Path      string
-	OldPath   string // non-empty only for renames
-	Status    Status
-	Additions int
-	Deletions int
-	IsBinary  bool
+	Path         string
+	OldPath      string // non-empty only for renames
+	Status       Status
+	Additions    int
+	Deletions    int
+	IsBinary     bool
+	IsExecutable bool
 }
 
 // numstatEntry holds parsed output from git diff --numstat.
@@ -68,7 +69,11 @@ func Query(from, to, repoPath string, runner CommandRunner) ([]FileChange, error
 	nameStatuses := parseNameStatus(nameStatusOutput)
 	changes := merge(numstats, nameStatuses)
 
-	subs := findSubmodules(from, to, repoPath, runner)
+	// A failed diff-tree only loses submodule and executable info
+	treeOutput, _ := runner("git", "-C", repoPath, "diff-tree", "-r", from, to)
+	markExecutables(changes, findExecutables(treeOutput))
+
+	subs := findSubmodules(treeOutput)
 	if len(subs) == 0 {
 		return changes, nil
 	}
@@ -179,12 +184,7 @@ func parseNameStatusLine(line string) (nameStatusEntry, bool) {
 }
 
 // findSubmodules detects changed submodules via git diff-tree (mode 160000).
-func findSubmodules(from, to, repoPath string, runner CommandRunner) []submoduleEntry {
-	output, err := runner("git", "-C", repoPath, "diff-tree", "-r", from, to)
-	if err != nil {
-		return nil
-	}
-
+func findSubmodules(output string) []submoduleEntry {
 	var subs []submoduleEntry
 	for _, line := range strings.Split(output, "\n") {
 		if line == "" {
@@ -209,6 +209,32 @@ func findSubmodules(from, to, repoPath string, runner CommandRunner) []submodule
 		})
 	}
 	return subs
+}
+
+// findExecutables returns the paths whose new mode is executable (100755), read
+// from git diff-tree output.
+func findExecutables(output string) map[string]bool {
+	executables := map[string]bool{}
+	for _, line := range strings.Split(output, "\n") {
+		// Format: :oldmode newmode oldhash newhash status\tpath
+		parts := strings.SplitN(line, "\t", 2)
+		if len(parts) < 2 {
+			continue
+		}
+		meta := strings.Fields(parts[0])
+		if len(meta) < 5 || meta[1] != "100755" {
+			continue
+		}
+		executables[parts[1]] = true
+	}
+	return executables
+}
+
+// markExecutables sets IsExecutable on the changes whose path is executable.
+func markExecutables(changes []FileChange, executables map[string]bool) {
+	for i := range changes {
+		changes[i].IsExecutable = executables[changes[i].Path]
+	}
 }
 
 // expandSubmodules replaces submodule entries with their inner file changes.

@@ -461,3 +461,34 @@ func TestRenameDestinationHasNoBarIfContentUnchanged(t *testing.T) {
 	require.NotEmpty(t, plain)
 	assert.NotContains(t, plain, "▃")
 }
+
+func TestExecutableFileWithoutExtensionUsesExecutableColor(t *testing.T) {
+	changes := []diff.FileChange{{Path: "bin/run", Status: diff.Modified, IsExecutable: true}}
+	theme := testTheme()
+	theme.namedColors["executable"] = lipgloss.Color("3")
+	output := Render(Build(changes), theme, emptyBar)
+	line := findLine(output, "run")
+	require.NotEmpty(t, line)
+	assert.Contains(t, line, "\x1b[33m")
+}
+
+func TestNonExecutableFileWithoutExtensionKeepsDefaultColor(t *testing.T) {
+	changes := []diff.FileChange{{Path: "bin/run", Status: diff.Modified}}
+	theme := testTheme()
+	theme.namedColors["executable"] = lipgloss.Color("3")
+	output := Render(Build(changes), theme, emptyBar)
+	line := findLine(output, "run")
+	require.NotEmpty(t, line)
+	assert.NotContains(t, line, "\x1b[33m")
+}
+
+func TestExecutableFileWithKnownFiletypeKeepsFiletypeColor(t *testing.T) {
+	changes := []diff.FileChange{{Path: "main.go", Status: diff.Modified, IsExecutable: true}}
+	theme := testTheme()
+	theme.namedColors["executable"] = lipgloss.Color("3")
+	output := Render(Build(changes), theme, emptyBar)
+	line := findLine(output, "main.go")
+	require.NotEmpty(t, line)
+	assert.Contains(t, line, "\x1b[34m")
+	assert.NotContains(t, line, "\x1b[33m")
+}

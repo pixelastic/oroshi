@@ -1,6 +1,7 @@
 package tree
 
 import (
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -112,6 +113,20 @@ func filePath(node *Node) string {
 	return node.Name
 }
 
+// fileColor returns the filetype color of a file node. Executable files with no
+// extension and no known filetype fall back to the executable color, like ls.
+func fileColor(theme ThemeResolver, node *Node) lipgloss.Color {
+	path := filePath(node)
+	color := theme.FiletypeColor(path)
+	if color != "" || node.Change == nil || !node.Change.IsExecutable {
+		return color
+	}
+	if filepath.Ext(path) != "" {
+		return color
+	}
+	return theme.Lipgloss("executable")
+}
+
 // Render returns a styled string representing the tree.
 func Render(tree *Tree, theme ThemeResolver, barRenderer BarRenderer) string {
 	var builder strings.Builder
@@ -137,7 +152,7 @@ func renderRootNode(builder *strings.Builder, node *Node, theme ThemeResolver, b
 	if node.Change != nil {
 		renderFileByStatus(builder, node, theme, barRenderer)
 	} else {
-		fileStyle := lipgloss.NewStyle().Foreground(theme.FiletypeColor(filePath(node)))
+		fileStyle := lipgloss.NewStyle().Foreground(fileColor(theme, node))
 		builder.WriteString(fileStyle.Render(node.Name))
 	}
 	builder.WriteString("\n")
@@ -173,7 +188,7 @@ func renderNode(builder *strings.Builder, node *Node, prefix string, isLast bool
 	if node.Change != nil {
 		renderFileByStatus(builder, node, theme, barRenderer)
 	} else {
-		fileStyle := lipgloss.NewStyle().Foreground(theme.FiletypeColor(filePath(node)))
+		fileStyle := lipgloss.NewStyle().Foreground(fileColor(theme, node))
 		builder.WriteString(fileStyle.Render(node.Name))
 	}
 	builder.WriteString("\n")
@@ -217,7 +232,7 @@ func renderDeletedFile(builder *strings.Builder, node *Node, theme ThemeResolver
 }
 
 func renderAddedFile(builder *strings.Builder, node *Node, theme ThemeResolver, barRenderer BarRenderer) {
-	fileStyle := lipgloss.NewStyle().Foreground(theme.FiletypeColor(filePath(node)))
+	fileStyle := lipgloss.NewStyle().Foreground(fileColor(theme, node))
 	builder.WriteString(fileStyle.Render(node.Name))
 
 	bar := barRenderer(*node.Change)
@@ -231,7 +246,7 @@ func renderAddedFile(builder *strings.Builder, node *Node, theme ThemeResolver, 
 }
 
 func renderRenameDestination(builder *strings.Builder, node *Node, theme ThemeResolver, barRenderer BarRenderer) {
-	fileStyle := lipgloss.NewStyle().Foreground(theme.FiletypeColor(filePath(node)))
+	fileStyle := lipgloss.NewStyle().Foreground(fileColor(theme, node))
 	builder.WriteString(fileStyle.Render(node.Name))
 
 	addedColor := theme.Lipgloss("git-added")
@@ -245,7 +260,7 @@ func renderRenameDestination(builder *strings.Builder, node *Node, theme ThemeRe
 }
 
 func renderModifiedFile(builder *strings.Builder, node *Node, theme ThemeResolver, barRenderer BarRenderer) {
-	fileStyle := lipgloss.NewStyle().Foreground(theme.FiletypeColor(filePath(node)))
+	fileStyle := lipgloss.NewStyle().Foreground(fileColor(theme, node))
 	builder.WriteString(fileStyle.Render(node.Name))
 
 	bar := barRenderer(*node.Change)

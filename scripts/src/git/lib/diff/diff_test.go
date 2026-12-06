@@ -184,3 +184,29 @@ func mockRunner(responses map[string]string) CommandRunner {
 		return "", fmt.Errorf("unexpected command: %s %s", name, joined)
 	}
 }
+
+// --- Executable bit ---
+
+func TestMarksFileAsExecutableWhenNewModeIs100755(t *testing.T) {
+	runner := mockRunner(map[string]string{
+		"numstat":     "3\t0\tbin/run\n",
+		"name-status": "A\tbin/run\n",
+		"diff-tree":   ":000000 100755 0000000 abc1234 A\tbin/run\n",
+	})
+	changes, err := Query("abc", "def", "/repo", runner)
+	require.NoError(t, err)
+	require.Len(t, changes, 1)
+	assert.True(t, changes[0].IsExecutable)
+}
+
+func TestDoesNotMarkRegularFileAsExecutable(t *testing.T) {
+	runner := mockRunner(map[string]string{
+		"numstat":     "3\t0\tbin/run\n",
+		"name-status": "A\tbin/run\n",
+		"diff-tree":   ":000000 100644 0000000 abc1234 A\tbin/run\n",
+	})
+	changes, err := Query("abc", "def", "/repo", runner)
+	require.NoError(t, err)
+	require.Len(t, changes, 1)
+	assert.False(t, changes[0].IsExecutable)
+}
