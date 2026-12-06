@@ -14,6 +14,7 @@ local pythonHelper = O_require("oroshi/filetypes/python")
 local svgHelper = O_require("oroshi/filetypes/svg")
 local tomlHelper = O_require("oroshi/filetypes/toml")
 local xmlHelper = O_require("oroshi/filetypes/xml")
+local ymlHelper = O_require("oroshi/filetypes/yml")
 local zshHelper = O_require("oroshi/filetypes/zsh")
 
 local config = {
@@ -173,6 +174,12 @@ local config = {
       formatters = { "oroshi_xml_fix" },
       configureLinter = xmlHelper.configureLinter,
       configureFormatter = xmlHelper.configureFormatter,
+    },
+    yaml = {
+      linters = { "oroshi_yml_lint" },
+      formatters = { "oroshi_yml_fix" },
+      configureLinter = ymlHelper.configureLinter,
+      configureFormatter = ymlHelper.configureFormatter,
     },
     zsh = {
       formatters = { "oroshi_zsh_fix" },
