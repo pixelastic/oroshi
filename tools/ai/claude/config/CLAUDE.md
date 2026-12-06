@@ -51,6 +51,8 @@ For a domain without a reference, run `helper-list <domain>`.
 
 Domains, APIs and SaaS: `git-github`
 
+Domains, local and misc: `git`
+
 ## Throw-away scripts
 
 Use the `/debug-script` skill when writing complex or multi-step Bash commands.
