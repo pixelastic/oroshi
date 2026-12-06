@@ -1,27 +1,3 @@
-## Toolchains
-
-Each language has test and lint commands (documentation in `docs/toolchain/`).
-Run them with a file path: `<command> <filepath>`. Test files live in
-`__tests__` directories.
-
-| Language | Test          | Lint            |
-| -------- | ------------- | --------------- |
-| bats     |               | `bats-lint`     |
-| go       | `go-test`     | `go-lint`       |
-| js       | `js-test`     | `js-lint`       |
-| json     |               | `json-lint`     |
-| lua      | `lua-test`    | `lua-lint`      |
-| markdown |               | `markdown-lint` |
-| python   | `python-test` | `python-lint`   |
-| svg      |               | `svg-lint`      |
-| toml     |               | `toml-lint`     |
-| xml      |               | `xml-lint`      |
-| yml      |               | `yml-lint`      |
-| zsh      | `zsh-test`    | `zsh-lint`      |
-
-Domains, languages (references: see Helpers): `go`, `js`, `lua`, `python`,
-`node`, `zsh`.
-
 ## Code
 
 - DO: Prefer ZSH or JS for scripts; use Python only when there is no other
@@ -34,29 +10,40 @@ Domains, languages (references: see Helpers): `go`, `js`, `lua`, `python`,
 - DO: When editing code, preserve its comments. When deleting code, delete its
   comments with it.
 
+Each language has `*-lint` and potentially `*-test` commands. Run them with a
+file path: `<command> <filepath>`.
+
+| Language | Test          | Lint            |
+| -------- | ------------- | --------------- |
+| go       | `go-test`     | `go-lint`       |
+| js       | `js-test`     | `js-lint`       |
+| lua      | `lua-test`    | `lua-lint`      |
+| python   | `python-test` | `python-lint`   |
+| zsh      | `zsh-test`    | `zsh-lint`      |
+| bats     |               | `bats-lint`     |
+| json     |               | `json-lint`     |
+| markdown |               | `markdown-lint` |
+| svg      |               | `svg-lint`      |
+| toml     |               | `toml-lint`     |
+| xml      |               | `xml-lint`      |
+| yml      |               | `yml-lint`      |
+
 ## Plan
 
 - Run `plan-directory` to find the PRD and issues for a given worktree
 
-## Clipboard
-
-- DO: When asked to put something in the clipboard, use the `clipboard-write`
-  command.
-- DO NOT: use `xclip`, `xsel`, `pbcopy`, or `wl-copy` directly.
-
 ## Helpers
 
-Helpers exist for the domains below. Prefer them over raw commands and MCP
-servers. Before using a domain, read `~/.claude/references/<domain>.md`.
+Prefer focused helpers of the following domains rather than raw commands:
 
-For a domain without a reference, run `helper-list <domain>`.
+- APIS: `github`, `gmail`, `gcal`, `gdoc`, `gslide`, `gsheet`, `confluence`,
+  `notion`, `airtable`, `make`, `fly`, `circleci`, `bluesky`, `youtube`.
+- Misc: `git`, `docker`, `yarn`, `npm`, `img`, `video`, `audio`, `pdf`, `ebook`,
+  `json`, `kitty`, `network`, `process`, `spotify`, `clipboard`
 
-Domains, APIs and SaaS (documentation in `docs/api/`): `git-github`, `gmail`,
-`gcal`, `gdoc`, `gslide`, `gsheet`, `confluence`, `notion`, `airtable`, `make`,
-`fly`, `circleci`, `slack`, `bluesky`, `youtube`, `spotify`
-
-Domains, local and misc: `git`, `docker`, `yarn`, `npm`, `img`, `video`,
-`audio`, `pdf`, `ebook`, `json`, `kitty`, `network`, `process`
+Check details of all available commands with:
+`~/.claude/references/<domain>.md`. For a domain without a reference, run
+`helper-list <domain>`.
 
 ## Throw-away scripts
 
