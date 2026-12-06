@@ -17,6 +17,7 @@
 - **Linting svg:** Run `svg-lint <filepath>`
 - **Linting toml:** Run `toml-lint <filepath>`
 - **Linting xml:** Run `xml-lint <filepath>`
+- **Linting yml:** Run `yml-lint <filepath>`
 - **Linting zsh:** Run `zsh-lint <filepath>`
 
 ## Code
