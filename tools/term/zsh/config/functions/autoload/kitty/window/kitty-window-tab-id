@@ -10,7 +10,7 @@ if [[ "$windowId" == "" ]]; then
   return 2
 fi
 
-kitty-remote ls | jq -r --arg winId "$windowId" '
+kitty-remote ls | jq --raw-output --arg winId "$windowId" '
   .[0].tabs[]
   | select(.windows[].id == ($winId|tonumber))
   | .id

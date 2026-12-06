@@ -3,7 +3,13 @@
 # - command:-x permits one flag of a command
 # - command permits every short flag of a command
 command
+declare
+# docker run ... sh -c: the rule reads the flag on docker, sh -c has no long form
+docker:-c
 echo:-n
+# exec zsh -ic: the rule reads the flags on exec, zsh -i and -c have no long form
+exec:-c
+exec:-i
 git:-C
 git:-b
 go:-C

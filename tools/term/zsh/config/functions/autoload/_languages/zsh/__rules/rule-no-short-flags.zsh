@@ -41,7 +41,8 @@ function zshLintRule_noShortFlags() {
     for segment in "${segments[@]}"; do
       local words=(${=segment})
       # Keywords prefix a command but are not the command
-      while (( ${leadingKeywords[(Ie)${words[1]}]} )); do
+      # Env assignments (TZ=UTC cmd) prefix a command but are not the command
+      while (( ${leadingKeywords[(Ie)${words[1]}]} )) || [[ "${words[1]}" == [A-Za-z_]*=* ]]; do
         words=("${(@)words[2,-1]}")
       done
       local commandName="${words[1]}"

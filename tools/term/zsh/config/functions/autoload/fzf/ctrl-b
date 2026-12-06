@@ -21,7 +21,7 @@ function fzf-source() {
 
   print -l -- \
     "${cmds[@]}" ${(k)aliases} ${(k)galiases} ${(k)functions} \
-    | grep -Ev '^(_|TRAP|-)' \
+    | grep --extended-regexp --invert-match '^(_|TRAP|-)' \
     | sort --unique
 }
 

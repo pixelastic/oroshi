@@ -12,7 +12,7 @@ if [[ "$windowId" == "" || "$varName" == "" ]]; then
   return 2
 fi
 
-kitty-remote ls | jq -r --arg winId "$windowId" --arg varName "$varName" '
+kitty-remote ls | jq --raw-output --arg winId "$windowId" --arg varName "$varName" '
   .[0].tabs[].windows[]
   | select(.id == ($winId|tonumber))
   | .user_vars[$varName] // ""

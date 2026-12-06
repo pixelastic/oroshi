@@ -23,8 +23,8 @@ fi
 # Ask for a commit message if none is passed
 if [[ $commitMessage == "" ]]; then
   local commitMessagePath=/tmp/docker/commit-message
-  mkdir -p ${commitMessagePath:h}
-  rm -rf $commitMessagePath
+  mkdir --parents ${commitMessagePath:h}
+  rm --recursive --force $commitMessagePath
   touch $commitMessagePath
 
   nvim $commitMessagePath

@@ -13,5 +13,5 @@ if [[ "$tabId" == "" ]]; then
 fi
 
 kitty-remote ls \
-  | jq -r --arg tid "$tabId" \
+  | jq --raw-output --arg tid "$tabId" \
   '.[] | .tabs[] | select(.id == ($tid | tonumber)) | .layout'

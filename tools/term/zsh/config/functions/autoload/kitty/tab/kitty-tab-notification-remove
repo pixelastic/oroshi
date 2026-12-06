@@ -12,5 +12,5 @@ local notificationFile=$OROSHI_FOLDER_CACHE/kitty/notification
 [[ ! -f "$notificationFile" ]] && return 0
 
 # Remove tab ID and redraw
-sed -i "/^${tabId}$/d" "$notificationFile"
+sed --in-place "/^${tabId}$/d" "$notificationFile"
 kitty-redraw

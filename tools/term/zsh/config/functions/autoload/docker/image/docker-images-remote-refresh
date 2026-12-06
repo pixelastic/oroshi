@@ -9,7 +9,7 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 local cacheFolder=/tmp/oroshi/fzf/docker-images-remote
-mkdir -p ${cacheFolder}
+mkdir --parents ${cacheFolder}
 
 local outputFile="$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote.txt"
 

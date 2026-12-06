@@ -10,6 +10,6 @@ if [[ "$tabName" == "" ]]; then
   return 2
 fi
 
-local tabId=$(kitty-remote ls | jq -r --arg name "$tabName" '.[0].tabs[] | select(.title==$name) | .id')
+local tabId=$(kitty-remote ls | jq --raw-output --arg name "$tabName" '.[0].tabs[] | select(.title==$name) | .id')
 [[ "$tabId" == "" ]] && return 1
 return 0

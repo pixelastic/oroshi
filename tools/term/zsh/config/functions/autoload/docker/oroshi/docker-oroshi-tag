@@ -5,5 +5,5 @@ source helper-help-handler || return 0
 setopt local_options err_return
 docker images oroshi \
   --format='{{.Tag}}' \
-  | sort -gr \
-  | head -n 1
+  | sort --general-numeric-sort --reverse \
+  | head --lines=1

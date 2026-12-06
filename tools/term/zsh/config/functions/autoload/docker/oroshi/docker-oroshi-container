@@ -6,8 +6,8 @@ setopt local_options err_return
 local result="$(
   docker ps \
     --format '{{.Image}}|{{.Names}}' \
-  | sort -r \
-  | head -n 1
+  | sort --reverse \
+  | head --lines=1
 )"
 
 local splitResult=(${(@s/|/)result})

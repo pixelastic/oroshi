@@ -6,7 +6,7 @@ setopt local_options err_return
 
 # Write the Redraw Beacon
 local beaconDirectory="$OROSHI_FOLDER_CACHE/kitty/beacons"
-mkdir -p "${beaconDirectory}"
+mkdir --parents "${beaconDirectory}"
 touch "${beaconDirectory}/redraw"
 
 # Force kitty redraw

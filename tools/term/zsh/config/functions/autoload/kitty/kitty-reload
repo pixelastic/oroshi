@@ -16,7 +16,7 @@ fi
 
 # Write the Reload Beacon
 local beaconDirectory="$OROSHI_FOLDER_CACHE/kitty/beacons"
-mkdir -p "${beaconDirectory}"
+mkdir --parents "${beaconDirectory}"
 echo "$reloadPath" > "${beaconDirectory}/reload"
 
 # Force immediate tab bar redraw

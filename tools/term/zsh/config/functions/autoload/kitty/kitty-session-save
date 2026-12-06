@@ -15,7 +15,7 @@ kitty-is-running || return 0
 
 local dumpDirectory="$OROSHI_FOLDER_STATE/kitty"
 local dumpPath="$dumpDirectory/session.kitty-session"
-mkdir -p "$dumpDirectory"
+mkdir --parents "$dumpDirectory"
 local tmpPath="$(mktemp "$dumpDirectory/session.kitty-session.XXXXXX")"
 
 # Flash all windows green with --flash

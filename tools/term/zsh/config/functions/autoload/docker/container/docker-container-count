@@ -26,4 +26,4 @@ for imageName in ${(f)allRawImages}; do
   allImages+=($imageName)
 done
 
-echo ${(F)allImages} | grep -c "^$query"
+echo ${(F)allImages} | grep --count "^$query"

@@ -14,7 +14,7 @@ fi
 local uuid="$(uuidgen)"
 
 local kittySocketFolder=$OROSHI_FOLDER_CACHE/kitty
-mkdir -p $kittySocketFolder
+mkdir --parents $kittySocketFolder
 local kittySocketPath=$kittySocketFolder/socket-$uuid
 
 # No live instance answers, so any pre-existing socket is stale.

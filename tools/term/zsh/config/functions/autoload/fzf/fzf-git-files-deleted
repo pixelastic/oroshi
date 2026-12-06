@@ -31,7 +31,7 @@ function fzf-preview() {
     --diff-filter=D \
     --format=format:%H \
     -- "$filepath" \
-  | head -n1)"
+  | head --lines=1)"
   [[ "$commitHash" == "" ]] && return 0
 
   local ref="${commitHash}~1"

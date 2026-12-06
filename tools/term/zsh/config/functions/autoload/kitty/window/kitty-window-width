@@ -10,7 +10,7 @@ if [[ "$windowId" == "" ]]; then
   windowId=$(kitty-window-current-id)
 fi
 
-kitty-remote ls | jq -r --arg winId "$windowId" '
+kitty-remote ls | jq --raw-output --arg winId "$windowId" '
   .[0].tabs[].windows[]
   | select(.id == ($winId|tonumber))
   | .columns

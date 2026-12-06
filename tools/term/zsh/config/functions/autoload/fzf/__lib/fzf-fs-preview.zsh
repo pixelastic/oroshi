@@ -81,7 +81,7 @@ function fzf-preview-display-thumbnail() {
 
   # Delete thumbnail if it was corrupted
   if [[ "$imgDisplayExitCode" == 1 ]]; then
-    rm -f "$thumbnailPath"
+    rm --force "$thumbnailPath"
   fi
 }
 
@@ -101,7 +101,7 @@ function fzf-preview-thumbnail() {
   fi
 
   # Create the thumbnail if not
-  mkdir -p "$previewCacheFolder"
+  mkdir --parents "$previewCacheFolder"
   $extractor "$filepath" "$previewCachePath"
   echo "$previewCachePath"
 }

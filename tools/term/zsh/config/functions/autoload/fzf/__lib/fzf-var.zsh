@@ -8,7 +8,7 @@ function fzf-var-write() {
   local key="$1"
   local value="$2"
   local saveFilepath="${OROSHI_FOLDER_STATE}/fzf/var/${KITTY_WINDOW_ID}/${key}"
-  mkdir -p "${saveFilepath:h}"
+  mkdir --parents "${saveFilepath:h}"
   echo "$value" > "$saveFilepath"
 }
 

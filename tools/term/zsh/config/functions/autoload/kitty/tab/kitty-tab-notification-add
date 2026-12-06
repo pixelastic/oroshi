@@ -12,12 +12,12 @@ local notificationFile=$OROSHI_FOLDER_CACHE/kitty/notification
 
 # Create file and parent dir if absent
 if [[ ! -f "$notificationFile" ]]; then
-  mkdir -p "${notificationFile:h}"
+  mkdir --parents "${notificationFile:h}"
   touch "$notificationFile"
 fi
 
 # Return early if already notified
-grep -q "^${tabId}$" "$notificationFile" 2>/dev/null && return 0
+grep --quiet "^${tabId}$" "$notificationFile" 2>/dev/null && return 0
 
 # Add entry and redraw
 echo "${tabId}" >>"$notificationFile"

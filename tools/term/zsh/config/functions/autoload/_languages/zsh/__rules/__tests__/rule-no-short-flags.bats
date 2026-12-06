@@ -197,3 +197,15 @@ use_allowlist() {
   run_this_rule '' 'ls -l'
   expect_rule_violation noShortFlags 2
 }
+
+@test "clean when an allowlisted command follows an env assignment" {
+  use_allowlist 'strftime'
+  run_this_rule 'TZ=UTC strftime -r foo'
+  expect_clean
+}
+
+@test "flags a short flag on the command after an env assignment" {
+  use_allowlist '# empty'
+  run_this_rule 'TZ=UTC ls -l'
+  expect_rule_violation noShortFlags 1
+}
