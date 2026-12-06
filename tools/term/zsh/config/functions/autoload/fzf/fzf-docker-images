@@ -4,6 +4,11 @@
 # $ fzf-docker-images --source         # Print all images (one per line)
 # $ fzf-docker-images --options        # Print FZF options (one per line)
 # $ fzf-docker-images --postprocess    # Read raw selection from stdin, print image name
+
+# NOTE: Escape aliased commands (\cat, \rm, \mv, \cp) in this file.
+# FZF scripts run from the CTRL-* keybindings, so they are parsed inside the
+# interactive shell, where aliases (cat -> better-cat, rm -> rm-for-cli...) apply.
+
 source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
@@ -11,7 +16,7 @@ source "$__lib/init.zsh"
 
 function fzf-source() {
   local cacheFile="$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote.txt"
-  cat "$cacheFile"
+  \cat "$cacheFile"
 }
 
 function fzf-options() {

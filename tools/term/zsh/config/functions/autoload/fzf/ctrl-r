@@ -5,6 +5,11 @@
 # $ ctrl-r --regenerate-cache # Rebuild colored output cache (with spinner when foreground)
 # $ ctrl-r --options          # Print FZF options (one per line)
 # $ ctrl-r --postprocess      # Read raw▮colored selection from stdin, print raw command
+
+# NOTE: Escape aliased commands (\cat, \rm, \mv, \cp) in this file.
+# FZF scripts run from the CTRL-* keybindings, so they are parsed inside the
+# interactive shell, where aliases (cat -> better-cat, rm -> rm-for-cli...) apply.
+
 source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
@@ -25,7 +30,7 @@ mkdir --parents "$CTRLR_DIR"
 # checked
 local CURRENT_HISTORY_LINE_COUNT="$(wc -l <"$HISTFILE")"
 local lastHistoryLineCount=0
-[[ -f "$CTRLR_DIR/last-history-line-count" && -f "$CTRLR_DIR/cache" ]] && lastHistoryLineCount="$(cat "$CTRLR_DIR/last-history-line-count")"
+[[ -f "$CTRLR_DIR/last-history-line-count" && -f "$CTRLR_DIR/cache" ]] && lastHistoryLineCount="$(\cat "$CTRLR_DIR/last-history-line-count")"
 local HISTORY_DIFF_COUNT=$((CURRENT_HISTORY_LINE_COUNT - lastHistoryLineCount))
 
 # Cache is fresh if both have the same number
@@ -66,7 +71,7 @@ function fzf-history-source-fresh() {
   # Stop if no cache file
   [[ ! -s "$CTRLR_DIR/cache" ]] && return 0
 
-  cat "$CTRLR_DIR/cache"
+  \cat "$CTRLR_DIR/cache"
 }
 
 # Cache is only slightly off, we update it then display it
@@ -130,15 +135,15 @@ function fzf-history-update-cache() {
 
     # We check if the process that created the lock is still alive.
     # If not, it is a corrupted lock and we can remove it
-    local lockPid="$(cat "$lockDirectory/pid")"
+    local lockPid="$(\cat "$lockDirectory/pid")"
     if ! kill -0 "$lockPid" 2>/dev/null; then
       isOwnerAlive="0"
-      rm --recursive --force "$lockDirectory"
+      \rm --recursive --force "$lockDirectory"
     fi
   fi
 
   # Create the directory. If fails (because lock already in place), we stop.
-  if ! mkdir "$lockDirectory" 2>/dev/null; then
+  if ! \mkdir "$lockDirectory" 2>/dev/null; then
     echo "Cache updating already in progress"
     return 0
   fi
@@ -170,18 +175,18 @@ function fzf-history-update-cache() {
   # Update cache
   local tmpFile="$CTRLR_DIR/cache.tmp"
   printf '%s\n' "${newEntries[@]}" >$tmpFile
-  [[ -f "$CTRLR_DIR/cache" ]] && cat "$CTRLR_DIR/cache" >>$tmpFile
-  mv "$tmpFile" "$CTRLR_DIR/cache"
+  [[ -f "$CTRLR_DIR/cache" ]] && \cat "$CTRLR_DIR/cache" >>$tmpFile
+  \mv "$tmpFile" "$CTRLR_DIR/cache"
   # Update number of lines
   echo "$CURRENT_HISTORY_LINE_COUNT" >"$CTRLR_DIR/last-history-line-count"
 
   # Release mutex
-  rm --recursive --force "$lockDirectory"
+  \rm --recursive --force "$lockDirectory"
 }
 
 # Full cache rebuild from scratch
 function fzf-history-regenerate-cache() {
-  rm --force "$CTRLR_DIR/cache" "$CTRLR_DIR/last-history-line-count"
+  \rm --force "$CTRLR_DIR/cache" "$CTRLR_DIR/last-history-line-count"
   HISTORY_DIFF_COUNT="$CURRENT_HISTORY_LINE_COUNT"
   fzf-history-update-cache --progress
 }

@@ -5,6 +5,11 @@
 # $ ctrl-b --options          # Print FZF options (one per line)
 # $ ctrl-b --preview <name>    # Show type and location of a command
 # $ ctrl-b --postprocess      # Read raw selection from stdin, print command name
+
+# NOTE: Escape aliased commands (\cat, \rm, \mv, \cp) in this file.
+# FZF scripts run from the CTRL-* keybindings, so they are parsed inside the
+# interactive shell, where aliases (cat -> better-cat, rm -> rm-for-cli...) apply.
+
 source helper-help-handler || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
@@ -215,7 +220,7 @@ function fzf-options() {
 }
 
 function fzf-postprocess() {
-  local input="$(cat)"
+  local input="$(\cat)"
   [[ "$input" == "" ]] && return 0
   print -- "$input"
 }

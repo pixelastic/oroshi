@@ -11,6 +11,6 @@ function localizeEpisodesFolder() {
   # No episodes folder yet
   [[ ! -d "$episodesDirectory" ]] && return 0
 
-  cp "$assetsDirectory/choisis-ton-histoire.mp3" "$episodesDirectory/0-item.mp3"
-  cp "$assetsDirectory/choisis-ton-histoire.png" "$episodesDirectory/0-item.png"
+  \cp "$assetsDirectory/choisis-ton-histoire.mp3" "$episodesDirectory/0-item.mp3"
+  \cp "$assetsDirectory/choisis-ton-histoire.png" "$episodesDirectory/0-item.png"
 }

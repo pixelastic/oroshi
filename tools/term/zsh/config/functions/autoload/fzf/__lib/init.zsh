@@ -4,6 +4,10 @@
 # Scripts call fzf-dispatch at the bottom; override fzf-main for custom pipelines
 # Usage: source "${0:h}/__lib/init.zsh"
 
+# NOTE: Escape aliased commands (\cat, \rm, \mv, \cp) in this file.
+# FZF scripts run from the CTRL-* keybindings, so they are parsed inside the
+# interactive shell, where aliases (cat -> better-cat, rm -> rm-for-cli...) apply.
+
 zparseopts -D -E \
   -source=flagSource \
   -options=flagOptions \
@@ -23,7 +27,7 @@ function fzf-preview() { return 0; }
 
 # Default postprocess — scripts can override by redefining after sourcing
 function fzf-postprocess() {
-  local input="$(cat)"
+  local input="$(\cat)"
   [[ "$input" == "" ]] && return 0
   local line
   for line in ${(f)input}; do
