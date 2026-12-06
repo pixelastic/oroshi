@@ -28,6 +28,7 @@ source "${hookDirectory}/lib/permission.zsh"
 source "${hookDirectory}/lib/solkan.zsh"
 source "${hookDirectory}/lib/approval-memory.zsh"
 source "${hookDirectory}/lib/hacks.zsh"
+source "${hookDirectory}/lib/background.zsh"
 
 # Parse input and set up the session
 hookInit
@@ -47,6 +48,11 @@ fi
 
 # Update the tool_input.command with the rewritten command
 inputKeyWrite '.tool_input.command' "$SOLKAN_COMMAND"
+
+# Flag a background shell in its description: the Stop hook tells it from a monitor with the flag
+if [[ "$(inputKeyRead '.tool_input.run_in_background')" == "true" ]]; then
+  backgroundFlagWrite bg
+fi
 
 # Allowed by solkan: we autoapprove it
 if [[ "$SOLKAN_VERDICT" == "allow" ]]; then

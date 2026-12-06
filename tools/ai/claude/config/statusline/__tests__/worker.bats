@@ -11,11 +11,11 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[claude-worker-icon]=46
+    COLORS[claude-spinoff-worker-icon]=46
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-worker]="WRK"
+    ICONS[claude-spinoff-worker]="WRK"
   }
   bats_mock colors-load-definitions icons-load-definitions
 }
@@ -74,7 +74,7 @@ run_segment() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[claude-worker-icon]=99
+    COLORS[claude-spinoff-worker-icon]=99
   }
   bats_mock colors-load-definitions
   make_worker main-1 first closed

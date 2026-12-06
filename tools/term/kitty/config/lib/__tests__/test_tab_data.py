@@ -292,12 +292,12 @@ _ICONS = {
     "kitty": {"tab-marker-notification": "! "},
 }
 _COLORS = {
-    "claude-tangent-badge": {"hex": "#f6e05e"},
-    "claude-tangent-badge-foreground": {"hex": "#422006"},
-    "claude-tangent-badge-inactive": {"hex": "#1a1a0f"},
-    "claude-worker-badge": {"hex": "#48bb78"},
-    "claude-worker-badge-foreground": {"hex": "#052e16"},
-    "claude-worker-badge-inactive": {"hex": "#0f1a0f"},
+    "claude-spinoff-tangent-badge": {"hex": "#f6e05e"},
+    "claude-spinoff-tangent-badge-foreground": {"hex": "#422006"},
+    "claude-spinoff-tangent-badge-inactive": {"hex": "#1a1a0f"},
+    "claude-spinoff-worker-badge": {"hex": "#48bb78"},
+    "claude-spinoff-worker-badge-foreground": {"hex": "#052e16"},
+    "claude-spinoff-worker-badge-inactive": {"hex": "#0f1a0f"},
     "claude-sidequest-badge": {"hex": "#f76707"},
     "claude-sidequest-badge-foreground": {"hex": "#fff4e6"},
     "claude-sidequest-badge-inactive": {"hex": "#2b1100"},

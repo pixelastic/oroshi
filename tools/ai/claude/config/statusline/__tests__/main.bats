@@ -10,7 +10,7 @@ setup() {
 
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-subagent-running]=2
+    COLORS[claude-spinoff-subagent-running]=2
     COLORS[claude-threshold-high]=1
     COLORS[claude-threshold-normal]=8
     COLORS[claude-cache-warm]=8
@@ -33,7 +33,7 @@ setup() {
     ICONS[claude-threshold-messages]="MSG"$'\u2002'
     ICONS[claude-threshold-tokens]="TOK"$'\u2002'
     ICONS[claude-mcp-context7]="MCP"
-    ICONS[claude-subagent]=$'DOT '
+    ICONS[claude-spinoff-subagent]=$'DOT '
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }
@@ -313,11 +313,11 @@ write_compacted_transcript() {
   plan-badge() { echo "PLAN_BADGE"; }
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-tangent-icon]=226
+    COLORS[claude-spinoff-tangent-icon]=226
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-tangent]="TAN"
+    ICONS[claude-spinoff-tangent]="TAN"
   }
   bats_mock plan-directory plan-badge colors-load-definitions icons-load-definitions
 
@@ -337,13 +337,13 @@ write_compacted_transcript() {
   plan-badge() { echo "PLAN_BADGE"; }
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-tangent-icon]=226
-    COLORS[claude-worker-icon]=46
+    COLORS[claude-spinoff-tangent-icon]=226
+    COLORS[claude-spinoff-worker-icon]=46
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-tangent]="TAN"
-    ICONS[claude-worker]="WRK"
+    ICONS[claude-spinoff-tangent]="TAN"
+    ICONS[claude-spinoff-worker]="WRK"
   }
   bats_mock plan-directory plan-badge colors-load-definitions icons-load-definitions
 

@@ -53,12 +53,12 @@ local worktreeForeground=$COLORS[git-worktree-foreground]
 local worktreeBackground=$COLORS[git-worktree]
 
 # tangent info
-local tangentForeground=$COLORS[claude-tangent-badge-foreground]
-local tangentBackground=$COLORS[claude-tangent-badge]
+local tangentForeground=$COLORS[claude-spinoff-tangent-badge-foreground]
+local tangentBackground=$COLORS[claude-spinoff-tangent-badge]
 
 # worker info
-local workerForeground=$COLORS[claude-worker-badge-foreground]
-local workerBackground=$COLORS[claude-worker-badge]
+local workerForeground=$COLORS[claude-spinoff-worker-badge-foreground]
+local workerBackground=$COLORS[claude-spinoff-worker-badge]
 
 # Colorize either in ANSI or %F{color} format depending on the --zsh flag
 function _colorize() {
@@ -84,14 +84,16 @@ fi
 # Tangent badge
 if [[ "$tangentName" != "" ]]; then
   _colorize "${separatorIcon}" $lastBackground $tangentBackground
-  _colorize " ${ICONS[claude-tangent]}${tangentName} " $tangentForeground $tangentBackground
+  local tangentLabel=" ${ICONS[claude-spinoff-tangent]}${tangentName} "
+  _colorize "$tangentLabel" $tangentForeground $tangentBackground
   lastBackground=$tangentBackground
 fi
 
 # Worker badge
 if [[ "$workerName" != "" ]]; then
   _colorize "${separatorIcon}" $lastBackground $workerBackground
-  _colorize " ${ICONS[claude-worker]}${workerName} " $workerForeground $workerBackground
+  local workerLabel=" ${ICONS[claude-spinoff-worker]}${workerName} "
+  _colorize "$workerLabel" $workerForeground $workerBackground
   lastBackground=$workerBackground
 fi
 

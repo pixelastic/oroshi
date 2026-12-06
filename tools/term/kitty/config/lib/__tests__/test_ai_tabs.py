@@ -65,15 +65,15 @@ def test_badge_colors_inactive_uses_badge_on_dark_background():
 
 def test_badge_colors_tangent_active():
     assert ai_tabs.badge_colors("tangent", True) == (
-        "claude-tangent-badge-foreground",
-        "claude-tangent-badge",
+        "claude-spinoff-tangent-badge-foreground",
+        "claude-spinoff-tangent-badge",
     )
 
 
 def test_badge_colors_worker_inactive():
     assert ai_tabs.badge_colors("worker", False) == (
-        "claude-worker-badge",
-        "claude-worker-badge-inactive",
+        "claude-spinoff-worker-badge",
+        "claude-spinoff-worker-badge-inactive",
     )
 
 

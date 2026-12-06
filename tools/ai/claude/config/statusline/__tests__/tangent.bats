@@ -11,11 +11,11 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[claude-tangent-icon]=226
+    COLORS[claude-spinoff-tangent-icon]=226
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-tangent]="TAN"
+    ICONS[claude-spinoff-tangent]="TAN"
   }
   bats_mock colors-load-definitions icons-load-definitions
 }

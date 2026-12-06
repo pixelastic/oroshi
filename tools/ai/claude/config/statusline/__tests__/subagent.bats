@@ -13,14 +13,14 @@ setup() {
   colors-load-definitions() {
     typeset -gA COLORS
     COLORS[text]=15
-    COLORS[claude-subagent-running]=2
-    COLORS[claude-subagent-pending]=3
-    COLORS[claude-subagent-review-code]=11
-    COLORS[claude-subagent-review-spec]=12
+    COLORS[claude-spinoff-subagent-running]=2
+    COLORS[claude-spinoff-subagent-pending]=3
+    COLORS[claude-spinoff-subagent-review-code]=11
+    COLORS[claude-spinoff-subagent-review-spec]=12
   }
   icons-load-definitions() {
     typeset -gA ICONS
-    ICONS[claude-subagent]=$'DOT '
+    ICONS[claude-spinoff-subagent]=$'DOT '
   }
   bats_mock colors-load-definitions icons-load-definitions
 }
@@ -30,7 +30,7 @@ run_segment() {
   bats_run_zsh "colors-load-definitions; icons-load-definitions; source '$SEGMENT'; getSubagentSegment abc-123; print -rn -- \$REPLY"
 }
 
-@test "colors a running code review sub-agent with the claude-subagent-review-code color" {
+@test "colors a running code review sub-agent with the claude-spinoff-subagent-review-code color" {
   echo '{"subagents":[{"id":"a1","status":"running","description":"Code review"}]}' >"$SESSION_DIR/statusline.json"
 
   run_segment
@@ -38,7 +38,7 @@ run_segment() {
   [[ "$output" == $'\e[5m\e[38;5;11m'* ]]
 }
 
-@test "colors a running spec review sub-agent with the claude-subagent-review-spec color" {
+@test "colors a running spec review sub-agent with the claude-spinoff-subagent-review-spec color" {
   echo '{"subagents":[{"id":"a1","status":"running","description":"Spec review"}]}' >"$SESSION_DIR/statusline.json"
 
   run_segment
@@ -54,7 +54,7 @@ run_segment() {
   [[ "$output" == $'\e[5m\e[38;5;11m'* ]]
 }
 
-@test "colors a pending review sub-agent with the claude-subagent-pending color" {
+@test "colors a pending review sub-agent with the claude-spinoff-subagent-pending color" {
   echo '{"subagents":[{"id":"a1","status":"pending","description":"Code review"}]}' >"$SESSION_DIR/statusline.json"
 
   run_segment
@@ -62,7 +62,7 @@ run_segment() {
   [[ "$output" == $'\e[38;5;3m'* ]]
 }
 
-@test "colors a running sub-agent with another description with the claude-subagent-running color" {
+@test "colors a running sub-agent with another description with the claude-spinoff-subagent-running color" {
   echo '{"subagents":[{"id":"a1","status":"running","description":"Explore the codebase"}]}' >"$SESSION_DIR/statusline.json"
 
   run_segment

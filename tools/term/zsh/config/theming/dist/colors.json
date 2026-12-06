@@ -223,37 +223,61 @@
     "ansi": 106,
     "hex": "#c2410c"
   },
-  "claude-subagent-pending": {
+  "claude-spinoff-background": {
+    "ansi": 135,
+    "hex": "#0d9488"
+  },
+  "claude-spinoff-monitor": {
+    "ansi": 65,
+    "hex": "#805ad5"
+  },
+  "claude-spinoff-subagent-pending": {
     "ansi": 205,
     "hex": "#6b7280"
   },
-  "claude-subagent-review-code": {
+  "claude-spinoff-subagent-review-code": {
     "ansi": 115,
     "hex": "#818cf8"
   },
-  "claude-subagent-review-spec": {
+  "claude-spinoff-subagent-review-spec": {
     "ansi": 44,
     "hex": "#ecc94b"
   },
-  "claude-subagent-running": {
+  "claude-spinoff-subagent-running": {
     "ansi": 146,
     "hex": "#b45309"
   },
-  "claude-tangent-badge": {
+  "claude-spinoff-tangent-badge": {
     "ansi": 44,
     "hex": "#ecc94b"
   },
-  "claude-tangent-badge-foreground": {
+  "claude-spinoff-tangent-badge-foreground": {
     "ansi": 49,
     "hex": "#422006"
   },
-  "claude-tangent-badge-inactive": {
+  "claude-spinoff-tangent-badge-inactive": {
     "ansi": 40,
     "hex": "#1a1a0f"
   },
-  "claude-tangent-icon": {
+  "claude-spinoff-tangent-icon": {
     "ansi": 44,
     "hex": "#ecc94b"
+  },
+  "claude-spinoff-worker-badge": {
+    "ansi": 115,
+    "hex": "#818cf8"
+  },
+  "claude-spinoff-worker-badge-foreground": {
+    "ansi": 201,
+    "hex": "#ffffff"
+  },
+  "claude-spinoff-worker-badge-inactive": {
+    "ansi": 110,
+    "hex": "#0f1228"
+  },
+  "claude-spinoff-worker-icon": {
+    "ansi": 115,
+    "hex": "#818cf8"
   },
   "claude-text": {
     "ansi": 201,
@@ -274,22 +298,6 @@
   "claude-threshold-normal": {
     "ansi": 205,
     "hex": "#6b7280"
-  },
-  "claude-worker-badge": {
-    "ansi": 115,
-    "hex": "#818cf8"
-  },
-  "claude-worker-badge-foreground": {
-    "ansi": 201,
-    "hex": "#ffffff"
-  },
-  "claude-worker-badge-inactive": {
-    "ansi": 110,
-    "hex": "#0f1228"
-  },
-  "claude-worker-icon": {
-    "ansi": 115,
-    "hex": "#818cf8"
   },
   "code": {
     "ansi": 114,

@@ -1,0 +1,56 @@
+bats_load_library 'helper'
+
+setup() {
+  bats_tmp_dir
+
+  SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/monitor.zsh"
+
+  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
+  export SESSION_DIR="$CLAUDE_SESSIONS_DIR/abc-123"
+  mkdir -p "$SESSION_DIR"
+
+  colors-load-definitions() {
+    typeset -gA COLORS
+    COLORS[claude-spinoff-monitor]=2
+  }
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[claude-spinoff-monitor]=$'ICON '
+  }
+  bats_mock colors-load-definitions icons-load-definitions
+}
+
+# Run the segment for session abc-123 and print REPLY
+run_segment() {
+  bats_run_zsh "colors-load-definitions; icons-load-definitions; source '$SEGMENT'; getMonitorSegment abc-123; print -rn -- \$REPLY"
+}
+
+@test "shows one blinking colored icon per running monitor" {
+  echo '{"monitors":[{"id":"a","status":"running"},{"id":"b","status":"running"}]}' >"$SESSION_DIR/statusline.json"
+
+  run_segment
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == $'\e[5m\e[38;5;2mICON \e[0m\e[0m\e[5m\e[38;5;2mICON \e[0m\e[0m' ]]
+}
+
+@test "shows nothing when the monitors list is empty" {
+  echo '{"monitors":[]}' >"$SESSION_DIR/statusline.json"
+
+  run_segment
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "shows nothing when the state file is missing" {
+  run_segment
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "shows nothing when the state file is invalid" {
+  echo 'not json' >"$SESSION_DIR/statusline.json"
+
+  run_segment
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}

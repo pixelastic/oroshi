@@ -7,10 +7,10 @@ setup() {
     typeset -gA COLORS
     COLORS[git-worktree]=42
     COLORS[git-worktree-foreground]=99
-    COLORS[claude-tangent-badge]=226
-    COLORS[claude-tangent-badge-foreground]=16
-    COLORS[claude-worker-badge]=34
-    COLORS[claude-worker-badge-foreground]=15
+    COLORS[claude-spinoff-tangent-badge]=226
+    COLORS[claude-spinoff-tangent-badge-foreground]=16
+    COLORS[claude-spinoff-worker-badge]=34
+    COLORS[claude-spinoff-worker-badge-foreground]=15
   }
   # Default: simple project, no worktree branch
   context-raw() { REPLY="my-project▮▮/repos/my-project"; }
@@ -24,7 +24,7 @@ setup() {
   icons-load-definitions() {
     typeset -gA ICONS
     ICONS[badge-separator]="S"
-    ICONS[claude-worker]="W "
+    ICONS[claude-spinoff-worker]="W "
   }
   bats_mock colors-load-definitions context-raw projects-load-definitions icons-load-definitions
 }

@@ -15,6 +15,7 @@ source "${hookDirectory}/lib/input.zsh"
 source "${hookDirectory}/lib/log.zsh"
 source "${hookDirectory}/lib/permission.zsh"
 source "${hookDirectory}/lib/solkan.zsh"
+source "${hookDirectory}/lib/background.zsh"
 
 # Parse input and set up the session
 hookInit
@@ -29,6 +30,9 @@ local inputCommand="$(inputKeyRead '.tool_input.command')"
 # Solkan: guard-rail rewrites only, then allow or reject
 solkanEvaluate --skip-token-saving "$inputCommand"
 inputKeyWrite '.tool_input.command' "$SOLKAN_COMMAND"
+
+# Flag the monitor in its description: the Stop hook tells it from a background shell with the flag
+backgroundFlagWrite monitor
 local updatedToolInput="$(inputKeyRead '.tool_input')"
 
 # Allowed by solkan: approve without asking

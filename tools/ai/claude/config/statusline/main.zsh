@@ -17,7 +17,8 @@ colors-load-definitions
 # Load the segments, in an explicit list
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
 for segmentName in \
-  context messages tokens cost nextcost cache model tangent worker subagent mcp monthcost ralph; do
+  context messages tokens cost nextcost cache model tangent worker subagent background monitor \
+  mcp monthcost ralph; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -85,6 +86,14 @@ getTangentSegment "$sessionId"
 
 # Sub-agent dots
 getSubagentSegment "$sessionId"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Background shell icons
+getBackgroundSegment "$sessionId"
+[[ "$REPLY" != "" ]] && statusline+=("$REPLY")
+
+# Monitor icons
+getMonitorSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Session ID

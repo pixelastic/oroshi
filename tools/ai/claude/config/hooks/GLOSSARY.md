@@ -12,3 +12,5 @@ The glossary is split by domain. Each module owns its terms.
   reporting to Claude
 - [Subagents](./reference/subagent.md) — subagent injection, pending subagents
   and the Stop hook
+- [Spinoffs](./reference/spinoff.md) — spinoff, background shell, monitor,
+  spinoff flag

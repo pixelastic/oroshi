@@ -119,36 +119,44 @@
       "high":   "red"
     },
 
-    // Sub-agent dots in the statusline
-    "subagent": {
-      "pending": "gray",
-      "running": "amber-6",
-      "review": {
-        "code": "indigo",
-        "spec": "yellow-4"
-      }
-    },
-
     // Ralph
     "ralph": {
       "auto": "yellow"
     },
 
-    // Tangent
-    "tangent": {
-      "icon": "yellow-4",
-      "badge": "yellow-4",
-      "badge-foreground": "yellow-9",
-      "badge-inactive": "yellow-dark"
+    // Spinoffs: what runs in parallel of the main session
+    "spinoff": {
+      // Sub-agent dots in the statusline
+      "subagent": {
+        "pending": "gray",
+        "running": "amber-6",
+        "review": {
+          "code": "indigo",
+          "spec": "yellow-4"
+        }
+      },
+
+      // Background shell and monitor icons in the statusline
+      "background": "teal",
+      "monitor": "purple",
+
+      // Tangent
+      "tangent": {
+        "icon": "yellow-4",
+        "badge": "yellow-4",
+        "badge-foreground": "yellow-9",
+        "badge-inactive": "yellow-dark"
+      },
+
+      // Worker
+      "worker": {
+        "icon": "indigo",
+        "badge": "indigo",
+        "badge-foreground": "gray-1",
+        "badge-inactive": "indigo-0"
+      }
     },
 
-    // Worker
-    "worker": {
-      "icon": "indigo",
-      "badge": "indigo",
-      "badge-foreground": "gray-1",
-      "badge-inactive": "indigo-0"
-    },
 
     // Sidequest
     "sidequest": {

@@ -11,15 +11,19 @@
     "ralph": {
       "auto": "󰠠 "
     },
-    "subagent": " ",
-    "tangent": "󰭻 ",
+    "spinoff": {
+      "background": "󰆍 ",
+      "monitor": "󰡭 ",
+      "subagent": " ",
+      "tangent": "󰭻 ",
+      "worker": "󰢻 "
+    },
     "threshold": {
       "cache": " ",
       "cost": "$",
       "messages": " ",
       "tokens": "󰆼 "
-    },
-    "worker": "󰢻 "
+    }
   },
   "colors": {
     "hex": "",

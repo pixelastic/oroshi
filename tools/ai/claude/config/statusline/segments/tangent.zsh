@@ -26,7 +26,7 @@ function getTangentSegment() {
   for statusFile in "$sessionDirectory"/*/status.txt(N); do
     local tangentStatus="$(<"$statusFile")"
     [[ "$tangentStatus" != (open|closed) ]] && continue
-    colorize --reply "$ICONS[claude-tangent]" "claude-tangent-icon"
+    colorize --reply "$ICONS[claude-spinoff-tangent]" "claude-spinoff-tangent-icon"
     # Only an open tangent is running: blink it
     [[ "$tangentStatus" == "open" ]] && blink --reply "$REPLY"
     icons+="$REPLY"

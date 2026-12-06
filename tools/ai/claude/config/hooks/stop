@@ -7,6 +7,10 @@ set -e
 local stdinData="$(cat)"
 local transcriptPath="$(printf '%s\n' "$stdinData" | jq -r '.transcript_path // empty')"
 
+# Save the background shells and monitors for the statusline, even when a notification stays silent below
+source "${0:A:h}/lib/background.zsh"
+backgroundStateSave "$stdinData" || true
+
 # Stay silent while a background subagent is still running
 local hasRunningSubagent="$(printf '%s\n' "$stdinData" \
   | jq --raw-output 'any(.background_tasks[]?; .type == "subagent")')"
