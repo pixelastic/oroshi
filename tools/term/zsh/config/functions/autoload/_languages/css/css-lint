@@ -44,13 +44,37 @@ else
   configArg="--config $globalStylelintConfig"
 fi
 
-# Optional args
-local formatAsJson=""
-if [[ $isJson -gt 0 ]]; then
-  formatAsJson="-f json"
+# stylelint exits 0 when clean, 2 on violations and anything else on internal errors
+local rawOutput
+local exitCode=0
+rawOutput="$($stylelintBin \
+  ${=configArg} \
+  --formatter json \
+  "$inputFile" 2>/dev/null)" || exitCode=$?
+if [[ $exitCode -ne 0 ]] && [[ $exitCode -ne 2 ]]; then
+  echoerr "Error: stylelint failed (exit $exitCode)"
+  return 1
 fi
 
-$stylelintBin \
-  ${=configArg} \
-  ${=formatAsJson} \
-  "$inputFile" 2>&1
+# Reshape from stylelint format to our unified lint format
+# (same as go-lint and eslint-lint)
+local result="$(printf '%s' "$rawOutput" | jq '[.[] | .source as $file | .warnings[] | {
+  file: $file,
+  code: .rule,
+  level: (if .severity == "warning" then "warn" else "error" end),
+  line: .line,
+  endLine: (.endLine // .line),
+  column: .column,
+  endColumn: (.endColumn // .column),
+  message: .text
+} | with_entries(select(.value != null))]')"
+
+# JSON mode: output the unified JSON array
+if [[ $isJson == 1 ]]; then
+  printf '%s\n' "$result"
+  [[ "$result" != "[]" ]] && return 1
+  return 0
+fi
+
+# Stylish mode (default): paths relative to the project root
+printf '%s' "$result" | json2stylish --root "${projectRoot:-$PWD}/"
