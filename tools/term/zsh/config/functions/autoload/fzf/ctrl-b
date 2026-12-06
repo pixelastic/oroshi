@@ -215,7 +215,7 @@ function fzf-options() {
 }
 
 function fzf-postprocess() {
-  local input="$(\cat)"
+  local input="$(cat)"
   [[ "$input" == "" ]] && return 0
   print -- "$input"
 }

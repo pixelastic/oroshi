@@ -49,15 +49,15 @@ dconf write /org/gnome/shell/extensions/just-perfection/notification-banner-posi
 
 # Symlink custom extensions to GNOME extensions directory and reload them
 local extensionDirectory=~/.local/share/gnome-shell/extensions
-local extensionSrc=$OROSHI_ROOT/tools/ubuntu/24.04/extensions
+local extensionSource=$OROSHI_ROOT/tools/ubuntu/24.04/extensions
 ln --force --symbolic --no-dereference \
-  $extensionSrc/oroshi-modes/lib \
+  $extensionSource/oroshi-modes/lib \
   $extensionDirectory/oroshi-modes@oroshi
 ln --force --symbolic --no-dereference \
-  $extensionSrc/oroshi-statuses/lib \
+  $extensionSource/oroshi-statuses/lib \
   $extensionDirectory/oroshi-statuses@oroshi
-$extensionSrc/oroshi-modes/reload
-$extensionSrc/oroshi-statuses/reload
+$extensionSource/oroshi-modes/reload
+$extensionSource/oroshi-statuses/reload
 
 # Extensions are displayed in the order they are enabled, from left to right.
 # To ensure consistent placement, disable all first then enable in order.
