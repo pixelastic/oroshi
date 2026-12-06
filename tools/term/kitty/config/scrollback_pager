@@ -2,6 +2,6 @@
 # Kitty scrollback pager using nvim
 set -e
 
-cat |
-  tail -n 500 |
-  nvim -c 'set filetype=scrollback_pager'
+cat \
+  | tail --lines 500 \
+  | nvim -c 'set filetype=scrollback_pager'

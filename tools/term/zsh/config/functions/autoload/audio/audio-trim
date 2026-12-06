@@ -26,7 +26,7 @@ local inputPath=${input:a}
 local margin=0.05 # Margin in seconds to keep around audio
 
 # Get audio info
-local duration=$(ffprobe -v error -show_entries format=duration -of json $inputPath | jq -r '.format.duration')
+local duration=$(ffprobe -v error -show_entries format=duration -of json $inputPath | jq --raw-output '.format.duration')
 local silenceInfo=$(ffmpeg -i $inputPath -af "silencedetect=n=-50dB:d=0.1" -f null - 2>&1)
 
 # Find the edge silences only. The leading silence starts at ~0 and has an end.
@@ -60,7 +60,7 @@ local tempOutput=$(mktemp /tmp/audio-trim.XXXXXX.${inputPath:e})
 
 # Perform the trim
 if ! ffmpeg -hide_banner -loglevel error -i $inputPath -ss $trimStart -t $trimDuration -acodec copy $tempOutput -y; then
-  rm -f $tempOutput
+  rm --force $tempOutput
   echo "✘ ffmpeg failed, $input left untouched"
   return 1
 fi
@@ -68,7 +68,7 @@ fi
 # Never replace anything with an empty result
 local trimmedDuration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 $tempOutput)
 if [[ ! -s $tempOutput || $(echo "${trimmedDuration:-0} <= 0" | bc) == "1" ]]; then
-  rm -f $tempOutput
+  rm --force $tempOutput
   echo "✘ Trimmed file is empty, $input left untouched"
   return 1
 fi

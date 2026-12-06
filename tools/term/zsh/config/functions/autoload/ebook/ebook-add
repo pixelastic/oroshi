@@ -31,11 +31,11 @@ fi
 # Create a directory for the author, like G/GAIMAN Neil
 local ebookBaseDirectory=~/perso/Dropbox/backup/books
 local authorDirectory="${ebookBaseDirectory}/$authorName[1]/$authorName"
-mkdir -p $authorDirectory
+mkdir --parents $authorDirectory
 
 # Create a directory for the book, like G/GAIMAN Neil/Good Omens
 local bookDirectory="${authorDirectory}/${bookName}"
-mkdir -p $bookDirectory
+mkdir --parents $bookDirectory
 
 # Move the file to the folder
 local bookPath="${bookDirectory}/${authorName} - ${bookName}.epub"

@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
+# Link the vint config into ~
+set -e
 
 CONFIG_DIR="${0:h}/config"
 
-ln -fs \
-	$CONFIG_DIR/vintrc.yml \
-	~/.vintrc.yaml
+ln --force --symbolic \
+  $CONFIG_DIR/vintrc.yml \
+  ~/.vintrc.yaml

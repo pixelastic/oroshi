@@ -1,22 +1,30 @@
 #!/usr/bin/env zsh
+# Install Go through GVM
+set -e
 
 local LATEST_VERSION="go1.24.0"
 
 echo "Installing GVM"
 
 if [[ ! -d ~/.gvm ]]; then
-	echo "Step 1 / 2"
+  echo "Step 1 / 2"
 
-	# Dependencies
-	sudo apt-get install bison
+  # Dependencies
+  sudo apt-get install bison
 
-	bash < <(curl -s -S -L https://raw.githubusercontent.com/moovweb/gvm/master/binscripts/gvm-installer)
-	echo "===================="
-	echo "Now:"
-	echo "- Close this terminal window"
-	echo "- Open a new one"
-	echo "- Restart this script"
-	exit 0
+  bash < <(
+    curl \
+      --silent \
+      --show-error \
+      --location \
+      https://raw.githubusercontent.com/moovweb/gvm/master/binscripts/gvm-installer
+  )
+  echo "===================="
+  echo "Now:"
+  echo "- Close this terminal window"
+  echo "- Open a new one"
+  echo "- Restart this script"
+  exit 0
 fi
 
 echo "Step 2 / 2"

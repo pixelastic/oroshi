@@ -66,7 +66,7 @@ local realFilepath="$inputFilepath"
 # Input is stdin, output is stdout
 if [[ $isContentPiped == 1 ]]; then
   local tmpDirectory="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
-  mkdir -p "${tmpDirectory}"
+  mkdir --parents "${tmpDirectory}"
 
   # Use the real filepath name if provided, otherwise default name
   local tmpFile="${tmpDirectory}/${realFilepath:t}"
@@ -80,7 +80,7 @@ if [[ $isContentPiped == 1 ]]; then
   # Output result
   /usr/bin/cat "$tmpFile"
   local exitCode=$?
-  rm -rf "$tmpDirectory"
+  rm --recursive --force "$tmpDirectory"
   return $exitCode
 fi
 
@@ -92,7 +92,7 @@ fi
 
 # Input is a file, output to stdout
 local tmpDirectory="${OROSHI_FOLDER_STATE}/gotmpl-fix/gotmpl-fix-$(uuid)"
-mkdir -p "${tmpDirectory}"
+mkdir --parents "${tmpDirectory}"
 local tmpFile="${tmpDirectory}/${inputFilepath:t}"
 
 # Copy file to temp
@@ -104,5 +104,5 @@ applyFormatters "$tmpFile"
 # Output result
 /usr/bin/cat "$tmpFile"
 local exitCode=$?
-rm -rf "$tmpDirectory"
+rm --recursive --force "$tmpDirectory"
 return $exitCode

@@ -6,4 +6,4 @@ setopt local_options err_return
 local inputPath=${1:a}
 local packageRoot="$(yarn-root "$inputPath")"
 
-jq -r ".name" ${packageRoot}/package.json
+jq --raw-output ".name" ${packageRoot}/package.json

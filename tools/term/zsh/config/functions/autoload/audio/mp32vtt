@@ -28,7 +28,7 @@ fi
 
 local outputFile="${inputFile:r}.vtt"
 
-curl -s https://eu.api.openai.com/v1/audio/transcriptions \
+curl --silent https://eu.api.openai.com/v1/audio/transcriptions \
   -H "Authorization: Bearer $OPENAI_API_KEY_WHISPER" \
   -F "file=@$inputFile" \
   -F "model=whisper-1" \

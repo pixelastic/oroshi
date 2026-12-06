@@ -18,7 +18,7 @@ if [[ ! -d $DEST_DIR ]]; then
 
   # Add a config file to tell nvm which packages to install on each new node
   # version installation (basically, yarn)
-  ln -fs \
+  ln --force --symbolic \
     $CONFIG_DIR/default-packages \
     $DEST_DIR
 
@@ -48,4 +48,4 @@ ln \
 corepack enable
 
 # Use oroshi eslint config globally
-ln -sf ~/.oroshi/eslint.config.js ~/eslint.config.js
+ln --symbolic --force ~/.oroshi/eslint.config.js ~/eslint.config.js

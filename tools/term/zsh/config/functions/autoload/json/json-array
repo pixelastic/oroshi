@@ -12,4 +12,4 @@ if [[ $# -eq 0 ]]; then
   return 0
 fi
 
-printf '%s\n' "$@" | jq -R . | jq -s .
+printf '%s\n' "$@" | jq --raw-input . | jq --slurp .

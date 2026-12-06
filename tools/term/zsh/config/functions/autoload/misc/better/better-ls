@@ -21,5 +21,5 @@ exa \
   "$@" ||
 (
   echo "✗ exa failed, fallback on ls" &&
-  LS_COLORS=$LS_COLORS_SIMPLE ls -l --human --color=always
+  LS_COLORS=$LS_COLORS_SIMPLE ls --format=long --human-readable --color=always
 )

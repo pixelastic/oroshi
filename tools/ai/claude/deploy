@@ -6,8 +6,8 @@ set -e
 
 CONFIG_DIR="${0:h}/config"
 
-ln -fs $CONFIG_DIR/CLAUDE.md ~/CLAUDE.md
-ln -fs $CONFIG_DIR/settings.json ~/.claude/settings.json
+ln --force --symbolic $CONFIG_DIR/CLAUDE.md ~/CLAUDE.md
+ln --force --symbolic $CONFIG_DIR/settings.json ~/.claude/settings.json
 
 # ~/.claude.json {{{
 # Merge custom config on top of ~/.claude.json
@@ -16,7 +16,7 @@ mv --force /tmp/claude.tmp.json ~/.claude.json
 # }}}
 
 # Skills {{{
-mkdir -p ~/.claude/skills
+mkdir --parents ~/.claude/skills
 PRIVATE_SKILLS_DIRECTORY="${OROSHI_ROOT}/private/config/ai/claude/skills"
 
 # Symlink skills to ~/.claude/skills/ (public first, then private to override on conflict)
@@ -30,13 +30,13 @@ for skillDirectory in $SKILL_DIRECTORIES; do
     if [[ -d "$claudePath" ]] || [[ -L "$claudePath" ]]; then
       rm $claudePath
     fi
-    ln -s "${oroshiPath}" "${claudePath}"
+    ln --symbolic "${oroshiPath}" "${claudePath}"
   done
 done
 # }}}
 
 # Output styles {{{
-mkdir -p ~/.claude/output-styles
+mkdir --parents ~/.claude/output-styles
 for oroshiPath in $CONFIG_DIR/output-styles/*.md; do
   styleName="${oroshiPath:t}"
   ln \

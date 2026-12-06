@@ -9,5 +9,5 @@ local isoBasename="${isoFile:t:r}"
 local mountPoint=~/local/mnt/"$isoBasename"
 mkdir "$mountPoint"
 
-sudo mount -t iso9660 "$isoFile" "$mountPoint" -o loop
+sudo mount --types iso9660 "$isoFile" "$mountPoint" --options loop
 echo "Mounted on $mountPoint"

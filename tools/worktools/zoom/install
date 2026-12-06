@@ -9,7 +9,7 @@ local DOWNLOAD_URL="https://zoom.us/client/7.2.1.5760/zoom_amd64.deb"
 
 # Download .deb
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O zoom.deb
+wget $DOWNLOAD_URL --output-document zoom.deb
 
 # Install .deb; apt resolves the dependencies the package declares
 sudo apt update

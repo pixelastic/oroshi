@@ -37,7 +37,7 @@ fi
 
 local stateFolder="$(job-state-folder)"
 local jobFolder="${stateFolder}/${name}"
-mkdir -p "$jobFolder"
+mkdir --parents "$jobFolder"
 
 local start="${flagStart[2]:-$(date +"$TIME_FORMAT")}"
 local runName="${${start/T/_}//:/-}"

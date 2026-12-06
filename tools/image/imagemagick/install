@@ -15,15 +15,15 @@ local DOWNLOAD_URL="https://github.com/ImageMagick/ImageMagick/releases/download
 sudo apt install libfuse2t64
 
 # Download the binary
-mkdir -p $DOWNLOAD_DIR
+mkdir --parents $DOWNLOAD_DIR
 cd $DOWNLOAD_DIR
-rm -rf ./magick
+rm --recursive --force ./magick
 echo "Downloading ImageMagick ${VERSION}..."
-wget $DOWNLOAD_URL -O ./magick
+wget $DOWNLOAD_URL --output-document ./magick
 chmod +x ./magick
 
 # Create links
 cd ~/local/bin
-ln -fs ./../etc/magick/magick ./magick
+ln --force --symbolic ./../etc/magick/magick ./magick
 
 "${0:h}/deploy"

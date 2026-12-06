@@ -1,4 +1,6 @@
 #!/usr/bin/env zsh
+# Link the tidy config files into ~
+set -e
 
-ln -fs "${0:h}/config/tidyrc" ~/.tidyrc
-ln -fs "${0:h}/config/tidycheckrc" ~/.tidycheckrc
+ln --force --symbolic "${0:h}/config/tidyrc" ~/.tidyrc
+ln --force --symbolic "${0:h}/config/tidycheckrc" ~/.tidycheckrc

@@ -23,7 +23,7 @@ if [[ "$key" == "" ]]; then
 fi
 
 local lockDirectory="${OROSHI_FOLDER_STATE}/bin-debounce/${key}"
-mkdir -p "${lockDirectory:h}"
+mkdir --parents "${lockDirectory:h}"
 
 # No lock yet: mkdir is atomic, so only one of several concurrent calls can
 # create it

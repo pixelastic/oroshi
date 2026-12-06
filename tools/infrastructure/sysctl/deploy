@@ -9,6 +9,6 @@ configFile="$configDirectory/sysctl.conf"
 
 
 # Generic git config
-ln -fs $configFile ~/local/etc/sysctl.conf
+ln --force --symbolic $configFile ~/local/etc/sysctl.conf
 
 

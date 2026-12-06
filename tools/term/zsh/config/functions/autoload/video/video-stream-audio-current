@@ -7,7 +7,7 @@ local fileInput=$1
 
 # Output the first audio stream
 local rawOutput=$(
-  video-info $1 | jq -r '
+  video-info $1 | jq --raw-output '
     [.streams[] | select(.codec_type == "audio")][0]
     | "\(.tags.language) [\(.codec_name)]"'
 )

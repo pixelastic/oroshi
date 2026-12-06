@@ -18,8 +18,8 @@ cd pdf-sign
 
 # Create binaries
 cd ~/local/bin
-ln -fs ../etc/pdf-sign/pdf-sign .
+ln --force --symbolic ../etc/pdf-sign/pdf-sign .
 
 # Copy my signature
-mkdir -p ~/.pdf_signatures
+mkdir --parents ~/.pdf_signatures
 cp ~/perso/Dropbox/tim/ids/Signature.pdf ~/.pdf_signatures/tim.pdf

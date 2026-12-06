@@ -6,4 +6,4 @@ source helper-help-handler || return 0
 setopt local_options err_return
 yarn-is-initialized || yarn-init
 
-yarn add --exact -W -- $@
+yarn add --exact --ignore-workspace-root-check -- $@

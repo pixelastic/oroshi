@@ -6,9 +6,9 @@ set -ex
 DOWNLOAD_URL="https://github.com/sharkdp/hyperfine/releases/download/v1.20.0/hyperfine-musl_1.20.0_amd64.deb"
 
 cd ~/local/tmp
-wget "$DOWNLOAD_URL" -O hyperfine.deb
+wget "$DOWNLOAD_URL" --output-document hyperfine.deb
 
-sudo dpkg -i ./hyperfine.deb
-sudo apt-get -f install
+sudo dpkg --install ./hyperfine.deb
+sudo apt-get --fix-broken install
 
 rm ./hyperfine.deb

@@ -5,10 +5,10 @@ set -e
 # Install the native client
 local DOWNLOAD_URL="https://github.com/andy-portmen/native-client/releases/download/1.0.4/linux.zip"
 local installDirectory=~/local/src/open-in-chrome
-mkdir -p $installDirectory
+mkdir --parents $installDirectory
 cd $installDirectory
 
-wget $DOWNLOAD_URL -O linux.zip
+wget $DOWNLOAD_URL --output-document linux.zip
 extract linux.zip
 rm linux.zip
 

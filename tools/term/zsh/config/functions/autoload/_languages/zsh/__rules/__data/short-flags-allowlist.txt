@@ -2,28 +2,85 @@
 # One entry per line, sorted by command:
 # - command:-x permits one flag of a command
 # - command permits every short flag of a command
+_arguments
+_describe
+_directories
+_files
+# aa-exec has no long options
+aa-exec
+alias
+autoload
+# awk is mawk, which has no long options
+awk
+bindkey
+cd:-P
+cmake:-B
 command
+compadd
+compinit
 declare
+disable
 # docker run ... sh -c: the rule reads the flag on docker, sh -c has no long form
 docker:-c
 echo:-n
+# entr has no long options
+entr
 # exec zsh -ic: the rule reads the flags on exec, zsh -i and -c have no long form
 exec:-c
 exec:-i
+# exiftool options are single-dash words (-json)
+exiftool
+fc
+# ffmpeg options are single-dash words (-i, -ss)
+ffmpeg
+# ffprobe options are single-dash words (-v, -show_entries)
+ffprobe
+# find options are single-dash words (-name, -type)
+find
 git:-C
 git:-b
 go:-C
 go:-n
 gofumpt:-w
+gvm:-B
+# java options are single-dash words (-jar)
+java
 jo
 kill
 local
+# lp has no long options
+lp
+# magick options are single-dash words (-resize)
+magick
+nvim:-c
 nvim:-l
 nvim:-p
+# perl has no long forms for -e, -n, -p, -i
+perl
 print
+printf:-v
 read
+# bats run zsh -c: the rule reads the flag on run, zsh -c has no long form
+run:-c
+set
+sh:-c
+ssh-keygen:-R
 strftime
+# stty settings (-ixon) are modes, not flags
+stty
 topydo:-f
 typeset
+ulimit:-n
+unset:-f
+unzip:-d
+unzip:-o
+unzip:-p
+# vcdxrip has no long options
+vcdxrip
+# wmctrl has no long options
+wmctrl
+zle
+zmodload:-F
 zparseopts
+zsh:-c
 zsystem

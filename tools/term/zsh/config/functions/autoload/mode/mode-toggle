@@ -12,7 +12,7 @@ local values=("$@")
 
 local storeDirectory=$OROSHI_FOLDER_STATE/modes
 local storeFile="${storeDirectory}/${modeName}"
-mkdir -p $storeDirectory
+mkdir --parents $storeDirectory
 
 # Read current value, default to first value in cycle
 local current="${values[1]}"

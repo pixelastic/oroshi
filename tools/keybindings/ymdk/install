@@ -10,12 +10,12 @@ qmkDirectory="${HOME}/local/src/qmk_firmware"
 pipx install qmk
 
 if [[ ! -d "${qmkDirectory}" ]]; then
-  qmk setup -y -H "${qmkDirectory}"
+  qmk setup --yes --home "${qmkDirectory}"
 fi
 
 # Install system dependencies
 sudo "${qmkDirectory}/util/qmk_install.sh"
-sudo apt-get install -y dos2unix
+sudo apt-get install --yes dos2unix
 
 # Install udev rules
 sudo "${qmkDirectory}/util/install_udev.sh"

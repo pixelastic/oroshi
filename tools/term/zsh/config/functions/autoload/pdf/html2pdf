@@ -24,7 +24,10 @@ for file in "$@"; do
 
   echo "Converting ${filepath:t}"
   wkhtmltopdf \
-    -T 0 -R 0 -B 0 -L 0 \
+    --margin-top 0 \
+    --margin-right 0 \
+    --margin-bottom 0 \
+    --margin-left 0 \
     "file://${tmpInput}" \
     "$tmpOutput" \
     2>/dev/null

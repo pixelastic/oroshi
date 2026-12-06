@@ -11,7 +11,7 @@ if [[ $input == "" ]]; then
 fi
 
 # Check if identifies as an image
-if ! file $input | grep -qE '(image data|image text)'; then
+if ! file $input | grep --quiet --extended-regexp '(image data|image text)'; then
   return 1
 fi
 

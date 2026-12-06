@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Nautilus overlays are way too big.
 # We'll reduce them by using custom icons stored in ./icons instead
+set -e
 
 # We need to have fd installed first
 if [[ ! -v commands[fd] ]]; then
@@ -24,6 +25,6 @@ for newIcon in $overwritePath/*.png; do
   )"
 
   for oldIcon in ${(f)existingIcons}; do
-    sudo cp -f $newIcon $oldIcon
+    sudo cp --force $newIcon $oldIcon
   done
 done

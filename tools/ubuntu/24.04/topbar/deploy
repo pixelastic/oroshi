@@ -50,8 +50,12 @@ dconf write /org/gnome/shell/extensions/just-perfection/notification-banner-posi
 # Symlink custom extensions to GNOME extensions directory and reload them
 local extensionDirectory=~/.local/share/gnome-shell/extensions
 local extensionSrc=$OROSHI_ROOT/tools/ubuntu/24.04/extensions
-ln -fsn $extensionSrc/oroshi-modes/lib $extensionDirectory/oroshi-modes@oroshi
-ln -fsn $extensionSrc/oroshi-statuses/lib $extensionDirectory/oroshi-statuses@oroshi
+ln --force --symbolic --no-dereference \
+  $extensionSrc/oroshi-modes/lib \
+  $extensionDirectory/oroshi-modes@oroshi
+ln --force --symbolic --no-dereference \
+  $extensionSrc/oroshi-statuses/lib \
+  $extensionDirectory/oroshi-statuses@oroshi
 $extensionSrc/oroshi-modes/reload
 $extensionSrc/oroshi-statuses/reload
 

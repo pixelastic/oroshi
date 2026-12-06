@@ -11,10 +11,10 @@ git-directory-sync git@github.com:rbenv/rbenv-installer.git
 
 # Ruby needs a few dependencies to install correctly
 sudo apt-get install \
-	libffi-dev \
-	libssl-dev \
-	libyaml-dev \
-	zlib1g-dev
+  libffi-dev \
+  libssl-dev \
+  libyaml-dev \
+  zlib1g-dev
 
 ~/.rbenv/bin/rbenv install $RUBY_VERSION
 ~/.rbenv/bin/rbenv global $RUBY_VERSION
@@ -28,5 +28,5 @@ sudo apt-get install \
 ~/.rbenv/shims/gem install rubygems-bundler
 
 # Installing rbenv-update plugin to update local ruby versions
-mkdir -p ~/.rbenv/plugins
+mkdir --parents ~/.rbenv/plugins
 git-directory-sync git@github.com:rkh/rbenv-update.git ~/.rbenv/plugins/rbenv-update

@@ -8,5 +8,5 @@ local version="v4.44.3"
 local url="https://github.com/mikefarah/yq/releases/download/${version}/yq_linux_amd64"
 
 # Download and install
-curl -sL "$url" -o ~/local/bin/yq
+curl --silent --location "$url" --output ~/local/bin/yq
 chmod +x ~/local/bin/yq

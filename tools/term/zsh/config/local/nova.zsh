@@ -1,3 +1,4 @@
+# zsh-lint disable-file=missingHelpHandler
 # CONFIG
 # Nova is my first Algolia Laptop, still using it.
 # Nova is running Ubuntu 18.04
@@ -6,7 +7,13 @@ export BAT_THEME="ansi-dark"
 
 # Dump file to online domain
 function dumptmp() {
-  rsync -Pharz \
+  rsync \
+    --partial \
+    --progress \
+    --human-readable \
+    --archive \
+    --recursive \
+    --compress \
     $1 \
     pixelastic:./local/www/tmp.pixelastic.com/share
   echo "Available on http://tmp.pixelastic.com/share/${1:t}"

@@ -22,7 +22,7 @@ if [[ ! -f "${configDirectory}/keymap.c" ]]; then
 fi
 
 # Create custom keymap directory
-mkdir -p "${keymapDirectory}"
+mkdir --parents "${keymapDirectory}"
 
 # Copy configuration files
 echo "==> Copying keymap files..."
@@ -30,7 +30,7 @@ rsync --archive --checksum "${configDirectory}/" "${keymapDirectory}/"
 
 # Compile firmware
 echo "==> Compiling firmware..."
-qmk compile -kb ymdk/ymd09 -km custom
+qmk compile --keyboard ymdk/ymd09 --keymap custom
 
 echo ""
 echo "✓ Compilation successful!"

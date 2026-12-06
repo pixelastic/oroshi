@@ -9,15 +9,15 @@ DOWNLOAD_PATH=$DOWNLOAD_DIR/anyflip.tar.gz
 
 
 # Download the released archive
-mkdir -p $DOWNLOAD_DIR
-wget $DOWNLOAD_URL -O $DOWNLOAD_PATH
+mkdir --parents $DOWNLOAD_DIR
+wget $DOWNLOAD_URL --output-document $DOWNLOAD_PATH
 
 # Extract it
 cd $DOWNLOAD_DIR
 extract $DOWNLOAD_PATH
 
 # Add a binary link
-ln -fs $DOWNLOAD_DIR/anyflip-downloader ~/local/bin
+ln --force --symbolic $DOWNLOAD_DIR/anyflip-downloader ~/local/bin
 
 # Cleanup the archive
 rm $DOWNLOAD_PATH

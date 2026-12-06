@@ -9,5 +9,5 @@ setopt local_options err_return
 # - "~" expands any glob pattern
 # - (N) means to ignore patterns that don't match anything
 for arg in $@; do
-  echo $~arg(N) | xargs -n1
+  echo $~arg(N) | xargs --max-args=1
 done

@@ -6,7 +6,7 @@ setopt local_options err_return
 local yarnRoot="$(yarn-root)"
 [[ $yarnRoot == "" ]] && return 1
 
-local latestTagName=$(curl -sL https://api.github.com/repos/yarnpkg/berry/releases/latest | jq -r '.tag_name')
+local latestTagName=$(curl --silent --location https://api.github.com/repos/yarnpkg/berry/releases/latest | jq --raw-output '.tag_name')
 local latestVersion="${latestTagName//@yarnpkg\/cli\//}"
 
 jq ".packageManager = \"yarn@$latestVersion\"" package.json >package.json.tmp &&

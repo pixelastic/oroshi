@@ -75,9 +75,9 @@ check() {
   started=0
   if [ -f "$6/pid" ]; then started=1; pid=$(cat "$6/pid"); fi
   alive=0
-  if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' <"/proc/$pid/cmdline" | grep -qF -e "$3" -e "$7" -e "$8"; then alive=1; fi
+  if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' <"/proc/$pid/cmdline" | grep --quiet --fixed-strings --regexp "$3" --regexp "$7" --regexp "$8"; then alive=1; fi
   bytes=0
-  [ -f "$4/$5" ] && bytes=$(wc -c <"$4/$5" | tr -d ' ')
+  [ -f "$4/$5" ] && bytes=$(wc --bytes <"$4/$5" | tr --delete ' ')
   code=
   [ -f "$6/exit-code.txt" ] && code=$(cat "$6/exit-code.txt")
   echo "$1▮$alive▮$bytes▮$code▮$started"

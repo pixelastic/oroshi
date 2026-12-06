@@ -6,7 +6,7 @@ set -e
 DOWNLOAD_URL="https://github.com/4ier/notion-cli/releases/download/v0.7.0/notion-cli_0.7.0_linux_amd64.deb"
 
 cd ~/local/tmp
-wget "$DOWNLOAD_URL" -O notion-cli.deb
-sudo dpkg -i ./notion-cli.deb
-sudo apt-get -f install -y
+wget "$DOWNLOAD_URL" --output-document notion-cli.deb
+sudo dpkg --install ./notion-cli.deb
+sudo apt-get --fix-broken install --yes
 rm ./notion-cli.deb

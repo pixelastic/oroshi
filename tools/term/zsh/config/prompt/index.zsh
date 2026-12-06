@@ -1,3 +1,4 @@
+# zsh-lint disable-file=missingHelpHandler
 # TRAPUSR1: Redraw prompt on demand {{{
 # Whenever we receive USR1, we redraw the prompt display
 function TRAPUSR1() {
@@ -92,7 +93,7 @@ OROSHI_ASYNCHRONOUS_PID=0
 
 # Folder to store the asynchronously generated prompt parts
 OROSHI_ASYNCHRONOUS_SAVE_PATH=${OROSHI_FOLDER_STATE}/prompt-parts
-mkdir -p $OROSHI_ASYNCHRONOUS_SAVE_PATH
+mkdir --parents $OROSHI_ASYNCHRONOUS_SAVE_PATH
 
 # This is the global variable that holds all the prompt parts for display
 declare -Ag OROSHI_PROMPT_PARTS

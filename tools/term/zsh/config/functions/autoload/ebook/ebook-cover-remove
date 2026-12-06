@@ -10,7 +10,7 @@ local input="$1"
 # Create the smallest possible cover and add it
 # I couldn't find a way to actually "remove" the cover
 local coverPath=/tmp/oroshi/ebook/cover.jpg
-mkdir -p ${coverPath:a:h}
+mkdir --parents ${coverPath:a:h}
 img-jpg-create $coverPath
 
 ebook-meta \

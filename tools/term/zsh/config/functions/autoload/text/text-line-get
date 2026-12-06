@@ -14,4 +14,4 @@ if [[ -p /dev/stdin ]]; then
   index="$1"
 fi
 
-echo "$text" | sed -n "${index}p"
+echo "$text" | sed --quiet "${index}p"

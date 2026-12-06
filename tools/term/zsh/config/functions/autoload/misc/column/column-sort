@@ -70,4 +70,4 @@ print -rn -- "$augmented" \
   | sort \
   --field-separator=$'\t' \
   "${sortArguments[@]}" \
-  | cut -f$(( numberOfKeys + 1 ))-
+  | cut --fields=$(( numberOfKeys + 1 ))-

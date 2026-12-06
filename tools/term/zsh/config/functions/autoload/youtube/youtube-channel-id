@@ -12,4 +12,4 @@ searchUrl+="&key=${YOUTUBE_API_KEY}"
 curl \
   --silent \
   "$searchUrl" \
-  | jq -r '.items[0].id.channelId'
+  | jq --raw-output '.items[0].id.channelId'

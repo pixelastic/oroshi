@@ -28,22 +28,22 @@ local hostRoot="$(yarn-root)"
 local nodeModulesFolder="${hostRoot}/node_modules"
 
 # Create a symlink in node_modules
-rm -rf "${nodeModulesFolder:?}/${moduleName}"
-ln -fs ${modulePath} "${nodeModulesFolder}/${moduleName}"
+rm --recursive --force "${nodeModulesFolder:?}/${moduleName}"
+ln --force --symbolic ${modulePath} "${nodeModulesFolder}/${moduleName}"
 echo "Symlinking ./node_modules/${moduleName} to ${modulePath}"
 
 # Also symlink the binaries
 local moduleBinaries="$(yarn-package-binaries "$modulePath")"
 [[ $moduleBinaries == "" ]] && return
 
-mkdir -p ${nodeModulesFolder}/.bin
+mkdir --parents ${nodeModulesFolder}/.bin
 for rawLine in ${(f)moduleBinaries}; do
   local split=(${(@s/▮/)rawLine})
   local binaryName=$split[1]
   local binaryPath=$split[2]
 
-  rm -f ${nodeModulesFolder}/.bin/${binaryName}
-  ln -fs \
+  rm --force ${nodeModulesFolder}/.bin/${binaryName}
+  ln --force --symbolic \
     ../${moduleName}/${binaryPath} \
     ${nodeModulesFolder}/.bin/${binaryName}
   echo "Symlinking local binary ${binaryName}"

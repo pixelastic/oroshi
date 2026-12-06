@@ -18,11 +18,11 @@ jsonc2json "$srcJsonc" | jq --sort-keys '.' >"$tmpSrc" && mv "$tmpSrc" "$srcJson
 local srcJson="$(jsonc2json "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
-mkdir -p "$distDirectory"
+mkdir --parents "$distDirectory"
 
 # Generate dist/projects.json
 function generateDistJson() {
-  jq -n \
+  jq --null-input \
     --argjson projects "$srcJson" \
     --argjson colors "$(cat "$distDirectory/colors.json")" \
   '$projects | to_entries | map(
@@ -81,7 +81,7 @@ function generateDistZsh() {
   {
     echo "# zsh-lint disable-file=commandTooLong"
     echo "typeset -gA PROJECTS"
-    jq -r '
+    jq --raw-output '
       to_entries[] | .key as $projectName | .value
 
       | (if .background then

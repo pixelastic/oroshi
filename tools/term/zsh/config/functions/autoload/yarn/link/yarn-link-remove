@@ -24,7 +24,7 @@ done
 
 local hostRoot="$(yarn-root)"
 for linkName in $linkNames; do
-  rm -rf ${hostRoot}/node_modules/$linkName
+  rm --recursive --force ${hostRoot}/node_modules/$linkName
   echo "✔ $linkName unlinked"
 done
 

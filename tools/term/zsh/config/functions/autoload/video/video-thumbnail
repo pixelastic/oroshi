@@ -50,4 +50,4 @@ ffmpeg \
   -y \
   "$output"
 
-rm -rf "$tmpDirectory"
+rm --recursive --force "$tmpDirectory"

@@ -1,4 +1,5 @@
 #!/usr/bin/env zsh
+# Link the kitty config into ~/.config
 set -e
 # Each kitty conf is made of:
 # - a global configuration file
@@ -7,17 +8,17 @@ set -e
 CONFIG_DIR=${0:h}/config
 DEST_DIR=~/.config/kitty
 
-mkdir -p "$DEST_DIR"
+mkdir --parents "$DEST_DIR"
 
 # Base file
-ln -fs \
-	"$CONFIG_DIR/kitty.conf" \
-	"$DEST_DIR"
+ln --force --symbolic \
+  "$CONFIG_DIR/kitty.conf" \
+  "$DEST_DIR"
 
 # Custom tab bar
-ln -fs \
-	"$CONFIG_DIR/tab_bar.py" \
-	"$DEST_DIR"
-ln -fs \
-	"$CONFIG_DIR/lib" \
-	"$DEST_DIR"
+ln --force --symbolic \
+  "$CONFIG_DIR/tab_bar.py" \
+  "$DEST_DIR"
+ln --force --symbolic \
+  "$CONFIG_DIR/lib" \
+  "$DEST_DIR"

@@ -1,3 +1,5 @@
 #!/usr/bin/env zsh
+# Link the awesome_print config into ~
+set -e
 
-ln -fs "${0:h}/config/awesome_print_config.rb" ~/.aprc
+ln --force --symbolic "${0:h}/config/awesome_print_config.rb" ~/.aprc

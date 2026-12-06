@@ -19,5 +19,5 @@ fi
 
 # List of installed packages
 apt list --installed 2>/dev/null \
-  | tail -n +2 \
-  | cut -d'/' -f1
+  | tail --lines +2 \
+  | cut --delimiter='/' --fields=1

@@ -6,7 +6,7 @@ set -e
 local DOWNLOAD_URL="https://github.com/kornelski/dssim/releases/download/3.2.3/dssim_3.2.3_amd64.deb"
 
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O dssim.deb
+wget $DOWNLOAD_URL --output-document dssim.deb
 
 install-deb ./dssim.deb
 rm ./dssim.deb

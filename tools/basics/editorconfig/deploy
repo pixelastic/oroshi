@@ -1,8 +1,9 @@
 #!/usr/bin/env zsh
+# Link the editorconfig into ~
 set -ex
 
 CONFIG_DIR=${0:h}/config
 
-ln -fs \
-	$CONFIG_DIR/editorconfig.conf \
-	~/.editorconfig
+ln --force --symbolic \
+  $CONFIG_DIR/editorconfig.conf \
+  ~/.editorconfig

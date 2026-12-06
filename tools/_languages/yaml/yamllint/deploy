@@ -1,4 +1,6 @@
 #!/usr/bin/env zsh
-mkdir -p ~/.config/yamllint
+# Link the yamllint config into ~/.config
+set -e
+mkdir --parents ~/.config/yamllint
 
-ln -fs "${0:h}/config/config.yml" ~/.config/yamllint/config
+ln --force --symbolic "${0:h}/config/config.yml" ~/.config/yamllint/config

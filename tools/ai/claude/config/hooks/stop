@@ -9,7 +9,7 @@ local transcriptPath="$(printf '%s\n' "$stdinData" | jq -r '.transcript_path // 
 
 # Stay silent while a background subagent is still running
 local hasRunningSubagent="$(printf '%s\n' "$stdinData" \
-  | jq -r 'any(.background_tasks[]?; .type == "subagent")')"
+  | jq --raw-output 'any(.background_tasks[]?; .type == "subagent")')"
 [[ "$hasRunningSubagent" == "true" ]] && exit 0
 
 # Stay silent between issues of an auto ralph chain
@@ -36,7 +36,7 @@ local threshold=5
 local nowEpoch="$(date +%s)"
 local lastUserTime="$(/usr/bin/grep '"type":"user"' "$transcriptPath" \
   | tail -1 \
-  | jq -r '.timestamp // empty' 2>/dev/null)"
+  | jq --raw-output '.timestamp // empty' 2>/dev/null)"
 local userEpoch="$(date -d "$lastUserTime" +%s 2>/dev/null)"
 local durationSeconds=$((nowEpoch - userEpoch))
 

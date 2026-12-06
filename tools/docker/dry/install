@@ -1,4 +1,5 @@
 #!/usr/bin/env zsh
+# Install dry, a Docker TUI
 set -e
 
 # dry is an alternative Docker CLI to list all containers and images,
@@ -7,6 +8,6 @@ set -e
 DOWNLOAD_URL="https://github.com/moncho/dry/releases/download/v0.11.1/dry-linux-386"
 
 cd ~/local/bin
-wget $DOWNLOAD_URL -O dry
+wget $DOWNLOAD_URL --output-document dry
 
 chmod +x ./dry

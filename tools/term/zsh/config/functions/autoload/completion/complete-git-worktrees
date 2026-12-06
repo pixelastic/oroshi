@@ -14,7 +14,7 @@ zparseopts -E -D \
 
 # If inside a submodule, operate on the superproject
 if git-directory-is-submodule; then
-  git-directory-root --reply -f
+  git-directory-root --reply --force
   cd "$REPLY"
 fi
 

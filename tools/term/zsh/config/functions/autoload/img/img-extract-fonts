@@ -25,7 +25,7 @@ local response="$(curl \
     --form "FREEFONTS=1" \
     --form "limit=10" \
   "https://www.whatfontis.com/api2/")"
-rm -f "$tmpBase64"
+rm --force "$tmpBase64"
 
 # Filter to only the fields we need
 print -r -- "$(echo "$response" | jq '[.[] | {title, url, type, site}]')"

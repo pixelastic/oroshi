@@ -19,5 +19,5 @@ cmake -B build
 cmake --build build --config Release
 
 # Set the CLI in the path
-ln -fs $REPO_PATH/build/bin/whisper-cli ~/local/bin
+ln --force --symbolic $REPO_PATH/build/bin/whisper-cli ~/local/bin
 

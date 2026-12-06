@@ -75,7 +75,7 @@ colorsByNameHexa[white]="${colorsByNameHexa[gray-1]}"
 # Load semantic aliases from colors.jsonc, recursively flattening nested objects
 # A default key is also exported on the name of its object {{{
 local -A aliasColors
-local flatAliases="$(jq -r '
+local flatAliases="$(jq --raw-output '
   [ paths(type == "string") as $p
   | getpath($p) as $value
   | { key: ($p | join("-")), value: $value },
@@ -99,7 +99,7 @@ for aliasName rawName in "${(@kv)aliasColors}"; do
 done
 # }}}
 
-mkdir -p "$distDirectory"
+mkdir --parents "$distDirectory"
 
 # Generate dist/colors.json {{{
 function generateDistJson() {
@@ -116,7 +116,7 @@ function generateDistZsh() {
   {
     echo "# zsh-lint disable-file=commandTooLong"
     echo "typeset -gA COLORS"
-    jq -r '
+    jq --raw-output '
       to_entries[]
       | "COLORS[\(.key)]=\(.value.ansi)",
         "COLORS[\(.key):hex]=\"\(.value.hex)\""

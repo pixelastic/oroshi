@@ -5,7 +5,7 @@
 # $ video-compress-mobile -a 1 ./path/video.mkv               # Same, with a shorthand
 source helper-help-handler || return 0
 setopt local_options err_return
-set -x
+set -o xtrace
 zparseopts -E -D \
   a:=flagAudioStream \
   -audiostream:=flagAudioStream \
@@ -22,7 +22,7 @@ if [[ $audioStreamNumber != "" ]]; then
   audioStreamArg="-map 0:a:${audioStreamNumber}"
 fi
 
-mkdir -p "$outputFolder"
+mkdir --parents "$outputFolder"
 
 ffmpeg \
   -i "$input" \

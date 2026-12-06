@@ -6,6 +6,6 @@ set -e
 DOWNLOAD_URL="https://update.shadow.tech/launcher/prod/linux/x86_64/shadow-amd64.deb"
 
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O shadow.deb
-sudo dpkg -i ./shadow.deb
-sudo apt-get -f install
+wget $DOWNLOAD_URL --output-document shadow.deb
+sudo dpkg --install ./shadow.deb
+sudo apt-get --fix-broken install

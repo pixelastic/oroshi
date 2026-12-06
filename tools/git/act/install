@@ -8,9 +8,9 @@ local INSTALL_DIRECTORY=~/local/etc/act
 local LOCAL_FILE="act.tar.gz"
 
 # Download file
-mkdir -p $INSTALL_DIRECTORY
+mkdir --parents $INSTALL_DIRECTORY
 cd $INSTALL_DIRECTORY
-wget "$DOWNLOAD_URL" -O "$LOCAL_FILE"
+wget "$DOWNLOAD_URL" --output-document "$LOCAL_FILE"
 
 # Extract it
 tar xvzf $LOCAL_FILE
@@ -18,4 +18,4 @@ rm $LOCAL_FILE
 
 # Link binary
 cd ~/local/bin
-ln -fs ../etc/act/act .
+ln --force --symbolic ../etc/act/act .

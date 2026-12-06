@@ -3,4 +3,4 @@
 # $ yarn-dependency-remove-dev-root aberlaas   # Remove aberlaas from root
 source helper-help-handler || return 0
 setopt local_options err_return
-yarn remove --dev -W -- $@
+yarn remove --dev --ignore-workspace-root-check -- $@

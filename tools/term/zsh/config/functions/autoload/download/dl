@@ -180,7 +180,7 @@ __dlMetaCreate \
   --pid "$pid" \
   --batch-index "$batchIndex" \
   --batch-size "$batchSize"
-[[ "$workFolder" != "" ]] && mkdir -p "$workFolder"
+[[ "$workFolder" != "" ]] && mkdir --parents "$workFolder"
 
 # Print the id, and leave the run to the caller
 if [[ "$isPrepare" == "1" ]]; then

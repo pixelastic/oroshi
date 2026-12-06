@@ -15,7 +15,7 @@ local files=($timers $CONFIG_DIRECTORY/*.service(N))
 # Nothing to deploy if no files
 [[ ${#files} -eq 0 ]] && return 0
 
-mkdir -p $DESTINATION_DIRECTORY
+mkdir --parents $DESTINATION_DIRECTORY
 
 # Symlink each file so live edits in ~/.config flow back to oroshi
 for file in $files; do

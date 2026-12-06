@@ -7,5 +7,5 @@ local DOWNLOAD_URL="https://dl.google.com/linux/direct/google-chrome-stable_curr
 local DOWNLOAD_FILE="chrome.deb"
 
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O $DOWNLOAD_FILE
+wget $DOWNLOAD_URL --output-document $DOWNLOAD_FILE
 install-deb $DOWNLOAD_FILE

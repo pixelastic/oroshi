@@ -7,13 +7,13 @@ local INSTALL_DIR=~/local/etc/lunii-studio
 local DOWNLOAD_URL="https://github.com/marian-m12l/studio/releases/download/0.4.2/studio-web-ui-0.4.2-dist.zip"
 local PROJECT_NAME="lunii-studio"
 
-mkdir -p $INSTALL_DIR
+mkdir --parents $INSTALL_DIR
 cd $INSTALL_DIR
 
 # Download and extract
-wget $DOWNLOAD_URL -O ./${PROJECT_NAME}.zip
+wget $DOWNLOAD_URL --output-document ./${PROJECT_NAME}.zip
 extract ./${PROJECT_NAME}.zip
 rm ./${PROJECT_NAME}.zip
 
-cp -r ./studio-web-ui-0.4.2/* .
-rm -rf ./studio-web-ui-0.4.2
+cp --recursive ./studio-web-ui-0.4.2/* .
+rm --recursive --force ./studio-web-ui-0.4.2

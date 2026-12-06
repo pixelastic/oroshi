@@ -9,8 +9,8 @@ local LOCAL_FILES="$HOME/.oroshi/private/config/basics/ssh/local/${HOST}/*"
 local DEST_DIR=~/.ssh
 local DEST_FILE=$DEST_DIR/config
 
-mkdir -p $DEST_DIR
-rm -f $DEST_FILE
+mkdir --parents $DEST_DIR
+rm --force $DEST_FILE
 touch $DEST_FILE
 
 # Custom config

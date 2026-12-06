@@ -5,7 +5,7 @@ set -e
 local DOWNLOAD_URL="https://downloads.slack-edge.com/desktop-releases/linux/x64/4.51.191/slack-desktop-4.51.191-amd64.deb"
 
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O slack.deb
+wget $DOWNLOAD_URL --output-document slack.deb
 
 install-deb ./slack.deb
 rm ./slack.deb

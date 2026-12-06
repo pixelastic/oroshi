@@ -5,8 +5,8 @@ set -e
 local DOWNLOAD_URL="https://go.microsoft.com/fwlink/p/?LinkID=2112886&clcid=0x409&culture=en-us&country=US"
 local TMP_DIRECTORY=~/local/tmp/teams
 
-mkdir -p $TMP_DIRECTORY
+mkdir --parents $TMP_DIRECTORY
 cd $TMP_DIRECTORY
 
-wget $DOWNLOAD_URL -O teams.deb
+wget $DOWNLOAD_URL --output-document teams.deb
 install-deb ./teams.deb

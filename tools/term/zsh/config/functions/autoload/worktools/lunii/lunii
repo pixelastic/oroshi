@@ -17,5 +17,5 @@ firefox \
 echo "DO NOT FORGET TO PLUG THE LUNII AND TURN IT ON"
 
 # Run from /tmp/lunii so logs don't land in the repo
-mkdir -p /tmp/lunii
+mkdir --parents /tmp/lunii
 (cd /tmp/lunii && $STUDIO_BINARY)

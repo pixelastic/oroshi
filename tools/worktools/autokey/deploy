@@ -5,12 +5,12 @@ set -e
 CONFIG_DIR=~/.oroshi/private/config/worktools/autokey
 DEST_DIR=~/.config/autokey
 
-mkdir -p $DEST_DIR
+mkdir --parents $DEST_DIR
 
 # Generic configuration
-rm -rf $DEST_DIR/autokey.json
-ln -s $CONFIG_DIR/autokey.json $DEST_DIR/autokey.json
+rm --recursive --force $DEST_DIR/autokey.json
+ln --symbolic $CONFIG_DIR/autokey.json $DEST_DIR/autokey.json
 
 # Custom scripts and phrases
-rm -rf ~/.config/autokey/data
-ln -s $CONFIG_DIR/data $DEST_DIR/data
+rm --recursive --force ~/.config/autokey/data
+ln --symbolic $CONFIG_DIR/data $DEST_DIR/data

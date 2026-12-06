@@ -9,8 +9,8 @@ local BINARY_NAME="selene"
 cd ~/local/tmp
 
 # Download
-rm -f "${BINARY_NAME}.zip"
-wget "$DOWNLOAD_URL" -O "${BINARY_NAME}.zip"
+rm --force "${BINARY_NAME}.zip"
+wget "$DOWNLOAD_URL" --output-document "${BINARY_NAME}.zip"
 
 # Extract
 extract "${BINARY_NAME}.zip"
@@ -18,4 +18,4 @@ rm "${BINARY_NAME}.zip"
 
 # Move binary
 chmod +x "$BINARY_NAME"
-mv -f "$BINARY_NAME" ~/local/bin/$BINARY_NAME
+mv --force "$BINARY_NAME" ~/local/bin/$BINARY_NAME

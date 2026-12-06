@@ -16,8 +16,8 @@ if [[ "$closestProjectName" != "" ]]; then
 fi
 
 # Remove existing mark if any
-rm -f "$OROSHI_MARKPATH/$name"
+rm --force "$OROSHI_MARKPATH/$name"
 
 # Create mark
-mkdir -p "$OROSHI_MARKPATH"
-ln -s "$PWD" "$OROSHI_MARKPATH/$name"
+mkdir --parents "$OROSHI_MARKPATH"
+ln --symbolic "$PWD" "$OROSHI_MARKPATH/$name"

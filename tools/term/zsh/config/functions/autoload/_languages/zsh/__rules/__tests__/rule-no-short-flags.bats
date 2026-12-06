@@ -6,6 +6,7 @@ run_this_rule() {
 }
 
 @test "flags a short flag on an external command" {
+  use_allowlist '# empty'
   run_this_rule 'ls -l'
   expect_rule_violation noShortFlags 1
 }
@@ -17,6 +18,7 @@ run_this_rule() {
 }
 
 @test "reports the command and the flag letter in the message" {
+  use_allowlist '# empty'
   run_this_rule 'ls -l'
   [[ "$output" == *"ls"*"-l"* ]]
 }
@@ -194,6 +196,7 @@ use_allowlist() {
 }
 
 @test "line number is correct" {
+  use_allowlist '# empty'
   run_this_rule '' 'ls -l'
   expect_rule_violation noShortFlags 2
 }
@@ -208,4 +211,16 @@ use_allowlist() {
   use_allowlist '# empty'
   run_this_rule 'TZ=UTC ls -l'
   expect_rule_violation noShortFlags 1
+}
+
+@test "clean for test operators next to an arithmetic expansion" {
+  use_allowlist '# empty'
+  run_this_rule '[ $((flags & 1)) -ne 0 ]'
+  expect_clean
+}
+
+@test "clean for dashed items of an array assignment" {
+  use_allowlist '# empty'
+  run_this_rule 'primaries=(-delete -exec)'
+  expect_clean
 }

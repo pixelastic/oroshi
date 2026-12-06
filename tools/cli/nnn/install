@@ -9,9 +9,9 @@ local INSTALL_DIR=~/local/src/nnn
 local BINARY_NAME="nnn"
 
 # Download
-mkdir -p "$INSTALL_DIR"
+mkdir --parents "$INSTALL_DIR"
 cd "$INSTALL_DIR"
-wget "$DOWNLOAD_URL" -O "./${BINARY_NAME}.zip"
+wget "$DOWNLOAD_URL" --output-document "./${BINARY_NAME}.zip"
 
 # Unzip
 unzip -o "./${BINARY_NAME}.zip"
@@ -19,7 +19,7 @@ mv ./nnn-${VERSION}/* .
 
 # Cleanup
 rm "./${BINARY_NAME}.zip"
-rm -rf ./nnn-${VERSION}
+rm --recursive --force ./nnn-${VERSION}
 
 # Install
 sudo make strip install PREFIX=/home/$USER/local

@@ -1,1 +1,12 @@
-../../yaml/yq/install
+#!/usr/bin/env zsh
+# Parse YAML, XML and TOML with a jq-like syntax
+# https://github.com/mikefarah/yq
+set -e
+
+# Download the latest release binary
+local version="v4.44.3"
+local url="https://github.com/mikefarah/yq/releases/download/${version}/yq_linux_amd64"
+
+# Download and install
+curl --silent --location "$url" --output ~/local/bin/yq
+chmod +x ~/local/bin/yq

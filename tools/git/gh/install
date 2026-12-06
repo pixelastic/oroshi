@@ -9,7 +9,7 @@ local LOCAL_DEB="gh.deb"
 
 # Install gh
 cd ~/local/tmp
-wget "$DOWNLOAD_URL" -O "./$LOCAL_DEB"
+wget "$DOWNLOAD_URL" --output-document "./$LOCAL_DEB"
 install-deb "./$LOCAL_DEB"
 
 # install completion
@@ -17,7 +17,10 @@ local COMPLETION_FILE="$OROSHI_ROOT/tools/term/zsh/config/completion/compdef/_gh
 gh completion --shell zsh > "$COMPLETION_FILE"
 # The generated file does not follow our lint rules, so we disable them in it
 local LINT_RULES="noGroupedLocals,noWhileRead,noSplitLocal,noDashN"
-sed -i "1a # zsh-lint disable-file=${LINT_RULES}\n# shellcheck disable=SC2141" "$COMPLETION_FILE"
+sed \
+  --in-place \
+  "1a # zsh-lint disable-file=${LINT_RULES}\n# shellcheck disable=SC2141" \
+  "$COMPLETION_FILE"
 
 # authenticate to GH
 gh auth login

@@ -10,4 +10,4 @@ if [[ $input == "" ]]; then
   return 1
 fi
 
-file $input | grep -q 'JPEG image data'
+file $input | grep --quiet 'JPEG image data'

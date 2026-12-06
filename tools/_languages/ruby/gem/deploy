@@ -1,9 +1,10 @@
 #!/usr/bin/env zsh
 # Copy gem config to ~/.gemrc
+set -e
 
 # Paths
 configFile="${0:h}/config/gemrc"
 destFile=~/.gemrc
 
 # Link the config file
-ln -fs "$configFile" "$destFile"
+ln --force --symbolic "$configFile" "$destFile"

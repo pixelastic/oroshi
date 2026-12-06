@@ -37,8 +37,8 @@ bats_tmp_dir() {
   slug="$(bats_slugify "$BATS_TEST_DESCRIPTION")"
 
   local dir="/tmp/sandbox/bats/${file}-${pathHash}/${slug}-${BATS_SUITE_TEST_NUMBER}"
-  rm -rf "$dir"
-  mkdir -p "$dir"
+  rm --recursive --force "$dir"
+  mkdir --parents "$dir"
 
   export BATS_TMP_DIR="$dir"
 
@@ -61,7 +61,7 @@ bats_plans_dir() {
   [[ "$BATS_TMP_DIR" == "" ]] && bats_tmp_dir
 
   local dir="$BATS_TMP_DIR/plans"
-  mkdir -p "$dir"
+  mkdir --parents "$dir"
 
   export MOCK_OROSHI_PLANS_DIR="$dir"
 }
@@ -106,7 +106,7 @@ bats_git_worktree() {
   local worktrees_dir="$BATS_TMP_DIR/worktrees"
   local wt_path="$worktrees_dir/${BATS_GIT_REPO_NAME}--${slug}"
 
-  mkdir -p "$worktrees_dir"
+  mkdir --parents "$worktrees_dir"
   git -C "$BATS_GIT_DIR" worktree add --quiet -b "$branch" "$wt_path"
 
   export BATS_GIT_WORKTREES="$worktrees_dir/"
@@ -233,7 +233,7 @@ bats_run_zsh() {
 # No-op when BATS_TMP_DIR is unset or empty.
 bats_cleanup() {
   [[ -z "$BATS_TMP_DIR" ]] && return 0
-  rm -rf "$BATS_TMP_DIR"
+  rm --recursive --force "$BATS_TMP_DIR"
 }
 
 # Default teardown — runs bats_cleanup after every test.

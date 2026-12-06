@@ -8,11 +8,11 @@ local DOWNLOAD_NAME="actionlint.tar.gz"
 local INSTALL_PATH=~/local/etc/actionlint
 local BINARY_NAME="actionlint"
 
-mkdir -p $INSTALL_PATH
+mkdir --parents $INSTALL_PATH
 cd $INSTALL_PATH
 
-wget $DOWNLOAD_URL -O $DOWNLOAD_NAME
+wget $DOWNLOAD_URL --output-document $DOWNLOAD_NAME
 tar xvzf $DOWNLOAD_NAME
 
 cd ~/local/bin
-ln -s ${INSTALL_PATH}/$BINARY_NAME
+ln --symbolic ${INSTALL_PATH}/$BINARY_NAME

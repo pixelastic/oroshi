@@ -7,7 +7,7 @@ local suggestions="$(\
   docker images \
   --format '{{.Repository}}\:{{.Tag}}:{{.CreatedSince}} ({{.Size}})' \
   | sort \
-  | grep -v "^ghcr.io/"
+  | grep --invert-match "^ghcr.io/"
 )"
 
 echo ${suggestions}

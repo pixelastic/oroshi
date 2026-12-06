@@ -36,5 +36,5 @@ for file in $@; do
   done
 
   # Clean up
-  rm -drf $tmpDirectory
+  rm --dir --recursive --force $tmpDirectory
 done

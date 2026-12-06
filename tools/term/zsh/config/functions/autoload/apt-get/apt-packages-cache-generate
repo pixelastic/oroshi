@@ -56,6 +56,6 @@ done
 local cacheDestination=${OROSHI_FOLDER_STATE}/fzf/packages-apt
 local cacheInstalledDestination=${OROSHI_FOLDER_STATE}/fzf/packages-apt-installed
 
-mkdir -p ${cacheDestination:a:h}
+mkdir --parents ${cacheDestination:a:h}
 echo "${(F)output}" > $cacheDestination
 echo "${(F)outputInstalled}" > $cacheInstalledDestination

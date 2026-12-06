@@ -31,5 +31,5 @@ local newJson="$(jq --arg value "$jsonValue" "$jqFilter" <<<"$baseJson")"
 # jq failed (e.g. not an array): keep existing file untouched
 [[ "$newJson" == "" ]] && return 1
 
-mkdir -p "${inputFile:h}"
+mkdir --parents "${inputFile:h}"
 print -r -- "$newJson" >"$inputFile"

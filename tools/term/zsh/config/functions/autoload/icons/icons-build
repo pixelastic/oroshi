@@ -15,7 +15,7 @@ local distJson="$distDirectory/icons.json"
 local srcJson="$(jsonc2json "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
-mkdir -p "$distDirectory"
+mkdir --parents "$distDirectory"
 
 # Generate dist/icons.json — flat {key: glyph}, keys sorted
 # A default key is also exported on the name of its object {{{
@@ -37,7 +37,7 @@ function generateDistZsh() {
   {
     echo "# zsh-lint disable-file=commandTooLong"
     echo "typeset -gA ICONS"
-    jq -r 'to_entries[] | "ICONS[\(.key)]=\"\(.value)\""' "$distJson"
+    jq --raw-output 'to_entries[] | "ICONS[\(.key)]=\"\(.value)\""' "$distJson"
   } >"$distZsh"
 }
 # }}}

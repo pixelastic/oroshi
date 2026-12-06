@@ -105,7 +105,7 @@ local buildArgs=(--name "$name" --date "$date" --script "$absoluteScript")
 [[ $isDebug == 1 ]] && buildArgs+=(--debug)
 
 local unitFolder="$(job-unit-folder)"
-mkdir -p "$unitFolder"
+mkdir --parents "$unitFolder"
 job-unit-build timer "${buildArgs[@]}" >"${unitFolder}/oroshi-job-${name}.timer"
 job-unit-build service "${buildArgs[@]}" >"${unitFolder}/oroshi-job-${name}.service"
 

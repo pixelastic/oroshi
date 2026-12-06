@@ -3,6 +3,6 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 video-info $1 \
-  | jq -r \
+  | jq --raw-output \
   '.streams[] | "\(.index)▮\(.codec_type)▮\(.tags.title)▮\(.tags.language)"' \
   | table

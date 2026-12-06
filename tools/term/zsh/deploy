@@ -5,10 +5,10 @@ set -e
 CONFIG_DIR=${0:h}/config
 
 # Create link
-ln -fs \
+ln --force --symbolic \
   "$CONFIG_DIR/zshrc.zsh" \
   ~/.zshrc
-ln -fs \
+ln --force --symbolic \
   "$CONFIG_DIR/zshenv-host.zsh" \
   ~/.zshenv
 

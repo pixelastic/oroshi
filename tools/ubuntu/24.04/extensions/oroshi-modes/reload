@@ -9,7 +9,7 @@ local LIB_DIRECTORY="${0:A:h}/lib"
 local INSTALLED_PATH="$HOME/.local/share/gnome-shell/extensions/${UUID}"
 local DIST_DIRECTORY="${INSTALLED_PATH}/dist"
 
-mkdir -p "$DIST_DIRECTORY"
+mkdir --parents "$DIST_DIRECTORY"
 
 local tokenFile="${DIST_DIRECTORY}/token"
 

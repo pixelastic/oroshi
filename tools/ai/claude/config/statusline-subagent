@@ -37,7 +37,7 @@ json-is-valid --input "$stateFile" 2>/dev/null && currentState="$(cat -- "$state
 
 # Write to a temporary file, then rename it
 # The statusline then never reads a half-written file
-mkdir -p "$sessionDirectory"
+mkdir --parents "$sessionDirectory"
 local temporaryFile="$(mktemp "${stateFile}.XXXXXX")"
 jq --compact-output \
   --argjson subagents "$subagents" \

@@ -41,4 +41,4 @@ magick \
   -alpha remove \
   -trim \
   PNG32:$output \
-  2> >(grep -v "${knownErrorsPattern}" >&2)
+  2> >(grep --invert-match "${knownErrorsPattern}" >&2)

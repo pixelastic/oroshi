@@ -32,7 +32,7 @@ typeset -A dirMap
 local moveCount=0
 
 for file in "${files[@]}"; do
-  local monthDirectory=$(date -r "$file" +%Y-%m)
+  local monthDirectory=$(date --reference "$file" +%Y-%m)
   local fileName="${file:t}"
 
   if [[ "${dirMap[$monthDirectory]}" == "" ]]; then
@@ -50,7 +50,7 @@ if [[ $isForce -eq 1 ]]; then
   for monthDirectory in ${(k)dirMap}; do
     local targetSubdir="${targetDirectory}/${monthDirectory}"
 
-    mkdir -p "$targetSubdir"
+    mkdir --parents "$targetSubdir"
     for fileName in ${(f)dirMap[$monthDirectory]}; do
       local sourcePath="${targetDirectory}/${fileName}"
       local targetPath="${targetSubdir}/${fileName}"

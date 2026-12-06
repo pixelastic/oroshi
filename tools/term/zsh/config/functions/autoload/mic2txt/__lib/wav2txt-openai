@@ -45,7 +45,7 @@ function splitAndTranscribe() {
   local transcription2="$(transcribeFile "$part2")"
 
   # Cleanup temporary files
-  rm -f "$part1" "$part2"
+  rm --force "$part1" "$part2"
 
   # Return concatenated transcription
   echo "${transcription1} ${transcription2}"

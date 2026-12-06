@@ -22,6 +22,6 @@ fi
 # Arrays are expanded one element per line, scalars pass through as-is
 local flattenExpr='select(type == "!!seq") | .[], select(type != "!!seq")'
 
-yq -p xml \
+yq --input-format xml \
   "${xmlKey} | select(. != null) | ( ${flattenExpr} )" \
   <<<"$xmlData"

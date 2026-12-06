@@ -17,7 +17,7 @@ local localPackageJson="$(find-up package.json)"
 [[ $localPackageJson == "" ]] && return 0
 
 local output="$(
-	jq -r \
+	jq --raw-output \
 		'.scripts|to_entries[]|"\(.key)▮\(.value)▮local"' \
 		${localPackageJson} \
 		2>/dev/null
@@ -29,7 +29,7 @@ local yarnRoot="$(git-directory-root)"
 local rootPackageJson="${yarnRoot}/package.json"
 if [[ -e $rootPackageJson && $rootPackageJson != "$localPackageJson" ]]; then
   local globalScripts="$(
-		jq -r \
+		jq --raw-output \
 			'.scripts
 				| to_entries[]
 				| select(.key | startswith("g:"))

@@ -1,3 +1,4 @@
+# zsh-lint disable-file=missingHelpHandler
 # This file is globally available as ~/.zshenv, even in oroshi worktrees.
 # So its responsibility is to guess if OROSHI_ROOT should be the main oroshi
 # repo, or one of its worktrees, and then load all other config from there.
@@ -5,11 +6,11 @@
 # Where are all worktrees located?
 export OROSHI_WORKTREES_DIR="${MOCK_OROSHI_WORKTREES_DIR:-$HOME/local/www/worktrees}"
 export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_WORKTREES_DIR/_ARCHIVES"
-mkdir -p "$OROSHI_WORKTREE_ARCHIVES_DIR"
+mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 
 # Where are all plans located?
 export OROSHI_PLANS_DIR="${MOCK_OROSHI_PLANS_DIR:-$HOME/local/www/plans}"
-mkdir -p "$OROSHI_PLANS_DIR"
+mkdir --parents "$OROSHI_PLANS_DIR"
 
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath
 # are inherited from the parent process as-is

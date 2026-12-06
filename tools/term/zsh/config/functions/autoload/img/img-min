@@ -13,7 +13,7 @@ local initialQuality=60
 
 # Setup
 local tmpDirectory=/tmp/oroshi/img-min
-mkdir -p $tmpDirectory
+mkdir --parents $tmpDirectory
 
 # compressPNG {{{
 # Compress a PNG file to the given quality, and returns the path to the
@@ -119,7 +119,7 @@ function cleanupFiles() {
   local uuid=$1
   local leftoverFiles=(${tmpDirectory}/${uuid}*(N))
   [[ $leftoverFiles == "" ]] && return
-  rm -f $leftoverFiles
+  rm --force $leftoverFiles
 }
 
 # For each file passed as input
@@ -166,7 +166,7 @@ for input in $inputs; do
   addCompressedMark $OPTIMAL_FILE
 
   # Overwrite the source file with the new file
-  mv -f $OPTIMAL_FILE $originalFile
+  mv --force $OPTIMAL_FILE $originalFile
 
   # Remove our previously created files
   cleanupFiles $uuid

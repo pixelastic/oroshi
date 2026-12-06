@@ -16,12 +16,12 @@ if [[ ! -d ./build ]]; then
   mkdir build
   cd build
   cmake ..
-  make -j "$(nproc)"
+  make --jobs "$(nproc)"
 fi
 
 # Put the binaries in /usr/local/bin/
-sudo ln -fs $INSTALL_PATH/build/ydotool /usr/local/bin
-sudo ln -fs $INSTALL_PATH/build/ydotoold /usr/local/bin
+sudo ln --force --symbolic $INSTALL_PATH/build/ydotool /usr/local/bin
+sudo ln --force --symbolic $INSTALL_PATH/build/ydotoold /usr/local/bin
 
 # Allow ydotool access to input events
 sudo chmod +s /usr/local/bin/ydotool

@@ -26,6 +26,6 @@ packageContent="${packageContent//\{yarnVersion\}/${yarnVersion}}"
 packageContent="${packageContent//\{moduleName\}/${moduleName}}"
 echo $packageContent >'./package.json'
 
-git-commit-edit -m "First commit" --quiet
+git-commit-edit --message "First commit" --quiet
 
 echo "✔ yarn init"

@@ -27,13 +27,13 @@ function splitInHalf() {
   local output2="${basename}-part2.${extension}"
 
   local duration=$(audio-duration "$input")
-  local midpoint=$(echo "$duration / 2" | bc -l)
+  local midpoint=$(echo "$duration / 2" | bc --mathlib)
   local silences=$(detectSilences "$input")
 
   # Snap to first silence after midpoint
   local splitPoint="$midpoint"
   for silence in ${(f)silences}; do
-    if (($(echo "$silence >= $midpoint" | bc -l))); then
+    if (($(echo "$silence >= $midpoint" | bc --mathlib))); then
       splitPoint=$silence
       break
     fi
@@ -66,19 +66,19 @@ function splitBySize() {
   fi
 
   local duration=$(audio-duration "$input")
-  local segmentDuration=$(echo "$duration / $numChunks" | bc -l)
+  local segmentDuration=$(echo "$duration / $numChunks" | bc --mathlib)
   local silences=$(detectSilences "$input")
 
   # For each boundary, snap to nearest silence
   local splitPoints=()
   for ((i=1; i<numChunks; i++)); do
-    local target=$(echo "$segmentDuration * $i" | bc -l)
+    local target=$(echo "$segmentDuration * $i" | bc --mathlib)
     local nearest=$target
     local minDistance=999999
 
     for silence in ${(f)silences}; do
-      local distance=$(echo "d = $silence - $target; if (d < 0) d = -d; d" | bc -l)
-      if (($(echo "$distance < $minDistance" | bc -l))); then
+      local distance=$(echo "d = $silence - $target; if (d < 0) d = -d; d" | bc --mathlib)
+      if (($(echo "$distance < $minDistance" | bc --mathlib))); then
         nearest=$silence
         minDistance=$distance
       fi
@@ -101,7 +101,7 @@ function splitBySize() {
 
     # Middle chunks: from prevPoint for chunkDuration
     local endPoint=${splitPoints[$i]}
-    local chunkDuration=$(echo "$endPoint - $prevPoint" | bc -l)
+    local chunkDuration=$(echo "$endPoint - $prevPoint" | bc --mathlib)
     ffmpeg -i "$input" -ss "$prevPoint" -t "$chunkDuration" -c copy "$output" -y 2>/dev/null
     prevPoint=$endPoint
     echo "$output"

@@ -101,4 +101,4 @@ for line in ${(@f)content}; do
 done
 
 # Write sorted output
-echo "$result" | jq -S '.' > "$outputFile"
+echo "$result" | jq --sort-keys '.' > "$outputFile"

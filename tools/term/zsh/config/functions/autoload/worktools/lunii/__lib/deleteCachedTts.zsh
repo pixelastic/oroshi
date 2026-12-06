@@ -9,6 +9,6 @@ function deleteCachedTts() {
     "$packDirectory"/**/*-generated.item.wav(N)
   )
   if [[ ${#files} -gt 0 ]]; then
-    rm -f $files
+    rm --force $files
   fi
 }

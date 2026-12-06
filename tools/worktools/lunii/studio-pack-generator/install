@@ -14,7 +14,7 @@ BINARY_NAME="studio-pack-generator-x86_64-linux"
 sudo apt install libttspico-utils
 
 # Download and extract
-mkdir -p "$INSTALL_DIR"
+mkdir --parents "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 rm --recursive --force "./$BINARY_NAME"
 wget "$DOWNLOAD_URL" --output-document ./studio-pack-generator.zip

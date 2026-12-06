@@ -6,5 +6,5 @@ set -e
 CONFIG_DIR="${0:h}/config"
 DEST_DIR=~/.config/jrnl
 
-mkdir -p "$DEST_DIR"
-ln -fs "$CONFIG_DIR/jrnl.yml" "$DEST_DIR/jrnl.yaml"
+mkdir --parents "$DEST_DIR"
+ln --force --symbolic "$CONFIG_DIR/jrnl.yml" "$DEST_DIR/jrnl.yaml"

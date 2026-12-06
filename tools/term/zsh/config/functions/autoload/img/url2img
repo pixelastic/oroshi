@@ -32,7 +32,7 @@ if [[ "$url" == "" ]]; then
 fi
 
 # URL-encode the URL parameter
-local encodedUrl=$(echo "$url" | jq -sRr @uri)
+local encodedUrl=$(echo "$url" | jq --slurp --raw-input --raw-output @uri)
 
 # Build the API URL to get the screenshot image directly
 local apiUrl="https://api.microlink.io/?"
@@ -45,4 +45,4 @@ apiUrl+="&viewport.deviceScaleFactor=1"
 apiUrl+="&apiKey=${MICROLINK_API_KEY}"
 
 # Download the screenshot directly
-wget -q "$apiUrl" -O "$output"
+wget --quiet "$apiUrl" --output-document "$output"

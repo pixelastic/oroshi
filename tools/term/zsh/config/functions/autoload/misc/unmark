@@ -4,7 +4,7 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 
-mkdir -p "$MARKPATH"
+mkdir --parents "$MARKPATH"
 
 local markname="$1"
 if [[ "$markname" == "" ]]; then

@@ -1,3 +1,4 @@
+# zsh-lint disable-file=missingHelpHandler
 # Reload keybindings
 # Vorugal is the X1 Carbon 12th generation
 function ok() {
@@ -15,7 +16,13 @@ function ok() {
 alias loial=~/local/www/projects/loial/local/display
 
 function dumptmp() {
-  rsync -Pharz \
+  rsync \
+    --partial \
+    --progress \
+    --human-readable \
+    --archive \
+    --recursive \
+    --compress \
     $1 \
     pixelastic:./local/www/tmp.pixelastic.com/share
   echo "Available on http://tmp.pixelastic.com/share/${1:t}"

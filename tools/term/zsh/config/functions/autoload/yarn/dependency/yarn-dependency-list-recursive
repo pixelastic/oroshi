@@ -15,7 +15,7 @@ local yarnLockPath="$(find-up --root $PWD yarn.lock)"
 # - We ditch everything after the first @, to only keep package name
 # - We ditch starting quotes
 # - We deduplicate
-grep -vE '^( |#|$)' $yarnLockPath \
+grep --invert-match --extended-regexp '^( |#|$)' $yarnLockPath \
   | sed \
   -e 's/@.*//' \
   -e 's/^"//' \

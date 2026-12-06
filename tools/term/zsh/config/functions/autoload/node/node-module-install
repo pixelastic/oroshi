@@ -37,13 +37,13 @@ local nodeVersion="$(node --version)"
 local installDirectory="${OROSHI_FOLDER_STATE}/node/${nodeVersion}"
 local nvmDirectory="${HOME}/.nvm/versions/node/${nodeVersion}"
 
-mkdir -p $installDirectory
+mkdir --parents $installDirectory
 cd $installDirectory
 
 # Init package.json if first time we add a global package
 if [[ ! -f package.json ]]; then
   echo $nodeVersion >.nvmrc
-  yarn init -y &>/dev/null
+  yarn init --yes &>/dev/null
 fi
 
 # Add the module with exact version pinning
@@ -51,7 +51,7 @@ yarn add --exact $fullModuleName
 
 # Find all installed binaries
 local nodeModulesDirectory="${installDirectory}/node_modules/${baseModuleName}"
-local allBinaries="$(jq -r '
+local allBinaries="$(jq --raw-output '
 if has("bin") | not then
   "ERROR"
 elif (.bin | type == "string") then
@@ -76,5 +76,5 @@ for binary in ${(f)allBinaries}; do
   # Find its binary
   local binPath=$(yarn bin $binary)
   # Make a symlink from the nvm binaries to it
-  ln -sf $binPath $nvmDirectory/bin
+  ln --symbolic --force $binPath $nvmDirectory/bin
 done

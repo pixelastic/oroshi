@@ -20,7 +20,7 @@ local pidFile=${tmpFolder}/PID
 local startTimeFile=${tmpFolder}/START_TIME
 local recordFile=${tmpFolder}/record.wav
 local stderrFile=${tmpFolder}/stderr.txt
-mkdir -p $tmpFolder
+mkdir --parents $tmpFolder
 local postprocess="$(mic2txt-postprocess-mode)"
 colors-load-definitions
 # }}}

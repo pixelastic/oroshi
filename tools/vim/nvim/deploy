@@ -1,15 +1,17 @@
 #!/usr/bin/env zsh
+# Link the nvim config into ~/.config
+set -e
 
 CONFIG_DIR="${0:h}/config"
 DEST_DIR=~/.config/nvim
 
 # Create config file
-mkdir -p $DEST_DIR
+mkdir --parents $DEST_DIR
 ln \
-	-fns $CONFIG_DIR/init.lua \
-	$DEST_DIR/init.lua
+  -fns $CONFIG_DIR/init.lua \
+  $DEST_DIR/init.lua
 
 # Create runtime directories
-mkdir -p $DEST_DIR/swap
-mkdir -p $DEST_DIR/undo
-mkdir -p $DEST_DIR/view
+mkdir --parents $DEST_DIR/swap
+mkdir --parents $DEST_DIR/undo
+mkdir --parents $DEST_DIR/view

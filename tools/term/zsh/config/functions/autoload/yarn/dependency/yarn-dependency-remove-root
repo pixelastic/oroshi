@@ -3,4 +3,4 @@
 # $ yarn-dependency-remove-root firost   # remove firost from root
 source helper-help-handler || return 0
 setopt local_options err_return
-yarn remove -W -- $@
+yarn remove --ignore-workspace-root-check -- $@

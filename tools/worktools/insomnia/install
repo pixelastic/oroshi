@@ -7,6 +7,6 @@ local DOWNLOAD_URL="https://updates.insomnia.rest/downloads/ubuntu/latest?&app=c
 local DOWNLOAD_FILE="insomnia.deb"
 
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O $DOWNLOAD_FILE
+wget $DOWNLOAD_URL --output-document $DOWNLOAD_FILE
 install-deb $DOWNLOAD_FILE
 

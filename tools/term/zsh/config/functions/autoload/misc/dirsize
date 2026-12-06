@@ -13,7 +13,7 @@ function __dirsize() {
   local input="$1"
   [[ $input == "" ]] && input="."
 
-  LC_NUMERIC=en_US du -ch $input | tail -1 | sed 's/\ttotal//'
+  LC_NUMERIC=en_US du --total --human-readable $input | tail -1 | sed 's/\ttotal//'
 }
 
 # One directory

@@ -45,5 +45,5 @@ fi
 
 # For mounted files, delete them with the regular rm
 if ((${#mountedFiles[@]})); then
-  rm -rf -- "${mountedFiles[@]}"
+  rm --recursive --force -- "${mountedFiles[@]}"
 fi

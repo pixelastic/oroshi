@@ -10,7 +10,7 @@ local input="$1"
 
 # Store the input in the mouse Middle-Click.
 # This will be useful in case the other methods fail
-echo "$input" | wl-copy -p
+echo "$input" | wl-copy --primary
 
 # We save the current clipboard
 local currentClipboard="$(clipboard-read)"

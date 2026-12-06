@@ -82,5 +82,5 @@ for kindleDirectory in ${(f)kindleDirectories}; do
   [[ $booksInFolder != "" ]] && continue;
 
   echo "Deleting ${kindleDirectory}"
-  rm -rf $fullpath
+  rm --recursive --force $fullpath
 done

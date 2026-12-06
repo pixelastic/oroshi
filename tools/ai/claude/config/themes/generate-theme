@@ -6,7 +6,7 @@ set -e
 
 local currentDirectory=${0:a:h}
 
-mkdir -p ~/.claude/themes
+mkdir --parents ~/.claude/themes
 
 colors-template-render \
   $currentDirectory/src/oroshi.json \

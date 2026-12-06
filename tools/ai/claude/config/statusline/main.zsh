@@ -33,14 +33,14 @@ if [[ "$1" == "--dry-run" ]]; then
   local cacheWarm="true"
 else
   local stdinData=$(cat)
-  local currentDirectory=$(echo "$stdinData" | jq -r '.workspace.current_dir')
-  local modelName=$(echo "$stdinData" | jq -r '.model.display_name')
-  local modelId=$(echo "$stdinData" | jq -r '.model.id // ""')
-  local totalCost=$(echo "$stdinData" | jq -r '.cost.total_cost_usd // 0 | . * 10000 | round / 10000')
-  local totalTokens=$(echo "$stdinData" | jq -r '.context_window.current_usage | (.input_tokens + .output_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)')
-  local sessionId=$(echo "$stdinData" | jq -r '.session_id // ""')
-  local transcriptPath=$(echo "$stdinData" | jq -r '.transcript_path // ""')
-  local cacheWarm=$(echo "$stdinData" | jq -r '.prompt_cache.warm | if . == null then "" else tostring end')
+  local currentDirectory=$(echo "$stdinData" | jq --raw-output '.workspace.current_dir')
+  local modelName=$(echo "$stdinData" | jq --raw-output '.model.display_name')
+  local modelId=$(echo "$stdinData" | jq --raw-output '.model.id // ""')
+  local totalCost=$(echo "$stdinData" | jq --raw-output '.cost.total_cost_usd // 0 | . * 10000 | round / 10000')
+  local totalTokens=$(echo "$stdinData" | jq --raw-output '.context_window.current_usage | (.input_tokens + .output_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)')
+  local sessionId=$(echo "$stdinData" | jq --raw-output '.session_id // ""')
+  local transcriptPath=$(echo "$stdinData" | jq --raw-output '.transcript_path // ""')
+  local cacheWarm=$(echo "$stdinData" | jq --raw-output '.prompt_cache.warm | if . == null then "" else tostring end')
 fi
 
 local statusline=()

@@ -5,9 +5,9 @@ set -e
 
 DOWNLOAD_URL="https://github.com/sharkdp/bat/releases/download/v0.25.0/bat_0.25.0_amd64.deb"
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O bat.deb
-sudo dpkg -i ./bat.deb
-sudo apt-get -f install
+wget $DOWNLOAD_URL --output-document bat.deb
+sudo dpkg --install ./bat.deb
+sudo apt-get --fix-broken install
 rm ./bat.deb
 
 # Also install bat-extras for more goodness
@@ -19,10 +19,10 @@ rm ./bat.deb
 # https://github.com/eth-p/bat-extras/blob/master/doc/prettybat.md
 cd ~/local/etc
 git-directory-sync git@github.com:eth-p/bat-extras.git
-ln -fs ~/local/etc/bat-extras/src/batdiff.sh ~/local/bin/batdiff
-ln -fs ~/local/etc/bat-extras/src/batman.sh ~/local/bin/batman
-ln -fs ~/local/etc/bat-extras/src/batpipe.sh ~/local/bin/batpipe
-ln -fs ~/local/etc/bat-extras/src/batwatch.sh ~/local/bin/batwatch
-ln -fs ~/local/etc/bat-extras/src/prettybat.sh ~/local/bin/prettybat
+ln --force --symbolic ~/local/etc/bat-extras/src/batdiff.sh ~/local/bin/batdiff
+ln --force --symbolic ~/local/etc/bat-extras/src/batman.sh ~/local/bin/batman
+ln --force --symbolic ~/local/etc/bat-extras/src/batpipe.sh ~/local/bin/batpipe
+ln --force --symbolic ~/local/etc/bat-extras/src/batwatch.sh ~/local/bin/batwatch
+ln --force --symbolic ~/local/etc/bat-extras/src/prettybat.sh ~/local/bin/prettybat
 
 "${0:h}/deploy"

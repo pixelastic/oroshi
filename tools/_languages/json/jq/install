@@ -6,5 +6,5 @@ set -e
 local DOWNLOAD_URL="https://github.com/stedolan/jq/releases/download/jq-1.6/jq-linux64"
 
 cd ~/local/bin
-wget $DOWNLOAD_URL -O jq
+wget $DOWNLOAD_URL --output-document jq
 chmod +x ./jq

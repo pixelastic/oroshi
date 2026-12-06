@@ -43,7 +43,7 @@ function splitAndTranscribe() {
     local chunkText="$(transcribeFile "$chunkPath")"
     [[ "$transcription" != "" ]] && transcription+=" "
     transcription+="$chunkText"
-    rm -f "$chunkPath"
+    rm --force "$chunkPath"
   done
 
   echo "$transcription"

@@ -3,4 +3,4 @@
 # $ ubuntu-version  # prints e.g. "24.04"
 source helper-help-handler || return 0
 setopt local_options err_return
-lsb_release -r -s 2>/dev/null
+lsb_release --release --short 2>/dev/null

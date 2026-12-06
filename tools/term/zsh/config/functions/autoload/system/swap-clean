@@ -4,5 +4,5 @@
 source helper-help-handler || return 0
 setopt local_options err_return
 
-sudo swapoff -a
-sudo swapon -a
+sudo swapoff --all
+sudo swapon --all

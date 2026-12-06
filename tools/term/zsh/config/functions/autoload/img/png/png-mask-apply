@@ -25,7 +25,7 @@ cp "$mask" "$tmpMask"
 magick "$tmpMask" -resize "${dims}!" "$tmpMask"
 magick "$image" "$tmpMask" -compose CopyOpacity -composite -trim "$output"
 
-rm -f "$tmpMask"
+rm --force "$tmpMask"
 
 # The output is a new image, so it can be compressed
 removeCompressedMark "$output"

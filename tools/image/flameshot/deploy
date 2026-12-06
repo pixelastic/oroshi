@@ -1,10 +1,11 @@
 #!/usr/bin/env zsh
 # Flameshot: Take screenshots
+set -e
 
-CONFIG_DIR="$(dirname "$0")/config"
+CONFIG_DIR="${0:h}/config"
 DEST_DIR=~/.config/flameshot
 
-mkdir -p $DEST_DIR
+mkdir --parents $DEST_DIR
 ln \
   -fs \
   $CONFIG_DIR/flameshot.ini \

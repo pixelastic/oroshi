@@ -8,9 +8,9 @@ LOCAL_FILE="algolia.deb"
 
 # Download
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O $LOCAL_FILE
+wget $DOWNLOAD_URL --output-document $LOCAL_FILE
 
 # Install
-sudo dpkg -i $LOCAL_FILE
-sudo apt-get -f install
+sudo dpkg --install $LOCAL_FILE
+sudo apt-get --fix-broken install
 rm $LOCAL_FILE

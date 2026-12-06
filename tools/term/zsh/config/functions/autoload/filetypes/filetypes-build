@@ -15,11 +15,11 @@ local distDirectory="$themingRoot/dist"
 local distJson="$distDirectory/filetypes.json"
 local distZsh="$distDirectory/filetypes.zsh"
 
-mkdir -p "$distDirectory"
+mkdir --parents "$distDirectory"
 
 # Generate dist/filetypes.json — resolved color/icon objects, keys sorted {{{
 function generateDistJson() {
-  jq -n \
+  jq --null-input \
     --argjson src "$srcJson" \
     --argjson colors "$(cat "$distDirectory/colors.json")" \
     --argjson icons "$(cat "$distDirectory/icons.json")" \
@@ -93,7 +93,7 @@ function generateDistZsh() {
   {
     echo "# zsh-lint disable-file=commandTooLong"
     echo "typeset -gA FILETYPES"
-    jq -r '
+    jq --raw-output '
       to_entries[]
       | .key as $key
       | .value

@@ -6,7 +6,7 @@ DOWNLOAD_URL="https://cdn.cloudflare.steamstatic.com/client/installer/steam.deb"
 
 # Download and install
 cd ~/local/tmp
-wget $DOWNLOAD_URL -O steam.deb
+wget $DOWNLOAD_URL --output-document steam.deb
 install-deb ./steam.deb
 
 # Update deps

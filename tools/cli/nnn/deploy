@@ -1,8 +1,10 @@
 #!/usr/bin/env zsh
+# Link the nnn plugins into the nnn config folder
+set -e
 
 CONFIG_DIR=~/.config/nnn
 REPO_DIR=~/local/src/nnn
 
 # Link plugins to repo plugins
-rm -rf ${CONFIG_DIR}/plugins
-ln -fs ${REPO_DIR}/plugins ${CONFIG_DIR}/plugins
+rm --recursive --force ${CONFIG_DIR}/plugins
+ln --force --symbolic ${REPO_DIR}/plugins ${CONFIG_DIR}/plugins

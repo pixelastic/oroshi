@@ -1,3 +1,5 @@
 #!/usr/bin/env zsh
+# Link the rubocop config into ~
+set -e
 
-ln -fs "${0:h}/config/config.yml" ~/.rubocop.yml
+ln --force --symbolic "${0:h}/config/config.yml" ~/.rubocop.yml

@@ -28,7 +28,7 @@ echo "  - Hold top-left key while plugging USB, OR"
 echo "  - Press reset button on back of keyboard"
 echo ""
 
-qmk flash -kb ymdk/ymd09 -km custom
+qmk flash --keyboard ymdk/ymd09 --keymap custom
 
 echo ""
 echo "✓ Firmware flashed successfully!"

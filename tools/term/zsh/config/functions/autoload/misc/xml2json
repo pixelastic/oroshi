@@ -6,5 +6,5 @@ source helper-help-handler || return 0
 setopt local_options err_return
 
 for input in "$@"; do
-  yq -p xml -o json "${input:a}" > "${input:a:r}.json"
+  yq --input-format xml --output-format json "${input:a}" > "${input:a:r}.json"
 done

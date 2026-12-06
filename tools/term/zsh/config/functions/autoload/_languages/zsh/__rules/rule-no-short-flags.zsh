@@ -34,6 +34,10 @@ function zshLintRule_noShortFlags() {
     stripped="${stripped%% \#*}"
     # Test expressions hold operators (-eq, -f), even after && or ||
     stripped="${stripped//\[\[ (*~*' ]]'*) \]\]/[[ ]]}"
+    # Arithmetic holds operators, not command calls
+    stripped="${stripped//\$\(\([^\)]#\)\)/}"
+    # Array items are values, not command arguments
+    stripped="${stripped//[A-Za-z_]##=\([^\)]#\)/}"
 
     # One command call per segment
     local separated="${stripped//(\&\&|\|\||\||\;|\$\(|\()/$newline}"

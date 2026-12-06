@@ -24,7 +24,7 @@ if [[ "$flagAdd" != "" ]]; then
     echo "$filepath" >> "$sourceFile"
   done
   # Deduplicate and sort
-  sort -u "$sourceFile" -o "$sourceFile"
+  sort --unique "$sourceFile" --output "$sourceFile"
   return 0
 fi
 

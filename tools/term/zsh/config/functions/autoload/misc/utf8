@@ -13,4 +13,4 @@ iconv \
   "$input" \
   --output="$tempFile"
 
-mv -f "$tempFile" "$input"
+mv --force "$tempFile" "$input"

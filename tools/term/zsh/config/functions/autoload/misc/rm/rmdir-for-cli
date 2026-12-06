@@ -10,7 +10,7 @@ for arg in "$@"; do
 
   # Avoid infinite loop: use rm for Trash directories
   if [[ "$basename" =~ '\.Trash-[0-9]+' ]]; then
-    rm -rf "$arg"
+    rm --recursive --force "$arg"
   else
     trash-put "$arg"
   fi

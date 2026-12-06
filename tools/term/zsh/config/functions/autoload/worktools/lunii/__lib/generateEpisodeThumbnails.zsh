@@ -14,7 +14,7 @@ function generateEpisodeThumbnails() {
 
   # Clear cached PNGs when forcing regeneration
   local cachedPngs=("$episodesDirectory"/*.item.png(N))
-  [[ $isForceGenerateAll -eq 1 && ${#cachedPngs} -gt 0 ]] && rm -f $cachedPngs
+  [[ $isForceGenerateAll -eq 1 && ${#cachedPngs} -gt 0 ]] && rm --force $cachedPngs
 
   # Collect JPEGs (.jpeg and .jpg) that still need a PNG
   local jpegsToProcess=()
@@ -64,7 +64,7 @@ function generateEpisodeThumbnails() {
       local tmpPng="${tmpSvg%.svg}.png"
       resizeToLunii "$tmpPng"
       mv "$tmpPng" "$pngPath"
-      rm -f "$tmpSvg"
+      rm --force "$tmpSvg"
     else
       # Source episode thumbnail: unique artwork → resize JPEG to PNG
       echo "[$current/$total] Resizing: $title"
@@ -79,6 +79,6 @@ function generateEpisodeThumbnails() {
 function _cleanupSourceJpegs() {
   local dir=$1
   for jpeg in "$dir"/*.item.jpeg(N) "$dir"/*.item.jpg(N); do
-    [[ -f "${jpeg:r}.png" ]] && rm -f "$jpeg"
+    [[ -f "${jpeg:r}.png" ]] && rm --force "$jpeg"
   done
 }

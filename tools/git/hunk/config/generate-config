@@ -4,7 +4,7 @@ set -e
 
 local currentDirectory=${0:a:h}
 
-mkdir -p $currentDirectory/dist
+mkdir --parents $currentDirectory/dist
 
 colors-template-render \
   $currentDirectory/src/config.toml \

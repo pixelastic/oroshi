@@ -62,7 +62,7 @@ function __dlHostShareFolder() {
     return 1
   fi
 
-  mkdir -p "${cacheFile:h}"
+  mkdir --parents "${cacheFile:h}"
   echo "${folders[1]}" >"$cacheFile"
   echo "${folders[1]}"
 }
@@ -107,7 +107,7 @@ function __dlHostStateFolder() {
     # A host that prints no home cannot hold a state folder
     [[ "$remoteHome" == "" ]] && return 1
 
-    mkdir -p "${cacheFile:h}"
+    mkdir --parents "${cacheFile:h}"
     echo "$remoteHome" >"$cacheFile"
   fi
 

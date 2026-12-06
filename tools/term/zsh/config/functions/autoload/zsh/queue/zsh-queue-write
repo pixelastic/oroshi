@@ -17,5 +17,5 @@ fi
 [[ "$KITTY_WINDOW_ID" == "" ]] && return 0
 
 local queueFile="${OROSHI_FOLDER_STATE}/zsh-queue/${KITTY_WINDOW_ID}"
-mkdir -p "${queueFile:h}"
+mkdir --parents "${queueFile:h}"
 print -r -- "$queuedCommand" >"$queueFile"

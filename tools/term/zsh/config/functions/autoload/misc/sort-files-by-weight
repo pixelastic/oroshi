@@ -24,7 +24,7 @@ local output="$(
     --max-depth=1 \
     --human-readable \
     ${~=inputs} \
-    | sort -hr
+    | sort --human-numeric-sort --reverse
 )"
 
 # Limit

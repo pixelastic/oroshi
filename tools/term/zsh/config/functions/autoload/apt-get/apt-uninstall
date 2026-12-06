@@ -22,7 +22,7 @@ for packageName in ${=packages}; do
   fi
 
   # Uninstall the package
-  sudo apt-get remove -y ${packageName}
+  sudo apt-get remove --yes ${packageName}
   hasInstalledPackages="1"
 done
 

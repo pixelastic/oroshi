@@ -2,4 +2,4 @@
 # Link yarn main config file to ~/.yarnrc.yml
 set -e
 
-ln -fs "${0:h}/config/yarnrc.yml" ~/.yarnrc.yml
+ln --force --symbolic "${0:h}/config/yarnrc.yml" ~/.yarnrc.yml

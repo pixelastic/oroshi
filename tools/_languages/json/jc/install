@@ -8,13 +8,13 @@ INSTALL_DIR=~/local/etc/jc
 BINARY_NAME=jc
 
 # Download and extract
-rm -rf $INSTALL_DIR
-mkdir -p $INSTALL_DIR
+rm --recursive --force $INSTALL_DIR
+mkdir --parents $INSTALL_DIR
 
 cd $INSTALL_DIR
-wget $DOWNLOAD_URL -O ${BINARY_NAME}.tar.gz
+wget $DOWNLOAD_URL --output-document ${BINARY_NAME}.tar.gz
 tar xvzf ${BINARY_NAME}.tar.gz
 rm ${BINARY_NAME}.tar.gz
 
 cd ~/local/bin
-ln -fs $INSTALL_DIR/$BINARY_NAME $BINARY_NAME
+ln --force --symbolic $INSTALL_DIR/$BINARY_NAME $BINARY_NAME

@@ -66,7 +66,7 @@ function __dlMetaCreate() {
 
   local id="${flagId[2]}"
   local folder="$(__dlMetaFolder "$id")"
-  mkdir -p "$folder"
+  mkdir --parents "$folder"
 
   jq \
     --null-input \

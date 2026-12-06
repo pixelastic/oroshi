@@ -16,7 +16,7 @@ fi
 cd ~/local/tmp
 
 # Download
-rm -f "${BINARY_NAME}.zip"
+rm --force "${BINARY_NAME}.zip"
 wget \
   --output-document "${BINARY_NAME}.zip" \
   "$DOWNLOAD_URL"
@@ -27,4 +27,4 @@ rm "${BINARY_NAME}.zip"
 
 # Move binary
 chmod +x "$BINARY_NAME"
-mv -f "$BINARY_NAME" ~/local/bin/$BINARY_NAME
+mv --force "$BINARY_NAME" ~/local/bin/$BINARY_NAME

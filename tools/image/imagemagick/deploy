@@ -8,5 +8,5 @@ set -e
 CONFIG_DIR="${0:h:a}/config"
 LOCAL_CONFIG_DIR=~/.config/ImageMagick
 
-mkdir -p $LOCAL_CONFIG_DIR
-ln -fs $CONFIG_DIR/policy.xml $LOCAL_CONFIG_DIR/policy.xml
+mkdir --parents $LOCAL_CONFIG_DIR
+ln --force --symbolic $CONFIG_DIR/policy.xml $LOCAL_CONFIG_DIR/policy.xml

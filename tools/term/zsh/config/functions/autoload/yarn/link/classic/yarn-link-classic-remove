@@ -26,7 +26,7 @@ for moduleName in $moduleNames; do
   ! yarn-link-classic-exists $moduleName && continue
 
   # Remove it
-  rm -rf "${OROSHI_YARN_CLASSIC_LINK_FOLDER:?}/${moduleName}"
+  rm --recursive --force "${OROSHI_YARN_CLASSIC_LINK_FOLDER:?}/${moduleName}"
   echo "✔ ${moduleName} removed"
 done
 
