@@ -180,7 +180,7 @@ M.debugColors = function()
     --   F.append(content, { "\n", "Comment" })
     --   return
     -- end
-    F.append(content, { "    ", item.hl })
+    F.append(content, { "   " .. O.icons.nvim.highlight.swatch, item.hl })
     F.append(content, { item.hl, item.hl })
     F.append(content, { " linked to ", "Comment" })
     F.append(content, { item.link, item.link })

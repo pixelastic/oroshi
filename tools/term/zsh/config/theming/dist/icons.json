@@ -188,8 +188,45 @@
     }
   },
   "nvim": {
+    "codecompanion": {
+      "title-end": ""
+    },
+    "folding": {
+      "prefix": ""
+    },
+    "highlight": {
+      "swatch": " "
+    },
+    "listchars": {
+      "dot": "",
+      "extends": "",
+      "precedes": "",
+      "tab": "  "
+    },
+    "noice": {
+      "cmdline-help": " ",
+      "cmdline-lua": " ",
+      "cmdline-search": "",
+      "info": "   ",
+      "warn": "   "
+    },
     "notification-separator": "",
-    "tab-separator": ""
+    "statusline": {
+      "ai-chat": "   ",
+      "ai-thinking": "󰟶 ",
+      "copilot": " ",
+      "encoding": " ",
+      "healthcheck": "   ",
+      "kitty": " 󰄛  ",
+      "lsp": " ",
+      "macro": "󰑋 ",
+      "separator": "",
+      "tree": "  "
+    },
+    "tab-separator": "",
+    "tabline": {
+      "separator": ""
+    }
   },
   "package": "",
   "plan": " ",

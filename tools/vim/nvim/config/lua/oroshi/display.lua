@@ -24,13 +24,14 @@ vim.opt.expandtab = true -- expand tab to spaces
 vim.opt.autoindent = true -- copy indent from current line when creating a new one
 
 -- HIDDEN CHARACTERS {{{
+local icons = O.icons.nvim.listchars
 local useDefaultListchars = true
 local defaultListchars = {
   -- Only non-breakable spaces, trailing spaces, multispaces and scroll markers
   nbsp = "∅",
-  trail = "",
-  precedes = "",
-  extends = "",
+  trail = icons.dot,
+  precedes = icons.precedes,
+  extends = icons.extends,
   lead = " ",
   multispace = " ",
   tab = "  ",
@@ -39,12 +40,12 @@ local defaultListchars = {
 -- Also end of lines, tabs and leading spaces
 local extendedListchars = {
   nbsp = "∅",
-  trail = "",
-  precedes = "",
-  extends = "",
-  lead = "",
-  multispace = "",
-  tab = "  ",
+  trail = icons.dot,
+  precedes = icons.precedes,
+  extends = icons.extends,
+  lead = icons.dot,
+  multispace = icons.dot,
+  tab = icons.tab,
   eol = "↲",
 }
 vim.opt.list = true

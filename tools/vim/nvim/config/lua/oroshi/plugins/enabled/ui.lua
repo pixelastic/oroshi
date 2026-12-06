@@ -23,9 +23,9 @@ return {
           format = {
             cmdline = { view = "O_cmdline_center", icon = ":", conceal = true },
             filter = { view = "O_cmdline_center", icon = "❯", conceal = true }, -- Shell
-            lua = { view = "O_cmdline_center", icon = " ", conceal = true },
-            help = { view = "O_cmdline_center", icon = " ", conceal = true },
-            search_down = { view = "O_cmdline_bottom", icon = "", conceal = true },
+            lua = { view = "O_cmdline_center", icon = O.icons.nvim.noice["cmdline-lua"], conceal = true },
+            help = { view = "O_cmdline_center", icon = O.icons.nvim.noice["cmdline-help"], conceal = true },
+            search_down = { view = "O_cmdline_bottom", icon = O.icons.nvim.noice["cmdline-search"], conceal = true },
           },
         },
         -- Routes
@@ -138,8 +138,8 @@ return {
             position = { col = "100%", row = -1 },
             format = {
               { "{message} ", hl_group = "NoiceOWarningMessage" },
-              { "", hl_group = "NoiceOWarningIconSeparator" },
-              { "   ", hl_group = "NoiceOWarningIcon" },
+              { O.icons.nvim["notification-separator"], hl_group = "NoiceOWarningIconSeparator" },
+              { O.icons.nvim.noice.warn, hl_group = "NoiceOWarningIcon" },
             },
           },
           -- Info: Small notification at bottom right
@@ -150,8 +150,8 @@ return {
             position = { col = "100%", row = -1 },
             format = {
               { "{message} ", hl_group = "NoiceOInfoMessage" },
-              { "", hl_group = "NoiceOInfoIconSeparator" },
-              { "   ", hl_group = "NoiceOInfoIcon" },
+              { O.icons.nvim["notification-separator"], hl_group = "NoiceOInfoIconSeparator" },
+              { O.icons.nvim.noice.info, hl_group = "NoiceOInfoIcon" },
             },
           },
           -- Temporary: Full-width notification at bottom of screen

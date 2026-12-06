@@ -66,11 +66,11 @@ O_TABLINE = {
     F.append(tabline, content)
 
     -- Separator
-    local separatorString = ""
+    local separatorString = O.icons.nvim.tabline.separator
     local separatorHightlight = O.colors.tabline.hl
     -- Update colors if current or next is the current one
     if tab.isCurrent or nextTab.isCurrent then
-      separatorString = ""
+      separatorString = O.icons.nvim["tab-separator"]
       separatorHightlight = {
         bg = tab.hl.bg,
         fg = nextTab.hl.bg,

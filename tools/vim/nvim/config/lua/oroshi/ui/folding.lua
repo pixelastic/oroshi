@@ -158,7 +158,7 @@ end
 
 -- text: Text to display when folded
 O.folding.text = function()
-  local prefixSymbol = ""
+  local prefixSymbol = O.icons.nvim.folding.prefix
   local firstLine = F.line(vim.v.foldstart)
   local firstChar = firstLine:sub(1, 1)
 

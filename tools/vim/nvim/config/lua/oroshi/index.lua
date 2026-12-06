@@ -2,6 +2,9 @@
 package.loaded["oroshi.globals"] = nil
 require("oroshi/globals")
 
+-- Icons
+O_require("oroshi/icons")
+
 -- Colorscheme
 O_require("oroshi/colorscheme")
 

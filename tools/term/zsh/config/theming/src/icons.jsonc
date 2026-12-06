@@ -80,7 +80,44 @@
   // Nvim
   "nvim": {
     "tab-separator":          "",
-    "notification-separator": ""
+    "notification-separator": "",
+    "tabline": {
+      "separator": ""
+    },
+    "folding": {
+      "prefix": ""
+    },
+    "listchars": {
+      "dot":      "",
+      "precedes": "",
+      "extends":  "",
+      "tab":      "  "
+    },
+    "statusline": {
+      "encoding":    " ",
+      "macro":       "󰑋 ",
+      "ai-thinking": "󰟶 ",
+      "lsp":         " ",
+      "copilot":     " ",
+      "separator":   "",
+      "tree":        "  ",
+      "healthcheck": "   ",
+      "ai-chat":     "   ",
+      "kitty":       " 󰄛  "
+    },
+    "noice": {
+      "cmdline-lua":    " ",
+      "cmdline-help":   " ",
+      "cmdline-search": "",
+      "warn":           "   ",
+      "info":           "   "
+    },
+    "codecompanion": {
+      "title-end": ""
+    },
+    "highlight": {
+      "swatch": " "
+    }
   },
 
   // Claude

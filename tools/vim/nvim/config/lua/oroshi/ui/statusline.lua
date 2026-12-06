@@ -42,18 +42,18 @@ O_STATUSLINE = {
 
     -- Mode
     add(statusline, mode.content, mode.hl)
-    add(statusline, "", { fg = modeBg, bg = projectBadge.hl.bg })
+    add(statusline, O.icons["badge-separator"], { fg = modeBg, bg = projectBadge.hl.bg })
 
     -- Project Badge
     add(statusline, projectBadge.content, projectBadge.hl)
 
     -- Worktree Badge (if present)
     if worktreeBadge then
-      add(statusline, "", { fg = projectBadge.hl.bg, bg = worktreeBadge.hl.bg })
+      add(statusline, O.icons["badge-separator"], { fg = projectBadge.hl.bg, bg = worktreeBadge.hl.bg })
       add(statusline, worktreeBadge.content, worktreeBadge.hl)
-      add(statusline, "", { fg = worktreeBadge.hl.bg })
+      add(statusline, O.icons["badge-separator"], { fg = worktreeBadge.hl.bg })
     else
-      add(statusline, "", { fg = projectBadge.hl.bg })
+      add(statusline, O.icons["badge-separator"], { fg = projectBadge.hl.bg })
     end
 
     -- Filepath
@@ -82,7 +82,7 @@ O_STATUSLINE = {
     local fileencoding = vim.bo.fileencoding ~= "" and vim.bo.fileencoding or vim.o.encoding
     if fileencoding ~= "utf-8" then
       F.append(rightStatusbar, {
-        content = " " .. fileencoding,
+        content = O.icons.nvim.statusline.encoding .. fileencoding,
         hl = O.colors.statusline.fileencoding,
       })
     end
@@ -90,7 +90,7 @@ O_STATUSLINE = {
     -- Recording macro
     if O.statusline.macroName then
       F.append(rightStatusbar, {
-        content = "󰑋 " .. O.statusline.macroName,
+        content = O.icons.nvim.statusline.macro .. O.statusline.macroName,
         hl = O.colors.statusline.macro,
       })
     end
@@ -99,7 +99,7 @@ O_STATUSLINE = {
     local aiIsThinking = F.get(O, "statusline.ai.isThinking")
     if aiIsThinking then
       F.append(rightStatusbar, {
-        content = "󰟶 ",
+        content = O.icons.nvim.statusline["ai-thinking"],
         hl = O.colors.statusline.ai,
       })
     end
@@ -116,7 +116,7 @@ O_STATUSLINE = {
     local lspStatus = F.get(O, "statusline.lsp.buf" .. bufferId) or "off"
     local lspColor = O.colors.statusline.lsp[lspStatus]
     F.append(rightStatusbar, {
-      content = " ",
+      content = O.icons.nvim.statusline.lsp,
       hl = lspColor,
     })
 
@@ -131,13 +131,13 @@ O_STATUSLINE = {
       copilotColor = O.colors.statusline.copilotDisabled
     end
     F.append(rightStatusbar, {
-      content = " ",
+      content = O.icons.nvim.statusline.copilot,
       hl = copilotColor,
     })
 
     local separatorBg = "gray-8"
     for _, item in ipairs(rightStatusbar) do
-      add(statusline, "", { fg = item.hl.bg, bg = separatorBg })
+      add(statusline, O.icons.nvim.statusline.separator, { fg = item.hl.bg, bg = separatorBg })
       add(statusline, " " .. item.content .. " ", item.hl)
       separatorBg = item.hl.bg
     end
@@ -189,7 +189,7 @@ O_STATUSLINE = {
     -- NvimTree mode
     if O_STATUSLINE.isNvimTree() then
       return {
-        content = "  ",
+        content = O.icons.nvim.statusline.tree,
         hl = {
           bg = "green-9",
           fg = "yellow",
@@ -359,7 +359,7 @@ O_STATUSLINE = {
       return {
         file = { content = "" },
         projectBadge = {
-          content = "   healthcheck ",
+          content = O.icons.nvim.statusline.healthcheck .. "healthcheck ",
           hl = O.colors.statusline.healthcheck,
         },
       }
@@ -370,7 +370,7 @@ O_STATUSLINE = {
       return {
         file = { content = "" },
         projectBadge = {
-          content = "   AI CHAT ",
+          content = O.icons.nvim.statusline["ai-chat"] .. "AI CHAT ",
           hl = O.colors.statusline.ai,
         },
       }
@@ -381,7 +381,7 @@ O_STATUSLINE = {
       return {
         file = { content = "" },
         projectBadge = {
-          content = " 󰄛  KITTY ",
+          content = O.icons.nvim.statusline.kitty .. "KITTY ",
           hl = O.colors.statusline.kitty,
         },
       }
@@ -448,9 +448,9 @@ O_STATUSLINE = {
   nvimTreeStatusline = function()
     local statusline = {}
     local add = O_STATUSLINE.add
-    add(statusline, "  ", O.colors.statusline.nvimTreeSymbol)
+    add(statusline, O.icons.nvim.statusline.tree, O.colors.statusline.nvimTreeSymbol)
     add(statusline, "TREE ", O.colors.statusline.nvimTreeText)
-    add(statusline, "", O.colors.statusline.nvimTreeSeparator)
+    add(statusline, O.icons["badge-separator"], O.colors.statusline.nvimTreeSeparator)
     return table.concat(statusline, "")
   end,
 }

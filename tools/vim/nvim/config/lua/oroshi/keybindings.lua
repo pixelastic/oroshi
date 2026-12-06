@@ -111,8 +111,9 @@ nmap("<C-X>", selectLineAndTogglePlaceholders, "Replace YYY with XXX")
 -- F1: Show help
 nmap("<F1>", "K", "Show help of word under cursor")
 
--- F2: Reload colorscheme
+-- F2: Reload colorscheme (and the icons it uses)
 local function reloadColorscheme()
+  O_require("oroshi/icons")
   O_require("oroshi/colorscheme")
   F.applyHighlightForFiletype(F.bufferOption("filetype"))
 end

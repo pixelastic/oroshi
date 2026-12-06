@@ -128,9 +128,9 @@ return {
               layout = "float",
               width = 0.8,
               title = {
-                { "", "CodeCompanionChatTitleDecoration" },
+                { O.icons.nvim["tab-separator"], "CodeCompanionChatTitleDecoration" },
                 { " AI Chat ", "CodeCompanionChatTitle" },
-                { "", "CodeCompanionChatTitleDecoration" },
+                { O.icons.nvim.codecompanion["title-end"], "CodeCompanionChatTitleDecoration" },
               },
               border = {
                 { "▄", "CodeCompanionChatBorder" },

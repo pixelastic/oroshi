@@ -17,6 +17,7 @@ M.onInit = function()
             runInSequence(index + 1)
             return
           end
+          O_require("oroshi/icons")
           F.info("File regenerated")
           vim.cmd("checktime")
         end,

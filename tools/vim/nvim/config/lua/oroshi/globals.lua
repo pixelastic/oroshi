@@ -9,6 +9,7 @@ end
 -- Shared variables
 O = {
   colors = {}, -- Mapping between color aliases and their hex values
+  icons = {}, -- Nested icons from dist/icons.json
   projects = {}, -- Mapping between projects and their colors and icons
   statusline = { -- Shared statusline info
     lsp = {},
