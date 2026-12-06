@@ -69,11 +69,11 @@ hl("CursorLineSign", "none", { bg = "gray-9" }) --	Current line sign
 
 -- Cursor {{{
 vim.opt.guicursor = {}
-F.setGuicursor("n", "block", "CursorModeNormal")
-F.setGuicursor("i", "ver25", "CursorModeInsert")
-F.setGuicursor("v", "block-blinkon300-blinkoff300", "CursorModeVisual")
-F.setGuicursor("t", "block", "CursorModeTerminal") -- for example, in fzf search
-F.setGuicursor("c", "hor25", "CursorModeCommandNormal") -- Commandline & Search, when typing
+F.setGuicursor("n", "block-blinkon0", "CursorModeNormal")
+F.setGuicursor("i", "ver25-blinkon0", "CursorModeInsert")
+F.setGuicursor("v", "block-blinkon0", "CursorModeVisual")
+F.setGuicursor("t", "block-blinkon0", "CursorModeTerminal") -- for example, in fzf search
+F.setGuicursor("c", "hor25-blinkon0", "CursorModeCommandNormal") -- Commandline & Search, when typing
 F.setGuicursor("ci", "hor25", "CursorModeCommandInsert") -- Commandline & Search, when editing
 F.setGuicursor("ve", "block", "CursorModeVisualExclusive") -- UNUSED
 F.setGuicursor("o", "block", "CursorModeOperator") -- UNUSED
