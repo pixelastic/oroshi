@@ -1,24 +1,26 @@
-## Commands
+## Toolchains
 
-- **Testing go:** Run `go-test <filepath>`
-- **Testing js:** Run `js-test <filepath>`
-- **Testing lua:** Run `lua-test <filepath>`
-- **Testing python:** Run `python-test <filepath>`
-- **Testing zsh:** Run `zsh-test <filepath>`
-- Tests files live in `__tests__` directories
+Each language has test and lint commands (documentation in `docs/toolchain/`).
+Run them with a file path: `<command> <filepath>`. Test files live in
+`__tests__` directories.
 
-- **Linting bats:** Run `bats-lint <filepath>`
-- **Linting go:** Run `go-lint <filepath>`
-- **Linting json:** Run `json-lint <filepath>`
-- **Linting js:** Run `js-lint <filepath>`
-- **Linting lua:** Run `lua-lint <filepath>`
-- **Linting markdown:** Run `markdown-lint <filepath>`
-- **Linting python:** Run `python-lint <filepath>`
-- **Linting svg:** Run `svg-lint <filepath>`
-- **Linting toml:** Run `toml-lint <filepath>`
-- **Linting xml:** Run `xml-lint <filepath>`
-- **Linting yml:** Run `yml-lint <filepath>`
-- **Linting zsh:** Run `zsh-lint <filepath>`
+| Language | Test          | Lint            |
+| -------- | ------------- | --------------- |
+| bats     |               | `bats-lint`     |
+| go       | `go-test`     | `go-lint`       |
+| js       | `js-test`     | `js-lint`       |
+| json     |               | `json-lint`     |
+| lua      | `lua-test`    | `lua-lint`      |
+| markdown |               | `markdown-lint` |
+| python   | `python-test` | `python-lint`   |
+| svg      |               | `svg-lint`      |
+| toml     |               | `toml-lint`     |
+| xml      |               | `xml-lint`      |
+| yml      |               | `yml-lint`      |
+| zsh      | `zsh-test`    | `zsh-lint`      |
+
+Domains, languages: `go`, `js`, `lua`, `python`, `node`, `zsh`. Before using a
+domain, read `~/.claude/references/<domain>.md`.
 
 ## Code
 
