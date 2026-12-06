@@ -583,6 +583,80 @@ setup() {
   grep -q -- '--fix' "$BATS_TMP_DIR/.lua-lint-args"
 }
 
+# ─── YML ──────────────────────────────────────────────────────────────────────
+
+@test "calls yml-lint with --fix flag when dirty yml files are found" {
+  echo 'key: value' > "$BATS_GIT_DIR/config.yml"
+  bats_git add config.yml
+  bats_git commit --quiet -m "add config.yml"
+  echo 'other: value' >> "$BATS_GIT_DIR/config.yml"
+
+  yml-lint() {
+    printf '%s\n' "$@" > "$BATS_TMP_DIR/.yml-lint-args"
+    printf ''
+  }
+  bats_mock yml-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  grep -q -- '--fix' "$BATS_TMP_DIR/.yml-lint-args"
+  grep -q -- 'config.yml' "$BATS_TMP_DIR/.yml-lint-args"
+}
+
+@test "shows YML header and errors when yml-lint has output" {
+  echo 'key: value' > "$BATS_GIT_DIR/config.yml"
+  bats_git add config.yml
+  bats_git commit --quiet -m "add config.yml"
+  echo 'other: value' >> "$BATS_GIT_DIR/config.yml"
+
+  yml-lint() {
+    printf 'config.yml:2:1 error Missing space\n'
+    return 1
+  }
+  bats_mock yml-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" =~ "── YML ──" ]]
+  [[ "$output" =~ config.yml ]]
+}
+
+@test "does not pass dirty yaml files to yml-lint" {
+  echo 'key: value' > "$BATS_GIT_DIR/config.yaml"
+  bats_git add config.yaml
+  bats_git commit --quiet -m "add config.yaml"
+  echo 'other: value' >> "$BATS_GIT_DIR/config.yaml"
+
+  yml-lint() {
+    printf 'called\n' > "$BATS_TMP_DIR/.yml-lint-called"
+    printf ''
+  }
+  bats_mock yml-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/.yml-lint-called" ]]
+}
+
+@test "prints no YML section when no yml file is dirty" {
+  echo 'content' > "$BATS_GIT_DIR/script.zsh"
+  bats_git add script.zsh
+  bats_git commit --quiet -m "add script.zsh"
+  echo 'changed' >> "$BATS_GIT_DIR/script.zsh"
+
+  is-zsh() { return 0; }
+  zsh-lint() { printf ''; }
+  yml-lint() {
+    printf 'unexpected\n'
+    return 1
+  }
+  bats_mock is-zsh zsh-lint yml-lint
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  [[ ! "$output" =~ "YML" ]]
+}
+
 # ─── LINTER FAILURE ───────────────────────────────────────────────────────────
 
 @test "exits 0 when a linter prints output but exits 0" {
