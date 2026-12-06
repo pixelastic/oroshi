@@ -38,6 +38,8 @@ function zsh-lint-custom() {
   source "${_zshLintRulesDirectory}/rule-no-field-substring.zsh"
   source "${_zshLintRulesDirectory}/rule-missing-bare-glob-qual.zsh"
   source "${_zshLintRulesDirectory}/rule-missing-help-handler.zsh"
+  source "${_zshLintRulesDirectory}/rule-no-short-flags.zsh"
+  source "${_zshLintRulesDirectory}/rule-no-abbreviated-names.zsh"
 
   lint-custom-run \
     --disable-prefix 'zsh-lint' \
@@ -70,5 +72,7 @@ function zsh-lint-custom() {
     zshLintRule_noFieldSubstring \
     zshLintRule_missingBareGlobQual \
     zshLintRule_missingHelpHandler \
+    zshLintRule_noShortFlags \
+    zshLintRule_noAbbreviatedNames \
     -- "$@"
 }

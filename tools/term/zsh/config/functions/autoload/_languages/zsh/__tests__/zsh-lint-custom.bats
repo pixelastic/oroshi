@@ -2,7 +2,9 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  TEST_FILE="$BATS_TMP_DIR/test.zsh"
+  # __fixtures is skipped by missingHelpHandler, which targets autoloaded functions
+  mkdir -p "$BATS_TMP_DIR/__fixtures"
+  TEST_FILE="$BATS_TMP_DIR/__fixtures/test.zsh"
   sourcePrefix="source '${BATS_TEST_DIRNAME}/../__lib/zsh-lint-custom.zsh'"
 }
 
@@ -118,4 +120,28 @@ y="value"'
   }
 ]'
   [[ "$output" == "$expected" ]]
+}
+
+@test "reports a short flag" {
+  printf 'ls -l\n' >"$TEST_FILE"
+
+  bats_run_zsh "$sourcePrefix && zsh-lint-custom $TEST_FILE"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *'"code":"noShortFlags"'* ]]
+}
+
+@test "reports an abbreviated variable name" {
+  printf 'local batDir\n' >"$TEST_FILE"
+
+  bats_run_zsh "$sourcePrefix && zsh-lint-custom $TEST_FILE"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *'"code":"noAbbreviatedNames"'* ]]
+}
+
+@test "disable comment silences a short flag" {
+  printf '# zsh-lint disable=noShortFlags\nls -l\n' >"$TEST_FILE"
+
+  bats_run_zsh "$sourcePrefix && zsh-lint-custom $TEST_FILE"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == '[]' ]]
 }
