@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Deploy jrnl config — symlinks jrnl.yaml to ~/.config/jrnl/
+# Deploy jrnl config — symlinks jrnl.yml to ~/.config/jrnl/jrnl.yaml (the name jrnl expects)
 # Usage: ./deploy
 set -e
 
@@ -7,4 +7,4 @@ CONFIG_DIR="${0:h}/config"
 DEST_DIR=~/.config/jrnl
 
 mkdir -p "$DEST_DIR"
-ln -fs "$CONFIG_DIR/jrnl.yaml" "$DEST_DIR"
+ln -fs "$CONFIG_DIR/jrnl.yml" "$DEST_DIR/jrnl.yaml"

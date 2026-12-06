@@ -1,0 +1,17 @@
+# Boolean: is the given file a YAML file?
+# Usage:
+# $ is-yml /path/to/config.yml     # exit 0 (.yml extension)
+# $ is-yml /path/to/config.yaml    # exit 1 (only .yml is supported)
+# $ is-yml /path/to/script.js      # exit 1
+source helper-help-handler || return 0
+setopt local_options err_return
+
+local filepath="$1"
+
+# Directories and missing files are not YAML files
+[[ ! -f "$filepath" ]] && return 1
+
+# .yml extension → YAML file
+[[ "$filepath" == *.yml ]] && return 0
+
+return 1
