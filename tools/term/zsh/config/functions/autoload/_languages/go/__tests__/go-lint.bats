@@ -152,8 +152,38 @@ SCRIPT
   [[ "$(printf '%s' "$item" | jq -r '.line')" == "3" ]]
   [[ "$(printf '%s' "$item" | jq -r '.column')" == "5" ]]
   [[ "$(printf '%s' "$item" | jq -r '.message')" == "var x is unused" ]]
-  # No endLine/endColumn — unified schema has 6 fields only
-  [[ "$(printf '%s' "$item" | jq 'keys | length')" == "6" ]]
+  # Unified schema has 8 fields: the 6 base fields plus endLine and endColumn
+  [[ "$(printf '%s' "$item" | jq 'keys | length')" == "8" ]]
+}
+
+@test "--json: endLine equals line when the linter has no range" {
+  local file="$BATS_TMP_DIR/dirty.go"
+  printf 'package main\n' > "$file"
+
+  mock_linter <<'SCRIPT'
+#!/bin/bash
+printf '{"Issues":[{"FromLinter":"unused","Text":"var x is unused","Severity":"","Pos":{"Filename":"dirty.go","Line":3,"Column":5},"End":{"Filename":"","Line":0,"Column":0}}],"Report":{}}\n'
+exit 1
+SCRIPT
+
+  bats_run_zsh "go-lint --json $file"
+  [[ "$status" -eq 1 ]]
+  [[ "$(printf '%s' "$output" | jq -r '.[0].endLine')" == "3" ]]
+}
+
+@test "--json: endColumn equals column when the linter has no range" {
+  local file="$BATS_TMP_DIR/dirty.go"
+  printf 'package main\n' > "$file"
+
+  mock_linter <<'SCRIPT'
+#!/bin/bash
+printf '{"Issues":[{"FromLinter":"unused","Text":"var x is unused","Severity":"","Pos":{"Filename":"dirty.go","Line":3,"Column":5},"End":{"Filename":"","Line":0,"Column":0}}],"Report":{}}\n'
+exit 1
+SCRIPT
+
+  bats_run_zsh "go-lint --json $file"
+  [[ "$status" -eq 1 ]]
+  [[ "$(printf '%s' "$output" | jq -r '.[0].endColumn')" == "5" ]]
 }
 
 # --- Directory expansion ---

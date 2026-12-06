@@ -90,6 +90,7 @@ local prefixesJson="$(json-array "${allowedPrefixes[@]}")"
 # Filter to keep only violations from the initially requested files/directories,
 # then reshape from golangci-lint format to our unified lint format
 # (same as zsh-lint and bats-lint)
+# golangci-lint has no end position, so endLine/endColumn fall back to the start
 local result="$(printf '%s' "$jsonOutput" | jq \
   --argjson prefixes "$prefixesJson" \
   --arg root "$moduleRoot/" \
@@ -106,6 +107,8 @@ local result="$(printf '%s' "$jsonOutput" | jq \
           else . end),
       line: .Pos.Line,
       column: .Pos.Column,
+      endLine: .Pos.Line,
+      endColumn: .Pos.Column,
       message: (if (.Text | test("^[A-Za-z0-9_-]+: "))
         then (.Text | sub("^[A-Za-z0-9_-]+: "; ""))
         else .Text end)

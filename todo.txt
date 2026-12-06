@@ -6,7 +6,7 @@
 2026-09-15 Add CLI tools to add items to calendar domain:Misc size:large id:calendar-cli
 2026-09-15 Unify {lang}-fix and {lang}-lint --fix into a single pattern across all toolchains domain:Misc size:large id:fix-lint-gap
 2026-09-15 Define test strategy: resolve London School vs integration testing, update test guidance domain:Misc size:large id:test-practices
-2026-09-14 Add endLine/endColumn to all existing linter JSON outputs domain:Zsh size:medium id:zsh-lint-endline
+2026-09-14 Add endLine/endColumn to the zsh, js, json, lua, svg, toml and yml linter JSON outputs domain:Zsh size:medium id:zsh-lint-endline
 2026-09-15 Evaluate adding {lang}-min minification step to toolchains domain:Misc size:large id:lang-min
 2026-09-15 Extract shared Go helpers across git-branch-pretty, git-file-watch, git-commit-diffstat domain:Git size:large id:go-shared-helpers
 2026-09-14 Keybinding to send text under cursor to grammar/typo fixer domain:Misc size:medium id:autofix-cursor
