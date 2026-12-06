@@ -3,6 +3,33 @@ return {
   {
     "lewis6991/gitsigns.nvim",
     event = { "BufReadPre", "BufNewFile" },
+    init = function()
+      -- After `git rm`, gitsigns sees the file as untracked. When the file is
+      -- also absent from disk, we map its untracked line numbers to red.
+      local mapping = "GitSignsUntrackedNr:GitSignsRemovedNr"
+      F.autocmd("User", function(event)
+        local bufferId = event.data and event.data.buffer
+        if not bufferId or not F.bufferExists(bufferId) then
+          return
+        end
+        local filepath = F.bufferName(bufferId)
+        if filepath == "" then
+          return
+        end
+        local isRemoved = not F.exists(filepath)
+
+        F.each(vim.fn.win_findbuf(bufferId), function(splitId)
+          -- Drop our mapping first, to keep the other winhighlight entries
+          local entries = F.filter(F.split(F.splitOption("winhighlight", splitId), ","), function(entry)
+            return entry ~= "" and entry ~= mapping
+          end)
+          if isRemoved then
+            F.append(entries, mapping)
+          end
+          F.updateSplitOption("winhighlight", F.join(entries, ","), splitId)
+        end)
+      end, { pattern = "GitSignsUpdate" })
+    end,
     opts = {
       signs_staged_enable = false,
       signcolumn = false,

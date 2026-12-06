@@ -60,7 +60,8 @@ hl("GitSignsChangeNr", "purple", { bg = "purple-0" })
 hl("GitSignsChangedeleteNr", "purple", { bg = "purple-0" })
 hl("GitSignsTopdeleteNr", "red-8", { bg = "red-0" })
 hl("GitSignsDeleteNr", "red-8", { bg = "red-0" })
-hl("GitSignsUntrackedNr", "XXX")
+-- Red like deleted lines, for a file removed with `git rm` (see plugins/enabled/git.lua)
+hl("GitSignsRemovedNr", "red-8", { bg = "red-0" })
 -- Current line
 hl("CursorLineNr", "yellow", { bg = "gray-9", bold = true }) --	Current line number
 hl("CursorLineSign", "none", { bg = "gray-9" }) --	Current line sign
