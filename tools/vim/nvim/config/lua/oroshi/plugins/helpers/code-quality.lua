@@ -120,7 +120,7 @@ function M.configureFormatters(filetypesConfig)
     -- We allow dynamically disabling the format_on_save per filetype from the config
     -- Note: This is useful if we want to add other pre-processing transforms
     -- manually before formatting (like for js)
-    format_on_save = function(bufnr)
+    format_on_save = function()
       local filetype = F.bufferOption("filetype")
 
       if filetypesConfig[filetype].disableConformFormatOnSave then
@@ -181,7 +181,25 @@ function M.lintParser(output)
     })
   end
 
-  return diagnostics
+  -- Keep one diagnostic per line: the most severe, then the first in output order.
+  -- A lower severity number is more severe, and an unset severity is the least severe.
+  local keptIndexByLine = {}
+  for index, diagnostic in ipairs(diagnostics) do
+    local keptIndex = keptIndexByLine[diagnostic.lnum]
+    local keptSeverity = keptIndex and diagnostics[keptIndex].severity or math.huge
+    if not keptIndex or (diagnostic.severity or math.huge) < keptSeverity then
+      keptIndexByLine[diagnostic.lnum] = index
+    end
+  end
+
+  local keptDiagnostics = {}
+  for index, diagnostic in ipairs(diagnostics) do
+    if keptIndexByLine[diagnostic.lnum] == index then
+      F.append(keptDiagnostics, diagnostic)
+    end
+  end
+
+  return keptDiagnostics
 end
 
 return M
