@@ -37,7 +37,7 @@ run_segment() {
 
   run_segment main-1
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;226mTAN\e[0m\e[38;5;226mTAN\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;226mTAN\e[0m\e[0m\e[5m\e[38;5;226mTAN\e[0m\e[0m' ]]
 }
 
 @test "renders nothing when the session has no tangent" {
@@ -58,7 +58,7 @@ run_segment() {
   make_tangent main-1 second open
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;226mTAN\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;226mTAN\e[0m\e[0m' ]]
 }
 
 @test "renders a closed tangent with the same icon color as an open one" {
@@ -68,12 +68,12 @@ run_segment() {
   [[ "$output" == $'\e[38;5;226mTAN\e[0m' ]]
 }
 
-@test "renders open and closed tangents in the same color" {
+@test "blinks the open tangent and not the closed one" {
   make_tangent main-1 first open
   make_tangent main-1 second closed
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;226mTAN\e[0m\e[38;5;226mTAN\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;226mTAN\e[0m\e[0m\e[38;5;226mTAN\e[0m' ]]
 }
 
 @test "renders an acknowledged tangent not at all" {
@@ -81,7 +81,7 @@ run_segment() {
   make_tangent main-1 second open
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;226mTAN\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;226mTAN\e[0m\e[0m' ]]
 }
 
 @test "ignores a tangent folder without status.txt" {

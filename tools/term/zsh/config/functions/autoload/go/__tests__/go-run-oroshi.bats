@@ -103,3 +103,60 @@ SCRIPT
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"bats-ok -h" ]]
 }
+
+# Shared code
+@test "rebuilds when a .go file of the domain lib folder is newer than the binary" {
+  local domainDir="$OROSHI_ROOT/scripts/src/bats-test-domain"
+  local srcDir="$domainDir/bats-test-nested"
+  mkdir -p "$srcDir/dist" "$domainDir/lib"
+
+  cat > "$srcDir/build" <<'SCRIPT'
+#!/usr/bin/env zsh
+set -e
+local binaryName="bats-test-nested"
+local srcDirectory="${OROSHI_ROOT}/scripts/src/bats-test-domain/${binaryName}"
+printf '#!/bin/sh\necho nested-ok' > "$srcDirectory/dist/$binaryName"
+chmod +x "$srcDirectory/dist/$binaryName"
+SCRIPT
+  chmod +x "$srcDir/build"
+  touch "$srcDir/main.go"
+
+  # Binary is up to date with its own sources
+  bats_run_zsh "go-run-oroshi bats-test-nested"
+  [[ "$status" -eq 0 ]]
+
+  # Shared code changes after the binary was built
+  sleep 1
+  touch "$domainDir/lib/shared.go"
+
+  bats_run_zsh "go-run-oroshi bats-test-nested"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Rebuilding bats-test-nested"* ]]
+}
+
+@test "rebuilds when the domain go.mod is newer than the binary" {
+  local domainDir="$OROSHI_ROOT/scripts/src/bats-test-domain"
+  local srcDir="$domainDir/bats-test-nested"
+  mkdir -p "$srcDir/dist"
+
+  cat > "$srcDir/build" <<'SCRIPT'
+#!/usr/bin/env zsh
+set -e
+local binaryName="bats-test-nested"
+local srcDirectory="${OROSHI_ROOT}/scripts/src/bats-test-domain/${binaryName}"
+printf '#!/bin/sh\necho nested-ok' > "$srcDirectory/dist/$binaryName"
+chmod +x "$srcDirectory/dist/$binaryName"
+SCRIPT
+  chmod +x "$srcDir/build"
+  touch "$srcDir/main.go" "$domainDir/go.mod"
+
+  bats_run_zsh "go-run-oroshi bats-test-nested"
+  [[ "$status" -eq 0 ]]
+
+  sleep 1
+  touch "$domainDir/go.mod"
+
+  bats_run_zsh "go-run-oroshi bats-test-nested"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Rebuilding bats-test-nested"* ]]
+}

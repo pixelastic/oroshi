@@ -40,6 +40,14 @@ function _needsRebuild() {
   local newerFiles="$(find "$sourceDirectory" -name "*.go" -newer "$binaryPath")"
   [[ "$newerFiles" != "" ]] && return 0
 
+  # Code shared across the domain (lib/ and the go.mod/go.sum files)
+  local domainDirectory="${sourceDirectory:h}"
+  [[ "$domainDirectory" == "$sourceRoot" ]] && return 1
+  local -a sharedPaths=("$domainDirectory"/lib(N/) "$domainDirectory"/go.mod(N) "$domainDirectory"/go.sum(N))
+  [[ ${#sharedPaths} == 0 ]] && return 1
+  local newerShared="$(find "${sharedPaths[@]}" \( -name "*.go" -o -name "go.mod" -o -name "go.sum" \) -newer "$binaryPath")"
+  [[ "$newerShared" != "" ]] && return 0
+
   return 1
 }
 

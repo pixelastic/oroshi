@@ -38,7 +38,7 @@ run_segment() {
 
   run_segment main-1
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;46mWRK\e[0m\e[38;5;46mWRK\e[0m\e[38;5;46mWRK\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;46mWRK\e[0m\e[0m\e[5m\e[38;5;46mWRK\e[0m\e[0m\e[38;5;46mWRK\e[0m' ]]
 }
 
 @test "renders an acknowledged worker not at all" {
@@ -46,7 +46,7 @@ run_segment() {
   make_worker main-1 second open
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;46mWRK\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;46mWRK\e[0m\e[0m' ]]
 }
 
 @test "renders nothing when the session has no worker" {
@@ -67,7 +67,7 @@ run_segment() {
   make_worker main-1 second open
 
   run_segment main-1
-  [[ "$output" == $'\e[38;5;46mWRK\e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;46mWRK\e[0m\e[0m' ]]
 }
 
 @test "colors the icon with the worker icon color" {

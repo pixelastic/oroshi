@@ -35,7 +35,7 @@ run_segment() {
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;11m'* ]]
+  [[ "$output" == $'\e[5m\e[38;5;11m'* ]]
 }
 
 @test "colors a running spec review sub-agent with the claude-subagent-review-spec color" {
@@ -43,7 +43,7 @@ run_segment() {
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;12m'* ]]
+  [[ "$output" == $'\e[5m\e[38;5;12m'* ]]
 }
 
 @test "matches review descriptions by their case-insensitive start" {
@@ -51,7 +51,7 @@ run_segment() {
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;11m'* ]]
+  [[ "$output" == $'\e[5m\e[38;5;11m'* ]]
 }
 
 @test "colors a pending review sub-agent with the claude-subagent-pending color" {
@@ -67,7 +67,7 @@ run_segment() {
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;2m'* ]]
+  [[ "$output" == $'\e[5m\e[38;5;2m'* ]]
 }
 
 @test "keeps a U+2002 after each dot" {
@@ -83,7 +83,7 @@ run_segment() {
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[38;5;2mDOT \e[0m\e[38;5;3mDOT \e[0m\e[38;5;2mDOT \e[0m' ]]
+  [[ "$output" == $'\e[5m\e[38;5;2mDOT \e[0m\e[0m\e[38;5;3mDOT \e[0m\e[5m\e[38;5;2mDOT \e[0m\e[0m' ]]
 }
 
 @test "renders one dot per sub-agent" {

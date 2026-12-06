@@ -1,0 +1,17 @@
+# Wrap the given text in a soft blink (SGR 5), which Kitty animates by itself
+# Usage:
+#   $ blink running             # Displays "running" blinking
+#   $ blink --reply running     # Write to $REPLY, no echo
+source helper-help-handler || return 0
+setopt local_options err_return
+local flagReply
+zparseopts -E -D \
+  -reply=flagReply
+
+local output=$'\e[5m'"$1"$'\e[0m'
+
+if [[ ${#flagReply} == "1" ]]; then
+  REPLY="$output"
+  return
+fi
+print -n -- "$output"
