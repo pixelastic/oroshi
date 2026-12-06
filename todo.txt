@@ -38,7 +38,6 @@
 2026-09-15 Revamp blog.pixelastic.com: new UI, find a blogging cadence domain:Ideas size:large id:blog-refresh
 2026-09-15 Finish crsearch: search Critical Role subtitles and jump to exact moments domain:Ideas size:large id:crsearch
 2026-09-21 Add gslide-comment-add script to post comments anchored to slides/elements. BLOCKED: Slides API insertComment is Developer Preview only (requires paid Google Workspace). Wait for GA release. Drive Comments v3 cannot anchor on Slides. domain:Google size:medium id:gslide-comment
-2026-09-25 Reduce height of Claude Code slash-command skills list (now dozens shown vs ~5 before, takes too much screen space) domain:Claude size:small id:slash-menu
 2026-10-03 Status bar: show running background shells next to running sub-agents, with a different icon and color domain:Claude size:medium id:statusbar-shells
 2026-10-03 Investigate pulsing running sub-agents in the status line (opacity or color fade, like Claude's blinking dot); depends on status bar refresh rate domain:Claude size:medium id:agent-pulse p:statusbar-shells
 2026-10-07 Refactor all Claude hooks (preToolUse and postToolUse): split mixed concerns into single-concern functions or separate hooks, no behavior change domain:Claude size:large id:hooks-split
