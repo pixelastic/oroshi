@@ -860,6 +860,7 @@
   "yarn-workspace-list-raw",
   "ymdk-build",
   "yml-fix",
+  "yml-lint",
   "yq",
   "yt-dlp",
   "zcat",
