@@ -49,7 +49,9 @@ servers. Before using a domain, read `~/.claude/references/<domain>.md`.
 
 For a domain without a reference, run `helper-list <domain>`.
 
-Domains, APIs and SaaS: `git-github`
+Domains, APIs and SaaS (documentation in `docs/api/`): `git-github`, `gmail`,
+`gcal`, `gdoc`, `gslide`, `gsheet`, `confluence`, `notion`, `airtable`, `make`,
+`fly`, `circleci`, `slack`, `bluesky`, `youtube`, `spotify`
 
 Domains, local and misc: `git`, `docker`, `yarn`, `npm`, `img`, `video`,
 `audio`, `pdf`, `ebook`, `json`, `kitty`, `network`, `process`
