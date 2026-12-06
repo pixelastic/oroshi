@@ -1,5 +1,6 @@
 # Ctrl-P: Search for a file in current git project
 # Dispatches to a context-aware picker based on the first word in LBUFFER
+source helper-help-handler || return 0
 
 function oroshi-ctrl-p-widget() {
   # Stop if not available
@@ -36,6 +37,8 @@ function oroshi-ctrl-p-widget() {
     svg-fix fzf-svg-files
     toml-lint fzf-toml-files
     toml-fix fzf-toml-files
+    yml-lint fzf-yml-files
+    yml-fix fzf-yml-files
     zsh-lint fzf-zsh-files
     zsh-fix fzf-zsh-files
     zsh-test fzf-zsh-tests
