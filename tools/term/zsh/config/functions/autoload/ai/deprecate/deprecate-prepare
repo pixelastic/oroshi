@@ -46,7 +46,7 @@ git-github-repo-is-archived "$owner/$repo" && isArchived="true"
 # Sync repo to temp if no disk location and owner is pixelastic
 local tmpPath="$DEPRECATE_TMP/$projectName"
 if [[ "$clonedAt" == "" && "$owner" == "pixelastic" ]]; then
-  mkdir -p "$DEPRECATE_TMP"
+  mkdir --parents "$DEPRECATE_TMP"
   git-directory-sync "git@github.com:$owner/$repo.git" "$tmpPath" >&2
   clonedAt="$tmpPath"
 fi
@@ -98,7 +98,7 @@ if [[ "$npmPackage" != "" ]]; then
   npmFilter=".npmPackage = \$npmPackage | .npmIsDeprecated = \$npmIsDeprecated | .npmIsLoggedIn = \$npmIsLoggedIn"
 fi
 
-jq -n "${jsonArgs[@]}" \
+jq --null-input "${jsonArgs[@]}" \
 '{
     status: $status,
     projectName: $projectName,

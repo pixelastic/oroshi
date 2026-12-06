@@ -55,7 +55,7 @@ while (( attempt < maxAttempts )); do
   if (( attempt >= maxAttempts )); then
     echoerr "txt2svg: still $issueCount lint issues after $maxAttempts attempts:"
     echoerr "$lintOutput"
-    rm -f "$tmpFile"
+    rm --force "$tmpFile"
     return 1
   fi
 
@@ -74,7 +74,7 @@ $currentSvg"
   local fixedSvg
   if ! fixedSvg=$(claude-api --system "$systemPrompt" "$fixPrompt"); then
     echoerr "txt2svg: claude-api fix attempt failed"
-    rm -f "$tmpFile"
+    rm --force "$tmpFile"
     return 1
   fi
 

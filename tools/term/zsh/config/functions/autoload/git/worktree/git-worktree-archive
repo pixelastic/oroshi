@@ -22,7 +22,7 @@ local timestamp="$(date '+%Y-%m-%d_%H-%M')"
 local archiveDirectory="$OROSHI_WORKTREE_ARCHIVES_DIR/${timestamp}_${slug}"
 
 # Move the plan dir, which holds the pushed commits, to the archive
-mkdir -p "${archiveDirectory:h}"
+mkdir --parents "${archiveDirectory:h}"
 mv "$planDirectory" "$archiveDirectory"
 
 # Generate commit log, from the commits that were pushed (oldest first)

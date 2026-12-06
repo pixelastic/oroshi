@@ -31,7 +31,7 @@ for submoduleName in $@; do
     --remove-section "submodule.${submoduleName}"
 
   # Delete the .git/modules cache
-  rm -rf .git/modules/${submoduleName}
+  rm --recursive --force .git/modules/${submoduleName}
 
   echo "✔ $submoduleName deleted"
 done

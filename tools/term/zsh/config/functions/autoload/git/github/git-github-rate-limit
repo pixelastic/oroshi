@@ -6,4 +6,4 @@ curl \
   -H "Accept: application/vnd.github.v3+json" \
   -H "Authorization: Bearer $GITHUB_TOKEN_READONLY" \
   https://api.github.com/rate_limit \
-  | jq -r '.resources.core'
+  | jq --raw-output '.resources.core'

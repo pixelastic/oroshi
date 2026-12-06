@@ -17,7 +17,7 @@ gitBranchFormat+="%(contents:subject)▮"       # fix typo
   #   --format="$gitBranchFormat"
 local rawTagList="$(
   git ls-remote --tags --quiet --sort=-creatordate \
-    | grep -v '\^{}$'
+    | grep --invert-match '\^{}$'
 )"
 for rawTag in ${(f)rawTagList}; do
   local splitLine=("${(@ps/\t/)rawTag}")

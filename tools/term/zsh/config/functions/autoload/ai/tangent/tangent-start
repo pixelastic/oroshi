@@ -43,7 +43,7 @@ while [[ -e "$(tangentGetDirectory "$mainSessionId" "$slug")" ]]; do
 done
 
 local directory="$(tangentGetDirectory "$mainSessionId" "$slug")"
-mkdir -p "$directory"
+mkdir --parents "$directory"
 
 # The tangent marks its folder with its own session id first, so scripts can find it
 {

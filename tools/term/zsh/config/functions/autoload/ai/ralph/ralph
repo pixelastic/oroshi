@@ -36,7 +36,7 @@ if [[ "$doneCount" != "" && "$doneCount" == "$totalCount" ]]; then
 fi
 
 # Initialize the lock
-jq -n --arg mode "$mode" '{"mode":$mode}' >"$dir/ralph.json"
+jq --null-input --arg mode "$mode" '{"mode":$mode}' >"$dir/ralph.json"
 
 # Navigate to git root
 cd "$(git-directory-root)"

@@ -14,7 +14,7 @@ for file in "$@"; do
 
   # File staged for the first time: remove it
   if git-file-is-staged "$file"; then
-    git rm -f "$file"
+    git rm --force "$file"
     continue
   fi
 

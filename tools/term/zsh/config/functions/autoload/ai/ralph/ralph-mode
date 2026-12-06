@@ -11,4 +11,4 @@ local dir="$(plan-directory "${1:-.}" 2>/dev/null)"
 
 # No plan dir resolved or no session running
 [[ "$dir" == "" || ! -f "$dir/ralph.json" ]] && return 0
-jq -r '.mode // empty' "$dir/ralph.json"
+jq --raw-output '.mode // empty' "$dir/ralph.json"

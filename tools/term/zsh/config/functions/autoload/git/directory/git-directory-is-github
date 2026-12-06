@@ -4,5 +4,5 @@
 # If the remote url contains github.com, we can assume it's pointing to GitHub
 source helper-help-handler || return 0
 setopt local_options err_return
-git-remote-url | grep -q "github.com"
+git-remote-url | grep --quiet "github.com"
 

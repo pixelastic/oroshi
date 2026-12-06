@@ -11,4 +11,4 @@ if [[ "$repo" == "" ]]; then
   repo=$(git-github-project)
 fi
 
-gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name
+gh repo view "$repo" --json defaultBranchRef --jq .defaultBranchRef.name

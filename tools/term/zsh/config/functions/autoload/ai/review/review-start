@@ -27,7 +27,7 @@ local worktree="${$(git-directory-root):t}"
 local timestamp="$(date +%Y-%m-%dT%H%M%S)"
 local runFolder="$OROSHI_FOLDER_STATE/claude/review/${timestamp}-${worktree}"
 
-mkdir -p "$runFolder"
+mkdir --parents "$runFolder"
 review-diff "$ref" >"$runFolder/diff.txt"
 cp "$spec" "$runFolder/$specCopyName"
 

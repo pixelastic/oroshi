@@ -52,7 +52,7 @@ if [[ $isLocal == "0" ]] && git-github-repo-exists $repoNameFull; then
 fi
 
 # Create the local repo
-mkdir -p $repoPath
+mkdir --parents $repoPath
 cd $repoPath
 git init --quiet
 

@@ -67,4 +67,4 @@ if [[ "$result" == "" ]]; then
 fi
 
 # Wrap individual JSON objects into array
-printf '%b' "$result" | jq -s '.'
+printf '%b' "$result" | jq --slurp '.'

@@ -18,7 +18,7 @@ local aheadCommits="$(git -C "$worktreePath" rev-list --reverse "main..${branch}
 [[ "$aheadCommits" == "" ]] && return 0
 
 local commitsFile="$planDirectory/commits.json"
-mkdir -p "$planDirectory"
+mkdir --parents "$planDirectory"
 [[ ! -f "$commitsFile" ]] && print '[]' > "$commitsFile"
 
 # Keep the order, oldest first, and skip the commits that are already recorded

@@ -23,13 +23,13 @@ function resolve-draft-dir() {
   fi
 
   # New draft directory — create folder structure + state.json
-  mkdir -p "$draftDirectory/assets"
+  mkdir --parents "$draftDirectory/assets"
 
   local messageIds=("${earlyMessages[@]}" "${lastMessages[@]}")
 
   local idsJson="$(printf '%s\n' "${messageIds[@]}" | jq -R . | jq -s .)"
 
-  jq -n \
+  jq --null-input \
     --arg meetupId "$recordId" \
     --arg meetupName "$meetupName" \
     --argjson ids "$idsJson" \

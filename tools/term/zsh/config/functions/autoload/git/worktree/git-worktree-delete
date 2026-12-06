@@ -54,6 +54,6 @@ for branch in "${branches[@]}"; do
   # Remove the initial sidequest document, if any
   local sidequestDocument="${OROSHI_FOLDER_STATE}/claude/sidequests/${branch}.md"
   if [[ -f "$sidequestDocument" ]]; then
-    rm -f "$sidequestDocument"
+    rm --force "$sidequestDocument"
   fi
 done

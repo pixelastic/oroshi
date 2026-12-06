@@ -37,7 +37,7 @@ if [[ "$issueJson" == "null" || "$issueJson" == "" ]]; then
 fi
 
 local absoluteDirectory="${dir:A}"
-jq -n \
+jq --null-input \
   --argjson issue "$issueJson" \
   --arg dir "$absoluteDirectory" \
   --argjson doneCount "${fields[1]}" \

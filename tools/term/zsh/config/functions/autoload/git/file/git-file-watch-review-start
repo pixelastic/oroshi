@@ -13,4 +13,4 @@ if ! [[ -s "$commentsFile" ]]; then
   return 0
 fi
 
-jq -c '[.[] | {id, filepath, lineNumber, lineContent, review}]' "$commentsFile"
+jq --compact-output '[.[] | {id, filepath, lineNumber, lineContent, review}]' "$commentsFile"

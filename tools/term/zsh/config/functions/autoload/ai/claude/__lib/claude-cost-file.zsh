@@ -9,7 +9,7 @@ function __claude-cost-file-write() {
 
   # Same folder as the target, so the rename stays on one filesystem
   local temporary="$target.$$.tmp"
-  mkdir -p "${target:h}"
+  mkdir --parents "${target:h}"
   cat >"$temporary"
   mv --force "$temporary" "$target"
 }

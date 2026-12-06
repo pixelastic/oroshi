@@ -57,5 +57,5 @@ prettier-fix "${originalPathArgs[@]}" "${files[@]}"
 # Stdout mode: output and cleanup
 if [[ "$temporaryFile" != "" ]]; then
   cat "$temporaryFile"
-  rm -f "$temporaryFile"
+  rm --force "$temporaryFile"
 fi

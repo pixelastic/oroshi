@@ -42,13 +42,13 @@ local temporaryFile="$(mktemp)"
 cp "${files[1]}" "$temporaryFile"
 # goimports failed: remove the temp copy before failing
 if ! goimports "${goimportsArgs[@]}" "$temporaryFile"; then
-  rm -f "$temporaryFile"
+  rm --force "$temporaryFile"
   return 1
 fi
 # gofumpt failed: remove the temp copy before failing
 if ! gofumpt -w "$temporaryFile"; then
-  rm -f "$temporaryFile"
+  rm --force "$temporaryFile"
   return 1
 fi
 cat "$temporaryFile"
-rm -f "$temporaryFile"
+rm --force "$temporaryFile"

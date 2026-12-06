@@ -28,7 +28,7 @@ if [[ "$startCommit" == "" ]]; then
 fi
 
 local absoluteDirectory="${dir:A}"
-jq -n \
+jq --null-input \
   --arg startCommit "$startCommit" \
   --arg dir "$absoluteDirectory" \
 '{

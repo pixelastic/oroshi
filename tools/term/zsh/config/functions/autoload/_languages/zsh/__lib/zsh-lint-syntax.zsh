@@ -32,6 +32,6 @@ function zsh-lint-syntax() {
   if [[ ${#results[@]} -eq 0 ]]; then
     printf '[]\n'
   else
-    printf '%s\n' "${results[@]}" | jq -cs '.'
+    printf '%s\n' "${results[@]}" | jq --compact-output --slurp '.'
   fi
 }

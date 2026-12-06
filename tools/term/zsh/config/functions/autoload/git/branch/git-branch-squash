@@ -38,4 +38,4 @@ git reset --soft $commitHash
 # Commit them in one commit
 local additionalArguments=""
 [[ $isForce == "1" ]] && additionalArguments="--no-verify"
-git commit --edit -F $additionalArguments $tmpCommitMessagePath
+git commit --edit --file $additionalArguments $tmpCommitMessagePath

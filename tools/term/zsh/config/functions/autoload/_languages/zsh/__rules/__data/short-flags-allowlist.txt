@@ -1,7 +1,23 @@
 # Short flags permitted by the noShortFlags rule
-# One entry per line:
+# One entry per line, sorted by command:
 # - command:-x permits one flag of a command
 # - command permits every short flag of a command
-local:-a
-local:-A
-local:-i
+command
+echo:-n
+git:-C
+git:-b
+go:-C
+go:-n
+gofumpt:-w
+jo
+kill
+local
+nvim:-l
+nvim:-p
+print
+read
+strftime
+topydo:-f
+typeset
+zparseopts
+zsystem

@@ -33,7 +33,7 @@ local rawIssues="$($rawCommand "$@")"
 if [[ "$repo" == "" ]]; then
   local projectName="$(git-github-project)"
   local cacheDirectory="${OROSHI_FOLDER_STATE}/github/${projectName}"
-  mkdir -p "$cacheDirectory"
+  mkdir --parents "$cacheDirectory"
   git-issue-count > "${cacheDirectory}/issues"
 fi
 

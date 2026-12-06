@@ -11,6 +11,7 @@ run_this_rule() {
 }
 
 @test "flags a short flag on a builtin" {
+  use_allowlist '# empty'
   run_this_rule 'print -r foo'
   expect_rule_violation noShortFlags 1
 }
@@ -21,11 +22,13 @@ run_this_rule() {
 }
 
 @test "clean when the command:-x pair is in the allowlist" {
+  use_allowlist 'local:-a'
   run_this_rule 'local -a items'
   expect_clean
 }
 
 @test "still flags another flag of an allowlisted command" {
+  use_allowlist 'local:-a'
   run_this_rule 'local -U items'
   expect_rule_violation noShortFlags 1
 }
@@ -48,6 +51,18 @@ run_this_rule() {
 @test "clean for test flags inside [[ ]]" {
   run_this_rule '[[ -f "$file" ]] && return'
   expect_clean
+}
+
+@test "clean for flags inside a trailing comment" {
+  use_allowlist '# empty'
+  run_this_rule 'SC2157  # argument to implicit -n always true'
+  expect_clean
+}
+
+@test "flags a short flag before a trailing comment" {
+  use_allowlist '# empty'
+  run_this_rule 'ls -l  # list files'
+  expect_rule_violation noShortFlags 1
 }
 
 @test "clean for flags inside quoted strings" {
@@ -116,6 +131,30 @@ use_allowlist() {
   use_allowlist '# empty'
   run_this_rule '[[ -f "$file" && -d "$dir" && -e "$path" ]]'
   expect_clean
+}
+
+@test "clean for test operators after && inside [[ ]]" {
+  use_allowlist '# empty'
+  run_this_rule '[[ $isDirectory == 1 && $count -eq 0 ]] && return 1'
+  expect_clean
+}
+
+@test "clean for test operators after || inside [[ ]]" {
+  use_allowlist '# empty'
+  run_this_rule 'if [[ $# -lt 2 || $# -gt 3 ]]; then'
+  expect_clean
+}
+
+@test "clean for test operators after a subscript inside [[ ]]" {
+  use_allowlist '# empty'
+  run_this_rule '[[ "$a" != "" && ${list[(Ie)$a]} -eq 0 ]] && continue'
+  expect_clean
+}
+
+@test "flags a short flag on the command after a [[ ]] guard" {
+  use_allowlist '# empty'
+  run_this_rule '[[ $count -eq 0 ]] && ls -l'
+  expect_rule_violation noShortFlags 1
 }
 
 @test "clean for test operators after if" {

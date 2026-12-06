@@ -14,6 +14,6 @@ function logInput() {
   local name="$1"
   local logDirectory="${OROSHI_FOLDER_CACHE}/claude/hooks"
 
-  mkdir -p "$logDirectory"
+  mkdir --parents "$logDirectory"
   jq '.' <<<"$CLAUDE_HOOK_INPUT" >"${logDirectory}/last-${name}-input.json"
 }

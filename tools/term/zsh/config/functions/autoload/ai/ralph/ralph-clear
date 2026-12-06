@@ -11,4 +11,4 @@ if [[ "$rawArg" == "" ]]; then
 fi
 local dir="${rawArg:a}"
 
-rm -f "$dir/ralph.json"
+rm --force "$dir/ralph.json"

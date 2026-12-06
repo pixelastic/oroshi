@@ -44,19 +44,19 @@ local invalid_json='[]'
 if [[ ${#invalid[@]} -gt 0 ]]; then
   invalid_json="$(
     for file in "${invalid[@]}"; do
-      jq -n --arg f "$file" '{
+      jq --null-input --arg f "$file" '{
         file:$f, code:"notBats", level:"error",
         line:1, endLine:1, column:1, endColumn:1,
         message:"Not a bats file"
       }'
-    done | jq -cs '.'
+    done | jq --compact-output --slurp '.'
   )"
 fi
 
 # Run sub-linters on valid bats files
 local valid_json='[]'
 if [[ ${#valid[@]} -gt 0 ]]; then
-  valid_json="$(jq -cs 'add // []' \
+  valid_json="$(jq --compact-output --slurp 'add // []' \
     <(bats-lint-shellcheck "${valid[@]}") \
     <(bats-lint-custom "${valid[@]}"))"
 fi

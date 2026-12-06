@@ -22,7 +22,7 @@ local slug="$(context-slug "$repoPath")"
 
 # Ensure parent directory exists
 local parentDirectory="${OROSHI_FOLDER_STATE}/git-dependencies-update"
-mkdir -p "$parentDirectory"
+mkdir --parents "$parentDirectory"
 
 local result="${parentDirectory}/${slug}--${language}.lock"
 

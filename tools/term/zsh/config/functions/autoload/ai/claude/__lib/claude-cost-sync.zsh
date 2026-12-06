@@ -65,7 +65,7 @@ function __claude-cost-sync() {
   __claude-cost-sync-is-recent $flagRebuild && return 0
 
   # zsystem flock locks an existing file only
-  mkdir -p "$costDirectory"
+  mkdir --parents "$costDirectory"
   touch "$costDirectory/sync.lock"
 
   # No waiting for the lock: its holder is already synchronizing. A rebuild waits for it

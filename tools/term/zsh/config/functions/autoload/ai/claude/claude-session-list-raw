@@ -3,14 +3,14 @@ source helper-help-handler || return 0
 setopt local_options err_return
 local historyFile="$HOME/.claude/history.jsonl"
 
-jq -r 'select(has("sessionId"))
+jq --raw-output 'select(has("sessionId"))
   | {
     sessionId: .sessionId,
     project: .project,
     timestamp: .timestamp,
     display: (.display | gsub("\n"; " "))
   }' "$historyFile" \
-| jq -s 'group_by(.sessionId)
+| jq --slurp 'group_by(.sessionId)
   | map({
     uuid: .[0].sessionId,
     cwd: .[0].project,
@@ -22,4 +22,4 @@ jq -r 'select(has("sessionId"))
   | reverse
   | .[]
   | [.uuid, .cwd, (.timestamp | tostring), (.messageCount | tostring), .title]
-  | join("▮")' -r
+  | join("▮")' --raw-output

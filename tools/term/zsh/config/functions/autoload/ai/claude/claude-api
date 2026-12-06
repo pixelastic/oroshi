@@ -43,7 +43,7 @@ fi
 local tmpPrompt=$(mktemp)
 local tmpBody=$(mktemp)
 printf '%s' "$prompt" > "$tmpPrompt"
-jq -n \
+jq --null-input \
   --arg model "$model" \
   --argjson maxTokens "$maxTokens" \
   --arg system "$systemPrompt" \
@@ -51,7 +51,7 @@ jq -n \
 '{model: $model, max_tokens: $maxTokens, messages: [{role: "user", content: $prompt}]}
   + (if $system != "" then {system: $system} else {} end)' \
   > "$tmpBody"
-rm -f "$tmpPrompt"
+rm --force "$tmpPrompt"
 
 # We write the output in a file, but echo the HTTP code so we can handle HTTP
 # errors
@@ -66,7 +66,7 @@ local httpCode=$(curl \
     --data-binary "@$tmpBody" \
   https://api.anthropic.com/v1/messages)
 local response="$(cat "$tmpResponse")"
-rm -f "$tmpResponse" "$tmpBody"
+rm --force "$tmpResponse" "$tmpBody"
 
 # Guard: HTTP error
 if [[ "$httpCode" != 2* ]]; then

@@ -12,7 +12,7 @@ setopt local_options err_return
 # Display diff between two points
 function display_diff_range() {
   git log "$1..$2"
-  git diff --stat -p "$1..$2"
+  git diff --stat --patch "$1..$2"
 }
 
 # Display working-tree diff (staged + unstaged + untracked)
@@ -71,7 +71,7 @@ fi
 # Not a branch: SHA review
 if ! git-branch-exists "$ref"; then
   git log --max-count=1 "$ref"
-  git diff --stat -p "$ref^" "$ref"
+  git diff --stat --patch "$ref^" "$ref"
   return 0
 fi
 

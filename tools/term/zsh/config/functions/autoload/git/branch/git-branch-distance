@@ -34,7 +34,7 @@ if ! git-branch-exists "$branchDestination"; then
   return 1
 fi
 
-local distance=($(git rev-list --left-right --count $branchSource...$branchDestination 2>/dev/null | xargs -n1))
+local distance=($(git rev-list --left-right --count $branchSource...$branchDestination 2>/dev/null | xargs --max-args=1))
 if [[ "$distance" == "" ]]; then
   return
 fi

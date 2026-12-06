@@ -66,7 +66,7 @@ function __compute_early() {
   for id in "${earlyMessages[@]}"; do
     # Skip non-initial messages
     [[ "$id" != *"--initial" ]] && continue
-    local state="$(jq -r \
+    local state="$(jq --raw-output \
       --arg id "$id" \
       '.messages[$id].state' \
       "$stateJsonPath")"
@@ -76,7 +76,7 @@ function __compute_early() {
   local result="[]"
 
   for id in "${earlyMessages[@]}"; do
-    local state="$(jq -r \
+    local state="$(jq --raw-output \
       --arg id "$id" \
       '.messages[$id].state' \
       "$stateJsonPath")"
@@ -93,7 +93,7 @@ function __compute_early() {
 
       # Skip if initial was never posted and is not in this batch
       local initialId="${id%--reminder}--initial"
-      local initialState="$(jq -r \
+      local initialState="$(jq --raw-output \
         --arg id "$initialId" \
         '.messages[$id].state' \
         "$stateJsonPath")"
@@ -173,7 +173,7 @@ function __compute_last() {
   local result="[]"
 
   # Catch-up: include early--office-paris--initial if never posted
-  local earlyInitialState="$(jq -r \
+  local earlyInitialState="$(jq --raw-output \
     '.messages["early--office-paris--initial"].state' \
     "$stateJsonPath")"
   if [[ "$earlyInitialState" != "posted" ]]; then
@@ -192,7 +192,7 @@ function __compute_last() {
     local offset=$meta[1]
     local scheduledDay="$(__schedule_date "$eventDate" "$offset" "$today")"
 
-    local state="$(jq -r \
+    local state="$(jq --raw-output \
       --arg id "$id" \
       '.messages[$id].state' \
       "$stateJsonPath")"

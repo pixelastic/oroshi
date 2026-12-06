@@ -37,7 +37,7 @@ function __eslint-fix-as-original() {
 
   # Only overwrite the file when eslint did not crash and returned some code
   [[ $exitCode -le 1 && -s "$fixedFile" ]] && cp "$fixedFile" "$file"
-  rm -f "$fixedFile"
+  rm --force "$fixedFile"
   return $exitCode
 }
 

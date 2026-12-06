@@ -62,7 +62,7 @@ fi
 
 local documentPath="$OROSHI_FOLDER_STATE/claude/sidequests/$slug.md"
 local logPath="$OROSHI_FOLDER_STATE/sidequest/$slug.log"
-mkdir -p "${documentPath:h}" "${logPath:h}"
+mkdir --parents "${documentPath:h}" "${logPath:h}"
 
 {
   print -r -- "# Sidequest — $slug"

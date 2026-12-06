@@ -30,6 +30,10 @@ function zshLintRule_noShortFlags() {
     # Quoted strings are not command arguments
     local stripped="${line//\'[^\']#\'/}"
     stripped="${stripped//\"[^\"]#\"/}"
+    # Trailing comments are prose, not command arguments
+    stripped="${stripped%% \#*}"
+    # Test expressions hold operators (-eq, -f), even after && or ||
+    stripped="${stripped//\[\[ (*~*' ]]'*) \]\]/[[ ]]}"
 
     # One command call per segment
     local separated="${stripped//(\&\&|\|\||\||\;|\$\(|\()/$newline}"

@@ -21,7 +21,7 @@ local planDirectory="$(plan-directory)"
 
 # Init plan repo if it doesn't exist yet
 if [[ ! -d "$planDirectory/.git" ]]; then
-  mkdir -p "$planDirectory"
+  mkdir --parents "$planDirectory"
   git -C "$planDirectory" init \
     --quiet
   git -C "$planDirectory" commit \

@@ -47,8 +47,8 @@ if ! beautysh \
   --indent-size 2 \
   --force-function-style fnpar \
   "$temporaryFile"; then
-  rm -f "$temporaryFile"
+  rm --force "$temporaryFile"
   return 1
 fi
 cat "$temporaryFile"
-rm -f "$temporaryFile"
+rm --force "$temporaryFile"

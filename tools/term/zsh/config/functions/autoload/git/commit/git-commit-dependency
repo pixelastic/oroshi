@@ -15,6 +15,6 @@ local newVersion="$(
   git diff package.json \
     | rg --context=0 --no-line-number "\+(.*)${dependencyName}" \
     | awk '{print $3}' \
-    | tr -d '",'
+    | tr --delete '",'
 )"
 git-commit-create-all "dev(deps): Update ${dependencyName} to ${newVersion}"

@@ -1,5 +1,6 @@
 # Returns the number of currently opened issues
 function oroshi-prompt-populate:git_issues_github() {
+  source helper-help-handler || return 0
   OROSHI_PROMPT_PARTS[git_issues_github]=""
   (($GIT_DIRECTORY_IS_REPOSITORY)) || return
   (($GIT_DIRECTORY_IS_WORKTREE)) && return
@@ -16,7 +17,7 @@ function oroshi-prompt-populate:git_issues_github() {
 
   local projectName="$(git-github-project)"
   local cacheFolderPath="${OROSHI_FOLDER_STATE}/github/${projectName}"
-  mkdir -p $cacheFolderPath
+  mkdir --parents $cacheFolderPath
 
   local issuesCacheFile="${cacheFolderPath}/issues"
   local cacheDuration=1440 # In minutes
