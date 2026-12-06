@@ -140,6 +140,8 @@ Use these helpers instead of raw `git` commands and pipelines.
 - `git-file-revert`: Cancel all changes made to a file since last commit
 - `git-file-test`: Run ZSH, Vitest, Go, Lua, and pytest tests for all dirty
   files that have an associated test
+- `git-file-test-token-saving`: Run git-file-test with output reduced to
+  failures only
 - `git-file-unstage`: Remove the file from the staging area
 - `git-file-unstage-all`: Remove all files from the staging area
 - `git-file-watch`: Auto-build and run the git-file-watch Go binary

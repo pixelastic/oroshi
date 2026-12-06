@@ -19,8 +19,8 @@ Run them with a file path: `<command> <filepath>`. Test files live in
 | yml      |               | `yml-lint`      |
 | zsh      | `zsh-test`    | `zsh-lint`      |
 
-Domains, languages: `go`, `js`, `lua`, `python`, `node`, `zsh`. Before using a
-domain, read `~/.claude/references/<domain>.md`.
+Domains, languages (references: see Helpers): `go`, `js`, `lua`, `python`,
+`node`, `zsh`.
 
 ## Code
 
