@@ -1,0 +1,15 @@
+// Providers of the llm commands.
+// - baseUrl: root of the provider API
+// - apiKeyEnv: environment variable holding the API key
+// - protocol: wire format spoken by the provider (openai)
+// - models: the only model identifiers that are accepted
+{
+  "providers": {
+    "groq": {
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiKeyEnv": "GROQ_API_KEY",
+      "protocol": "openai",
+      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+    }
+  }
+}
