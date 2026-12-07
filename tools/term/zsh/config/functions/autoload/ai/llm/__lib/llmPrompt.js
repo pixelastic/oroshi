@@ -1,9 +1,12 @@
+import * as anthropic from './adapters/anthropic/index.js';
 import * as openai from './adapters/openai/index.js';
 import { callModel } from './callModel.js';
 import { loadConfig } from './loadConfig.js';
 import { resolveModel } from './resolveModel.js';
 
 export let __;
+
+const ADAPTERS = { openai, anthropic };
 
 /**
  * Send a prompt to a model and return its reply
@@ -16,14 +19,15 @@ export let __;
 export async function llmPrompt({ model, system, prompt }) {
   const config = await __.loadConfig();
   const resolved = resolveModel(config, model);
-  const { provider } = resolved;
+  const { provider, protocol } = resolved;
 
   const apiKey = __.getEnv(provider.apiKeyEnv);
   if (!apiKey) {
     throw new Error(`Missing API key, set ${provider.apiKeyEnv}`);
   }
 
-  const request = openai.buildRequest({
+  const adapter = ADAPTERS[protocol];
+  const request = adapter.buildRequest({
     provider,
     model: resolved.model,
     apiKey,
@@ -31,7 +35,7 @@ export async function llmPrompt({ model, system, prompt }) {
     prompt,
   });
   const response = await __.callModel(request);
-  return openai.parseReply(response);
+  return adapter.parseReply(response);
 }
 
 __ = {

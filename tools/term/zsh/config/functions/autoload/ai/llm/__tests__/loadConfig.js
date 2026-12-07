@@ -52,6 +52,22 @@ describe('loadConfig', () => {
     });
   });
 
+  it('reads the shipped Anthropic provider', async () => {
+    const actual = await loadConfig();
+
+    expect(actual).toHaveProperty('providers.anthropic', {
+      baseUrl: 'https://api.anthropic.com/v1',
+      apiKeyEnv: 'ANTHROPIC_API_KEY',
+      protocol: 'anthropic',
+      models: [
+        'claude-haiku-4-5-20251001',
+        'claude-haiku-5-5',
+        'claude-sonnet-5-5',
+        'claude-opus-5-5',
+      ],
+    });
+  });
+
   it.each([
     {
       title: 'syntax error',
@@ -76,7 +92,7 @@ describe('loadConfig', () => {
     {
       title: 'unknown protocol',
       config: { protocol: 'carrier-pigeon' },
-      expected: 'providers.example.protocol must be one of: openai',
+      expected: 'providers.example.protocol must be one of: openai, anthropic',
     },
     {
       title: 'models empty',

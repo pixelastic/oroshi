@@ -1,7 +1,7 @@
 // Providers of the llm commands.
 // - baseUrl: root of the provider API
 // - apiKeyEnv: environment variable holding the API key
-// - protocol: wire format spoken by the provider (openai)
+// - protocol: wire format spoken by the provider (openai, anthropic)
 // - models: the only model identifiers that are accepted
 {
   "providers": {
@@ -10,6 +10,17 @@
       "apiKeyEnv": "GROQ_API_KEY",
       "protocol": "openai",
       "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+    },
+    "anthropic": {
+      "baseUrl": "https://api.anthropic.com/v1",
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "protocol": "anthropic",
+      "models": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ]
     }
   }
 }

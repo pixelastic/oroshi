@@ -8,7 +8,7 @@ export let __;
 const DEFAULT_CONFIG_PATH = fileURLToPath(
   new URL('../llm.jsonc', import.meta.url),
 );
-const PROTOCOLS = ['openai'];
+const PROTOCOLS = ['openai', 'anthropic'];
 
 /**
  * Read and validate the JSONC configuration of the llm commands

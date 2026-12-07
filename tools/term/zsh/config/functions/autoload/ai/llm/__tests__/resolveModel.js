@@ -15,6 +15,7 @@ describe('resolveModel', () => {
     expect(actual).toEqual({
       providerName: 'groq',
       provider: groq,
+      protocol: 'openai',
       model: 'openai/gpt-oss-120b',
     });
   });

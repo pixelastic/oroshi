@@ -1,6 +1,7 @@
 # Send a one-shot prompt to a model, and print its reply
 # Usage:
 # $ llm-prompt --model groq/openai/gpt-oss-120b "What is 2+2?"
+# $ llm-prompt --model anthropic/claude-haiku-4-5-20251001 "What is 2+2?"
 # $ llm-prompt --model groq/openai/gpt-oss-20b --system "Be concise" "Explain gravity"
 # $ echo "long content" | llm-prompt --model groq/openai/gpt-oss-120b --system "Summarize this"
 source helper-help-handler || return 0
@@ -25,9 +26,12 @@ if [[ "$prompt" == "" ]]; then
   return 1
 fi
 
-# Load the API key, in case we're called from outside of an interactive shell
-local groqConfig="$OROSHI_ROOT/private/config/term/zsh/local/${HOST}/groq.zsh"
-[[ -f $groqConfig ]] && source $groqConfig
+# Load the API keys, in case we're called from outside of an interactive shell
+local keyFolder="$OROSHI_ROOT/private/config/term/zsh/local/${HOST}"
+local keyFile
+for keyFile in groq.zsh anthropic.zsh; do
+  [[ -f "$keyFolder/$keyFile" ]] && source "$keyFolder/$keyFile"
+done
 
 # The prompt goes through stdin, as large prompts (like big diffs) would exceed
 # the max argument length if passed as CLI args

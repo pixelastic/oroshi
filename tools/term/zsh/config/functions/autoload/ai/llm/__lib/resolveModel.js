@@ -4,7 +4,7 @@ import { _ } from 'golgoth';
  * Resolve a provider/model identifier against the configuration
  * @param {object} config - Configuration, as read by loadConfig
  * @param {string} [identifier] - Identifier, like groq/openai/gpt-oss-120b
- * @returns {{providerName: string, provider: object, model: string}} The provider and the model
+ * @returns {{providerName: string, provider: object, protocol: string, model: string}} The provider, its protocol and the model
  */
 export function resolveModel(config, identifier) {
   if (!identifier) {
@@ -34,5 +34,5 @@ export function resolveModel(config, identifier) {
     );
   }
 
-  return { providerName, provider, model };
+  return { providerName, provider, protocol: provider.protocol, model };
 }

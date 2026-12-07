@@ -46,6 +46,12 @@ describe('callModel', () => {
       expected: 'Authentication failed (HTTP 401): Invalid API Key',
     },
     {
+      title: '529 with an Anthropic error body',
+      status: 529,
+      body: '{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}',
+      expected: 'Provider error (HTTP 529): Overloaded',
+    },
+    {
       title: '429',
       status: 429,
       body: '{"error":{"message":"Rate limit reached"}}',
