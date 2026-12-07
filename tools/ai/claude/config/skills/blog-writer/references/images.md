@@ -38,20 +38,21 @@ image not pasted), ask the user for a file path or a URL. Do not guess.
 
 ## Link
 
-Insert `![<alt text>](images/<name>)` in the Draft, where the text needs it. The
-link is relative to the `draft` path and always starts with `images/`. A remote
-URL in a Draft link is an error.
+Insert `![<alt text>](/img/files/<slug>/<name>)` in the Draft, where the text
+needs it. `<slug>` is the name of the `images` folder. A remote URL in a Draft
+link is an error.
 
 ## Link check
 
-Run from the Article folder. It prints each broken link and prints nothing when
-all links are sound:
+Run from the Worktree root, with `<slug>` the slug of the article and `<draft>`
+the `draft` path. It prints each broken link and prints nothing when all links
+are sound:
 
 ```zsh
-grep -oP '!\[[^\]]*\]\(\K[^)]+' draft.md | while read -r link; do
-  [[ $link == images/* && -f $link ]] || echo "Broken: $link"
+grep -oP '!\[[^\]]*\]\(\K[^)]+' <draft> | while read -r link; do
+  [[ $link == /img/files/<slug>/* && -f src$link ]] || echo "Broken: $link"
 done
-grep -nP '!\[\]\(' draft.md
+grep -nP '!\[\]\(' <draft>
 ```
 
 The second command lists images with an empty alt text.

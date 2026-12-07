@@ -84,6 +84,24 @@ mockLauncher() {
   [[ "$(cat "$BATS_TMP_DIR/state/claude/sidequests/my-slug.md")" == "$expected" ]]
 }
 
+@test "--instructions: writes the given file verbatim instead of the default instructions" {
+  mockLauncher
+  printf '## Custom Instructions\n\n1. Do the custom thing\n' > "$BATS_TMP_DIR/custom.md"
+  bats_run_zsh "sidequest my-slug --project oroshi --instructions $BATS_TMP_DIR/custom.md <<<'the problem'"
+  [[ "$status" -eq 0 ]]
+  local expected=$'# Sidequest — my-slug\n\n## Custom Instructions\n\n1. Do the custom thing\n\n---\n\n## Context\n\nthe problem'
+  [[ "$(cat "$BATS_TMP_DIR/state/claude/sidequests/my-slug.md")" == "$expected" ]]
+}
+
+@test "--instructions: missing file exits 1 and creates nothing" {
+  mockLauncher
+  bats_run_zsh "sidequest my-slug --project oroshi --instructions $BATS_TMP_DIR/nope.md <<<'the problem'"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"$BATS_TMP_DIR/nope.md"* ]]
+  [[ ! -e "$BATS_TMP_DIR/state/claude/sidequests/my-slug.md" ]]
+  [[ ! -e "$BATS_TMP_DIR/calls" ]]
+}
+
 @test "keeps special characters of the context untouched" {
   mockLauncher
   printf '%s\n' 'use `$HOME` and "quotes" and \n' > "$BATS_TMP_DIR/context.txt"

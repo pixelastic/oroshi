@@ -35,6 +35,8 @@ SIDEQUEST_EOF
 - **Slug:** derive a kebab-case slug of at most 2 words from the conversation.
 - **Project:** pass the project name the user mentioned. Without `--project`,
   the project of the current directory is used.
+- **Instructions:** pass `--instructions <file>` to replace the default Agent
+  Instructions block with the content of that file.
 - **Context (stdin):** summarize the conversation so a fresh agent can pick up
   the work. See `references/template.md` for what the script adds around it.
   - What the problem or goal is

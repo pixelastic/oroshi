@@ -1,6 +1,6 @@
 ---
 name: blog-writer
-description: Use when the user wants to write a short technical blog article from real work — code, a worktree, a branch, a PRD or a bare topic. Interviews the user, validates a Brief, writes an English Markdown Draft, lints it and has four Reviewers check it.
+description: Use when the user wants to write a blog article.
 ---
 
 # Blog Writer
@@ -9,8 +9,12 @@ description: Use when the user wants to write a short technical blog article fro
 
 Turn real work into a short technical article in English. The skill reads the
 **Source material**, interviews the user, validates a **Brief**, writes a
-**Draft** in an **Article folder**, lints it, has four **Reviewers** check it,
-and stops when the user approves.
+**Draft** in the blog repository, lints it, has four **Reviewers** check it, and
+stops when the user approves.
+
+Every article is written in its own sidequest: a Worktree of the blog repository
+(`~/local/www/pixelastic.com/blog.pixelastic.com`). The user may start the skill
+from any project. Several articles can progress in parallel, one Worktree each.
 
 Vocabulary: use the terms of `GLOSSARY.md` (Reader, Voice, Structure, Story,
 Style, Brief, Article folder, Draft, Interview, Source material, Lint, Reviewer,
@@ -19,21 +23,56 @@ Improvement, Nitpick). Do not use the words listed under `_Avoid_`.
 The user speaks French or English. Every written artifact is in English, except
 the interview verbatim.
 
+## Launch the sidequest
+
+**Goal:** Move the work into a Worktree of the blog repository.
+
+**Exit criterion:** The `sidequest` command printed "Sidequest created in tab
+`<slug>`", or the session already runs in a linked Worktree of the blog
+repository (`git-directory-is-worktree` is true there, and `git-worktree-main`
+prints the blog path). In that second case, skip to Step 1.
+
+1. When the user gave no topic, propose some. Read the latest Worktree archives
+   (`~/local/www/worktrees/_ARCHIVES`, newest first, their `COMMITS.md` and PRD)
+   and `git-worktree-list`. Offer three to five topics, one line each. Wait for
+   the user's choice.
+2. Choose a short kebab-case slug from the topic. Ask the user only when the
+   topic is unclear.
+3. Run one command, with no other tool call before it:
+
+   ```zsh
+   sidequest <slug> --project blog <<'SIDEQUEST_EOF'
+   - Problem: the user wants a blog article about <topic>.
+   - Objective: run the `blog-writer` skill to completion (Interview, Brief,
+     Draft, Lint, Review). Start at Step 1: `blog-writer-start <slug>`.
+   - Files: <paths of the Source material, references only>
+   - Suggested skills: blog-writer
+   SIDEQUEST_EOF
+   ```
+
+4. Stop. The Interview, the Brief and the Draft happen in the new session. Do
+   not read the Source material here.
+
 ## Core Workflow
+
+The steps below run in the sidequest session.
 
 ### Step 1 — Start
 
-**Goal:** Create or reopen the Article folder.
+**Goal:** Create or reopen the work folder of the article.
 
 **Exit criterion:** `blog-writer-start` returned its JSON and you hold the paths
 `folder`, `brief`, `interview`, `draft` and `images`.
 
-1. Choose a short kebab-case slug from the topic. Ask the user only when the
-   topic is unclear.
-2. Run `blog-writer-start <slug>` and parse the JSON output.
-3. Starting an existing slug reopens it. Read the files already there
-   (`brief.md`, `interview.md`, `draft.md`) and resume at the first step whose
-   output is missing.
+1. Choose a short kebab-case slug from the topic, or reuse the slug of the
+   sidequest.
+2. Run `blog-writer-start <slug>` and parse the JSON output. It always writes in
+   the blog repository, whatever the current directory.
+3. The paths: `folder` is `tmp/blog-writer/<slug>` (ignored by git, holds the
+   Brief and the Interview). `draft` is the post itself,
+   `src/posts/<date>-<slug>.md`. `images` is `src/img/files/<slug>`.
+4. Starting an existing slug reopens it. Read the files already there (`brief`,
+   `interview`, `draft`) and resume at the first step whose output is missing.
 
 ### Step 2 — Gather facts
 
@@ -113,8 +152,8 @@ pasted image must be copied in the same turn.
    without them.
 3. Write in English, whatever language the user speaks, including quotes from
    the French Interview.
-4. Link each image of the `images` folder with a relative path and its alt text,
-   where the text needs it.
+4. Link each image of the `images` folder with its site path
+   (`/img/files/<slug>/<name>`) and its alt text, where the text needs it.
 5. Write the file with the Write tool, or Edit when the file exists.
 
 ### Step 7 — Lint
@@ -194,8 +233,10 @@ findings from one axis into the next.
    `markdown-wordcount <draft>`.
 2. Ask the user to approve or to request changes.
 3. Change requests: go back to Step 6, then run Step 7 again.
-4. Approval: the skill ends. Do not copy the Draft to the clipboard. Do it only
-   on request, with `clipboard-write`. Save to another path only on request.
+4. Approval: the skill ends. The post stays in `src/posts` of the Worktree, with
+   its images, ready for the user to review and commit. Never commit. Do not
+   copy the Draft to the clipboard. Do it only on request, with
+   `clipboard-write`.
 
 ## Common Rationalizations
 

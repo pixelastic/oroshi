@@ -1,7 +1,10 @@
-# Create or reopen a blog-writer article folder and output JSON with its paths
+# Create or reopen the work folder of a blog article and output JSON with its paths
+# Writes in the blog repository of the current directory, or else in the blog project
+# The Brief and the Interview live in tmp/blog-writer/<slug>, ignored by git
+# The Draft is the post itself, in src/posts, and the images go in src/img/files/<slug>
 # Usage:
 # $ blog-writer-start my-article
-# {"folder":"…/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/draft.md","images":"…/images"}
+# {"folder":"…/tmp/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/src/posts/2026-12-07-my-article.md","images":"…/src/img/files/my-article"}
 source helper-help-handler || return 0
 setopt local_options err_return
 
@@ -19,15 +22,25 @@ if [[ ! "$slug" =~ '^[A-Za-z0-9_][A-Za-z0-9._-]*$' ]]; then
   return 1
 fi
 
-local folder="$OROSHI_FOLDER_STATE/claude/blog-writer/$slug"
-local imagesFolder="$folder/images"
+# The blog repository is the git root that holds src/posts, else the blog project
+local root=""
+root="$(git-directory-root 2>/dev/null)" || root=""
+[[ ! -d "$root/src/posts" ]] && root="$(project-path blog)"
+
+local folder="$root/tmp/blog-writer/$slug"
+local imagesFolder="$root/src/img/files/$slug"
+
+# Reopen the post of this slug, whatever the date it was started on
+local existingPosts=("$root"/src/posts/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-"$slug".md(N))
+local draft="$existingPosts[1]"
+[[ "$draft" == "" ]] && draft="$root/src/posts/$(date --iso-8601)-$slug.md"
 
 # Idempotent: never overwrites existing files
-mkdir --parents "$imagesFolder"
+mkdir --parents "$folder" "$imagesFolder"
 
 jo \
   folder="$folder" \
   brief="$folder/brief.md" \
   interview="$folder/interview.md" \
-  draft="$folder/draft.md" \
+  draft="$draft" \
   images="$imagesFolder"

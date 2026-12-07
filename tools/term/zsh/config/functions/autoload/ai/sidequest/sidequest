@@ -1,7 +1,9 @@
 # Create a sidequest in one call: write its document, create its worktree, open its Kitty tab
 # Usage:
-# $ sidequest <slug> --project <name> <<'SIDEQUEST_EOF'   # Context is read on stdin
-# $ sidequest <slug> <<'SIDEQUEST_EOF'                    # Project of the CWD
+# $ sidequest <slug> --project <name> <<'SIDEQUEST_EOF'        # Context is read on stdin
+# $ sidequest <slug> <<'SIDEQUEST_EOF'                         # Project of the CWD
+# $ sidequest <slug> --instructions <file> <<'SIDEQUEST_EOF'   # Replace the default Agent Instructions
+# A missing instructions file exits 1 and creates nothing.
 # Unknown project: prints {"status":"unknown","candidates":[...]}, creates
 # nothing and exits 1. Run it again with a name from the candidates.
 # The document is written to $OROSHI_FOLDER_STATE/claude/sidequests/<slug>.md
@@ -24,7 +26,8 @@ function sidequestUnknownProject() {
 }
 
 zparseopts -E -D \
-  -project:=flagProject
+  -project:=flagProject \
+  -instructions:=flagInstructions
 
 local slug="$1"
 
@@ -54,7 +57,8 @@ if [[ "$context" == "" ]]; then
 fi
 
 # Require the verbatim Agent Instructions
-local instructionsPath="$OROSHI_ROOT/tools/ai/claude/config/skills/sidequest/references/template.md"
+local defaultInstructionsPath="$OROSHI_ROOT/tools/ai/claude/config/skills/sidequest/references/template.md"
+local instructionsPath="${flagInstructions[2]:-$defaultInstructionsPath}"
 if [[ ! -f "$instructionsPath" ]]; then
   echoerr "sidequest: instructions not found: $instructionsPath"
   return 1

@@ -60,8 +60,9 @@ _Avoid_: summary, plan, spec, outline
 
 **Article folder**:
 
-The directory that holds everything about one article: its **Brief**, the
-interview verbatim, the **Draft** and its images.
+The git-ignored directory `tmp/blog-writer/<slug>` of the blog Worktree. It
+holds the **Brief** and the interview verbatim. The **Draft** and its images
+live in the blog repository itself, in `src/posts` and `src/img/files/<slug>`.
 
 _Avoid_: session, workspace, project, draft folder
 
