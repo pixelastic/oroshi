@@ -69,7 +69,7 @@ BASH
   eval "$(_mock_node)"
   bats_mock node
 
-  head -c 300000 /dev/zero | tr '\0' 'a' >"$BATS_TMP_DIR/big.txt"
+  head --bytes 300000 /dev/zero | tr '\0' 'a' >"$BATS_TMP_DIR/big.txt"
   bats_run_zsh "llm-prompt --model groq/openai/gpt-oss-120b < $BATS_TMP_DIR/big.txt"
   [[ "$status" -eq 0 ]]
   [[ "$(wc --bytes <"$BATS_TMP_DIR/node.stdin")" -ge 300000 ]]

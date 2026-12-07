@@ -97,45 +97,45 @@ describe('loadConfig', () => {
   it.each([
     {
       title: 'syntax error',
-      config: '{ "providers": ',
+      input: '{ "providers": ',
       expected: 'invalid JSONC syntax',
     },
     {
       title: 'no providers',
-      config: '{}',
+      input: '{}',
       expected: 'providers must be an object',
     },
     {
       title: 'baseUrl missing',
-      config: { baseUrl: undefined },
+      input: { baseUrl: undefined },
       expected: 'providers.example.baseUrl must be a non-empty string',
     },
     {
       title: 'apiKeyEnv missing',
-      config: { apiKeyEnv: undefined },
+      input: { apiKeyEnv: undefined },
       expected: 'providers.example.apiKeyEnv must be a non-empty string',
     },
     {
       title: 'unknown protocol',
-      config: { protocol: 'carrier-pigeon' },
+      input: { protocol: 'carrier-pigeon' },
       expected: 'providers.example.protocol must be one of: openai, anthropic',
     },
     {
       title: 'models empty',
-      config: { models: [] },
+      input: { models: [] },
       expected: 'providers.example.models must be a non-empty list of strings',
     },
     {
       title: 'models not strings',
-      config: { models: [42] },
+      input: { models: [42] },
       expected: 'providers.example.models must be a non-empty list of strings',
     },
-  ])('throws on $title, naming the problem', async ({ config, expected }) => {
+  ])('throws on $title, naming the problem', async ({ input, expected }) => {
     const content =
-      typeof config === 'string'
-        ? config
+      typeof input === 'string'
+        ? input
         : JSON.stringify({
-            providers: { example: { ...validProvider, ...config } },
+            providers: { example: { ...validProvider, ...input } },
           });
     const filepath = await writeConfig(content);
 

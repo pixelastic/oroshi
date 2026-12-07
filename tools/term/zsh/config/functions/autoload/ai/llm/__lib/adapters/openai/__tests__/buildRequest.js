@@ -27,7 +27,7 @@ describe('buildRequest', () => {
   it.each([
     {
       title: 'puts the system prompt first when given',
-      system: 'Be brief',
+      input: 'Be brief',
       expected: [
         { role: 'system', content: 'Be brief' },
         { role: 'user', content: 'say ok' },
@@ -35,15 +35,15 @@ describe('buildRequest', () => {
     },
     {
       title: 'ignores an empty system prompt',
-      system: '',
+      input: '',
       expected: [{ role: 'user', content: 'say ok' }],
     },
-  ])('$title', ({ system, expected }) => {
+  ])('$title', ({ input, expected }) => {
     const actual = buildRequest({
       provider,
       model: 'openai/gpt-oss-120b',
       apiKey: 'secret',
-      system,
+      system: input,
       prompt: 'say ok',
     });
 

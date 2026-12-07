@@ -42,14 +42,14 @@ describe('buildRequest', () => {
   });
 
   it.each([
-    { title: 'absent', system: undefined },
-    { title: 'empty', system: '' },
-  ])('sends no system field when it is $title', ({ system }) => {
+    { title: 'absent', input: undefined },
+    { title: 'empty', input: '' },
+  ])('sends no system field when it is $title', ({ input }) => {
     const actual = buildRequest({
       provider,
       model: 'claude-haiku-4-5-20251001',
       apiKey: 'secret',
-      system,
+      system: input,
       prompt: 'say ok',
     });
 
