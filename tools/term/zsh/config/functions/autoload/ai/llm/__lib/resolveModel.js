@@ -37,14 +37,8 @@ export function resolveModel(config, name) {
     );
   }
 
-  // Provider aliases come before the model list
+  // Provider aliases come first, any other name goes to the provider as is
   const model = provider.aliases?.[nameInProvider] ?? nameInProvider;
-  if (!_.includes(provider.models, model)) {
-    const allowed = [...provider.models, ..._.keys(provider.aliases)];
-    throw new Error(
-      `Unknown model "${nameInProvider}" for provider "${providerName}", allowed: ${allowed.join(', ')}`,
-    );
-  }
 
   return { providerName, provider, protocol: provider.protocol, model };
 }

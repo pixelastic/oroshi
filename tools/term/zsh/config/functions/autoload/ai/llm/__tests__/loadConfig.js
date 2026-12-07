@@ -14,7 +14,7 @@ describe('loadConfig', () => {
     baseUrl: 'https://api.example.com/v1',
     apiKeyEnv: 'EXAMPLE_API_KEY',
     protocol: 'openai',
-    models: ['model-a'],
+    knownModels: ['model-a'],
   };
 
   /**
@@ -41,6 +41,17 @@ describe('loadConfig', () => {
     expect(actual).toEqual({ providers: { example: validProvider } });
   });
 
+  it('accepts a provider without known models', async () => {
+    const { knownModels: _knownModels, ...provider } = validProvider;
+    const filepath = await writeConfig(
+      JSON.stringify({ providers: { example: provider } }),
+    );
+
+    const actual = await loadConfig(filepath);
+
+    expect(actual).toEqual({ providers: { example: provider } });
+  });
+
   it('reads the shipped configuration by default', async () => {
     const actual = await loadConfig();
 
@@ -48,7 +59,7 @@ describe('loadConfig', () => {
       baseUrl: 'https://api.groq.com/openai/v1',
       apiKeyEnv: 'GROQ_API_KEY',
       protocol: 'openai',
-      models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+      knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
       aliases: {
         small: 'openai/gpt-oss-20b',
         medium: 'openai/gpt-oss-120b',
@@ -63,7 +74,7 @@ describe('loadConfig', () => {
       baseUrl: 'https://api.anthropic.com/v1',
       apiKeyEnv: 'ANTHROPIC_API_KEY',
       protocol: 'anthropic',
-      models: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
+      knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
       aliases: {
         small: 'claude-haiku-5-5',
         medium: 'claude-sonnet-5-5',
@@ -120,14 +131,9 @@ describe('loadConfig', () => {
       expected: 'providers.example.protocol must be one of: openai, anthropic',
     },
     {
-      title: 'models empty',
-      input: { models: [] },
-      expected: 'providers.example.models must be a non-empty list of strings',
-    },
-    {
       title: 'models not strings',
-      input: { models: [42] },
-      expected: 'providers.example.models must be a non-empty list of strings',
+      input: { knownModels: [42] },
+      expected: 'providers.example.knownModels must be a list of strings',
     },
   ])('throws on $title, naming the problem', async ({ input, expected }) => {
     const content =

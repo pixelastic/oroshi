@@ -5,13 +5,13 @@ describe('resolveModel', () => {
     baseUrl: 'https://api.groq.com/openai/v1',
     apiKeyEnv: 'GROQ_API_KEY',
     protocol: 'openai',
-    models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+    knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   };
   const anthropic = {
     baseUrl: 'https://api.anthropic.com/v1',
     apiKeyEnv: 'ANTHROPIC_API_KEY',
     protocol: 'anthropic',
-    models: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
+    knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
     aliases: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5' },
   };
   const config = {
@@ -69,6 +69,16 @@ describe('resolveModel', () => {
       expected: { providerName: 'groq', model: 'openai/gpt-oss-20b' },
     },
     {
+      title: 'a model that is not in the known models',
+      input: 'groq/some-org/some-model',
+      expected: { providerName: 'groq', model: 'some-org/some-model' },
+    },
+    {
+      title: 'an unknown name as a model, when the provider has aliases',
+      input: 'anthropic/xlarge',
+      expected: { providerName: 'anthropic', model: 'xlarge' },
+    },
+    {
       title: 'a user-added alias with no code change',
       config: { ...config, aliases: { fast: 'anthropic/small' } },
       input: 'fast',
@@ -106,27 +116,6 @@ describe('resolveModel', () => {
       config,
       input: 'nope/some-model',
       expected: 'Unknown provider "nope", available: groq, anthropic',
-    },
-    {
-      title: 'model not allowed',
-      config,
-      input: 'groq/some-model',
-      expected:
-        'Unknown model "some-model" for provider "groq", allowed: openai/gpt-oss-120b, openai/gpt-oss-20b',
-    },
-    {
-      title: 'an alias the provider does not define',
-      config,
-      input: 'groq/xlarge',
-      expected:
-        'Unknown model "xlarge" for provider "groq", allowed: openai/gpt-oss-120b, openai/gpt-oss-20b',
-    },
-    {
-      title: 'an alias unknown to a provider that has some',
-      config,
-      input: 'anthropic/xlarge',
-      expected:
-        'Unknown model "xlarge" for provider "anthropic", allowed: claude-haiku-5-5, claude-sonnet-5-5, small, medium',
     },
   ])('throws on $title', ({ config: testConfig, input, expected }) => {
     let actual = null;

@@ -32,7 +32,9 @@ _Avoid_: vendor, backend, service
 
 **Model**:
 
-An identifier that a **Provider** accepts, like `openai/gpt-oss-120b`.
+An identifier that a **Provider** accepts, like `openai/gpt-oss-120b`. The
+**Source configuration** lists some as `knownModels`, for display. A
+**Provider** accepts any other identifier too.
 
 _Avoid_: engine, LLM
 

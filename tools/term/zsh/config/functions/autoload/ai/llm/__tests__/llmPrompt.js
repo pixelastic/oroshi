@@ -7,13 +7,13 @@ describe('llmPrompt', () => {
         baseUrl: 'https://api.groq.com/openai/v1',
         apiKeyEnv: 'GROQ_API_KEY',
         protocol: 'openai',
-        models: ['openai/gpt-oss-120b'],
+        knownModels: ['openai/gpt-oss-120b'],
       },
       anthropic: {
         baseUrl: 'https://api.anthropic.com/v1',
         apiKeyEnv: 'ANTHROPIC_API_KEY',
         protocol: 'anthropic',
-        models: ['claude-haiku-4-5-20251001'],
+        knownModels: ['claude-haiku-4-5-20251001'],
       },
     },
   };
@@ -138,19 +138,14 @@ describe('llmPrompt', () => {
     },
   );
 
-  it('throws before any request when the model is not allowed', async () => {
-    let actual = null;
-    try {
-      await llmPrompt({ model: 'groq/some-model', prompt: 'say ok' });
-    } catch (error) {
-      actual = error;
-    }
+  it('sends a model that is not in the known models as is', async () => {
+    await llmPrompt({ model: 'groq/some-org/some-model', prompt: 'say ok' });
 
-    expect(actual).toHaveProperty(
-      'message',
-      'Unknown model "some-model" for provider "groq", allowed: openai/gpt-oss-120b',
+    expect(__.callModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ model: 'some-org/some-model' }),
+      }),
     );
-    expect(__.callModel).not.toHaveBeenCalled();
   });
 
   it('lets the configuration error through', async () => {

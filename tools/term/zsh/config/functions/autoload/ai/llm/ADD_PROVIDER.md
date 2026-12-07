@@ -5,10 +5,12 @@ source configuration, `llm.jsonc`, unless it says otherwise.
 
 ## Add a model to an existing provider
 
-1. Add the model identifier to the `models` list of the provider. The command
-   refuses any identifier that is not in this list.
-2. Optional: point a provider alias, a global alias or the default to it.
-3. Run the real call of step 4 below.
+1. Nothing is required. Any model identifier of the provider works as
+   `provider/model`, for example `huggingface/org/name`.
+2. Optional: add the identifier to the `knownModels` list of the provider, so
+   that `llm-model-list` shows it.
+3. Optional: point a provider alias, a global alias or the default to it.
+4. Run the real call of step 4 below.
 
 ## Add an OpenAI-compatible provider
 
@@ -22,7 +24,7 @@ Take a hypothetical provider `acme`, with the API at
   "baseUrl": "https://api.acme.example/v1",
   "apiKeyEnv": "ACME_API_KEY",
   "protocol": "openai",
-  "models": ["acme-chat-1"]
+  "knownModels": ["acme-chat-1"]
 }
 ```
 
@@ -30,7 +32,8 @@ Take a hypothetical provider `acme`, with the API at
 - `apiKeyEnv` is the name of the variable that holds the key.
 - `protocol` is `openai` for any provider that speaks the OpenAI chat
   completions format. No new code is needed.
-- `models` lists the only identifiers the command accepts.
+- `knownModels` (optional) lists the models that `llm-model-list` shows. The
+  command accepts any other identifier too, and sends it to the provider as is.
 
 `llm.jsonc` has a syntax check. An invalid provider fails on each call with a
 message that names the faulty key.
@@ -73,13 +76,12 @@ llm-prompt --model acme/acme-chat-1 "What is 2+2?"
 
 A text reply means the provider works. The error messages tell what to fix:
 
-| Message                                       | Fix                                       |
-| --------------------------------------------- | ----------------------------------------- |
-| `Unknown provider "acme"`                     | The provider is not in `llm.jsonc`        |
-| `Unknown model "..." for provider "acme"`     | The model is not in the `models` list     |
-| `Missing API key, set ACME_API_KEY`           | The key variable is not exported          |
-| `Invalid configuration (...)`                 | The provider entry has a bad or empty key |
-| An HTTP error with the message of the service | The URL, the key or the model is wrong    |
+| Message                                       | Fix                                         |
+| --------------------------------------------- | ------------------------------------------- |
+| `Unknown provider "acme"`                     | The provider is not in `llm.jsonc`          |
+| `Missing API key, set ACME_API_KEY`           | The key variable is not exported            |
+| `Invalid configuration (...)`                 | The provider entry has a bad or empty key   |
+| An HTTP error with the message of the service | The URL, the key or the model name is wrong |
 
 ## Add a provider with another protocol
 

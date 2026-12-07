@@ -4,7 +4,8 @@
 // - baseUrl: root of the provider API
 // - apiKeyEnv: environment variable holding the API key
 // - protocol: wire format spoken by the provider (openai, anthropic)
-// - models: the only model identifiers that are accepted
+// - knownModels (optional): models listed by llm-model-list. Any other model
+//   identifier is also accepted, and goes to the provider as is
 // - aliases (optional): provider aliases, short names for the models of this
 //   provider, used as provider/alias (like anthropic/small)
 {
@@ -23,7 +24,7 @@
       "baseUrl": "https://api.groq.com/openai/v1",
       "apiKeyEnv": "GROQ_API_KEY",
       "protocol": "openai",
-      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+      "knownModels": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
       "aliases": {
         "small": "openai/gpt-oss-20b",
         "medium": "openai/gpt-oss-120b"
@@ -33,7 +34,7 @@
       "baseUrl": "https://api.anthropic.com/v1",
       "apiKeyEnv": "ANTHROPIC_API_KEY",
       "protocol": "anthropic",
-      "models": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+      "knownModels": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
       "aliases": {
         "small": "claude-haiku-5-5",
         "medium": "claude-sonnet-5-5",

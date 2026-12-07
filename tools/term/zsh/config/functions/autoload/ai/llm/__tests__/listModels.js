@@ -10,12 +10,12 @@ describe('listModels', () => {
     providers: {
       groq: {
         protocol: 'openai',
-        models: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
+        knownModels: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
         aliases: { 'gpt-oss-20b': 'openai/gpt-oss-20b' },
       },
       anthropic: {
         protocol: 'anthropic',
-        models: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
+        knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
         aliases: { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5' },
       },
     },
@@ -78,7 +78,7 @@ describe('listModels', () => {
   ])('finds $vendor as the vendor of $input', ({ input, vendor }) => {
     const actual = listModels({
       providers: {
-        acme: { protocol: 'openai', models: [input] },
+        acme: { protocol: 'openai', knownModels: [input] },
       },
     });
 

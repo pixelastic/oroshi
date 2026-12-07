@@ -66,12 +66,12 @@ __ = {
     if (!_.includes(PROTOCOLS, provider.protocol)) {
       return `${path}.protocol must be one of: ${PROTOCOLS.join(', ')}`;
     }
-    const hasModels =
-      _.isArray(provider.models) &&
-      !_.isEmpty(provider.models) &&
-      _.every(provider.models, _.isString);
-    if (!hasModels) {
-      return `${path}.models must be a non-empty list of strings`;
+    const hasValidKnownModels =
+      provider.knownModels === undefined ||
+      (_.isArray(provider.knownModels) &&
+        _.every(provider.knownModels, _.isString));
+    if (!hasValidKnownModels) {
+      return `${path}.knownModels must be a list of strings`;
     }
     return undefined;
   },

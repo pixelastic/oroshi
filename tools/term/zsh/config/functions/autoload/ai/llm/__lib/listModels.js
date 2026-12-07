@@ -41,7 +41,7 @@ __ = {
    */
   listProviderNames(provider, providerName) {
     const aliased = _.values(provider.aliases);
-    const unaliased = _.difference(provider.models, aliased);
+    const unaliased = _.difference(provider.knownModels ?? [], aliased);
     return _.map(
       [..._.keys(provider.aliases), ...unaliased],
       (name) => `${providerName}/${name}`,
