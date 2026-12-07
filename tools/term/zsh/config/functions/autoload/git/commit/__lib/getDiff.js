@@ -8,6 +8,7 @@ export let __;
 /**
  * Returns git diff of staged files, excluding specified files.
  * 100%-similarity renames get a "Files renamed:" fallback block instead of a diff.
+ * Files inside a "secret" folder are never diffed, only listed by name.
  * @param {string[]} excludedFiles - Files to exclude from the diff
  * When the content diff exceeds MAX_DIFF_CHARS, returns the getDiffStat summary instead.
  * Files not yet diffed at that point are skipped.
@@ -21,10 +22,15 @@ export async function getDiff(excludedFiles) {
     return excludedFiles.includes(file.name);
   });
 
-  // Classify into rename-only vs diffable
+  // Classify into secret, rename-only and diffable
+  const secrets = [];
   const renames = [];
   const diffable = [];
   _.each(cleanFiles, (file) => {
+    if (__.isSecretPath(file.name)) {
+      secrets.push(file);
+      return;
+    }
     if (file.status === 'renamed' && file.similarity === 100) {
       renames.push(file);
       return;
@@ -97,10 +103,27 @@ export async function getDiff(excludedFiles) {
     blocks.push(`Binary files added:\n${binaryList}`);
   }
 
+  if (!_.isEmpty(secrets)) {
+    const secretList = _.chain(secrets)
+      .map((file) => `- ${file.name}`)
+      .join('\n')
+      .value();
+    blocks.push(`Secret files changed (content hidden):\n${secretList}`);
+  }
+
   return redactSecrets(blocks.join('\n\n'));
 }
 
 __ = {
+  /**
+   * Checks if a path lives inside a folder named "secret".
+   * Such files hold API keys, and must never reach the model.
+   * @param {string} filepath - Path of a staged file
+   * @returns {boolean} True if a parent folder is named "secret"
+   */
+  isSecretPath(filepath) {
+    return _.chain(filepath).split('/').initial().includes('secret').value();
+  },
   /**
    * Checks if a diff carries no readable content.
    * With --no-textconv, SQLite and other binaries print "Binary files differ".

@@ -307,4 +307,57 @@ describe('getDiff', () => {
       expect(actual).toEqual('diff keep.js');
     });
   });
+
+  describe('isSecretPath', () => {
+    it.each([
+      ['file in a secret folder', 'local/vorugal/secret/github.zsh', true],
+      ['file at the root of a secret folder', 'secret/key.json', true],
+      ['file nested deeper in a secret folder', 'a/secret/b/c.zsh', true],
+      ['file outside any secret folder', 'local/vorugal/index.zsh', false],
+      ['folder name only containing secret', 'secrets/key.json', false],
+      ['file named secret', 'local/secret', false],
+    ])('%s', (_name, path, expected) => {
+      const actual = __.isSecretPath(path);
+      expect(actual).toEqual(expected);
+    });
+  });
+
+  describe('secret files', () => {
+    it('lists secret files by name without diffing them', async () => {
+      mockStagedFilesWithStatus.mockReturnValue([
+        { name: 'keep.js', status: 'modified' },
+        { name: 'local/vorugal/secret/github.zsh', status: 'modified' },
+      ]);
+      mockRun.mockReturnValue('diff keep.js');
+
+      const actual = await getDiff([]);
+
+      expect(actual).toEqual(
+        'diff keep.js\n\nSecret files changed (content hidden):\n- local/vorugal/secret/github.zsh',
+      );
+      expect(mockRun).toHaveBeenCalledTimes(1);
+      expect(mockRun).not.toHaveBeenCalledWith(
+        expect.arrayContaining(['local/vorugal/secret/github.zsh']),
+      );
+    });
+
+    it('hides secret files that are renamed or binary', async () => {
+      mockStagedFilesWithStatus.mockReturnValue([
+        {
+          name: 'secret/new.zsh',
+          status: 'renamed',
+          from: 'index.zsh',
+          similarity: 80,
+        },
+        { name: 'secret/db.sqlite', status: 'added' },
+      ]);
+
+      const actual = await getDiff([]);
+
+      expect(actual).toEqual(
+        'Secret files changed (content hidden):\n- secret/new.zsh\n- secret/db.sqlite',
+      );
+      expect(mockRun).not.toHaveBeenCalled();
+    });
+  });
 });
