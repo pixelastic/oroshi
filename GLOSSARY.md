@@ -58,6 +58,9 @@ _Avoid_: number
 - [rm](tools/term/zsh/config/functions/autoload/misc/rm/__docs/GLOSSARY.md) —
   Safe deletion, Recoverable — safety vocabulary for CLI and Claude rm/rmdir
   variants
+- [LLM](tools/term/zsh/config/functions/autoload/ai/llm/GLOSSARY.md) — Prompt,
+  Agent, Chat, Provider, Model, Alias, Size, Protocol, Default, Source
+  configuration
 - [Language Toolchain](docs/toolchain/README.md) — Per-language scripts, shared
   dispatchers, NeoVim integration, AI integration
 - [Airtable](tools/term/zsh/config/functions/autoload/api/airtable/__docs/GLOSSARY.md)

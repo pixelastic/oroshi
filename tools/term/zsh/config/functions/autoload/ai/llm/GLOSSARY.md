@@ -1,0 +1,108 @@
+# LLM
+
+The `llm` domain sends text to language models from the shell. It has three
+levels of use, and one source configuration that declares which models exist.
+
+## Language
+
+**Prompt**:
+
+The first level of use: one user input, one text reply, and no side effect.
+
+_Avoid_: query, completion, ask
+
+**Agent** (planned):
+
+The second level of use: one user input that starts a loop of tool calls and
+side effects, until the model reaches an answer.
+
+_Avoid_: bot, assistant, worker
+
+**Chat** (planned):
+
+The third level of use: many user inputs that share one conversation.
+
+_Avoid_: session, thread, conversation
+
+**Provider**:
+
+A service that hosts models behind one API, like `groq` or `anthropic`.
+
+_Avoid_: vendor, backend, service
+
+**Model**:
+
+An identifier that a **Provider** accepts, like `openai/gpt-oss-120b`.
+
+_Avoid_: engine, LLM
+
+**Alias**:
+
+A short name that points to a **Model**, either a global one (`medium`) or one
+of a **Provider** (`anthropic/small`).
+
+_Avoid_: shortcut, nickname
+
+**Size**:
+
+One of the three reserved global **Alias** names: `small`, `medium` and `large`.
+
+_Avoid_: tier, class
+
+**Protocol**:
+
+The wire format a **Provider** speaks: `openai` or `anthropic`.
+
+_Avoid_: API type, format, dialect
+
+**Adapter**:
+
+The code that implements one **Protocol**, in the `__lib/adapters/` folder.
+
+_Avoid_: driver, client
+
+**Default**:
+
+The **Model** or **Alias** used when the caller gives no **Model** and no
+**Size**.
+
+_Avoid_: fallback, preferred model
+
+**Source configuration**:
+
+The `llm.jsonc` file, which declares every **Provider**, **Model**, **Alias**
+and the **Default**.
+
+_Avoid_: settings, registry, models file
+
+## Relationships
+
+- A **Prompt**, an **Agent** and a **Chat** differ by the number of user inputs
+  and by side effects, not by the **Model**
+- A **Provider** speaks exactly one **Protocol**
+- A **Provider** has one or more **Models**, and zero or more **Aliases**
+- A **Protocol** maps to exactly one **Adapter**, and one **Adapter** serves
+  many **Providers**
+- A **Size** is exactly one global **Alias**, and a **Provider** may define the
+  same three names as its own **Aliases**
+- The **Source configuration** has exactly one **Default**
+- An **Alias** never points to another **Alias** of the same level
+
+## Flagged ambiguities
+
+- "model" meant both the full path `groq/openai/gpt-oss-120b` and the part after
+  the **Provider**, `openai/gpt-oss-120b` — resolved: the code calls the first a
+  path and the second the **Model**
+- `groq/medium` does not resolve, because Groq has no provider **Aliases** —
+  resolved: use the global **Alias** `medium`
+
+## Example dialogue
+
+> **Dev:** "I want `llm-prompt --large` to use Opus." **Domain expert:**
+> "`large` is a **Size**, so it is a global **Alias**. Point it to
+> `anthropic/claude-opus-5-5` in the **Source configuration**, or to
+> `anthropic/large`, which is an **Alias** of the **Provider**."
+
+> **Dev:** "Can the global **Alias** `large` point to the global **Alias**
+> `medium`?" **Domain expert:** "No. A global **Alias** points to a
+> `provider/model` path, and `medium` is not a **Provider**."
