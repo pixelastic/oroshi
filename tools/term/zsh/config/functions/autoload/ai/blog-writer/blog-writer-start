@@ -1,10 +1,13 @@
 # Create or reopen the work folder of a blog article and output JSON with its paths
-# Writes in the blog repository of the current directory, or else in the blog project
+# Writes in the current Worktree, which must be a linked Worktree of the blog repository
+# Fails with exit 1 and writes nothing anywhere else, the main checkout of the blog included
 # The Brief and the Interview live in tmp/blog-writer/<slug>, ignored by git
 # The Draft is the post itself, in src/posts, and the images go in src/img/files/<slug>
+# The source is the archive folder of the slug in the chosen topics registry
+# ($OROSHI_FOLDER_STATE/claude/blog-topic/topics.json, see blog-topic-end), else empty
 # Usage:
 # $ blog-writer-start my-article
-# {"folder":"…/tmp/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/src/posts/2026-12-07-my-article.md","images":"…/src/img/files/my-article"}
+# {"folder":"…/tmp/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/src/posts/2026-12-07-my-article.md","images":"…/src/img/files/my-article","source":"…/_ARCHIVES/2026-08-25_17-00_oroshi--my-article"}
 source helper-help-handler || return 0
 setopt local_options err_return
 
@@ -22,10 +25,17 @@ if [[ ! "$slug" =~ '^[A-Za-z0-9_][A-Za-z0-9._-]*$' ]]; then
   return 1
 fi
 
-# The blog repository is the git root that holds src/posts, else the blog project
-local root=""
-root="$(git-directory-root 2>/dev/null)" || root=""
-[[ ! -d "$root/src/posts" ]] && root="$(project-path blog)"
+# Only a linked Worktree of the blog repository is allowed
+local blogPath="$(project-path blog)"
+local isBlogWorktree=0
+git-directory-is-worktree && [[ "$(git-worktree-main)" == "$blogPath" ]] && isBlogWorktree=1
+if [[ $isBlogWorktree == 0 ]]; then
+  echoerr "Not in a linked Worktree of the blog repository."
+  echoerr "Create a Worktree of the blog repository first (for example with /blog)"
+  return 1
+fi
+
+local root="$(git-directory-root)"
 
 local folder="$root/tmp/blog-writer/$slug"
 local imagesFolder="$root/src/img/files/$slug"
@@ -35,6 +45,17 @@ local existingPosts=("$root"/src/posts/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9
 local draft="$existingPosts[1]"
 [[ "$draft" == "" ]] && draft="$root/src/posts/$(date --iso-8601)-$slug.md"
 
+# The topic archive this article comes from, empty when the registry or the entry is missing
+local registryPath="$OROSHI_FOLDER_STATE/claude/blog-topic/topics.json"
+local source=""
+[[ -f "$registryPath" ]] && source="$(
+  jq \
+    --raw-output \
+    --arg slug "$slug" \
+    '.chosen[$slug].archive // ""' \
+    "$registryPath"
+)"
+
 # Idempotent: never overwrites existing files
 mkdir --parents "$folder" "$imagesFolder"
 
@@ -43,4 +64,6 @@ jo \
   brief="$folder/brief.md" \
   interview="$folder/interview.md" \
   draft="$draft" \
-  images="$imagesFolder"
+  images="$imagesFolder" \
+  -- \
+  -s source="$source"
