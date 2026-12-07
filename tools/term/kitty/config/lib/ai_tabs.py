@@ -6,13 +6,13 @@ from kitty.boss import get_boss
 # keys of colors.json
 _KINDS = {
     "tangent": {
-        "icon": "claude.tangent",
+        "icon": "claude.spinoff.tangent",
         "badge": "claude-spinoff-tangent-badge",
         "badgeForeground": "claude-spinoff-tangent-badge-foreground",
         "badgeInactive": "claude-spinoff-tangent-badge-inactive",
     },
     "worker": {
-        "icon": "claude.worker",
+        "icon": "claude.spinoff.worker",
         "badge": "claude-spinoff-worker-badge",
         "badgeForeground": "claude-spinoff-worker-badge-foreground",
         "badgeInactive": "claude-spinoff-worker-badge-inactive",

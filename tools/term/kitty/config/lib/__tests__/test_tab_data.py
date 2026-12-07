@@ -288,7 +288,7 @@ def test_separator_bg_equals_default_bg(mocker):
 # --- build_tab_data: AI tabs ---
 
 _ICONS = {
-    "claude": {"tangent": "T ", "worker": "W "},
+    "claude": {"spinoff": {"tangent": "T ", "worker": "W "}},
     "kitty": {"tab-marker-notification": "! "},
 }
 _COLORS = {

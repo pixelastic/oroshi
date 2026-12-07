@@ -18,7 +18,7 @@ def init():
     _colors = files.read_json(_COLORS_PATH)
 
 
-# Glyph of an icon written as a dotted path (claude.subagent)
+# Glyph of an icon written as a dotted path (claude.spinoff.subagent)
 def resolve_icon(path):
     return reduce(lambda node, key: node[key], path.split("."), _icons)
 
