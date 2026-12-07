@@ -18,7 +18,7 @@ setup() {
 }
 
 # Write a registry with one chosen slug
-registry_with_chosen() {
+registryWithChosen() {
   mkdir --parents "$(dirname "$REGISTRY")"
   jq \
     --null-input \
@@ -161,14 +161,14 @@ registry_with_chosen() {
 }
 
 @test "source is the archive path when the slug is in chosen" {
-  registry_with_chosen "my-article" "/archives/2026-08-25_17-00_oroshi--my-article"
+  registryWithChosen "my-article" "/archives/2026-08-25_17-00_oroshi--my-article"
   bats_run_zsh "cd $WORKTREE && blog-writer-start my-article"
   [[ "$status" -eq 0 ]]
   expect_json '.source' "/archives/2026-08-25_17-00_oroshi--my-article"
 }
 
 @test "source is empty when the slug is missing from the registry" {
-  registry_with_chosen "other-article" "/archives/2026-08-25_17-00_oroshi--other-article"
+  registryWithChosen "other-article" "/archives/2026-08-25_17-00_oroshi--other-article"
   bats_run_zsh "cd $WORKTREE && blog-writer-start my-article"
   [[ "$status" -eq 0 ]]
   expect_json '.source' ""
