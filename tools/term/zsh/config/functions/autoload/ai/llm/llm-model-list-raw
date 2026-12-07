@@ -1,0 +1,12 @@
+# List the configured Models, one per line, for machine consumption
+# Fields: alias▮provider▮protocol▮model▮vendor
+# One line per alias: the global aliases first, then the aliases of each provider.
+# A model without alias is named by its provider/model path. The vendor is who
+# trained the model, whichever provider hosts it
+# Usage:
+# $ llm-model-list-raw
+source helper-help-handler || return 0
+setopt local_options err_return
+
+local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-list-raw.js
+node "$binFile"

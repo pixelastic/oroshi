@@ -49,6 +49,10 @@ describe('loadConfig', () => {
       apiKeyEnv: 'GROQ_API_KEY',
       protocol: 'openai',
       models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+      aliases: {
+        small: 'openai/gpt-oss-20b',
+        medium: 'openai/gpt-oss-120b',
+      },
     });
   });
 
@@ -59,12 +63,7 @@ describe('loadConfig', () => {
       baseUrl: 'https://api.anthropic.com/v1',
       apiKeyEnv: 'ANTHROPIC_API_KEY',
       protocol: 'anthropic',
-      models: [
-        'claude-haiku-4-5-20251001',
-        'claude-haiku-5-5',
-        'claude-sonnet-5-5',
-        'claude-opus-5-5',
-      ],
+      models: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
       aliases: {
         small: 'claude-haiku-5-5',
         medium: 'claude-sonnet-5-5',
@@ -78,9 +77,9 @@ describe('loadConfig', () => {
 
     expect(actual).toHaveProperty('default', 'medium');
     expect(actual).toHaveProperty('aliases', {
-      small: 'groq/openai/gpt-oss-20b',
-      medium: 'groq/openai/gpt-oss-120b',
-      large: 'anthropic/claude-sonnet-5-5',
+      small: 'groq/small',
+      medium: 'groq/medium',
+      large: 'anthropic/large',
     });
   });
 

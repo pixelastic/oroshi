@@ -11,7 +11,7 @@ local REFERENCES_FOLDER="$OROSHI_ROOT/tools/ai/claude/config/skills/midjourney-w
 zparseopts -E -D \
   -clipboard=flagClipboard
 
-local model=anthropic/medium
+local model=anthropic/sonnet
 local description="$1"
 
 # Read from stdin when no positional argument and stdin is piped

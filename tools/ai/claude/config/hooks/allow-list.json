@@ -475,6 +475,8 @@
   "kitty-window-send-text",
   "kitty-window-text",
   "last",
+  "llm-model-list",
+  "llm-model-list-raw",
   "llm-prompt",
   "ln",
   "local",

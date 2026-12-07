@@ -179,6 +179,17 @@
     "tab-marker-notification": " ",
     "tab-separator": ""
   },
+  "llm": {
+    "provider": {
+      "anthropic": "󰜡",
+      "global": "󰇧",
+      "groq": "󱐌"
+    },
+    "vendor": {
+      "anthropic": "󰜡",
+      "openai": "󱜙"
+    }
+  },
   "make": "",
   "node": {
     "default": "",

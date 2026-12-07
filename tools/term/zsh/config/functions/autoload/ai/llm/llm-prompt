@@ -3,10 +3,10 @@
 # $ llm-prompt "What is 2+2?"                  # Configured default model
 # $ llm-prompt --small "What is 2+2?"          # Also --medium, --large
 # $ llm-prompt --model anthropic/small "What is 2+2?"
-# $ llm-prompt --model groq/openai/gpt-oss-120b "What is 2+2?"
-# $ llm-prompt --model anthropic/claude-haiku-4-5-20251001 "What is 2+2?"
-# $ llm-prompt --model groq/openai/gpt-oss-20b --system "Be concise" "Explain gravity"
-# $ echo "long content" | llm-prompt --model groq/openai/gpt-oss-120b --system "Summarize this"
+# $ llm-prompt --model groq/medium "What is 2+2?"
+# $ llm-prompt --model anthropic/claude-haiku-5-5 "What is 2+2?"
+# $ llm-prompt --model groq/small --system "Be concise" "Explain gravity"
+# $ echo "long content" | llm-prompt --model groq/medium --system "Summarize this"
 source helper-help-handler || return 0
 setopt local_options err_return
 

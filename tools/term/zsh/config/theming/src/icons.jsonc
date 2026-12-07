@@ -120,6 +120,21 @@
     }
   },
 
+  // LLM
+  "llm": {
+    "provider": {
+      // Global aliases (small, medium, large) belong to no provider
+      "global": "󰇧",
+      "anthropic": "󰜡",
+      "groq": "󱐌"
+    },
+    // Who trained the model, whichever provider hosts it
+    "vendor": {
+      "anthropic": "󰜡",
+      "openai": "󱜙"
+    }
+  },
+
   // Claude
   "claude": {
     "default": "●",

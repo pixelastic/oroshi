@@ -10,31 +10,30 @@
 {
   // Default: alias or provider/model used when no model and no size is given
   "default": "medium",
-  // Global aliases, pointing to a provider/model. The sizes (small, medium and
-  // large) are global aliases that also back the --small, --medium and --large
-  // flags. Add your own here
+  // Global aliases, pointing to a provider/model or a provider/alias. The sizes
+  // (small, medium and large) are global aliases that also back the --small,
+  // --medium and --large flags. Add your own here
   "aliases": {
-    "small": "groq/openai/gpt-oss-20b",
-    "medium": "groq/openai/gpt-oss-120b",
-    "large": "anthropic/claude-sonnet-5-5"
+    "small": "groq/small",
+    "medium": "groq/medium",
+    "large": "anthropic/large"
   },
   "providers": {
     "groq": {
       "baseUrl": "https://api.groq.com/openai/v1",
       "apiKeyEnv": "GROQ_API_KEY",
       "protocol": "openai",
-      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+      "aliases": {
+        "small": "openai/gpt-oss-20b",
+        "medium": "openai/gpt-oss-120b"
+      }
     },
     "anthropic": {
       "baseUrl": "https://api.anthropic.com/v1",
       "apiKeyEnv": "ANTHROPIC_API_KEY",
       "protocol": "anthropic",
-      "models": [
-        "claude-haiku-4-5-20251001",
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5",
-        "claude-opus-5-5"
-      ],
+      "models": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
       "aliases": {
         "small": "claude-haiku-5-5",
         "medium": "claude-sonnet-5-5",

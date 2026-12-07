@@ -180,5 +180,5 @@ setup() {
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
 
-  [[ $(grep --count -- '--model anthropic/medium' "$BATS_TMP_DIR/llm_calls.txt") -eq 2 ]]
+  [[ $(grep --count -- '--model anthropic/sonnet' "$BATS_TMP_DIR/llm_calls.txt") -eq 2 ]]
 }

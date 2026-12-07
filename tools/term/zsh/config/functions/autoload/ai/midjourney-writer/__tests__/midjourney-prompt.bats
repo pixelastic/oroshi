@@ -52,16 +52,16 @@ setup() {
   [[ "$log" == *"Output only the prompt"* ]]
 }
 
-@test "always uses the anthropic medium model" {
+@test "always uses the anthropic sonnet model" {
   bats_run_zsh "midjourney-prompt 'un chat roux'"
   [[ "$status" -eq 0 ]]
-  [[ "$(grep --after-context=1 --line-regexp -- '--model' "$BATS_TMP_DIR/llm-prompt.log" | sed -n 2p)" == "anthropic/medium" ]]
+  [[ "$(grep --after-context=1 --line-regexp -- '--model' "$BATS_TMP_DIR/llm-prompt.log" | sed -n 2p)" == "anthropic/sonnet" ]]
 }
 
 @test "does not let --model change the model" {
   bats_run_zsh "midjourney-prompt --model opus 'un chat roux'"
   [[ "$status" -eq 0 ]]
-  [[ "$(grep --after-context=1 --line-regexp -- '--model' "$BATS_TMP_DIR/llm-prompt.log" | sed -n 2p)" == "anthropic/medium" ]]
+  [[ "$(grep --after-context=1 --line-regexp -- '--model' "$BATS_TMP_DIR/llm-prompt.log" | sed -n 2p)" == "anthropic/sonnet" ]]
 }
 
 @test "returns 1 when llm-prompt fails" {

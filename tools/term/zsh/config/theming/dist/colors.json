@@ -1079,6 +1079,34 @@
     "ansi": 53,
     "hex": "#63b3ed"
   },
+  "llm-alias": {
+    "ansi": 55,
+    "hex": "#3182ce"
+  },
+  "llm-provider-anthropic": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "llm-provider-global": {
+    "ansi": 55,
+    "hex": "#3182ce"
+  },
+  "llm-provider-groq": {
+    "ansi": 45,
+    "hex": "#d69e2e"
+  },
+  "llm-vendor-anthropic": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "llm-vendor-google": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
+  "llm-vendor-openai": {
+    "ansi": 135,
+    "hex": "#0d9488"
+  },
   "local-dependency": {
     "ansi": 45,
     "hex": "#d69e2e"

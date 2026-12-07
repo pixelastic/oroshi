@@ -14,6 +14,22 @@
       "glm":       "yellow"
     }
   },
+  "llm": {
+    "alias": "blue",
+    // Who hosts the model
+    "provider": {
+      // Global aliases (small, medium, large) belong to no provider
+      "global":    "blue",
+      "anthropic": "orange",
+      "groq":      "yellow"
+    },
+    // Who trained the model, whichever provider hosts it
+    "vendor": {
+      "anthropic": "orange",
+      "google":    "green",
+      "openai":    "teal"
+    }
+  },
   "boolean":      "amber-4",
   "code":         "indigo-4",
   "comment":      "gray",

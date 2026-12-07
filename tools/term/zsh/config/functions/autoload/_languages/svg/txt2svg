@@ -14,7 +14,7 @@ if [[ "$prompt" == "" ]]; then
   return 1
 fi
 
-local model=anthropic/medium
+local model=anthropic/sonnet
 local systemPrompt="Generate an SVG illustration. Output only valid SVG markup, no explanation."
 
 echoerr "txt2svg: calling llm-prompt..."
