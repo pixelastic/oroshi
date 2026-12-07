@@ -297,6 +297,7 @@
   "git-pullrequest-search",
   "git-pullrequest-update",
   "git-status-raw",
+  "git-worktree-archive",
   "git-worktree-create",
   "git-worktree-create-kitty",
   "git-worktree-delete",
