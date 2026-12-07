@@ -1,6 +1,6 @@
 ---
 name: blog-writer
-description: Use when the user wants to write a blog article.
+description: Use when running in a linked Worktree of the blog repository and the user wants to write a short technical blog article from a topic, an archived Worktree or free text.
 ---
 
 # Blog Writer
@@ -12,9 +12,10 @@ Turn real work into a short technical article in English. The skill reads the
 **Draft** in the blog repository, lints it, has four **Reviewers** check it, and
 stops when the user approves.
 
-Every article is written in its own sidequest: a Worktree of the blog repository
-(`~/local/www/pixelastic.com/blog.pixelastic.com`). The user may start the skill
-from any project. Several articles can progress in parallel, one Worktree each.
+Every article is written in its own linked Worktree of the blog repository
+(`~/local/www/pixelastic.com/blog.pixelastic.com`). The skill runs inside that
+Worktree and never creates it. Several articles can progress in parallel, one
+Worktree each.
 
 Vocabulary: use the terms of `GLOSSARY.md` (Reader, Voice, Structure, Story,
 Style, Brief, Article folder, Draft, Interview, Source material, Lint, Reviewer,
@@ -23,55 +24,30 @@ Improvement, Nitpick). Do not use the words listed under `_Avoid_`.
 The user speaks French or English. Every written artifact is in English, except
 the interview verbatim.
 
-## Launch the sidequest
-
-**Goal:** Move the work into a Worktree of the blog repository.
-
-**Exit criterion:** The `sidequest` command printed "Sidequest created in tab
-`<slug>`", or the session already runs in a linked Worktree of the blog
-repository (`git-directory-is-worktree` is true there, and `git-worktree-main`
-prints the blog path). In that second case, skip to Step 1.
-
-1. When the user gave no topic, propose some. Read the latest Worktree archives
-   (`~/local/www/worktrees/_ARCHIVES`, newest first, their `COMMITS.md` and PRD)
-   and `git-worktree-list`. Offer three to five topics, one line each. Wait for
-   the user's choice.
-2. Choose a short kebab-case slug from the topic. Ask the user only when the
-   topic is unclear.
-3. Run one command, with no other tool call before it:
-
-   ```zsh
-   sidequest <slug> --project blog <<'SIDEQUEST_EOF'
-   - Problem: the user wants a blog article about <topic>.
-   - Objective: run the `blog-writer` skill to completion (Interview, Brief,
-     Draft, Lint, Review). Start at Step 1: `blog-writer-start <slug>`.
-   - Files: <paths of the Source material, references only>
-   - Suggested skills: blog-writer
-   SIDEQUEST_EOF
-   ```
-
-4. Stop. The Interview, the Brief and the Draft happen in the new session. Do
-   not read the Source material here.
-
 ## Core Workflow
-
-The steps below run in the sidequest session.
 
 ### Step 1 — Start
 
-**Goal:** Create or reopen the work folder of the article.
+**Goal:** Create or reopen the work folder of the article, and load its starting
+material.
 
-**Exit criterion:** `blog-writer-start` returned its JSON and you hold the paths
-`folder`, `brief`, `interview`, `draft` and `images`.
+**Exit criterion:** `blog-writer-start` returned its JSON, you hold the paths
+`folder`, `brief`, `interview`, `draft` and `images`, and you have read the
+`source` and the sidequest Context.
 
-1. Choose a short kebab-case slug from the topic, or reuse the slug of the
-   sidequest.
-2. Run `blog-writer-start <slug>` and parse the JSON output. It always writes in
-   the blog repository, whatever the current directory.
+1. Use the Worktree name as the slug.
+2. Run `blog-writer-start <slug>` and parse the JSON output. It fails outside a
+   linked Worktree of the blog repository: tell the user and stop.
 3. The paths: `folder` is `tmp/blog-writer/<slug>` (ignored by git, holds the
    Brief and the Interview). `draft` is the post itself,
    `src/posts/<date>-<slug>.md`. `images` is `src/img/files/<slug>`.
-4. Starting an existing slug reopens it. Read the files already there (`brief`,
+4. `source` is the archive folder of a past Worktree, or an empty string. When
+   it is not empty, read the whole archive folder: `PRD.md`, `issues/`,
+   `GUIDANCE.md`, `COMMITS.md` and the review log. Then read the sidequest
+   Context.
+5. When `source` is empty, the topic is free text: rely on the sidequest Context
+   alone.
+6. Starting an existing slug reopens it. Read the files already there (`brief`,
    `interview`, `draft`) and resume at the first step whose output is missing.
 
 ### Step 2 — Gather facts
@@ -82,9 +58,10 @@ anything.
 **Exit criterion:** You hold the facts (errors, versions, snippets, decisions,
 rejected alternatives) and a list of what the material cannot answer.
 
-1. Read the Source material the user points to: files, a worktree, a branch, a
-   PRD and its issues (`plan-directory` finds them), several worktrees. A bare
-   topic has no Source material: go to Step 3.
+1. The Source material is what Step 1 loaded: the archive folder from `source`
+   and the sidequest Context. Also read the files, Worktrees or branches the
+   Context points to. A free-text topic with an empty `source` and no pointer
+   has no further Source material: go to Step 3.
 2. Note facts with their exact wording: error messages, version numbers, code
    snippets.
 3. List the gaps: the why, the background, what the user felt. These are the
@@ -265,6 +242,7 @@ findings from one axis into the next.
 ## Checklist
 
 - [ ] `blog-writer-start` ran and returned the paths
+- [ ] Archive folder of `source` read when not empty, then the sidequest Context
 - [ ] Source material read before the first question
 - [ ] Interview: one question per turn, verbatim saved at the `interview` path
 - [ ] Brief validated by the user, saved at the `brief` path

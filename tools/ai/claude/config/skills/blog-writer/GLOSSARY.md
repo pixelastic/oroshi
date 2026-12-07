@@ -39,8 +39,9 @@ _Avoid_: voice (alone), tone, writing style, template
 
 **Source material**:
 
-The code or artifact the user points to, from which the skill gathers facts
-before asking questions.
+The archive folder of a past Worktree, or free text, plus the files, Worktrees
+or branches they point to, from which the skill gathers facts before asking
+questions.
 
 _Avoid_: input, context, reference
 
