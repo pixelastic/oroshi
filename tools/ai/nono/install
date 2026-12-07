@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+# nono: kernel-enforced sandbox for AI agents, with credential injection
+# https://nono.sh/docs/cli/getting_started/installation
+set -e
+
+local VERSION="0.83.0"
+local DOWNLOAD_URL="https://github.com/nolabs-ai/nono/releases/download/v${VERSION}/nono-cli_${VERSION}_amd64.deb"
+local LOCAL_DEB="nono.deb"
+
+# Skip if the pinned version is already installed
+[[ "$(nono --version 2>/dev/null)" == *"$VERSION"* ]] && exit 0
+
+# Install nono
+cd ~/local/tmp
+wget "$DOWNLOAD_URL" --output-document "./$LOCAL_DEB"
+install-deb "./$LOCAL_DEB"

@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+# age: simple file encryption, provides `age` and `age-keygen`
+# Used to encrypt secrets at rest. Never touches an existing ~/.age folder
+# https://github.com/FiloSottile/age
+set -e
+
+sudo apt-get install --yes age
