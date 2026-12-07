@@ -56,7 +56,7 @@ function splitAndTranscribe() {
 
 local input=$1
 
-source "$OROSHI_ROOT/private/config/term/zsh/local/${HOST}/groq.zsh"
+source "$OROSHI_ROOT/private/config/term/zsh/local/${HOST}/secret/groq.zsh"
 
 # Main logic
 local rawTranscription=""
