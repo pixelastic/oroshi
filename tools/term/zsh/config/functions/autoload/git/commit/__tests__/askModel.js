@@ -3,26 +3,21 @@ import { MODEL_ID, __, askModel } from '../__lib/askModel.js';
 describe('askModel', () => {
   beforeEach(() => {
     vi.spyOn(__, 'run').mockReturnValue({ stdout: 'raw output' });
+    vi.spyOn(__, 'read').mockReturnValue('prompt and diff');
   });
 
-  it('uses enablers/medium', () => {
-    expect(MODEL_ID).toEqual('enablers/medium');
+  it('uses the medium alias', () => {
+    expect(MODEL_ID).toEqual('medium');
   });
 
-  it('runs the enablers prompt command with the model and the text file', async () => {
+  it('runs llm-prompt with the model and the file content on stdin', async () => {
     await askModel('/tmp/prompt.md');
 
+    expect(__.read).toHaveBeenCalledWith('/tmp/prompt.md');
     expect(__.run).toHaveBeenCalledTimes(1);
     expect(__.run).toHaveBeenCalledWith(
-      [
-        'bin-zsh',
-        'enablers-model-prompt',
-        '--modelId',
-        'enablers/medium',
-        '--text-file',
-        '/tmp/prompt.md',
-      ],
-      { stdout: false },
+      ['bin-zsh', 'llm-prompt', '--model', 'medium'],
+      { stdout: false, input: 'prompt and diff' },
     );
   });
 
