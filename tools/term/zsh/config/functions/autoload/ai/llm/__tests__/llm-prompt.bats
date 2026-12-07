@@ -127,3 +127,43 @@ BASH
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"llm-prompt --model"* ]]
 }
+
+@test "--small, --medium and --large are shortcuts for --model" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  local size
+  for size in small medium large; do
+    bats_run_zsh "llm-prompt --$size 'say ok'"
+    [[ "$status" -eq 0 ]]
+    [[ "$(sed --quiet 2p "$BATS_TMP_DIR/node.args")" == "$size" ]]
+  done
+}
+
+@test "sends no model when none is given, so the default applies" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt 'say ok'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed --quiet 2p "$BATS_TMP_DIR/node.args")" == "" ]]
+}
+
+@test "fails when a size flag and --model are both given" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --small --model groq/openai/gpt-oss-120b 'say ok'"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"--small"* ]]
+  [[ ! -f "$BATS_TMP_DIR/node.args" ]]
+}
+
+@test "fails when two size flags are given" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --small --large 'say ok'"
+  [[ "$status" -eq 1 ]]
+  [[ ! -f "$BATS_TMP_DIR/node.args" ]]
+}

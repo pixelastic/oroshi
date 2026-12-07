@@ -3,7 +3,18 @@
 // - apiKeyEnv: environment variable holding the API key
 // - protocol: wire format spoken by the provider (openai, anthropic)
 // - models: the only model identifiers that are accepted
+// - aliases (optional): short names for the models of this provider, used as
+//   provider/alias (like anthropic/small)
 {
+  // Model used when none is given
+  "default": "medium",
+  // Global aliases, pointing to a provider/model. They also back the --small,
+  // --medium and --large flags. Add your own here
+  "aliases": {
+    "small": "groq/openai/gpt-oss-20b",
+    "medium": "groq/openai/gpt-oss-120b",
+    "large": "anthropic/claude-sonnet-5-5"
+  },
   "providers": {
     "groq": {
       "baseUrl": "https://api.groq.com/openai/v1",
@@ -20,7 +31,12 @@
         "claude-haiku-5-5",
         "claude-sonnet-5-5",
         "claude-opus-5-5"
-      ]
+      ],
+      "aliases": {
+        "small": "claude-haiku-5-5",
+        "medium": "claude-sonnet-5-5",
+        "large": "claude-opus-5-5"
+      }
     }
   }
 }

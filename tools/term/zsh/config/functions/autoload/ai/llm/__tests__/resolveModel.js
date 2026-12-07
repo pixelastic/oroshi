@@ -5,9 +5,24 @@ describe('resolveModel', () => {
     baseUrl: 'https://api.groq.com/openai/v1',
     apiKeyEnv: 'GROQ_API_KEY',
     protocol: 'openai',
-    models: ['openai/gpt-oss-120b'],
+    models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   };
-  const config = { providers: { groq } };
+  const anthropic = {
+    baseUrl: 'https://api.anthropic.com/v1',
+    apiKeyEnv: 'ANTHROPIC_API_KEY',
+    protocol: 'anthropic',
+    models: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
+    aliases: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5' },
+  };
+  const config = {
+    default: 'medium',
+    aliases: {
+      small: 'groq/openai/gpt-oss-20b',
+      medium: 'groq/openai/gpt-oss-120b',
+      large: 'anthropic/claude-sonnet-5-5',
+    },
+    providers: { groq, anthropic },
+  };
 
   it('splits provider and model on the first slash', () => {
     const actual = resolveModel(config, 'groq/openai/gpt-oss-120b');
@@ -22,30 +37,101 @@ describe('resolveModel', () => {
 
   it.each([
     {
-      title: 'no model',
+      title: 'a global alias',
+      input: 'large',
+      expected: { providerName: 'anthropic', model: 'claude-sonnet-5-5' },
+    },
+    {
+      title: 'a global alias to a provider model with slashes',
+      input: 'small',
+      expected: { providerName: 'groq', model: 'openai/gpt-oss-20b' },
+    },
+    {
+      title: 'a provider alias',
+      input: 'anthropic/small',
+      expected: { providerName: 'anthropic', model: 'claude-haiku-5-5' },
+    },
+    {
+      title: 'the default when no model is given',
+      input: undefined,
+      expected: { providerName: 'groq', model: 'openai/gpt-oss-120b' },
+    },
+    {
+      title: 'the global alias over a provider path with the same name',
+      config: {
+        ...config,
+        aliases: {
+          ...config.aliases,
+          'anthropic/small': 'groq/openai/gpt-oss-20b',
+        },
+      },
+      input: 'anthropic/small',
+      expected: { providerName: 'groq', model: 'openai/gpt-oss-20b' },
+    },
+    {
+      title: 'a user-added alias with no code change',
+      config: { ...config, aliases: { fast: 'anthropic/small' } },
+      input: 'fast',
+      expected: { providerName: 'anthropic', model: 'claude-haiku-5-5' },
+    },
+  ])('resolves $title', ({ config: testConfig = config, input, expected }) => {
+    const actual = resolveModel(testConfig, input);
+
+    expect(actual).toHaveProperty('providerName', expected.providerName);
+    expect(actual).toHaveProperty('model', expected.model);
+  });
+
+  it.each([
+    {
+      title: 'no model and no default',
+      config: { providers: { groq } },
       input: undefined,
       expected: 'Missing model, use --model provider/model',
     },
     {
-      title: 'no provider prefix',
+      title: 'no provider prefix and no matching alias',
+      config,
+      input: 'gpt-oss',
+      expected:
+        'Unknown alias "gpt-oss", allowed: small, medium, large, or use provider/model',
+    },
+    {
+      title: 'no provider prefix and no alias at all',
+      config: { providers: { groq } },
       input: 'gpt-oss',
       expected: 'Invalid model "gpt-oss", expected provider/model',
     },
     {
       title: 'unknown provider',
+      config,
       input: 'nope/some-model',
-      expected: 'Unknown provider "nope", available: groq',
+      expected: 'Unknown provider "nope", available: groq, anthropic',
     },
     {
       title: 'model not allowed',
+      config,
       input: 'groq/some-model',
       expected:
-        'Unknown model "some-model" for provider "groq", allowed: openai/gpt-oss-120b',
+        'Unknown model "some-model" for provider "groq", allowed: openai/gpt-oss-120b, openai/gpt-oss-20b',
     },
-  ])('throws on $title', ({ input, expected }) => {
+    {
+      title: 'an alias the provider does not define',
+      config,
+      input: 'groq/xlarge',
+      expected:
+        'Unknown model "xlarge" for provider "groq", allowed: openai/gpt-oss-120b, openai/gpt-oss-20b',
+    },
+    {
+      title: 'an alias unknown to a provider that has some',
+      config,
+      input: 'anthropic/xlarge',
+      expected:
+        'Unknown model "xlarge" for provider "anthropic", allowed: claude-haiku-5-5, claude-sonnet-5-5, small, medium',
+    },
+  ])('throws on $title', ({ config: testConfig, input, expected }) => {
     let actual = null;
     try {
-      resolveModel(config, input);
+      resolveModel(testConfig, input);
     } catch (error) {
       actual = error;
     }

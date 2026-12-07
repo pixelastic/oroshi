@@ -1,5 +1,8 @@
 # Send a one-shot prompt to a model, and print its reply
 # Usage:
+# $ llm-prompt "What is 2+2?"                  # Configured default model
+# $ llm-prompt --small "What is 2+2?"          # Also --medium, --large
+# $ llm-prompt --model anthropic/small "What is 2+2?"
 # $ llm-prompt --model groq/openai/gpt-oss-120b "What is 2+2?"
 # $ llm-prompt --model anthropic/claude-haiku-4-5-20251001 "What is 2+2?"
 # $ llm-prompt --model groq/openai/gpt-oss-20b --system "Be concise" "Explain gravity"
@@ -9,11 +12,29 @@ setopt local_options err_return
 
 zparseopts -E -D \
   -model:=flagModel \
-  -system:=flagSystem
+  -system:=flagSystem \
+  -small=flagSmall \
+  -medium=flagMedium \
+  -large=flagLarge
 
 local model=${flagModel[2]}
 local systemPrompt=${flagSystem[2]}
 local prompt="$1"
+
+local isSmall=${#flagSmall}
+local isMedium=${#flagMedium}
+local isLarge=${#flagLarge}
+
+# Guard: a size flag is a shortcut for --model, so it can't be combined
+local sizes=()
+[[ $isSmall == 1 ]] && sizes+=(small)
+[[ $isMedium == 1 ]] && sizes+=(medium)
+[[ $isLarge == 1 ]] && sizes+=(large)
+if (( ${#sizes} > 1 )) || [[ ${#sizes} == 1 && "$model" != "" ]]; then
+  echoerr "Use only one of --model, --small, --medium and --large"
+  return 1
+fi
+model=${sizes[1]:-$model}
 
 # Read from stdin when no positional argument and stdin is piped
 if [[ "$prompt" == "" ]] && [[ ! -t 0 ]]; then
@@ -22,7 +43,7 @@ fi
 
 # Guard: nothing to send
 if [[ "$prompt" == "" ]]; then
-  echoerr "Usage: llm-prompt --model provider/model [--system text] [prompt]"
+  echoerr "Usage: llm-prompt [--model name | --small | --medium | --large] [--system text] [prompt]"
   return 1
 fi
 

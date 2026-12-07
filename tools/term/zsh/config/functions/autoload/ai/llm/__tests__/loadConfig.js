@@ -65,6 +65,32 @@ describe('loadConfig', () => {
         'claude-sonnet-5-5',
         'claude-opus-5-5',
       ],
+      aliases: {
+        small: 'claude-haiku-5-5',
+        medium: 'claude-sonnet-5-5',
+        large: 'claude-opus-5-5',
+      },
+    });
+  });
+
+  it('reads the shipped default and global aliases', async () => {
+    const actual = await loadConfig();
+
+    expect(actual).toHaveProperty('default', 'medium');
+    expect(actual).toHaveProperty('aliases', {
+      small: 'groq/openai/gpt-oss-20b',
+      medium: 'groq/openai/gpt-oss-120b',
+      large: 'anthropic/claude-sonnet-5-5',
+    });
+  });
+
+  it('reads the shipped Anthropic aliases', async () => {
+    const actual = await loadConfig();
+
+    expect(actual).toHaveProperty('providers.anthropic.aliases', {
+      small: 'claude-haiku-5-5',
+      medium: 'claude-sonnet-5-5',
+      large: 'claude-opus-5-5',
     });
   });
 

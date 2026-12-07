@@ -1,23 +1,33 @@
 import { _ } from 'golgoth';
 
 /**
- * Resolve a provider/model identifier against the configuration
+ * Resolve a model name against the configuration
  * @param {object} config - Configuration, as read by loadConfig
- * @param {string} [identifier] - Identifier, like groq/openai/gpt-oss-120b
+ * @param {string} [name] - Global alias, provider/alias or provider/model. Defaults to config.default
  * @returns {{providerName: string, provider: object, protocol: string, model: string}} The provider, its protocol and the model
  */
-export function resolveModel(config, identifier) {
-  if (!identifier) {
+export function resolveModel(config, name) {
+  const requested = name || config.default;
+  if (!requested) {
     throw new Error('Missing model, use --model provider/model');
   }
 
+  // Global aliases come first, and point to a provider/model path
+  const target = config.aliases?.[requested] ?? requested;
+
   // Model names can contain slashes, only the first one splits
-  const separatorIndex = identifier.indexOf('/');
+  const separatorIndex = target.indexOf('/');
   if (separatorIndex === -1) {
-    throw new Error(`Invalid model "${identifier}", expected provider/model`);
+    const aliases = _.keys(config.aliases);
+    if (_.isEmpty(aliases)) {
+      throw new Error(`Invalid model "${target}", expected provider/model`);
+    }
+    throw new Error(
+      `Unknown alias "${target}", allowed: ${aliases.join(', ')}, or use provider/model`,
+    );
   }
-  const providerName = identifier.slice(0, separatorIndex);
-  const model = identifier.slice(separatorIndex + 1);
+  const providerName = target.slice(0, separatorIndex);
+  const nameInProvider = target.slice(separatorIndex + 1);
 
   const provider = config.providers[providerName];
   if (!provider) {
@@ -27,10 +37,12 @@ export function resolveModel(config, identifier) {
     );
   }
 
+  // Provider aliases come before the model list
+  const model = provider.aliases?.[nameInProvider] ?? nameInProvider;
   if (!_.includes(provider.models, model)) {
-    const allowed = provider.models.join(', ');
+    const allowed = [...provider.models, ..._.keys(provider.aliases)];
     throw new Error(
-      `Unknown model "${model}" for provider "${providerName}", allowed: ${allowed}`,
+      `Unknown model "${nameInProvider}" for provider "${providerName}", allowed: ${allowed.join(', ')}`,
     );
   }
 
