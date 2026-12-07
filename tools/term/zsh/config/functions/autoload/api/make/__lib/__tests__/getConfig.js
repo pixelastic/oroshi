@@ -2,12 +2,12 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.stubEnv('MAKE_DOT_COM_API_KEY', 'default-key');
+    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: `https://${service}.example.com`,
+      key: `${service}-key`,
+    }));
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID', '1');
-    vi.stubEnv('MAKE_DOT_COM_ZONE', 'eu2');
-    vi.stubEnv('MAKE_DOT_COM_API_KEY_PERSO', 'perso-key');
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID_PERSO', '2');
-    vi.stubEnv('MAKE_DOT_COM_ZONE_PERSO', 'us1');
   });
   afterEach(() => {
     __.account = null;
@@ -19,22 +19,22 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        key: 'default-key',
+        baseUrl: 'https://make.example.com',
+        key: 'make-key',
         teamId: '1',
-        zone: 'eu2',
       },
     },
     {
       title: 'named account',
       input: 'perso',
       expected: {
-        key: 'perso-key',
+        baseUrl: 'https://make_perso.example.com',
+        key: 'make_perso-key',
         teamId: '2',
-        zone: 'us1',
       },
     },
   ])(
-    'returns the key, the team ID and the zone of the $title',
+    'returns the base URL, the key and the team ID of the $title',
     async ({ input, expected }) => {
       __.account = input;
 
@@ -44,12 +44,8 @@ describe('getConfig', () => {
     },
   );
 
-  it.each([
-    { variable: 'MAKE_DOT_COM_API_KEY' },
-    { variable: 'MAKE_DOT_COM_TEAM_ID' },
-    { variable: 'MAKE_DOT_COM_ZONE' },
-  ])('throws when $variable is empty', async ({ variable }) => {
-    vi.stubEnv(variable, '');
+  it('throws when the team ID is empty', async () => {
+    vi.stubEnv('MAKE_DOT_COM_TEAM_ID', '');
 
     let actual = null;
     try {
@@ -59,6 +55,6 @@ describe('getConfig', () => {
     }
 
     expect(actual).toHaveProperty('code', 'MAKE_CREDENTIALS_MISSING');
-    expect(actual).toHaveProperty('message', `Set ${variable}`);
+    expect(actual).toHaveProperty('message', 'Set MAKE_DOT_COM_TEAM_ID');
   });
 });

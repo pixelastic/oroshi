@@ -5,7 +5,7 @@ describe('folderListRaw', () => {
     vi.spyOn(__, 'getConfig').mockReturnValue({
       key: 'secret-key',
       teamId: '42',
-      zone: 'eu2',
+      baseUrl: 'https://eu2.make.com',
     });
     vi.spyOn(__, 'callApi').mockReturnValue({
       scenariosFolders: [{ id: 1 }, { id: 2 }, { id: 3 }],

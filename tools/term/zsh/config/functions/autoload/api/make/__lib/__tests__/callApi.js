@@ -11,7 +11,7 @@ describe('callApi', () => {
     vi.spyOn(__, 'getConfig').mockReturnValue({
       key: 'secret-key',
       teamId: '42',
-      zone: 'eu2',
+      baseUrl: 'https://eu2.make.com',
     });
     vi.spyOn(__, 'fetch').mockReturnValue(
       response(200, JSON.stringify({ scenarios: [] })),
@@ -20,7 +20,7 @@ describe('callApi', () => {
 
   it.each([
     {
-      title: 'the URL built from the zone and the path',
+      title: 'the URL built from the base URL and the path',
       options: {},
       expected: 'https://eu2.make.com/api/v2/scenarios',
     },

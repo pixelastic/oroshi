@@ -15,13 +15,15 @@ command belongs in the header of its wrapper.
 
 ### Authentication
 
-Make is a **Key API**. Its key is `MAKE_DOT_COM_API_KEY`, sent as
-`Authorization: Token <key>`, not `Bearer`. There is no **Login**.
+Make is a **Key API**. Its key is the secret `MAKE_DOT_COM_API_KEY`, read with
+`getApiAccess('make')`, sent as `Authorization: Token <key>`, not `Bearer`.
+There is no **Login**.
 
 **Zone**:
 
-The datacenter of the account, a short code such as `eu2` (`MAKE_DOT_COM_ZONE`),
-which gives the host `eu2.make.com`.
+The datacenter of the account, a short code such as `eu2`, which gives the host
+`eu2.make.com`. It is part of the `make` route of the nono profile, not of the
+environment.
 
 _Avoid_: region, datacenter, host
 

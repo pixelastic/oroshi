@@ -5,7 +5,7 @@ describe('webhookCreate', () => {
     vi.spyOn(__, 'getConfig').mockReturnValue({
       key: 'secret-key',
       teamId: '42',
-      zone: 'eu2',
+      baseUrl: 'https://eu2.make.com',
     });
     vi.spyOn(__, 'callApi').mockReturnValue({ hook: { id: 7 } });
     vi.spyOn(__, 'formatWebhook').mockReturnValue({ id: 'formatted' });

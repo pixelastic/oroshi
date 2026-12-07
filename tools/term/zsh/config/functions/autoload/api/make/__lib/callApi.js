@@ -8,7 +8,7 @@ export let __;
  * Call the Make API
  * @param {string} path - Path of the endpoint
  * @param {object} [options] - Request options
- * @param {string} [options.baseUrl] - Base URL of the endpoint, <zone>.make.com by default
+ * @param {string} [options.baseUrl] - Base URL of the endpoint, the Make API of the route by default
  * @param {string} [options.method] - HTTP method
  * @param {object} [options.body] - Body of the request
  * @param {object} [options.query] - Query parameters, merged over the defaults
@@ -18,8 +18,8 @@ export let __;
 export async function callApi(path, options = {}) {
   const { baseUrl, method = 'GET', body, query, headers } = options;
 
-  const { key, zone } = await __.getConfig();
-  const root = baseUrl || `https://${zone}.make.com/api/v2`;
+  const { key, baseUrl: accessUrl } = await __.getConfig();
+  const root = baseUrl || `${accessUrl}/api/v2`;
 
   // A passed query key replaces a default key
   const defaultQuery = {};
