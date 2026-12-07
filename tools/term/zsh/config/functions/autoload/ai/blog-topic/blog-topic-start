@@ -1,0 +1,61 @@
+# List the five oldest archived blog topics not yet chosen or ignored
+# Usage:
+# $ blog-topic-start
+# Reads the <date>_<time>_<project>--<slug> folders of $OROSHI_WORKTREE_ARCHIVES_DIR.
+# Keeps the oldest folder of each slug and drops the slugs recorded in the
+# registry (see blog-topic-end), as chosen or ignored. A missing registry counts
+# as empty.
+# Prints a JSON array, oldest first, of at most five entries:
+# [{"slug": "...", "project": "...", "date": "YYYY-MM-DD", "archive": "/absolute/path"}]
+# Prints [] when no topic remains.
+source helper-help-handler || return 0
+setopt local_options err_return
+
+MAX_TOPICS=5
+
+local registryPath="$OROSHI_FOLDER_STATE/claude/blog-topic/topics.json"
+
+# Slugs already chosen or ignored, a missing registry counting as empty
+local -A skippedSlugs
+if [[ -f "$registryPath" ]]; then
+  local registrySlugs="$(
+    jq \
+      --raw-output \
+      '[(.chosen // {} | keys[]), (.ignored // {} | keys[])] | .[]' \
+      "$registryPath"
+  )"
+  local registrySlug=""
+  for registrySlug in ${(f)registrySlugs}; do
+    skippedSlugs[$registrySlug]=1
+  done
+fi
+
+# Folder names start with date and time, so name order is oldest first
+local topics=()
+local archivePath=""
+for archivePath in $OROSHI_WORKTREE_ARCHIVES_DIR/*(N/on); do
+  local archiveName="${archivePath:t}"
+  local archiveRest="${archiveName#*_*_}"
+
+  # Skip folders that do not follow <project>--<slug>
+  [[ "$archiveRest" != *--* ]] && continue
+
+  local slug="${archiveRest#*--}"
+
+  # The oldest folder of a slug wins, so skip any slug already seen or recorded in the registry
+  [[ "${skippedSlugs[$slug]}" != "" ]] && continue
+  skippedSlugs[$slug]=1
+
+  local archiveProject="${archiveRest%%--*}"
+  local archiveDate="${archiveName%%_*}"
+  topics+=("$(
+    jo -- \
+      -s slug="$slug" \
+      -s project="$archiveProject" \
+      -s date="$archiveDate" \
+      -s archive="$archivePath"
+  )")
+  (( ${#topics} == MAX_TOPICS )) && break
+done
+
+jo -a -- "${topics[@]}"

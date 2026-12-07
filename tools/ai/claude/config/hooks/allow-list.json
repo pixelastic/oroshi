@@ -42,6 +42,7 @@
   "bin-zsh",
   "blog-lint",
   "blog-topic-end",
+  "blog-topic-start",
   "blog-writer-start",
   "bluesky-login",
   "bluesky-post-create",
