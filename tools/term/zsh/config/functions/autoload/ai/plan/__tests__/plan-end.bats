@@ -82,7 +82,7 @@ _mock_side_effects() {
 	bats_run_zsh "plan-end $planDirectory"
 	[[ "$status" -eq 0 ]]
 
-	# Commit message matches what claude-api returned
+	# Commit message matches what git-commit-message returned
 	local lastMessage="$(git -C "$planDirectory" log -1 --format=%s)"
 	[[ "$lastMessage" == "plan(my-feature): add PRD and issues" ]]
 }

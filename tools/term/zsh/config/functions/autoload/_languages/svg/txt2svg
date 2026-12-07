@@ -1,4 +1,4 @@
-# Generate an SVG illustration from a text description using Claude
+# Generate an SVG illustration from a text description using an LLM
 # Usage:
 # $ txt2svg "A colored butterfly next to a rose"          # → a-colored-butterfly-next-to-a-rose.svg
 # $ txt2svg --output butterfly.svg "A butterfly"           # → butterfly.svg
@@ -14,22 +14,23 @@ if [[ "$prompt" == "" ]]; then
   return 1
 fi
 
+local model=anthropic/medium
 local systemPrompt="Generate an SVG illustration. Output only valid SVG markup, no explanation."
 
-echoerr "txt2svg: calling Claude API..."
+echoerr "txt2svg: calling llm-prompt..."
 local svgContent
-if ! svgContent=$(claude-api --system "$systemPrompt" "$prompt"); then
-  echoerr "txt2svg: claude-api failed"
+if ! svgContent=$(llm-prompt --model "$model" --system "$systemPrompt" "$prompt"); then
+  echoerr "txt2svg: llm-prompt failed"
   return 1
 fi
 
 # Guard: empty response
 if [[ "$svgContent" == "" ]]; then
-  echoerr "txt2svg: claude-api returned empty response"
+  echoerr "txt2svg: llm-prompt returned empty response"
   return 1
 fi
 
-# Strip markdown fences Claude may wrap around the SVG
+# Strip markdown fences the model may wrap around the SVG
 echoerr "txt2svg: stripping markdown fences..."
 svgContent=$(echo "$svgContent" | sed '/^```/d')
 
@@ -59,8 +60,8 @@ while (( attempt < maxAttempts )); do
     return 1
   fi
 
-  # Ask Claude to fix the lint issues
-  echoerr "txt2svg: $issueCount lint issues, asking Claude to fix" \
+  # Ask the model to fix the lint issues
+  echoerr "txt2svg: $issueCount lint issues, asking the model to fix" \
     "(attempt $attempt/$maxAttempts)..."
   local currentSvg=$(cat "$tmpFile")
   local fixPrompt="Fix these XML/SVG lint errors. Output only the corrected SVG, no explanation.
@@ -72,8 +73,8 @@ SVG:
 $currentSvg"
 
   local fixedSvg
-  if ! fixedSvg=$(claude-api --system "$systemPrompt" "$fixPrompt"); then
-    echoerr "txt2svg: claude-api fix attempt failed"
+  if ! fixedSvg=$(llm-prompt --model "$model" --system "$systemPrompt" "$fixPrompt"); then
+    echoerr "txt2svg: llm-prompt fix attempt failed"
     rm --force "$tmpFile"
     return 1
   fi

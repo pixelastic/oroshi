@@ -11,12 +11,12 @@ setup() {
 }
 
 @test "writes SVG file to disk with slugified name from first 5 words" {
-  claude-api() {
+  llm-prompt() {
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { :; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
   bats_disable_worktree_aware
 
   bats_run_zsh "cd $BATS_TMP_DIR && txt2svg 'A colored butterfly next to a beautiful rose in a garden'"
@@ -25,12 +25,12 @@ setup() {
 }
 
 @test "writes SVG file to --output path" {
-  claude-api() {
+  llm-prompt() {
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { :; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/custom.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
@@ -38,25 +38,25 @@ setup() {
 }
 
 @test "prints output path to stdout" {
-  claude-api() {
+  llm-prompt() {
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { :; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"$BATS_TMP_DIR/out.svg"* ]]
 }
 
-@test "strips markdown fences from claude-api response" {
-  claude-api() {
+@test "strips markdown fences from llm-prompt response" {
+  llm-prompt() {
     printf '```svg\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>\n```\n'
   }
   svg-fix() { :; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
@@ -64,12 +64,12 @@ setup() {
 }
 
 @test "calls svg-fix on the generated SVG" {
-  claude-api() {
+  llm-prompt() {
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { echo "$1" >> "$BATS_TMP_DIR/svgfix_calls.txt"; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
@@ -78,29 +78,29 @@ setup() {
   [[ $(wc -l < "$BATS_TMP_DIR/svgfix_calls.txt") -eq 1 ]]
 }
 
-@test "errors when claude-api fails" {
-  claude-api() { return 1; }
+@test "errors when llm-prompt fails" {
+  llm-prompt() { return 1; }
   svg-fix() { :; }
-  bats_mock claude-api svg-fix
+  bats_mock llm-prompt svg-fix
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"claude-api failed"* ]]
+  [[ "$output" == *"llm-prompt failed"* ]]
 }
 
-@test "errors when claude-api returns empty response" {
-  claude-api() { echo ""; }
+@test "errors when llm-prompt returns empty response" {
+  llm-prompt() { echo ""; }
   svg-fix() { :; }
-  bats_mock claude-api svg-fix
+  bats_mock llm-prompt svg-fix
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"empty response"* ]]
 }
 
-@test "retries with Claude when svg-lint finds issues" {
+@test "retries with the model when svg-lint finds issues" {
   local callCount=0
-  claude-api() {
+  llm-prompt() {
     callCount=$((callCount + 1))
     echo "$callCount" >> "$BATS_TMP_DIR/api_calls.txt"
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
@@ -117,7 +117,7 @@ setup() {
     fi
     echo "[]"
   }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -eq 0 ]]
@@ -127,7 +127,7 @@ setup() {
 }
 
 @test "fails after max retry attempts with lint details" {
-  claude-api() {
+  llm-prompt() {
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { :; }
@@ -135,27 +135,50 @@ setup() {
     echo '[{"message":"unclosed tag"}]'
     return 1
   }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"lint issues after"* ]]
 }
 
-@test "passes hardcoded system prompt to claude-api" {
-  claude-api() {
-    echo "$@" >> "$BATS_TMP_DIR/claude_calls.txt"
+@test "passes hardcoded system prompt to llm-prompt" {
+  llm-prompt() {
+    echo "$@" >> "$BATS_TMP_DIR/llm_calls.txt"
     echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
   }
   svg-fix() { :; }
   svg-lint() { echo "[]"; }
-  bats_mock claude-api svg-fix svg-lint
+  bats_mock llm-prompt svg-fix svg-lint
 
   bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'Lulu a peur'"
   [[ "$status" -eq 0 ]]
 
-  local call="$(cat "$BATS_TMP_DIR/claude_calls.txt")"
+  local call="$(cat "$BATS_TMP_DIR/llm_calls.txt")"
   [[ "$call" == *"--system"* ]]
   [[ "$call" == *"SVG"* ]]
   [[ "$call" == *"Lulu a peur"* ]]
+}
+
+@test "uses the anthropic medium model for generation and for fixes" {
+  llm-prompt() {
+    echo "$@" >> "$BATS_TMP_DIR/llm_calls.txt"
+    echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect/></svg>'
+  }
+  svg-fix() { :; }
+  svg-lint() {
+    echo x >> "$BATS_TMP_DIR/lint_calls.txt"
+    # Fail first lint, pass second
+    if [[ $(wc -l < "$BATS_TMP_DIR/lint_calls.txt") -le 1 ]]; then
+      echo '[{"message":"unclosed tag"}]'
+      return 1
+    fi
+    echo "[]"
+  }
+  bats_mock llm-prompt svg-fix svg-lint
+
+  bats_run_zsh "txt2svg --output $BATS_TMP_DIR/out.svg 'A butterfly'"
+  [[ "$status" -eq 0 ]]
+
+  [[ $(grep --count -- '--model anthropic/medium' "$BATS_TMP_DIR/llm_calls.txt") -eq 2 ]]
 }
