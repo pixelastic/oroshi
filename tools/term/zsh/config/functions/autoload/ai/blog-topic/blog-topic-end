@@ -1,0 +1,97 @@
+# Record the chosen and ignored blog topics in the topics registry
+# Usage:
+# $ blog-topic-end --chosen <slug>                       # Record the chosen topic
+# $ blog-topic-end --ignored <slug> --ignored <slug>     # Record ignored topics
+# $ blog-topic-end --chosen a --ignored b --ignored c    # Both in one call
+# Each slug is looked up as the oldest <date>_<time>_<project>--<slug> folder
+# in $OROSHI_WORKTREE_ARCHIVES_DIR.
+# Existing entries are kept, so the same call can run twice.
+# An unknown slug, a second --chosen or a slug both chosen and ignored exits 1
+# and writes nothing.
+# Registry: $OROSHI_FOLDER_STATE/claude/blog-topic/topics.json
+# {
+#   "chosen":  { "<slug>": { "project": "...", "date": "YYYY-MM-DD", "archive": "/absolute/path" } },
+#   "ignored": { "<slug>": { "project": "...", "date": "YYYY-MM-DD" } }
+# }
+source helper-help-handler || return 0
+setopt local_options err_return
+
+# Print date▮project▮archive of the oldest archive folder of a slug
+function blogTopicEndFind() {
+  local slug="$1"
+  local archivePath=""
+  for archivePath in $OROSHI_WORKTREE_ARCHIVES_DIR/*--$slug(N/on); do
+    local archiveName="${archivePath:t}"
+    local archiveDate="${archiveName%%_*}"
+    local archiveRest="${archiveName#*_*_}"
+
+    # Skip folders whose slug only ends like the wanted one
+    [[ "${archiveRest#*--}" != "$slug" ]] && continue
+
+    print -r -- "$archiveDate▮${archiveRest%%--*}▮$archivePath"
+    return 0
+  done
+  return 1
+}
+
+zparseopts -E -D \
+  -chosen+:=flagChosen \
+  -ignored+:=flagIgnored
+
+local chosenSlugs=(${flagChosen:#--chosen})
+local ignoredSlugs=(${flagIgnored:#--ignored})
+local registryPath="$OROSHI_FOLDER_STATE/claude/blog-topic/topics.json"
+
+# Accept at most one chosen slug
+if (( ${#chosenSlugs} > 1 )); then
+  echoerr "blog-topic-end: at most one --chosen allowed"
+  return 1
+fi
+
+# Require something to record
+if (( ${#chosenSlugs} + ${#ignoredSlugs} == 0 )); then
+  echoerr "blog-topic-end: --chosen or --ignored required"
+  return 1
+fi
+
+# Reject a slug that is both chosen and ignored
+local slug=""
+for slug in $chosenSlugs; do
+  if (( ${ignoredSlugs[(Ie)$slug]} )); then
+    echoerr "blog-topic-end: slug both chosen and ignored: $slug"
+    return 1
+  fi
+done
+
+# Resolve every slug before writing anything
+local chosenEntries=()
+local ignoredEntries=()
+for slug in $chosenSlugs $ignoredSlugs; do
+  local rawArchive="$(blogTopicEndFind "$slug")"
+  if [[ "$rawArchive" == "" ]]; then
+    echoerr "blog-topic-end: no archive found for slug: $slug"
+    return 1
+  fi
+
+  local fields=(${(@ps/▮/)rawArchive})
+  local project="$fields[2]"
+  local date="$fields[1]"
+  local archive="$fields[3]"
+  (( ${chosenSlugs[(Ie)$slug]} )) \
+    && chosenEntries+=("$slug=$(jo project="$project" date="$date" archive="$archive")") \
+    || ignoredEntries+=("$slug=$(jo project="$project" date="$date")")
+done
+
+# Merge into the registry, a missing one counting as two empty objects
+local currentRegistry='{"chosen":{},"ignored":{}}'
+[[ -f "$registryPath" ]] && currentRegistry="$(cat "$registryPath")"
+local newRegistry="$(
+  jq \
+    --argjson chosen "$(jo -- "${chosenEntries[@]}")" \
+    --argjson ignored "$(jo -- "${ignoredEntries[@]}")" \
+    '.chosen = ((.chosen // {}) + $chosen) | .ignored = ((.ignored // {}) + $ignored)' \
+    <<<"$currentRegistry"
+)"
+
+mkdir --parents "${registryPath:h}"
+print -r -- "$newRegistry" >| "$registryPath"
