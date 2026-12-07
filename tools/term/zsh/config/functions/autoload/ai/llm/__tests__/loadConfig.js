@@ -72,7 +72,7 @@ describe('loadConfig', () => {
 
     expect(actual).toHaveProperty('providers.anthropic', {
       baseUrl: 'https://api.anthropic.com/v1',
-      apiKeyEnv: 'ANTHROPIC_API_KEY',
+      apiKeyEnv: 'OROSHI_ANTHROPIC_API_KEY',
       protocol: 'anthropic',
       knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
       aliases: {
