@@ -66,3 +66,18 @@ setup() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Cannot read the identity"* ]]
 }
+
+@test "stores the value given as second argument" {
+  bats_run_zsh "secret-set MY_TOKEN abc123"
+  [[ "$status" -eq 0 ]]
+
+  bats_run_zsh "secret-get MY_TOKEN"
+  [[ "$output" == "abc123" ]]
+}
+
+@test "prefers the second argument over stdin" {
+  bats_run_zsh "secret-set MY_TOKEN fromArgument" <<<"fromStdin"
+
+  bats_run_zsh "secret-get MY_TOKEN"
+  [[ "$output" == "fromArgument" ]]
+}
