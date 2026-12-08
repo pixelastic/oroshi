@@ -706,6 +706,7 @@
   "scp",
   "scripts/bin/ai/review/review-diff",
   "secret-get",
+  "secret-list",
   "sed",
   "selene",
   "sensors",
