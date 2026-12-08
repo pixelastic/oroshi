@@ -5,6 +5,7 @@ describe('formatMessage', () => {
   const headers = [
     { name: 'From', value: 'alice@example.com' },
     { name: 'To', value: 'bob@example.com' },
+    { name: 'Cc', value: 'carol@example.com' },
     { name: 'Subject', value: 'Hello' },
     { name: 'Date', value: 'Mon, 1 Jan 2026 10:00:00 +0000' },
   ];
@@ -26,6 +27,7 @@ describe('formatMessage', () => {
       messageId: 'a1',
       from: 'alice@example.com',
       to: 'bob@example.com',
+      cc: 'carol@example.com',
       subject: 'Hello',
       date: 'Mon, 1 Jan 2026 10:00:00 +0000',
       snippet: 'snip',

@@ -97,12 +97,14 @@ _Avoid_: tag, folder, category
 **`add`**:
 
 A **Custom verb** of the `attachment` entity: adds files to a **Draft** and
-keeps its **Attachments**.
+keeps its **Attachments**. Of the `cc` entity: adds addresses to the Cc of a
+**Draft** and keeps the others.
 
 **`remove`**:
 
 A **Custom verb** of the `attachment` entity: removes one **Attachment** of a
-**Draft** and keeps the others.
+**Draft** and keeps the others. Of the `cc` entity: removes addresses from the
+Cc of a **Draft**, or all of them with `--all`.
 
 **`download`**:
 

@@ -1,0 +1,18 @@
+# Add addresses to the Cc of a Draft, and print its draftId, threadId, url and cc as JSON
+# The Draft keeps its other fields and attachments, and is never sent. The url opens it in Gmail
+# The draftId is printed by gmail-draft-create, gmail-draft-read and gmail-thread-read
+# The arguments are the addresses, or comma-separated lists of addresses
+# An address already in the Cc is ignored, whatever its case
+# Flags:
+# --draftId <id>       Id of the Draft
+# --account <name>     Account of the Draft. The default account if empty
+# The cc is the whole Cc header of the Draft, as printed by gmail-draft-read
+# Usage:
+# $ gmail-cc-add --draftId d1 a@b.c
+# $ gmail-cc-add --draftId d1 a@b.c d@e.f
+# $ gmail-cc-add --draftId d1 a@b.c,d@e.f --account perso
+source helper-help-handler || return 0
+setopt local_options err_return
+
+local libDirectory="${functions_source[$0]:A:h:h}/__lib"
+node "${libDirectory}/bin/gmail-cc-add.js" "$@"

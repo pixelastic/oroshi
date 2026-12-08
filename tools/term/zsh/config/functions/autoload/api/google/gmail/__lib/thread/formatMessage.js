@@ -11,7 +11,7 @@ export let __;
  * @param {object} message - Gmail message resource
  * @param {object} [options] - Format options
  * @param {string} [options.format] - Format the Message was fetched with: full (default) or metadata
- * @returns {object} The Message as { messageId, from, to, subject, date, snippet, body, attachments }. The metadata format provides no recipient, body or attachment, so those keys are absent
+ * @returns {object} The Message as { messageId, from, to, cc, subject, date, snippet, body, attachments }. The metadata format provides no recipient, body or attachment, so those keys are absent
  */
 export function formatMessage(message, options = {}) {
   const { format = 'full' } = options;
@@ -29,6 +29,7 @@ export function formatMessage(message, options = {}) {
   return {
     ...metadata,
     to: header(message, 'To'),
+    cc: header(message, 'Cc'),
     body: __.extractBody(message.payload),
     attachments: _.map(extractAttachments(message.payload), (attachment) =>
       _.omit(attachment, 'attachmentId'),

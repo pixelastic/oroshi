@@ -8,6 +8,10 @@ Use these helpers instead of the Google MCP server.
   the path of the saved file
 - `gmail-attachment-remove`: Remove one attachment of a Draft, and print its
   draftId, threadId, url and attachments as JSON
+- `gmail-cc-add`: Add addresses to the Cc of a Draft, and print its draftId,
+  threadId, url and cc as JSON
+- `gmail-cc-remove`: Remove addresses from the Cc of a Draft, or all of them
+  with `--all`, and print its draftId, threadId, url and cc as JSON
 - `gmail-draft-create`: Create a draft in Gmail, and print its draftId, threadId
   and url as JSON
 - `gmail-draft-delete`: Delete a Draft for good, and print its draftId as JSON

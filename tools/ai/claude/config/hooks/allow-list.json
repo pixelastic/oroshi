@@ -314,6 +314,8 @@
   "gmail-attachment-add",
   "gmail-attachment-download",
   "gmail-attachment-remove",
+  "gmail-cc-add",
+  "gmail-cc-remove",
   "gmail-draft-create",
   "gmail-draft-delete",
   "gmail-draft-read",

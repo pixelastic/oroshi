@@ -9,7 +9,7 @@ export let __;
  * Read one Draft, with its attachments
  * @param {object} options - Read options
  * @param {string} options.draftId - Id of the Draft, as printed by gmail-draft-create and thread-read. Throws GMAIL_DRAFT_ID_MISSING if empty
- * @returns {Promise<object>} The Draft as { draftId, threadId, messageId, from, to, subject, body, attachments }. Throws GMAIL_DRAFT_NOT_FOUND if the Draft does not exist
+ * @returns {Promise<object>} The Draft as { draftId, threadId, messageId, from, to, cc, subject, body, attachments }. Throws GMAIL_DRAFT_NOT_FOUND if the Draft does not exist
  */
 export async function draftRead(options) {
   const { draftId } = options;

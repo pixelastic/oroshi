@@ -13,6 +13,7 @@ describe('draftRead', () => {
         headers: [
           { name: 'From', value: 'me@example.com' },
           { name: 'To', value: 'you@example.com' },
+          { name: 'Cc', value: 'carol@example.com' },
           { name: 'Subject', value: 'Hello' },
           { name: 'Date', value: 'Mon, 1 Jan 2026 10:00:00 +0000' },
         ],
@@ -53,6 +54,7 @@ describe('draftRead', () => {
       messageId: 'm1',
       from: 'me@example.com',
       to: 'you@example.com',
+      cc: 'carol@example.com',
       subject: 'Hello',
       body: 'Hello',
       attachments: expect.any(Array),
