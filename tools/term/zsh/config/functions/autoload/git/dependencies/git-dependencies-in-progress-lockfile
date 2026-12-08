@@ -3,7 +3,7 @@
 # $ git-dependencies-in-progress-lockfile node               # echo path
 # $ git-dependencies-in-progress-lockfile ruby --reply        # write to $REPLY
 # $ git-dependencies-in-progress-lockfile node --repo /path   # target repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

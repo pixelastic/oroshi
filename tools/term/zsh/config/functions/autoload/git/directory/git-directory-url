@@ -2,7 +2,7 @@
 # Usage:
 # $ git-directory-url
 # Stop if not in a GitHub repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 git-directory-is-github || return 1
 

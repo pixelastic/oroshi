@@ -2,7 +2,7 @@
 # Usage:
 # $ font-exists "DejaVu Sans"      # exits 0 if found
 # $ font-exists "DejaVu Sans-bold" # check specific style
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local needle="${1:l}"

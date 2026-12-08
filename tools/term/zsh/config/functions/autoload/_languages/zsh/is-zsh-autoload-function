@@ -3,7 +3,7 @@
 # $ is-zsh-autoload-function /path/to/functions/autoload/git/my-func  # REPLY=1
 # $ is-zsh-autoload-function /path/to/functions/autoload/foo.zsh      # REPLY=0
 # $ is-zsh-autoload-function /path/to/other/my-func                   # REPLY=0
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

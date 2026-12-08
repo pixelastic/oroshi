@@ -1,7 +1,7 @@
 # Paste last mic2txt transcription into the appropriate target
 # Usage:
 # $ mic2txt-paste
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tmpFolder=${MOCK_MIC2TXT_TMP_FOLDER:-/dev/shm/oroshi/mic2txt}

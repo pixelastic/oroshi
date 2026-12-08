@@ -5,7 +5,7 @@
 # $ git-github-project /path/to/repo         # From given path
 # $ git-github-project --remote upstream     # From specific remote
 # $ git-github-project /path --remote upstream
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -2,7 +2,7 @@
 # Usage:
 # $ is-svg /path/to/image.svg    # exit 0 (.svg extension)
 # $ is-svg /path/to/script.js    # exit 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

@@ -1,7 +1,7 @@
 # Displays a colorized version of a status
 # Usage:
 # $ docker-status-colorize "Exited (0) 21 seconds ago"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

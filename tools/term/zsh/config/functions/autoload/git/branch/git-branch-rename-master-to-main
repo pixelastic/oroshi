@@ -5,7 +5,7 @@
 # $ git-branch-rename-master-to-main                 # Use current repo
 # $ git-branch-rename-master-to-main firost          # pixelastic/firost
 # $ git-branch-rename-master-to-main owner/repo      # Custom owner
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 function main() {
   # Main execution

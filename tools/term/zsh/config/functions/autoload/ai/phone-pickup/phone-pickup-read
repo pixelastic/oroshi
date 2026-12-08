@@ -1,7 +1,7 @@
 # Fetch blocks content of a Notion page by ID as Markdown
 # Usage:
 # $ phone-pickup-read <page_id>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local pageId="$1"

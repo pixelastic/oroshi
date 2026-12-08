@@ -3,7 +3,7 @@
 # $ cesoir                    # Pick from default list
 # $ cesoir --add movie.mkv    # Add movie to list
 # $ cesoir --source ~/list    # Use custom list file
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local sourceFile="${HOME}/.cesoir"

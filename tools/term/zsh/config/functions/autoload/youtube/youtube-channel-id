@@ -1,7 +1,7 @@
 # Return a channel ID from its name
 # Usage:
 # $ youtube-channel-id Miscast
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local channelName=$1
 local searchUrl="https://www.googleapis.com/youtube/v3/search"

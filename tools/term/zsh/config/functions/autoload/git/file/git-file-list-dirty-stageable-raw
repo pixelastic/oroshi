@@ -3,7 +3,7 @@
 # STATUS can be: M (Modified), A (Added), D (Deleted)
 # Usage:
 # $ git-file-list-dirty-stageable-raw
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local rawOutput="$(git-status-raw)"

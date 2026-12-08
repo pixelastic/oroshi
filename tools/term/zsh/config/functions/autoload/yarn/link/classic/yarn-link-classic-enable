@@ -4,7 +4,7 @@
 # $ yarn-link-classic-enable reddinx         # Links reddinx into the current project
 # $ yarn-link-classic-enable reddinx firost  # Links reddinx and firost
 # Stop if not using yarn classic
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 if yarn-version-is-berry; then
   echo "⚠ This function is not supported in yarn Berry"

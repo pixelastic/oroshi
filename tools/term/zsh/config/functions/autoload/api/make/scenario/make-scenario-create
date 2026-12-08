@@ -11,7 +11,7 @@
 # $ make-scenario-create --blueprint-file ./blueprint.json --scheduling-file ./scheduling.json
 # $ make-scenario-create --blueprint-file ./blueprint.json --folderId 12
 # $ make-scenario-create --blueprint-file ./blueprint.json --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

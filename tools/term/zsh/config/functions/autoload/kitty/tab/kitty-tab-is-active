@@ -3,7 +3,7 @@
 # $ kitty-tab-is-active {tabId}   # Check the given tab
 # $ kitty-tab-is-active           # Check the Current Tab
 # Returns: 0 when the tab is the Active Tab, 1 when not
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tabId="$1"

@@ -1,6 +1,6 @@
 # Convert avif files to png
 # Usage:
 # $ avif2png ./*.avif
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 img-convert --from avif --to png "$@"

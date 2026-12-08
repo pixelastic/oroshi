@@ -12,7 +12,7 @@
 # $ job-run --name scan --script /path/scan.sh
 # $ job-run --name scan --script /path/scan.sh --start 2026-12-01T09:30:12
 # $ OROSHI_JOB_DEBUG=1 job-run --name scan --script /path/scan.sh
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"

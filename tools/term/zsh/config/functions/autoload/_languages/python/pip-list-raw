@@ -2,7 +2,7 @@
 # Usage:
 # $ pip-list-raw                     # All installed pip dependencies
 # Store information about each package in its own hash
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local packageNames=()
 typeset -A packageVersions=()

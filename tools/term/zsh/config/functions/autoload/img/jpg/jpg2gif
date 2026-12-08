@@ -1,6 +1,6 @@
 # Convert jpg files to gif
 # Usage:
 # $ jpg2gif ./*.jpg
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 img-convert --from jpg --to gif "$@"

@@ -1,7 +1,7 @@
 # Print the average Ping in whole milliseconds (five packets, no cache)
 # Usage:
 # $ network-ping   # 43 (exit 1 with no output when the ping fails)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local PING_HOST="8.8.8.8"

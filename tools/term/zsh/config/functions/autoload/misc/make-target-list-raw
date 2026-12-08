@@ -3,7 +3,7 @@
 # $ make-target-list-raw          # List all targets from nearest Makefile
 # Output:
 #   One target name per line
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Extract targets from the Makefile

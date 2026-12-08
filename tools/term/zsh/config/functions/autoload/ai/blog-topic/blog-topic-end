@@ -13,7 +13,7 @@
 #   "chosen":  { "<slug>": { "project": "...", "date": "YYYY-MM-DD", "archive": "/absolute/path" } },
 #   "ignored": { "<slug>": { "project": "...", "date": "YYYY-MM-DD" } }
 # }
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Print date▮project▮archive of the oldest archive folder of a slug

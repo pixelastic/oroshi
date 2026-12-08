@@ -2,7 +2,7 @@
 # Usage:
 # $ sys-fans          # "4039▮5293▮4786"
 # $ sys-fans --reply  # Write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

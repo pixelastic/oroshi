@@ -2,7 +2,7 @@
 #
 # Usage:
 # $ search-and-replace Tim Tom ./*.txt   # Replace all occurences of Tim by Tom in all .txt files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local query="$1"
 local replacement="$2"

@@ -1,6 +1,6 @@
 # List all staged files files in the current git repo
 # Getting all changed files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local dirtyFiles="$(git status --short)"
 

@@ -2,7 +2,7 @@
 # Usage:
 # $ gif-min ./path/to/file.gif
 # $ gif-min ./*.gif
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 for input in "$@"; do

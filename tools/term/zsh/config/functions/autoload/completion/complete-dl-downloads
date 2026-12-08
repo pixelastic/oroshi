@@ -1,7 +1,7 @@
 # List the queued and running Downloads as id:title percent, or id:title queued
 # Usage:
 # $ complete-dl-downloads
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local rawDownloads="$(dl-list-raw)"

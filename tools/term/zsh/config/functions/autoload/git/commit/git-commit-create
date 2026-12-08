@@ -4,7 +4,7 @@
 # $ git-commit-create "Commit message"     # Commit staged changes with message
 # $ git-commit-create -n "Commit message"  # Can pass arguments to git commit
 # $ git-commit-create --repo /path "msg"   # Commit in given repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -5,7 +5,7 @@
 # $ git-file-has-changed package.json --from abcdef                    # Since specific commit
 # $ git-file-has-changed package.json --from abcdef --to d34db33f      # Between two commits
 # $ git-file-has-changed package.json --repo /path/to/repo             # In a different repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

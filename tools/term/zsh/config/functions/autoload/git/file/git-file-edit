@@ -1,7 +1,7 @@
 # Open all modified files in nvim
 # Usage:
 # $ git-file-edit-modified
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local gitRoot="$(git-directory-root)"

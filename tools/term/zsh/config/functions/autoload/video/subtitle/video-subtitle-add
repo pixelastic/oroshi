@@ -3,7 +3,7 @@
 # $ video-subtitle-add ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr
 # $ video-subtitle-add ./video.mkv --subtitlePath ./fr.srt --subtitleLang fr --subtitleName "Français (forcés)"
 # Fails before starting if a track with the same language and name exists
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local video="$1"

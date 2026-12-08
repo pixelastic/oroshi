@@ -1,7 +1,7 @@
 # Mark a Notion phone-pickup page as processed
 # Usage:
 # $ phone-pickup-done <page_id>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local pageId="$1"

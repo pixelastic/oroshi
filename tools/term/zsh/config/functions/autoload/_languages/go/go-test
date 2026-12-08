@@ -6,7 +6,7 @@
 # $ go-test file.go ./pkg/                       # Mixed inputs
 # $ go-test --fail-fast ./pkg/                   # Stop at the first failing test and package
 # $ go-test --token-saving ./pkg/                # Show only failures, or "All tests passed."
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D -fail-fast=flagFailFast -token-saving=flagTokenSaving

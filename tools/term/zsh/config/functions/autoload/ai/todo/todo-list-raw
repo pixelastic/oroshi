@@ -3,7 +3,7 @@
 # $ todo-list-raw             # All items
 # $ todo-list-raw Git         # Filter by domain
 # Output: domain▮sizeRank▮slug▮description▮blocked▮date
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local domain="$1"

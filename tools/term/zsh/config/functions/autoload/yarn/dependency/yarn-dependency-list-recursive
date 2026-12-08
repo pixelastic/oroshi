@@ -4,7 +4,7 @@
 # This list is consumed by the autocomplete of commands like "yarn why"
 # Usage:
 # $ yarn-dependency-all-list-raw              # Only regular dependencies
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local yarnLockPath="$(find-up --root $PWD yarn.lock)"
 # Explanation:

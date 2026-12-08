@@ -1,7 +1,7 @@
 # Check if an MCP server is registered in ~/.claude.json
 # Usage:
 # $ claude-mcp-is-added context7   # exits 0 if registered, 1 otherwise
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local name="$1"

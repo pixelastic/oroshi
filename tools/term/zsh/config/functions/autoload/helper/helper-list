@@ -1,7 +1,7 @@
 # List helpers matching a query, with colorized output
 # Usage:
 # $ helper-list git branch   # Fuzzy-match "git branch" across all helpers
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

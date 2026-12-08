@@ -1,7 +1,7 @@
 # Check if running inside Claude Code
 # Usage:
 # $ is-claude && echo "inside Claude"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 [[ "$CLAUDECODE" == "1" ]]

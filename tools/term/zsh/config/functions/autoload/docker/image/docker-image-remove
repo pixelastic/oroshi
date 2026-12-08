@@ -3,7 +3,7 @@
 # $ docker-image-remove ubuntu         # Removes ubuntu
 # $ docker-image-remove ubuntu alpine  # Removes ubuntu and alpine
 # $ docker-image-remove nope           # Do nothing as nope doesn't exist
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local images="$@"

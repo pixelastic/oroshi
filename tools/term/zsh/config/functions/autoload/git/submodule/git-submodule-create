@@ -4,7 +4,7 @@
 # $ git-submodule-create url@to:repo.git
 # $ git-submodule-create url@to:repo.git ./filepath
 # $ git-submodule-create ./filepath url@to:repo.git
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # A repository URL is required

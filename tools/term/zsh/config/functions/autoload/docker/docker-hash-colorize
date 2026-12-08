@@ -2,7 +2,7 @@
 # Usage:
 # $ docker-hash-colorize 9ed4aefc74f6                # 9ed4aefc74f6
 # $ docker-hash-colorize alpine --with-icon          #  9ed4aefc74f6
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

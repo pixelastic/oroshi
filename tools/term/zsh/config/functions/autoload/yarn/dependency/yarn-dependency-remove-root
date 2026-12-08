@@ -1,6 +1,6 @@
 # Remove dependency from the root, and not the current workspace
 # Usage:
 # $ yarn-dependency-remove-root firost   # remove firost from root
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 yarn remove --ignore-workspace-root-check -- $@

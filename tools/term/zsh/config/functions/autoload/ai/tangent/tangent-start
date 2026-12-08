@@ -6,7 +6,7 @@
 # The slug comes from the brief filename. A taken slug gets a -2, -3 suffix.
 # The brief tells the tangent to create an empty session-<its-session-id> file first.
 # Call once per brief to open several tangents.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/tangentGetDirectory.zsh"

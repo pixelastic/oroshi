@@ -2,7 +2,7 @@
 # Usage:
 # $ rename-capitalize "hello world.mp3"          # Renames to "Hello World.mp3"
 # $ rename-capitalize "01 - the last of us.mp3"  # Renames to "01 - The Last Of Us.mp3"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 for file in "$@"; do

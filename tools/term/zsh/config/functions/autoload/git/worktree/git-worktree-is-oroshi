@@ -2,7 +2,7 @@
 # Usage:
 # $ git-worktree-is-oroshi          # Check cwd
 # $ git-worktree-is-oroshi /path    # Check given path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local targetPath="${1:-$PWD}"

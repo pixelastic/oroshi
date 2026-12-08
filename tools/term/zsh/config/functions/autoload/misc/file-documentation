@@ -3,7 +3,7 @@
 # $ file-documentation ./slugify # Header of the file, shebang and #autoload skipped
 # Stops at the first non-comment line
 # Exits non-zero when the file cannot be read
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

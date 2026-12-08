@@ -5,7 +5,7 @@
 # $ git-branch-remote-distance-raw main        # specified branch
 # $ git-branch-remote-distance-raw --repo /p   # current branch in specified repo
 # $ git-branch-remote-distance-raw --repo /p main
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -3,7 +3,7 @@
 # $ zsh-test-path ./misc/slugify                  # Returns /abs/misc/__tests__/slugify.bats if it exists
 # $ zsh-test-path ./rules/my-rule.zsh             # Returns /abs/rules/__tests__/my-rule.bats if it exists
 # $ zsh-test-path ./misc/__tests__/slugify.bats   # Returns /abs/misc/__tests__/slugify.bats directly
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # No argument provided

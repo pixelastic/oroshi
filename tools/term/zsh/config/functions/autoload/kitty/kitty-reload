@@ -1,7 +1,7 @@
 # Reload Kitty tab bar modules and redraw with worktree-aware source path
 # Usage:
 # $ kitty-reload
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Define where to reload the modules from.

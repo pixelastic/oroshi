@@ -1,7 +1,7 @@
 # Return a random element from a JSON array, and save it to clipboard
 # Usage:
 # $ json-random file.json   # Random item
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local output=""

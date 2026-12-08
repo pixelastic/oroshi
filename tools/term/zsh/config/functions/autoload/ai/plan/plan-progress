@@ -2,7 +2,7 @@
 # Usage:
 # $ plan-progress <dir>   # explicit plan dir containing state.json
 # $ plan-progress         # deduces dir from current worktree context
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local dir="${1:-$(plan-directory)}"

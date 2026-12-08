@@ -4,7 +4,7 @@
 # Usage:
 # $ git-label-list                          # Labels of the current repo
 # $ git-label-list --repo pixelastic/imoen  # Another repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Read --repo without consuming it, because the raw command needs it too

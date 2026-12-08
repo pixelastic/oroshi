@@ -9,7 +9,7 @@
 # FZF scripts run from the CTRL-* keybindings, so they are parsed inside the
 # interactive shell, where aliases (cat -> better-cat, rm -> rm-for-cli...) apply.
 
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

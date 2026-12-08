@@ -2,7 +2,7 @@
 # Usage:
 # $ better-ls              # List current directory
 # $ better-ls path/to/dir  # List given directory
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Force coloring of zsh autoload function as zsh

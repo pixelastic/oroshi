@@ -6,7 +6,7 @@
 # $ html-lint --nvim ./path/to/file.html                         # Lint file, optimized output for NeoVim
 # $ html-lint --json ./path/to/file.html                         # Lint file, JSON output for vim (not supported by djlint, returns normal output)
 # $ echo '<div>Hello</div>' | html-lint --filepath ./realpath.html  # Lint from stdin, with real location on disk
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # ============================================================================

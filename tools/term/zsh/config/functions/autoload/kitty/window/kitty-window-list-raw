@@ -2,7 +2,7 @@
 # Usage: kitty-window-list-raw [--tab <tabId>]
 # Output format: windowId▮tabId▮tabName▮userVars (one per line)
 # userVars format: key1=value1:key2=value2 (empty if no vars)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

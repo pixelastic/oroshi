@@ -9,7 +9,7 @@
 # meta.json, so it costs nothing at the next call.
 # The Downloads of a remote host are read in one ssh call. A queued Download that is not started stays queued.
 # Prints nothing when no Download exists
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 # Claude Code starts zsh without bare glob qualifiers, so (N) would read as text
 setopt local_options bare_glob_qual

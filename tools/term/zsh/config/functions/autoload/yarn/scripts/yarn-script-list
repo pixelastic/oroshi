@@ -2,7 +2,7 @@
 # Usage:
 # $ yarn-script-list       # Display list of yarn run scripts
 # Stop if yarn isn't installed
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

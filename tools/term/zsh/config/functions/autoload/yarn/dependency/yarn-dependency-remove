@@ -1,6 +1,6 @@
 # Remove a dependency from the current workspace
 # Usage:
 # $ yarn-dependency-remove firost golgoth  # Remove firost and golgoth
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 yarn remove -- $@

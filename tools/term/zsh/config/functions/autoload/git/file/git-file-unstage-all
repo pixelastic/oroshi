@@ -1,6 +1,6 @@
 # Remove all files from the staging area
 # Usage:
 # $ git-file-unstage-all
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 git reset

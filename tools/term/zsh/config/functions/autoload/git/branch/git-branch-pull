@@ -3,7 +3,7 @@
 # $ git-branch-pull           # Pull the current branch
 # $ git-branch-pull develop   # Pull a specific branch and switch to it
 # $ git-branch-pull --progress # Force git to print progress, even without a tty
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

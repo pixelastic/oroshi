@@ -4,7 +4,7 @@
 # $ git-directory-root /path/to/file # Root of the given path
 # $ git-directory-root -f / --force  # Goes all the way up submodules
 # $ git-directory-root --reply -f    # Write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local flagReply=()

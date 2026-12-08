@@ -18,7 +18,7 @@ mock_one_violation() {
 
 @test "clean file: no output, exits 0" {
   local file="$BATS_TMP_DIR/test.zsh"
-  printf '# clean zsh file\nsource helper-help-handler || return 0\n' > "$file"
+  printf '# clean zsh file\nsource help-check || return 0\n' > "$file"
   bats_run_zsh "zsh-lint $file"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
@@ -66,7 +66,7 @@ mock_one_violation() {
 
 @test "--json: clean file outputs empty array, exits 0" {
   local file="$BATS_TMP_DIR/test.zsh"
-  printf '# clean zsh file\nsource helper-help-handler || return 0\n' > "$file"
+  printf '# clean zsh file\nsource help-check || return 0\n' > "$file"
   bats_run_zsh "zsh-lint --json $file"
   [[ "$status" -eq 0 ]]
   [[ "$output" == '[]' ]]
@@ -131,7 +131,7 @@ mock_one_violation() {
 @test "--json: lints autoload function given by bare filename from its directory" {
   local dir="$BATS_TMP_DIR/functions/autoload/demo"
   mkdir -p "$dir"
-  printf '# clean autoload function\nsource helper-help-handler || return 0\nsetopt local_options err_return\n' >"$dir/demo-func"
+  printf '# clean autoload function\nsource help-check || return 0\nsetopt local_options err_return\n' >"$dir/demo-func"
   bats_run_zsh "cd $dir && zsh-lint --json demo-func"
   [[ "$status" -eq 0 ]]
   [[ "$output" == '[]' ]]
@@ -147,7 +147,7 @@ mock_one_violation() {
 
 @test "expands arguments via file-expand --filter is-zsh" {
   local file="$BATS_TMP_DIR/test.zsh"
-  printf '# clean zsh file\nsource helper-help-handler || return 0\n' > "$file"
+  printf '# clean zsh file\nsource help-check || return 0\n' > "$file"
   file-expand() {
     printf '%s\n' "$@" > "$BATS_TMP_DIR/expand_args"
     printf '%s\n' "$BATS_TMP_DIR/test.zsh"
@@ -262,7 +262,7 @@ mock_one_violation() {
 
 @test "--fix: clean after format, no output, exits 0" {
   local file="$BATS_TMP_DIR/test.zsh"
-  printf '# clean zsh file\nsource helper-help-handler || return 0\n' > "$file"
+  printf '# clean zsh file\nsource help-check || return 0\n' > "$file"
   zsh-fix() { :; }
   zsh-lint-shellcheck() { printf '[]\n'; }
   zsh-lint-custom()     { printf '[]\n'; }
@@ -301,7 +301,7 @@ mock_one_violation() {
 
 @test "without --fix: zsh-fix is not called" {
   local file="$BATS_TMP_DIR/test.zsh"
-  printf '# clean zsh file\nsource helper-help-handler || return 0\n' > "$file"
+  printf '# clean zsh file\nsource help-check || return 0\n' > "$file"
   zsh-fix() { printf 'called\n' > "$BATS_TMP_DIR/zsh_fix_called"; }
   zsh-lint-shellcheck() { printf '[]\n'; }
   zsh-lint-custom()     { printf '[]\n'; }

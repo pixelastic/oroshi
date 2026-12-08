@@ -1,5 +1,5 @@
 # Launch Kitty with debug session to test statusbar with multiple tabs
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local sessionFile="$OROSHI_ROOT/tools/term/kitty/config/debug.session"

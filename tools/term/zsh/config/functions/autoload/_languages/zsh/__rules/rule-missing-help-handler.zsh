@@ -1,9 +1,9 @@
 # Custom Rule: zshLintRule_missingHelpHandler
-# Detects autoloaded functions that do not source helper-help-handler
+# Detects autoloaded functions that do not source help-check
 # Rule Output: file▮missingHelpHandler▮error▮1▮message
 function zshLintRule_missingHelpHandler() {
   local code='missingHelpHandler'
-  local msg="missing 'source helper-help-handler || return 0' (add after the comment header)"
+  local msg="missing 'source help-check || return 0' (add after the comment header)"
 
   local file="$1"
   local content="$(<"$file")"
@@ -23,7 +23,7 @@ function zshLintRule_missingHelpHandler() {
   local line
   for line in "${(@f)content}"; do
     [[ "$line" =~ ^[[:space:]]*'#' ]] && continue
-    [[ "$line" =~ 'source helper-help-handler' ]] && return 0
+    [[ "$line" =~ 'source help-check' ]] && return 0
   done
 
   printf '%s%s%s%serror%s%d%s%s\n' \

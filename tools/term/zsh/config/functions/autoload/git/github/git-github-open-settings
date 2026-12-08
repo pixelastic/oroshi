@@ -1,5 +1,5 @@
 # Opens the current repo setting page on GitHub
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local settingsUrl="$(git-directory-url)/settings"
 $BROWSER $settingsUrl &>/dev/null

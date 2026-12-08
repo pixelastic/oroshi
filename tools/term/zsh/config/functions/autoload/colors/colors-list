@@ -4,7 +4,7 @@
 # $ colors-list --ansi         # ANSI 0-15 only
 # $ colors-list --palette      # Palette families only
 # $ colors-list --alias        # Semantic aliases only
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D - \

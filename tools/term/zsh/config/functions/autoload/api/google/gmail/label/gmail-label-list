@@ -6,7 +6,7 @@
 # $ gmail-label-list
 # $ gmail-label-list work
 # $ gmail-label-list --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

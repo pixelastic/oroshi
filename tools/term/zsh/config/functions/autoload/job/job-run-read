@@ -9,7 +9,7 @@
 # $ job-run-read --name scan --index 1
 # $ job-run-read --name scan --index -2
 # $ job-run-read --name scan --date "2026-01-01 10:00:00"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

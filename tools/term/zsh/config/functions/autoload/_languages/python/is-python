@@ -3,7 +3,7 @@
 # $ is-python /path/to/script.py   # exit 0 (.py extension)
 # $ is-python /path/to/bin-script  # exit 0 if shebang is #!/usr/bin/env python3 or python
 # $ is-python /path/to/other.js    # exit 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

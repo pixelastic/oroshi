@@ -7,7 +7,7 @@
 # $ img-convert --from png --to jpg a.png b.png   # Assert the input format
 # $ img-convert --output out.jpg a.png            # Choose the output path (one input)
 # $ img-convert --force --to png ./*.svg          # Overwrite existing outputs
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Supported conversions, as from:to pairs.

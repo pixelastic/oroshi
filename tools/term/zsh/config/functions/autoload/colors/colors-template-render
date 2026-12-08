@@ -2,7 +2,7 @@
 # Unknown placeholders are left unchanged
 # Usage:
 # $ colors-template-render <filepath>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Missing required filepath argument

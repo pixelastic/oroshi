@@ -3,7 +3,7 @@
 # $ kitty-tab-title       # Title of the tab holding $KITTY_WINDOW_ID
 # $ kitty-tab-title 123   # Title of the tab with ID 123
 # Returns: 1 if the tab does not exist
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tabId="${1:-$(kitty-window-tab-id)}"

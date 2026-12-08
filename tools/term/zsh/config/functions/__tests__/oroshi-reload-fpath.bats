@@ -5,6 +5,9 @@ setup() {
   export AUTOLOAD="$BATS_TMP_DIR/tools/term/zsh/config/functions/autoload"
   mkdir -p "$AUTOLOAD"
   bats_mock_env "OROSHI_ROOT" "$BATS_TMP_DIR"
+  # The function sources help-check from OROSHI_ROOT, so the fake root needs it
+  mkdir -p "$BATS_TMP_DIR/scripts/bin/source"
+  ln -s "$BATS_TEST_DIRNAME/../../../../../../scripts/bin/source/help-check" "$BATS_TMP_DIR/scripts/bin/source/help-check"
 }
 
 # --- Tracking ---

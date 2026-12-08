@@ -6,6 +6,9 @@ setup() {
   FAKE_ROOT_B="$BATS_TMP_DIR/rootB"
   mkdir -p "$FAKE_ROOT_A/scripts/bin/alpha"
   mkdir -p "$FAKE_ROOT_B/scripts/bin/gamma"
+  # The function sources help-check from OROSHI_ROOT, so the fake root needs it
+  mkdir -p "$FAKE_ROOT_A/scripts/bin/source"
+  ln -s "$BATS_TEST_DIRNAME/../../../../../scripts/bin/source/help-check" "$FAKE_ROOT_A/scripts/bin/source/help-check"
 }
 
 @test "given a root arg, PATH contains scripts/bin subdirs of that root" {

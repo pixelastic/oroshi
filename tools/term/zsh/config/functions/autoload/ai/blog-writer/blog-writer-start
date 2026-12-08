@@ -8,7 +8,7 @@
 # Usage:
 # $ blog-writer-start my-article
 # {"folder":"…/tmp/blog-writer/my-article","brief":"…/brief.md","interview":"…/interview.md","draft":"…/src/posts/2026-12-07-my-article.md","images":"…/src/img/files/my-article","source":"…/_ARCHIVES/2026-08-25_17-00_oroshi--my-article"}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local slug="$1"

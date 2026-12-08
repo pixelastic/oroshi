@@ -5,7 +5,7 @@
 # Usage:
 # $ text-ansi-link-extract "$text"         # Echo the text without links
 # $ text-ansi-link-extract --reply "$text" # $reply is the bare text, then the links
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return extendedglob
 
 local flagReply=()

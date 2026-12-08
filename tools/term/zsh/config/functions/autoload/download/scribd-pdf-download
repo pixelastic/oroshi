@@ -1,7 +1,7 @@
 # Download a PDF from scribd.com
 # Usage:
 # $ scribd-dl "https://www.scribd.com/ZZZ"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local url=$1
 local split=(${(@s_/_)url})

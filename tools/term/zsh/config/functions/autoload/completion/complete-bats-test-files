@@ -1,5 +1,5 @@
 # List bats test names for completion
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local rawList="$(bats-test-list-raw)"
 [[ "$rawList" == "" ]] && return 0

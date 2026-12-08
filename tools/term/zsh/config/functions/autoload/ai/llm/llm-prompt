@@ -7,7 +7,7 @@
 # $ llm-prompt --model anthropic/claude-haiku-5-5 "What is 2+2?"
 # $ llm-prompt --model groq/small --system "Be concise" "Explain gravity"
 # $ echo "long content" | llm-prompt --model groq/medium --system "Summarize this"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

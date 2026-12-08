@@ -3,7 +3,7 @@
 # $ git-commit-exists 13cd455   # Checks if commit exists
 # $ git-commit-exists mai  n    # Checks if branch exists
 # $ git-commit-exists alpha     # Checks if tag exists
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local commitReference="$1"
 

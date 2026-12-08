@@ -16,7 +16,7 @@
 # $ meetup-list-raw --status pending
 # $ meetup-list-raw --limit 10
 # $ meetup-list-raw --date-min 2024-11 --date-max 2024-11
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

@@ -4,7 +4,7 @@
 # $ fzf-python-tests --source         # Print Python test files
 # $ fzf-python-tests --options        # Print FZF options (one per line)
 # $ fzf-python-tests --postprocess    # Read selection from stdin, print filepath
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h}/__lib/init.zsh"
 source "${functions_source[$0]:A:h}/__lib/fzf-colorize-path.zsh"

@@ -3,7 +3,8 @@
 # $ oroshi-reload-path            # Uses $OROSHI_ROOT
 # $ oroshi-reload-path [root]     # Uses given root instead
 function oroshi-reload-path() {
-  source helper-help-handler || return 0
+  # Absolute path: $PATH is not built yet, as this function builds it
+  source $OROSHI_ROOT/scripts/bin/source/help-check || return 0
   local root="${1:-$OROSHI_ROOT}"
 
   # Build the list of subdirs in ./scripts/bin

@@ -2,7 +2,7 @@
 # Usage:
 # $ review-blog-start ./article.md                          # Upload then return URL
 # $ review-blog-start https://docs.google.com/document/d/x  # Passthrough
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input="$1"

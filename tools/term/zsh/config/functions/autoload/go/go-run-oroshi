@@ -6,7 +6,7 @@
 
 # A help flag as first argument prints the documentation
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-  source helper-help-handler || return 0
+  source help-check || return 0
 fi
 setopt local_options err_return
 

@@ -1,6 +1,6 @@
 # Returns the current Ubuntu version number
 # Usage:
 # $ ubuntu-version  # prints e.g. "24.04"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 lsb_release --release --short 2>/dev/null

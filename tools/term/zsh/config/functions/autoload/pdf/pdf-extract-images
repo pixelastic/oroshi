@@ -1,7 +1,7 @@
 # Extract images from PDF files
 # Usage:
 # $ pdf-extract-images file.pdf [file2.pdf ...]
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 node "${functions_source[$0]:A:h}/__lib/pdf-extract-images.js" "$@"

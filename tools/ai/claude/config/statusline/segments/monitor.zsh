@@ -4,7 +4,7 @@
 # Usage:
 # $ getMonitorSegment abc-123  # REPLY holds the icons for session abc-123
 function getMonitorSegment() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   local sessionId="$1"
 
   REPLY=""

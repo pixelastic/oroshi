@@ -1,7 +1,7 @@
 # Gather deprecation-relevant info about a project and return as JSON
 # Usage:
 # $ deprecate-prepare <project-name>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 DEPRECATE_TMP="$OROSHI_FOLDER_STATE/deprecate"

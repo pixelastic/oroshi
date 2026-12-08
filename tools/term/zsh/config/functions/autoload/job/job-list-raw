@@ -5,7 +5,7 @@
 # Usage:
 # $ job-list-raw         # Every job
 # $ job-list-raw scan    # Only the job named scan
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 # Claude Code starts zsh without bare glob qualifiers, so (N) would read as text
 setopt local_options bare_glob_qual

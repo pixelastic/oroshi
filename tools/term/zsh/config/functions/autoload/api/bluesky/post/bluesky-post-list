@@ -6,7 +6,7 @@
 # $ bluesky-post-list --limit 10
 # $ bluesky-post-list --actor patak.cat --limit 20
 # $ bluesky-post-list --account test
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

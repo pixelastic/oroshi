@@ -3,7 +3,7 @@
 # $ helper-path slugify         # Path of an autoloaded function or a script
 # $ helper-path --reply slugify # Write to $REPLY, no echo
 # Exits non-zero and prints nothing when the name is unknown
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 
 local flagReply=()

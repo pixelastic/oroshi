@@ -93,7 +93,7 @@ Apply patterns from [Style](./references/style.md):
 # $ git-diff-colorize            # Unstaged changes
 # $ git-diff-colorize --staged   # Staged only
 # $ git-diff-colorize --ext ts   # Filter by extension
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 MAX_RESULTS=50

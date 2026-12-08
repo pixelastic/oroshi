@@ -1,7 +1,7 @@
 # Output the name of the container running the highest version of oroshi
 # Usage:
 # $ docker-oroshi-container   # oroshi_1.9.2
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local result="$(
   docker ps \

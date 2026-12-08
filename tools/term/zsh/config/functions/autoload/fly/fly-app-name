@@ -1,7 +1,7 @@
 # Get the name of the current Fly.io application
 # Usage:
 # $ fly-app-name   # Returns the app name for current directory
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local flyConfig="$(fly-config-path)"
 [[ "$flyConfig" == "" ]] && return 1

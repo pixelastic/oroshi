@@ -2,7 +2,7 @@
 # Usage:
 # $ worker-end   # Takes no argument, finds its folder from its own session id
 # Requires a non-empty conclusion.md. Closing Claude without this script changes no state.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/workerFindDirectory.zsh"

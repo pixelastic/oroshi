@@ -4,7 +4,7 @@
 # $ ralph-mode               # Reads plan directory of the current worktree
 # $ ralph-mode <worktree>    # Reads plan directory of the specific worktree
 # $ ralph-mode <plan-dir>    # Reads specified plan directory
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local dir="$(plan-directory "${1:-.}" 2>/dev/null)"

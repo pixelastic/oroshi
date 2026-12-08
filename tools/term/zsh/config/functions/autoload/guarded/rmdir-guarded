@@ -2,7 +2,7 @@
 # Usage:
 # $ rmdir-guarded emptydir          # Delete empty dir in worktree
 # $ rmdir-guarded dir1 dir2         # Delete multiple empty dirs
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 function emitRefusal() {

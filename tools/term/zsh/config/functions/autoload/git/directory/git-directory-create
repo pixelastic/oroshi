@@ -8,7 +8,7 @@
 # $ git-directory-create -a ./npcs             # Creates algolia/npcs and ./npcs
 #                                              # (stops if the token cannot access algolia)
 # $ git-directory-create --algolia ./npcs      # Same as -a
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

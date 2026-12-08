@@ -5,7 +5,7 @@
 # $ airtable-record-search --baseId appXXX --tableId Meetups "{name}='Paris'"
 # $ airtable-record-search --baseId appXXX --tableId tblXXX "SEARCH('paris', LOWER({name}))" --limit 10
 # $ airtable-record-search --baseId appXXX --tableId Meetups --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

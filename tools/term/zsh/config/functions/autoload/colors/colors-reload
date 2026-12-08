@@ -3,7 +3,7 @@
 # - Rebuilding COLORS[], ICONS[], FILETYPES[], PROJECTS[] arrays
 # - Regenerating tool configs (bat, rg, git)
 # - Patching Claude Code syntax highlighting with the Neovim colors
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Reload kitty colors from the current OROSHI_ROOT (supports worktrees)

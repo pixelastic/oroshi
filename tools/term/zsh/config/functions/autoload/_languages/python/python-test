@@ -6,7 +6,7 @@
 # $ python-test module.py __tests__/test_module.py  # Mixed inputs (deduplicated)
 # $ python-test --fail-fast ./path/to/tests/        # Stop at the first failing test
 # $ python-test --token-saving ./path/to/tests/     # Show only failures, or "All tests passed."
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return extended_glob
 
 zparseopts -E -D -fail-fast=flagFailFast -token-saving=flagTokenSaving

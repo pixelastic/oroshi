@@ -1,0 +1,18 @@
+# List the mounted removable drives as mountpoint▮label▮size, one per line
+# Usage:
+# $ usb-list-raw   # /media/tim/VID_ERIN_03▮VID_ERIN_03▮58.4G
+source help-check || return 0
+setopt local_options err_return
+
+local JQ_FILTER='
+  .blockdevices[]
+  | select((.rm == true or .rm == "1") and .mountpoint != null)
+  | [.mountpoint, (.label // ""), .size]
+  | join("▮")
+'
+
+lsblk \
+  --json \
+  --list \
+  --output MOUNTPOINT,LABEL,SIZE,RM \
+  | jq --raw-output "$JQ_FILTER"

@@ -2,7 +2,7 @@
 # Usage:
 # $ refactor-start              # defaults to reduce
 # $ refactor-start rewrite      # explicit wave
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local currentWave="${1:-reduce}"

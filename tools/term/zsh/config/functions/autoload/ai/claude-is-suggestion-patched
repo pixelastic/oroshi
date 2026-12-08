@@ -3,7 +3,7 @@
 # $ claude-is-suggestion-patched                # Check $OROSHI_ROOT/node_modules/.bin/claude
 # $ claude-is-suggestion-patched /path/to/bin   # Check a given binary
 # Silent — no output, exit code only.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local binaryPath="${1:-$OROSHI_ROOT/node_modules/.bin/claude}"

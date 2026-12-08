@@ -5,7 +5,7 @@
 # $ claude-usage-report             # Update the SQLite file, build the page and open it
 # $ claude-usage-report --no-open   # Do not open the page
 # $ claude-usage-report --path      # Print the path of the page, without updating it
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D -- -no-open=flagNoOpen -path=flagPath

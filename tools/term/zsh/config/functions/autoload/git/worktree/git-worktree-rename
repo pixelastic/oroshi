@@ -2,7 +2,7 @@
 # Usage:
 # $ git-worktree-rename <new>           # rename current linked worktree
 # $ git-worktree-rename <old> <new>     # rename named linked worktree
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local oldBranch="$1"

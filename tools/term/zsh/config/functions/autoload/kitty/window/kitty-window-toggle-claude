@@ -1,6 +1,6 @@
 # Toggle between current window and a dedicated Claude Code window
 # Each tab has its own Claude window stored in a "Claude" parking tab
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 colors-load-definitions
 local currentWindowId=$(kitty-window-active-id)

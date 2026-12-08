@@ -1,7 +1,7 @@
 # Remove an MCP server from the user Claude config
 # Usage:
 # $ claude-mcp-remove context7
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local name="$1"

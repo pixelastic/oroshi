@@ -3,7 +3,7 @@
 # $ better-find pattern          # Search in current directory
 # $ better-find pattern path/    # Search in specific path
 # $ better-find --extension txt . path/
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 fd \

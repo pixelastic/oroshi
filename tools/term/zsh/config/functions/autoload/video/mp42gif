@@ -2,6 +2,6 @@
 # Usage:
 # $ mp42gif ./*.mp4        # Convert all mp4 files to gif
 # $ mp42gif -f ./*.mp4     # Overwrites existing destinations
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 img-convert --from mp4 --to gif "$@"

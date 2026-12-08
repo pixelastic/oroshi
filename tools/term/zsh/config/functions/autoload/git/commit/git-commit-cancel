@@ -1,7 +1,7 @@
 # Cancel last commit, keeping changes staged
 # Usage:
 # $ git-commit-cancel
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 git reset --soft HEAD~1

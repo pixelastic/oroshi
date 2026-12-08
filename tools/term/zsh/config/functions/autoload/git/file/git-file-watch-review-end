@@ -1,7 +1,7 @@
 # Remove processed review comments by ID
 # Usage:
 # $ git-file-watch-review-end id1 id2 ...
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # At least one ID required

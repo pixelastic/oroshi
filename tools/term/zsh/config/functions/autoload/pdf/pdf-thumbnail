@@ -2,7 +2,7 @@
 # Usage:
 # $ pdf-thumbnail ./file.pdf              # Saves as ./file.png
 # $ pdf-thumbnail ./file.pdf ./file.jpg   # Saves as ./file.jpg
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local input="$1"
 local output="$2"

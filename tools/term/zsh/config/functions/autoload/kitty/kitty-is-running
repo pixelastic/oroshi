@@ -1,7 +1,7 @@
 # Check if a live Kitty instance answers remote control
 # Usage:
 # $ kitty-is-running   # Exit 0 if a Kitty instance responds, 1 otherwise
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 kitty-remote ls >/dev/null 2>&1

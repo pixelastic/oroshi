@@ -1,6 +1,6 @@
 # Find the config path
 # Usage:
 # $ fly-config-path   # Returns path to the closest config
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 find-up fly.toml

@@ -2,7 +2,7 @@
 # Usage:
 # $ docker-container-count ubuntu:latest  # For a specific tag
 # $ docker-container-count ubuntu         # For all tags
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local query="$1"
 

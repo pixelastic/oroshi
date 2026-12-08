@@ -3,7 +3,7 @@
 # Usage:
 # $ git-worktree-commits-record           # current worktree
 # $ git-worktree-commits-record /path/to/worktree
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local worktreePath="${1:-$PWD}"

@@ -8,7 +8,7 @@
 # $ make-scenario-list "sync" --limit 10
 # $ make-scenario-list --folderId 399268
 # $ make-scenario-list "sync" --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

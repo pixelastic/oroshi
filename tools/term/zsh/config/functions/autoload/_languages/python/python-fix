@@ -6,7 +6,7 @@
 # $ python-fix --stdout ./path/to/file.py                 # Output fixed code to stdout
 # $ python-fix --original-path /real/path.py /tmp/file.py # Resolve config from real path
 # $ python-fix --original-path /real/path.py --stdout /tmp/file.py # Same, output to stdout
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

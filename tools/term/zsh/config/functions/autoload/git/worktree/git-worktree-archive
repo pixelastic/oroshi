@@ -2,7 +2,7 @@
 # Skips silently when no commit of the worktree was pushed (see git-worktree-commits-record)
 # Usage:
 # $ git-worktree-archive /path/to/worktree
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local worktreePath="$1"

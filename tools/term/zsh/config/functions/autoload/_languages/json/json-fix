@@ -5,7 +5,7 @@
 # $ json-fix ./src/                                       # Expand directory, fix all JSON files
 # $ json-fix --stdout ./path/to/file.json                 # Output fixed code to stdout
 # $ json-fix --original-path /real/path.json /tmp/file.json # Resolve config from real path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

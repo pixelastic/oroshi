@@ -2,6 +2,6 @@
 # Output format: name:description (for use with zsh _describe)
 # Usage:
 # $ complete-git-worktrees-linked
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 complete-git-worktrees --linked

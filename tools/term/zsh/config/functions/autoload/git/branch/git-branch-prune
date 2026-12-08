@@ -2,7 +2,7 @@
 # Usage:
 # $ git-branch-prune        # Only displays branches to prune
 # $ git-branch-prune -f     # Actually do it
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Runs as dry-run by default, unless -f is passed

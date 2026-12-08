@@ -6,7 +6,7 @@
 # $ review-diff <branch>         # Since branch start
 # $ review-diff <sha>            # Single-commit review
 # $ review-diff <from>..<to>     # Range diff
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Display diff between two points

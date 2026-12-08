@@ -4,7 +4,7 @@
 # No fallback to the Active Tab.
 # Returns: 2 when $KITTY_WINDOW_ID is empty, 1 when no tab holds that window.
 # Both print a message on stderr
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Without a window there is no Current Tab

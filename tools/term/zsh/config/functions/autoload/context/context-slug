@@ -6,7 +6,7 @@
 # $ context-slug --project myapp                  # myapp--yarn-sync (in worktree)
 # $ context-slug --branch feat/x                  # oroshi--feat_x
 # $ context-slug --project myapp --branch feat/x  # myapp--feat_x
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

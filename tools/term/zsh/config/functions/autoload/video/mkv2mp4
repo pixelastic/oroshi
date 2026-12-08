@@ -2,7 +2,7 @@
 # Usage:
 # mkv2mp4 path.mkv            # Convert one file
 # mkv2mp4 file1.mkv file2.mkv # Convert several files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 zparseopts -E -D \
   f=flagForce \

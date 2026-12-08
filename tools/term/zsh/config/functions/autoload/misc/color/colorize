@@ -5,7 +5,7 @@
 #   $ colorize anything 145 42        # Foreground is 145 and background is 42
 #   $ colorize anything 145 42 --zsh  # Output in zsh prompt format
 #   $ colorize --reply main blue      # Write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local flagZsh
 local flagReply

@@ -9,7 +9,7 @@
 # $ git-worktree-delete fix/bug feat/thing
 # $ git-worktree-delete           # from inside a worktree
 # $ git-worktree-delete --force
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

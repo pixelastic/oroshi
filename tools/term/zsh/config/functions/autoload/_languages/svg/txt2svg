@@ -2,7 +2,7 @@
 # Usage:
 # $ txt2svg "A colored butterfly next to a rose"          # → a-colored-butterfly-next-to-a-rose.svg
 # $ txt2svg --output butterfly.svg "A butterfly"           # → butterfly.svg
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D -output:=flagOutput

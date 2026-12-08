@@ -4,7 +4,7 @@
 # Usage:
 # $ echo "foo▮bar" | table         # foo  bar
 # $ table "foo▮bar"                # foo  bar
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Read from arg or from pipe, the arg wins over an inherited pipe

@@ -1,7 +1,7 @@
 # Return video info from a video file
 # Usage:
 # $ video-info ./path/video.mkv
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 ffprobe \

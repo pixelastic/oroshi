@@ -4,7 +4,7 @@
 # $ fzf-bats-test --source         # Print test files
 # $ fzf-bats-test --options        # Print FZF options (one per line)
 # $ fzf-bats-test --postprocess    # Read selection from stdin, print filepath
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local __lib="${functions_source[$0]:A:h}/__lib"
 source "$__lib/init.zsh"

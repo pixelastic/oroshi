@@ -5,7 +5,7 @@
 # Exits 0 when the sync score is strictly above the threshold, 1 otherwise
 # (including a score equal to the threshold). Prints nothing on success.
 # Also fails when the SRT, the video or the score is unavailable.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Minimum sync score. ffsubsync does not normalize the score magnitude, but its

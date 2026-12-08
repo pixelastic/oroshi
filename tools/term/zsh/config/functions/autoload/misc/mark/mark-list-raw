@@ -1,7 +1,7 @@
 # List all marks as name▮resolvedPath lines
 # Usage:
 # $ mark-list-raw
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 
 # Nothing to list if OROSHI_MARKPATH doesn't exist or is empty

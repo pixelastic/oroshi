@@ -8,7 +8,7 @@
 # nothing and exits 1. Run it again with a name from the candidates.
 # The document is written to $OROSHI_FOLDER_STATE/claude/sidequests/<slug>.md
 # The worktree install output goes to $OROSHI_FOLDER_STATE/sidequest/<slug>.log
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Output JSON with all registered projects as a projectName▮projectPath array

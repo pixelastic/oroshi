@@ -2,7 +2,7 @@
 # Usage:
 # $ kitty-tab-layout-switch 123 grid  # Switch tab 123 to grid layout
 # $ kitty-tab-layout-switch 456 tall  # Switch tab 456 to tall layout
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tabId="$1"

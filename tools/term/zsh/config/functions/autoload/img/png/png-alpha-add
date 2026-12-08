@@ -2,7 +2,7 @@
 # Usage:
 # $ png-alpha-add ./input.png red                        # → ./input.transparent.png
 # $ png-alpha-add --output ./out.png ./input.png red     # → ./out.png
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h:h}/__lib/compressed.zsh"
 

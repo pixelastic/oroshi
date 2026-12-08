@@ -4,7 +4,7 @@
 # A paused or expired job can be triggered too
 # Usage:
 # $ job-trigger scan   # 2026-12-01 09:30:12
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/unit.zsh"

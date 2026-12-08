@@ -2,7 +2,7 @@
 # Usage:
 # $ process-cwd 1234    # "/home/user/project"
 # $ process-cwd         # Current process
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Default to current process

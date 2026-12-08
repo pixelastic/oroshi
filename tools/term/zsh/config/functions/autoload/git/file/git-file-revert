@@ -2,7 +2,7 @@
 # Usage:
 # $ git-file-revert ./path/to/file
 # $ git-file-revert file1.txt file2.txt
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 for file in "$@"; do

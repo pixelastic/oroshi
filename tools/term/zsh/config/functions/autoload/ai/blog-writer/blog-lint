@@ -1,7 +1,7 @@
 # Lint a blog draft with the Vale blog profile and enforce the word limit
 # Usage:
 # $ blog-lint draft.md   # Print a JSON array of violations, exit 1 if any
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 MAX_WORDS=2000

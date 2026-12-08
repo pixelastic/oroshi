@@ -1,0 +1,18 @@
+# Display the mounted removable drives
+# Usage:
+# $ usb-list   # Label, size and mount point of each USB key
+source help-check || return 0
+setopt local_options err_return
+
+local rawDrives="$(usb-list-raw)"
+
+# Nothing to display without a mounted key
+[[ "$rawDrives" == "" ]] && return 0
+
+local output=""
+for rawDrive in ${(f)rawDrives}; do
+  local fields=(${(@ps/▮/)rawDrive})
+  output+="${fields[2]}▮${fields[3]}▮${fields[1]}\n"
+done
+
+table $output

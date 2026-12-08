@@ -1,7 +1,7 @@
 # Apply the autocorrect rules to the text read on stdin
 # Usage:
 # $ echo "open the ichu" | mic2txt-autocorrect   # open the issue
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local rulesFile="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/mic2txt/__data/autocorrect.json"

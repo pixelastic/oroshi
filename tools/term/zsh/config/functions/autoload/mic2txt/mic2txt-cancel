@@ -1,7 +1,7 @@
 # Cancel an in-progress mic2txt recording
 # Usage:
 # $ mic2txt-cancel
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tmpFolder=${MOCK_MIC2TXT_TMP_FOLDER:-/dev/shm/oroshi/mic2txt}

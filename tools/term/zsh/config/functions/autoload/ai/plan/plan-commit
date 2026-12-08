@@ -4,7 +4,7 @@
 # $ plan-commit "message"                             # from current worktree
 # $ plan-commit "message" /some/path                  # explicit repo path
 # $ plan-commit "message" --project myapp --branch x  # override context
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local commitMessage="$1"

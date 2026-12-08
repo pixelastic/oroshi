@@ -1,7 +1,7 @@
 # Check if a file exists in the HEAD commit
 # Usage:
 # $ git-file-in-head ./path/to/file  # exits 0 if in HEAD, non-0 otherwise
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 git cat-file \

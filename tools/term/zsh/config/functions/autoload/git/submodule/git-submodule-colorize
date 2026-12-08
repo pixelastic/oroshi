@@ -2,7 +2,7 @@
 # Usage:
 # $ git-submodule-colorize private                 # private
 # $ git-submodule-colorize --with-icon             # $ICONS[git-submodule] private
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

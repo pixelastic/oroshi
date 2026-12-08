@@ -1,7 +1,7 @@
 # Convert an image to be compatible as a Kindle screensaver
 # Usage:
 # $ kindle-screensaver image.jpg
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 magick "$1" \

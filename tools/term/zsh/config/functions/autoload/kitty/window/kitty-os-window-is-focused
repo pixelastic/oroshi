@@ -1,7 +1,7 @@
 # Check if the kitty OS window is the Wayland-level focused application
 # Usage:
 # $ kitty-os-window-is-focused   # Exit 0 if focused, 1 otherwise
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local lsOutput="$(kitty-remote ls)"

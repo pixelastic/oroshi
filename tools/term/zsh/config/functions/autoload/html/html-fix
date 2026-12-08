@@ -4,7 +4,7 @@
 # $ html-fix --in-place ./path/to/file.html            # Overwrite the file in place
 # $ echo "<html>" | html-fix                             # html from stdin, fixed html to stdout
 # $ echo "<html>" | html-fix --filepath ./realpath.html  # Specify file location for config resolution
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Delegate to prettier-fix with HTML parser

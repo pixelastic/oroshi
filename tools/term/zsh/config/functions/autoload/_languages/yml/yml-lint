@@ -6,7 +6,7 @@
 # $ yml-lint --fix file.yml        # Fix then report remaining
 # $ yml-lint src/                  # Expand directory, lint all YAML files
 # $ yml-lint file1.yml file2.yml   # Multiple files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

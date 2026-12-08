@@ -4,7 +4,7 @@
 # Usage:
 # $ ls-token-saving -la            # Same arguments as ls
 # $ ls-token-saving -la src docs   # Several paths
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Token saving disabled: run the original command unchanged

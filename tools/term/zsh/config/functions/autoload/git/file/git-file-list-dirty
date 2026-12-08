@@ -2,7 +2,7 @@
 # Usage:
 # $ git-file-list-dirty                        # current directory
 # $ git-file-list-dirty --include-submodules   # include submodule dirty files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local rawFiles="$(git-file-list-dirty-raw "$@")"
 

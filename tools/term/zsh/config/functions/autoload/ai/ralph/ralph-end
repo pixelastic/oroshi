@@ -2,7 +2,7 @@
 # In auto mode: queue the next command, then stop Claude.
 # Usage:
 # $ ralph-end <planDirectory>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local planDirectory="$1"

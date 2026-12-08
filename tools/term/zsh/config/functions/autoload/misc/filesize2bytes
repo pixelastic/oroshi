@@ -3,7 +3,7 @@
 # $ filesize2bytes 25M   # 26214400
 # $ filesize2bytes 1G    # 1073741824
 # $ filesize2bytes 500K  # 512000
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 if [[ "$1" == "" ]]; then

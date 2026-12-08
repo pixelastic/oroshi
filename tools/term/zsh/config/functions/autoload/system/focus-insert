@@ -3,7 +3,7 @@
 # $ focus-insert "this is my text"
 #
 # Note: This will probably be triggered from a keybinding
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input="$1"

@@ -2,7 +2,7 @@
 # Usage:
 # $ fly-app-logs         # View logs for current app
 # $ fly-app-logs myapp   # View logs for specific app
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local appName="$1"
 

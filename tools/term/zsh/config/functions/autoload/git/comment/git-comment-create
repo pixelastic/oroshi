@@ -7,7 +7,7 @@
 # $ git-comment-create --pullrequestId 108 --body-file ./comment.md
 # $ git-comment-create --issueId 42 --body "Thanks" --repo pixelastic/imoen
 # {"id","url"}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return pipe_fail
 
 source "${functions_source[$0]:A:h:h}/github/__lib/body-resolve.zsh"

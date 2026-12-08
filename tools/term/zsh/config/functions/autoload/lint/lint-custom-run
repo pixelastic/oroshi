@@ -2,7 +2,7 @@
 # This is used internally by zsh-lint and bats-lint
 # Usage:
 # $ lint-custom-run --disable-prefix <prefix> <rule-fn> [rule-fn ...] -- <file> [file ...]
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -D -E -- -disable-prefix:=flagDisablePrefix

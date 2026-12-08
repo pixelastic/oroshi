@@ -2,7 +2,7 @@
 # Reads dist/colors.json to resolve color names to ansi/hex values
 # Usage:
 #   $ projects-build
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"

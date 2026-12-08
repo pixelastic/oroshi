@@ -1,6 +1,6 @@
 # Returns the number of currently opened pullrequests
 function oroshi-prompt-populate:git_pullrequests() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   OROSHI_PROMPT_PARTS[git_pullrequests]=""
   (($GIT_DIRECTORY_IS_REPOSITORY)) || return
   git-directory-is-github || return

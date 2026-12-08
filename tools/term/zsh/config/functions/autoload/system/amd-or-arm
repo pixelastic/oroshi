@@ -1,6 +1,6 @@
 # Check if I'm on arm64 or amd64
 # Usage:
 # $ amd-or-arm  # prints "amd64" or "arm64"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 dpkg --print-architecture

@@ -2,7 +2,7 @@
 # Usage:
 # $ img-orientation ./photo.jpg           # landscape
 # $ img-orientation ./a.png ./b.png       # One line per image
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 for file in "$@"; do

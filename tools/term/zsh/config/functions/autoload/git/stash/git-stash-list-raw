@@ -1,7 +1,7 @@
 # Machine-readable list of stashes: index▮message▮date
 # Usage:
 # $ git-stash-list-raw
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local rawList="$(git stash list --format='%gd▮%s▮%cr')"

@@ -6,7 +6,7 @@
 # $ make-scenario-search "sync" --limit 10
 # $ make-scenario-search --folderId 399268
 # $ make-scenario-search "sync" --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

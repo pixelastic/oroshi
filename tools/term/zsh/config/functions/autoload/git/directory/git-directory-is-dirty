@@ -3,7 +3,7 @@
 # Usage:
 # $ git-directory-is-dirty         # Current directory
 # $ git-directory-is-dirty /path   # Given path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local targetPath="${1:-.}"

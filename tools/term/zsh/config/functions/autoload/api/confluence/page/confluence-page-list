@@ -4,7 +4,7 @@
 # $ confluence-page-list "paris meetup"
 # $ confluence-page-list "paris meetup" --limit 10
 # $ confluence-page-list "paris meetup" --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

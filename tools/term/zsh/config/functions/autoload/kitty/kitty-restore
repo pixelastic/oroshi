@@ -2,7 +2,7 @@
 # If kitty is already running, focus it instead of starting a second instance.
 # Usage:
 # $ kitty-restore
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 
 # Never touch the socket of a live instance, only raise its window

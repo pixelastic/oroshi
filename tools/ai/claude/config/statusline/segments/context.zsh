@@ -25,7 +25,7 @@ function sessionIsWorker() {
 }
 
 function getContextSegment() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   local currentDirectory="$1"
   local sessionId="$2"
 

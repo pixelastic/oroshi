@@ -1,7 +1,7 @@
 # Sort stdin lines by ascending length
 # Usage:
 # $ echo "long\nhi" | sort-by-length
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 awk '{ print length(), $0 | "sort -n | cut -d\\  -f2-" }'

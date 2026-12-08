@@ -5,7 +5,7 @@
 # matching within 1.5 seconds, and the scale and offset (seconds) fitted so that
 # reference ~ candidate * scale + offset.
 # Exits 0 when aligned, 1 otherwise (misaligned, unsure or error).
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local candidate="$1"

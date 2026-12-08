@@ -2,7 +2,7 @@
 # Usage:
 # $ kitty-tab-notification-remove {tabId}   # Remove specific tab
 # $ kitty-tab-notification-remove           # Remove current tab
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local tabId=$1
 [[ $tabId == "" ]] && tabId="$(kitty-tab-current-id)"

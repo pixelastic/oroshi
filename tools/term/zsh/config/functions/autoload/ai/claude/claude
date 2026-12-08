@@ -1,7 +1,7 @@
 # Wrapper around claude, patching its syntax colors and suggestion key first when needed
 # Usage:
 # $ claude
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Default stop sound to auto if not already set

@@ -1,7 +1,7 @@
 # Open ctrl-p file picker in overlay and send selection to parent window
 # Usage:
 # $ kitty-ctrl-p    # Opens file picker; inserts selected path(s) into parent window
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local parentId="$(kitty-overlay-window-id)"

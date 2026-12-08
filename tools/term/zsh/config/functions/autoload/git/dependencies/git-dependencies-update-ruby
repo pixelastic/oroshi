@@ -3,7 +3,7 @@
 # $ git-dependencies-update-ruby d34db33f
 # $ git-dependencies-update-ruby d34db33f --repo /path/to/repo
 # $ git-dependencies-update-ruby --repo /path/to/repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

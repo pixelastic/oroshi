@@ -1,7 +1,7 @@
 # Check if a yarn install is currently running
 # Usage:
 # $ yarn-install-in-progress && echo "installing..."
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 git-dependencies-in-progress-lockfile node --reply

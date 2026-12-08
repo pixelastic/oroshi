@@ -1,7 +1,7 @@
 # Transform a ZSH env file (export KEY="VALUE" lines) to JSON
 # Usage:
 # $ zsh2json ./path/to/file.zsh   # Creates file.json
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input=$1

@@ -2,7 +2,7 @@
 # Usage:
 # $ make-webhook-enable 123
 # $ make-webhook-enable 123 --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

@@ -3,7 +3,7 @@
 # $ git-config-get branch.main.remote                            # From repo config
 # $ git-config-get --file .gitmodules submodule.private.branch   # From specific file
 # $ git-config-get --repo /path branch.main.remote               # In specific repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

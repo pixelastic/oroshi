@@ -4,7 +4,7 @@
 # Usage:
 # $ getRalphSegment ~/www/worktrees/foo  # REPLY holds the plan badge and the auto icon
 function getRalphSegment() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   local currentDirectory="$1"
 
   REPLY=""

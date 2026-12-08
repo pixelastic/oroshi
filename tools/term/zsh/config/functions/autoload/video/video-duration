@@ -2,7 +2,7 @@
 # Usage:
 # $ video-duration ./video.mp4            # 01:05
 # $ video-duration --seconds ./video.mp4  # 65.500000
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

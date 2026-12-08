@@ -1,7 +1,7 @@
 # Returns the color of a given tag
 # Usage:
 # $ docker-tag-color latest
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

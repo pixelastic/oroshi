@@ -2,7 +2,7 @@
 # Usage:
 # $ rename-to-directory song.mp3       # Creates song/song.mp3
 # $ rename-to-directory a.txt b.txt    # Wraps multiple files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 for file in "$@"; do

@@ -1,5 +1,5 @@
 # Toggle the model used by mic2txt
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 mode-toggle mic2txt-model openai parakeet groq

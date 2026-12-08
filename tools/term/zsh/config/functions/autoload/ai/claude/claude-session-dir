@@ -5,7 +5,7 @@
 # Usage:
 # $ claude-session-dir abc-123  # /tmp/oroshi/claude/sessions/abc-123
 # $ claude-session-dir          # /tmp/oroshi/claude/sessions/$CLAUDE_SESSION_ID (nothing if unset)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local sessionId="${1:-$CLAUDE_SESSION_ID}"

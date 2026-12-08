@@ -3,7 +3,7 @@
 # $ tangent-update                  # Print the conclusion paths of closed tangents, mark them acknowledged
 # $ tangent-update --acknowledged   # Print the conclusion paths of acknowledged tangents again
 # Keeps the brief and the conclusion on disk. Prints nothing when there is nothing to read.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/tangentListByStatus.zsh"

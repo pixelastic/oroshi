@@ -7,7 +7,7 @@
 # $ git-merge-json --stdout base.json ours.json theirs.json   # Print the result, leave the files untouched
 #
 # Used by git as the "jsonlist" merge driver (see .gitattributes)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

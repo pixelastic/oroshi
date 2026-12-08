@@ -1,7 +1,7 @@
 # Add an MCP server to the user Claude config (dispatcher — delegates to claude-mcp-add-<name>)
 # Usage:
 # $ claude-mcp-add <name>
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local name="$1"

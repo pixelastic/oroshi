@@ -3,7 +3,7 @@
 # Usage:
 # $ process-tree        # Current process
 # $ process-tree 1234   # From specific PID
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local pid="${1:-$$}"

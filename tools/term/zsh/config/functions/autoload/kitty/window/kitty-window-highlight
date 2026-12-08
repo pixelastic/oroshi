@@ -2,7 +2,7 @@
 # Usage:
 # $ kitty-window-highlight '#d69e2e'              # Current window
 # $ kitty-window-highlight --window 7 '#d69e2e'   # Specific window
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

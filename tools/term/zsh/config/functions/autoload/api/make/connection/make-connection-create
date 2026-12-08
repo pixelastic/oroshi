@@ -8,7 +8,7 @@
 # $ make-connection-create --name "Airtable of Paris" --service airtable3
 # $ make-connection-create --name "Airtable of Paris" --service airtable3 --scope data.records:read --scope schema.bases:read
 # $ make-connection-create --name "Airtable of Paris" --service airtable3 --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

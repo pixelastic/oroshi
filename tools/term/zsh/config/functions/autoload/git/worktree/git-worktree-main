@@ -3,7 +3,7 @@
 # $ git-worktree-main                    # from the main repo or a linked worktree
 # $ git-worktree-main /path/to/worktree  # resolve from a given path
 # $ git-worktree-main --reply            # write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local flagReply=()

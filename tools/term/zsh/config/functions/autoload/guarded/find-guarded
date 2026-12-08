@@ -5,7 +5,7 @@
 # Usage:
 # $ find-guarded . -name '*.js'        # Same arguments as find
 # $ find-guarded /home -name '*.js'    # Stopped after 2 seconds, exit code 124
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 TIME_LIMIT_SECONDS=2

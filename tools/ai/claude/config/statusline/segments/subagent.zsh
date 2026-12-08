@@ -4,7 +4,7 @@
 # Usage:
 # $ getSubagentSegment abc-123  # REPLY holds the dots for session abc-123
 function getSubagentSegment() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   local sessionId="$1"
 
   REPLY=""

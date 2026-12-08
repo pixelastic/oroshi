@@ -4,7 +4,7 @@
 # $ docker-image-name nope           # Exits with 1
 #
 # Note: Will prefer the highest version tag over :latest in case of several matches
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local imageId="$1"
 

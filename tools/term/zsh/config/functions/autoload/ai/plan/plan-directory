@@ -5,7 +5,7 @@
 # $ plan-directory --project myapp                  # override project
 # $ plan-directory --branch feat/x                  # override branch
 # $ plan-directory --project myapp --branch feat/x  # override both
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local slug="$(context-slug "$@")"

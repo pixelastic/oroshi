@@ -2,7 +2,7 @@
 # Exits 1 if no matching Worktree exists
 # Usage:
 # $ git-worktree-path fix/bug   # → /path/to/worktrees/my-repo--fix_bug
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local branch="$1"

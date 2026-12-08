@@ -8,7 +8,7 @@
 # Prints a JSON array, oldest first, of at most five entries:
 # [{"slug": "...", "project": "...", "date": "YYYY-MM-DD", "archive": "/absolute/path"}]
 # Prints [] when no topic remains.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 MAX_TOPICS=5

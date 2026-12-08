@@ -4,7 +4,7 @@
 # $ context-path /path/to/project/src/foo      # Returns src/foo
 # $ context-path /path/to/project              # Returns ""
 # $ context-path --reply /path/to/project      # Writes to $REPLY instead of stdout
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

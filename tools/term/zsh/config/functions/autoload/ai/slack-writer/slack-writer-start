@@ -2,7 +2,7 @@
 # Usage:
 # $ slack-writer-start
 # {"draftPath":"/tmp/oroshi/claude/slack-writer/e8d0442d.md"}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local sessionDirectory="/tmp/oroshi/claude/slack-writer"

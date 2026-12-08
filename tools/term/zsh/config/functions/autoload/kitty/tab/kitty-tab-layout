@@ -2,7 +2,7 @@
 # Usage:
 # $ kitty-tab-layout       # Get layout of current tab
 # $ kitty-tab-layout 123   # Get layout of tab with ID 123
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local tabId="$1"

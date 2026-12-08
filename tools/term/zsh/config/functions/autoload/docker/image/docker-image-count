@@ -2,7 +2,7 @@
 # Usage:
 # $ docker-image-count ubuntu         # 2 if :latest and :22.04
 # $ docker-image-count nope           # 0
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local imageName="$@"
 

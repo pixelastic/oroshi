@@ -20,19 +20,19 @@ run_this_rule() {
 }
 
 @test "flags help handler that only appears in a comment" {
-  local -a input=( '# source helper-help-handler || return 0' 'echo hello' )
+  local -a input=( '# source help-check || return 0' 'echo hello' )
   run_this_rule "${input[@]}"
   expect_rule_violation missingHelpHandler 1
 }
 
 @test "clean — function sources the help handler" {
-  local -a input=( '# My function' 'source helper-help-handler || return 0' 'setopt local_options err_return' )
+  local -a input=( '# My function' 'source help-check || return 0' 'setopt local_options err_return' )
   run_this_rule "${input[@]}"
   expect_clean
 }
 
 @test "clean — script sources the help handler" {
-  local -a input=( '#!/usr/bin/env zsh' '# My script' 'source helper-help-handler || return 0' 'set -e' )
+  local -a input=( '#!/usr/bin/env zsh' '# My script' 'source help-check || return 0' 'set -e' )
   run_this_rule "${input[@]}"
   expect_clean
 }

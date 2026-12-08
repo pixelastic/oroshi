@@ -2,7 +2,7 @@
 # Usage:
 # $ kitty-window-filter-process claude          # Search current tab
 # $ kitty-window-filter-process claude --tab 5  # Search specific tab
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

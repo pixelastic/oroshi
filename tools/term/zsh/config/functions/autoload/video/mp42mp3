@@ -1,7 +1,7 @@
 # Extract audio from an MP4 file as MP3
 # Usage:
 # $ mp42mp3 file.mp4
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input=$1

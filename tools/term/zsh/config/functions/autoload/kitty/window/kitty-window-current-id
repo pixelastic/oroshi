@@ -3,7 +3,7 @@
 # $ kitty-window-current-id   # Print the Current Window id
 # No fallback to the Active Window.
 # Returns: 1 (with a message on stderr) when $KITTY_WINDOW_ID is empty
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Without a window there is no Current Window

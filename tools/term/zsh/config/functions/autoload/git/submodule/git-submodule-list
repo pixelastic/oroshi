@@ -1,7 +1,7 @@
 # Display the list of submodules
 # Usage:
 # $ git-submodule-list
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local rawList="$(git-submodule-list-raw)"

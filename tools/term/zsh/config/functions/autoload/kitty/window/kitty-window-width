@@ -1,7 +1,7 @@
 # Get the column width of a Kitty window
 # Usage: kitty-window-width               # Get current window width
 #        kitty-window-width <windowId>    # Get width of specific window
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local windowId="$1"

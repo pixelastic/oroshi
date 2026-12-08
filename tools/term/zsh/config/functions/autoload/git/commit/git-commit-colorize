@@ -3,7 +3,7 @@
 # $ git-commit-colorize                    # {currentCommit}
 # $ git-commit-colorize upstream           # abcdef
 # $ git-commit-colorize --with-icon        #  abcdef
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 zparseopts -E -D \
   -with-icon=flagWithIcon

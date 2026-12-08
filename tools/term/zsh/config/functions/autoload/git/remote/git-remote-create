@@ -3,7 +3,7 @@
 # $ git-remote-create pixelastic {url} # Create a new remote pointing to the specified url
 # $ git-remote-create pixelastic       # Create a new remote pointing to pixelastic user
 #                                      # instead of the existing GitHub user
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local remoteName="$1"

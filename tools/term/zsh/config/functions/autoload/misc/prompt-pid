@@ -2,7 +2,7 @@
 # Usage:
 # $ prompt-pid
 # Get the tree of all processes down to the current script
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local pidTree="$(pstree -psa $$)"
 

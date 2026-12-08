@@ -4,7 +4,7 @@
 # $ yarn-dependency-update firost aberlass # Update the firost and aberlaas dependencies
 # $ yarn-dependency-update                 # Stops and display a warning
 # $ yarn-dependency-update --force firost  # Allows updating a dependency in the workspace root
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 zparseopts -E -D \
   -force=flagForce

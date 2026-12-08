@@ -1,7 +1,7 @@
 # Convert an MP3 audio file to a VTT subtitle file using OpenAI's Whisper API
 # Usage:
 # $ mp32vtt file.mp3  # Creates file.vtt
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local inputFile="$1"

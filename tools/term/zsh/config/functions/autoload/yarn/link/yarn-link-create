@@ -5,7 +5,7 @@
 # manually here
 # Usage:
 # $ yarn-link-create ./path/to/module   # Link current project to module
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local modulePath="${1:a}"
 

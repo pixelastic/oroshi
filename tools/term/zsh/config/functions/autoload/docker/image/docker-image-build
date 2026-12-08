@@ -3,7 +3,7 @@
 # $ docker-image-build                           # Build local directory image
 # $ docker-image-build image-name                # Set the image name
 # $ docker-image-build image-name --stage=prod   # Specify the stage to build (... AS prod)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

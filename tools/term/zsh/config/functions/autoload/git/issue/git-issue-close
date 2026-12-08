@@ -5,7 +5,7 @@
 # $ git-issue-close 42 --not-planned   # Close as not planned
 # $ git-issue-close 42 --repo pixelastic/imoen
 # {"id","state"}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return pipe_fail
 
 zparseopts -E -D \

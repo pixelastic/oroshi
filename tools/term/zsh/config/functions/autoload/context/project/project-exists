@@ -1,7 +1,7 @@
 # Check if a project exists by name
 # Usage:
 # $ project-exists "aberlaas" && echo "exists"   # exits 0 if project is registered
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local projectName="$1"
 

@@ -1,7 +1,7 @@
 # Stop a process by its PID and wait until it is really closed
 # Usage:
 # $ process-kill 24356
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local pid=$1

@@ -5,7 +5,7 @@
 # $ yml-fix ./src/                                        # Expand directory, fix all YAML files
 # $ yml-fix --stdout ./path/to/file.yml                   # Output fixed code to stdout
 # $ yml-fix --original-path /real/path.yml /tmp/file.yml  # Resolve config from real path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"
@@ -53,5 +53,5 @@ eslint-fix "${originalPathArgs[@]}" "${files[@]}"
 # Stdout mode: output and cleanup
 if [[ "$temporaryFile" != "" ]]; then
   cat "$temporaryFile"
-  rm -f "$temporaryFile"
+  rm --force "$temporaryFile"
 fi

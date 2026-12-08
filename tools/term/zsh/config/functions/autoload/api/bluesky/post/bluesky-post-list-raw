@@ -6,7 +6,7 @@
 # $ bluesky-post-list-raw --limit 10
 # $ bluesky-post-list-raw --actor patak.cat --limit 20
 # $ bluesky-post-list-raw --account test
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

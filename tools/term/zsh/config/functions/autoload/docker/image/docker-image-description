@@ -1,7 +1,7 @@
 # Display the description of an official Docker image
 # Usage:
 # $ docker-image-description ubuntu    # Ubuntu is a Debian-based Linux...
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local imageName="$1"
 

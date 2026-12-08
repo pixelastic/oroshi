@@ -2,7 +2,7 @@
 # Usage:
 # $ yarn-workspace-list              # From current directory
 # $ yarn-workspace-list /some/path   # From given path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

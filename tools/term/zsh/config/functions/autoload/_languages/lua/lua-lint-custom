@@ -1,7 +1,7 @@
 # Run custom rules on Lua files, output violations as a unified JSON array
 # Usage:
 # $ lua-lint-custom file.lua [file2.lua ...]
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"

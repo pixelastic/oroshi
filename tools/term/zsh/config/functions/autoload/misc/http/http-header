@@ -1,7 +1,7 @@
 # Return HTTP headers for a given URL
 # Usage:
 # $ http-header https://example.com
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 curl --silent --dump-header - "$1" --output /dev/null

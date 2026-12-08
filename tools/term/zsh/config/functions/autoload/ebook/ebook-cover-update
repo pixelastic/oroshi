@@ -2,7 +2,7 @@
 # Usage:
 # $ ebook-cover-add ./book.epub                     # Update the cover with book.jpg
 # $ ebook-cover-add ./book.epub --cover=./cover.png  # Update the book cover with specified one
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 zparseopts -E -D \
   -cover:=flagCover

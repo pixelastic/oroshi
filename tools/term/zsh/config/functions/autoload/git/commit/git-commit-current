@@ -2,7 +2,7 @@
 # Usage
 # $ git-commit-current              # Current commit hash
 # $ git-commit-current /path/repo   # Current commit hash of repo at path
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local repoDirectory="${1:-$PWD}"
 git -C "$repoDirectory" log \

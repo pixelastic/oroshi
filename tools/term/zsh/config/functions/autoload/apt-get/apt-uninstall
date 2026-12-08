@@ -3,7 +3,7 @@
 #   $ apt-uninstall zsh       # Uninstall zsh
 #   $ apt-uninstall zsh fish  # Uninstalls zsh and fish
 #   $ apt-uninstall           # Provides a searchable list of software to uninstall
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local packages="$@"
 

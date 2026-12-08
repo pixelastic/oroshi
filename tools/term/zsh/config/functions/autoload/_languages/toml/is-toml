@@ -2,7 +2,7 @@
 # Usage:
 # $ is-toml /path/to/config.toml    # exit 0 (.toml extension)
 # $ is-toml /path/to/script.js      # exit 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

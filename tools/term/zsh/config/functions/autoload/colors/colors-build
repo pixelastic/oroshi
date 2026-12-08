@@ -4,7 +4,7 @@
 # Output:
 #   dist/colors.zsh  — COLORS[name]=ansi, COLORS[name:hex]="#rrggbb"
 #   dist/colors.json — {"name":{"ansi":N,"hex":"#rrggbb"}}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"

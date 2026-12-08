@@ -3,7 +3,7 @@
 # $ video-subtitle-remove ./video.mkv --subtitleLang fr
 # $ video-subtitle-remove ./video.mkv --subtitleLang fr --subtitleName "Français (forcés)"
 # Fails if the track does not exist
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local video="$1"

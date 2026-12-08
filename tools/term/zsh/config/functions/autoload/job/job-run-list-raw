@@ -4,7 +4,7 @@
 # Dates are YYYY-MM-DD HH:MM:SS. A run with no saved output has empty counts and paths
 # Usage:
 # $ job-run-list-raw --name scan
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # shellcheck disable=SC2016 # $name is a jq variable, not a shell one

@@ -5,7 +5,7 @@
 # trained the model, whichever provider hosts it
 # Usage:
 # $ llm-model-list-raw
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-list-raw.js

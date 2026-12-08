@@ -5,7 +5,7 @@
 # $ subtitle-search ./video.mkv --language fr            # French candidates
 # $ subtitle-search ./video.mkv --download ./candidates  # Also save them as SRT
 # Prints [] when nothing is found. Fails when subliminal fails.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

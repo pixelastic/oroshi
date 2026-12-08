@@ -1,7 +1,7 @@
 # Print the Signal (0 to 100) of the active Wi-Fi
 # Usage:
 # $ network-quality   # 75 (exit 1 with no output without Wi-Fi)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local interface="$(network-interface)"

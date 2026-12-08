@@ -1,7 +1,7 @@
 # View logs for a Fly.io application
 # Usage:
 # $ fly-app-list   # View list of all apps
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

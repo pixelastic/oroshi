@@ -1,7 +1,7 @@
 # Copy a Docker image onto a new name
 # Usage:
 # $ docker-image-copy ubuntu my-version   # Duplicates ubuntu under my-version
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local originalName="$1"
 local newName="$2"

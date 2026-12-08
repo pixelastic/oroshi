@@ -3,7 +3,7 @@
 # $ is-markdown /path/to/README.md      # exit 0 (.md extension)
 # $ is-markdown /path/to/notes.markdown # exit 1 (.markdown is not matched)
 # $ is-markdown /path/to/script.js      # exit 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

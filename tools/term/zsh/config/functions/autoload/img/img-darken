@@ -1,6 +1,6 @@
 # Darken images
 # Usage:
 # $ img-darken ./path/to/images        # Darken all specified images
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 img-luminosity $@ 75

@@ -3,7 +3,7 @@
 # $ git-commit-diffstat abc123                        # From abc123 to HEAD
 # $ git-commit-diffstat abc123 --to def456            # From abc123 to def456
 # $ git-commit-diffstat abc123 --repo /path/to/repo   # In a specific repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

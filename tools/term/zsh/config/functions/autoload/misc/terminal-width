@@ -3,7 +3,7 @@
 # Usage:
 # $ terminal-width          # "120"
 # $ terminal-width --reply  # Write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local flagReply=()

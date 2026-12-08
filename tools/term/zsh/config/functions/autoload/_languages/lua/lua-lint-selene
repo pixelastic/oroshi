@@ -1,7 +1,7 @@
 # Wrap selene linter, output violations as a unified JSON array
 # Usage:
 # $ lua-lint-selene file.lua [file2.lua ...]
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local SELENE_CONFIG="$OROSHI_ROOT/tools/_languages/lua/selene/selene.toml"

@@ -11,7 +11,8 @@ declare -A OROSHI_AUTOLOADED_FUNCTIONS_BACKUP
 declare -a OROSHI_AUTOLOADED_FPATH
 
 function oroshi-reload-fpath() {
-  source helper-help-handler || return 0
+  # Absolute path: $PATH may not be built yet
+  source $OROSHI_ROOT/scripts/bin/source/help-check || return 0
   setopt local_options bare_glob_qual
   local rootPath="$OROSHI_ROOT"
   # If a root is provided, use it instead

@@ -1,6 +1,6 @@
 # Ctrl-P: Search for a file in current git project
 # Dispatches to a context-aware picker based on the first word in LBUFFER
-source helper-help-handler || return 0
+source help-check || return 0
 
 function oroshi-ctrl-p-widget() {
   # Stop if not available

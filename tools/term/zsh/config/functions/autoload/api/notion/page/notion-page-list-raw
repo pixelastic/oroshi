@@ -5,7 +5,7 @@
 # $ notion-page-list-raw https://www.notion.so/workspace/Meetup-3e07be57b8fa81bcb066c0275ed4b363
 # $ notion-page-list-raw pageId --limit 10
 # $ notion-page-list-raw pageId --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

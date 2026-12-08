@@ -3,7 +3,7 @@
 # $ is-js /path/to/script.js         # exit 0 (.js, .jsx, .vue)
 # $ is-js /path/to/bin-script        # exit 0 if shebang runs node (env or direct path)
 # $ is-js /path/to/script.ts         # exit 1 (TypeScript is out of scope)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

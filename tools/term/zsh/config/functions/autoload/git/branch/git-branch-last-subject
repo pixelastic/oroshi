@@ -5,7 +5,7 @@
 # $ git-branch-last-subject --repo /path # current branch in given repo
 # $ git-branch-last-subject main --repo /path
 # $ git-branch-last-subject --reply main # write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local flagReply=()

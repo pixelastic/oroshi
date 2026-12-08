@@ -7,7 +7,7 @@
 # $ bluesky-post-lint --text "Hello world"
 # $ bluesky-post-lint --json --text-file draft.md   # Unified JSON output
 # Exit 1 if there is an error. Warnings and suggestions do not fail
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

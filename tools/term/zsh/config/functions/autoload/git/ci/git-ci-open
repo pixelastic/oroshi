@@ -1,7 +1,7 @@
 # Open the CI web UI of the current branch
 # Usage:
 # $ git-ci-open       # Open the CI web UI
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local ciType="$(git-ci-type)"
 local ciBaseUrl="$(git-ci-url)"

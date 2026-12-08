@@ -1,7 +1,7 @@
 # Display the description(s) of given package(s) in a raw table
 # Usage:
 # $ yarn-package-description /path/to/package /other/one  # Outputs raw table
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local packagePaths=($@)
 

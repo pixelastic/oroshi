@@ -6,7 +6,7 @@
 # $ git-issue-read 42                         # Issue of the current repo
 # $ git-issue-read 42 --repo pixelastic/imoen # Issue of another repo
 # {"id","title","state","date","author","url","labels","body","comments"}
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return pipe_fail
 
 zparseopts -E -D \

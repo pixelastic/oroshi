@@ -7,7 +7,7 @@
 # $ gslide-deck-download deckA
 # $ gslide-deck-download deckA --output ./exports/roadmap.pdf
 # $ gslide-deck-download deckA --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

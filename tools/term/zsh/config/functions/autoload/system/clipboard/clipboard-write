@@ -2,7 +2,7 @@
 # Usage:
 # $ clipboard-write "some text"
 # $ echo "some text" | clipboard-write
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input="$1"

@@ -12,7 +12,7 @@ It also contains a protection against error (`set -e` or `err_return`)
 # Usage:
 # $ function-name arg        # What this does
 # $ function-name arg --flag # With flag
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 ```
 
@@ -24,12 +24,12 @@ setopt local_options err_return
 # Usage:
 # $ function-name arg        # What this does
 # $ function-name arg --flag # With flag
-source helper-help-handler || return 0
+source help-check || return 0
 set -e
 ```
 
 ## Help flag
 
-`source helper-help-handler || return 0` makes `--help` and `-h` print the
-header, like `helper-documentation` does. Keep it right after the doc comment.
-`zsh-lint` flags an autoloaded function that lacks it.
+`source help-check || return 0` makes `--help` and `-h` print the header, like
+`helper-documentation` does. Keep it right after the doc comment. `zsh-lint`
+flags an autoloaded function that lacks it.

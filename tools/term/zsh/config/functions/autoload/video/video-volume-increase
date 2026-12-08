@@ -2,7 +2,7 @@
 # Usage:
 # $ video-volume-increase file.mp4            # Increase volume
 # $ video-volume-increase file1.mp4 file2.mp4 # Several files
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # ffmpeg is required

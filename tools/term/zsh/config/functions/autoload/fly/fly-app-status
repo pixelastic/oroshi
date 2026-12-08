@@ -2,7 +2,7 @@
 # Usage:
 # $ fly-app-status         # View status for current app
 # $ fly-app-status myapp   # View status for specific app
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local appName="$1"
 

@@ -33,7 +33,7 @@
 # $ gcal-event-create --title Dentist --date-start 2026-11-02T10:00 --private
 # $ gcal-event-create --title Dentist --date-start 2026-11-02T10:00 --calendarId work@group.calendar.google.com
 # $ gcal-event-create --title Dentist --date-start 2026-11-02T10:00 --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

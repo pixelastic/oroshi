@@ -2,7 +2,7 @@
 # Usage:
 # $ img-min ./path/to/file.png               # Overwrites file, if the result is smaller
 # $ img-min ./path/to/file.png ./other.jpg   # Overwrites files, if the results are smaller
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
 local inputs=($@)

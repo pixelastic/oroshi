@@ -3,7 +3,7 @@
 # $ yarn-is-monorepo              # Check from current directory
 # $ yarn-is-monorepo /some/path   # Check from given path
 # No yarn
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 [[ ! $commands[yarn] ]] && return 1
 

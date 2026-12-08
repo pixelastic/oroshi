@@ -10,7 +10,7 @@
 # $ make-scenario-list-raw "sync" --limit 10
 # $ make-scenario-list-raw --folderId 399268
 # $ make-scenario-list-raw "sync" --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

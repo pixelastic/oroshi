@@ -2,7 +2,7 @@
 # Usage:
 # $ sys-temperature          # "52"
 # $ sys-temperature --reply  # Write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return bare_glob_qual
 
 zparseopts -E -D \

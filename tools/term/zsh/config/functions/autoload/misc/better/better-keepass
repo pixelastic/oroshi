@@ -1,7 +1,7 @@
 # Open KeePass with GTK scaling
 # Usage:
 # $ better-keepass /path/to/keys.kdbx
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # keepassxc uses GTK, and by default it is not honoring the Ubuntu scale factor,

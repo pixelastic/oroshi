@@ -1,7 +1,7 @@
 # Print the local IPv4 address of the Interface
 # Usage:
 # $ network-ip   # 192.168.1.42 (exit 1 with no output without Wi-Fi)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local interface="$(network-interface)"

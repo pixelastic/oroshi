@@ -2,7 +2,7 @@
 # Usage:
 # $ go-tool-path golangci-lint   # /home/tim/.cache/go-build/.../golangci-lint
 # $ go-tool-path goimports       # /home/tim/.cache/go-build/.../goimports
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local toolName="$1"

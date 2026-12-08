@@ -1,7 +1,7 @@
 # Display the list of all globally installed packages
 # Usage:
 # $ node-module-list    # List of all packages
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local nodeVersion="$(node --version)"
 local installDirectory="${OROSHI_FOLDER_STATE}/node/${nodeVersion}"

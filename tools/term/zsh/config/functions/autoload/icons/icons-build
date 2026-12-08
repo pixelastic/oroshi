@@ -4,7 +4,7 @@
 # Output:
 #   dist/icons.zsh  — ICONS[parent-key]="glyph", flat, keys joined by dashes
 #   dist/icons.json — {"parent":{"key":"glyph"}}, nested like the source
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"

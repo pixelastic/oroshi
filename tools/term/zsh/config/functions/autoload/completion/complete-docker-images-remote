@@ -1,5 +1,5 @@
 # List all remote Docker images
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local outputFile=$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote.txt

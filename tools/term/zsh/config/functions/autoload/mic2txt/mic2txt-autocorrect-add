@@ -3,7 +3,7 @@
 # Usage:
 # $ mic2txt-autocorrect-add eovim NeoVim   # "eovim" becomes "NeoVim"
 # $ mic2txt-autocorrect-add euh ""         # "euh" is removed
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Both arguments are required, but the replacement may be empty

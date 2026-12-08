@@ -2,7 +2,7 @@
 # Usage:
 # $ better-grep query             # Search in current directory
 # $ better-grep query file.txt    # Search in specific file
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 rg \

@@ -3,7 +3,7 @@
 # $ hunk diff             # Show diff
 # $ hunk diff --watch     # Watch mode
 # $ hunk diff --staged    # Staged changes
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 $OROSHI_ROOT/node_modules/.bin/hunk "$@"

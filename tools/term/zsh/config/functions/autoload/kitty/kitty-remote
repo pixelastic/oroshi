@@ -2,7 +2,7 @@
 # Usage: kitty-remote ls
 #        kitty-remote launch --type tab
 #        kitty-remote goto-layout stack
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local kittySocketPath=$OROSHI_FOLDER_CACHE/kitty/socket-$(kitty-uuid)

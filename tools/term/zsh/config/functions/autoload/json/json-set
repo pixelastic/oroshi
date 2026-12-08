@@ -5,7 +5,7 @@
 # $ json-set --input file.json '.key' 'true' --bool                        # boolean
 # $ json-set --input file.json '.key' --null                               # null
 # $ printf '%s\n' "${arr[@]}" | json-set --input file.json '.key' --array  # array from stdin
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

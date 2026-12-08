@@ -17,7 +17,7 @@
 # $ gsheet-spreadsheet-read sheetA --tabId 42
 # $ gsheet-spreadsheet-read sheetA --tabId 42 --range A101:H640
 # $ gsheet-spreadsheet-read sheetA --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

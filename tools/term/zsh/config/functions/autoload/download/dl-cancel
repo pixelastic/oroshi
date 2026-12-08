@@ -21,7 +21,7 @@
 # Asks no confirmation. Kills each Batch, so no item starts, then cancels every queued,
 # running and unreachable Download one by one, and leaves the ended ones alone.
 # Prints one line per cancelled Download, then the count.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libFolder="${functions_source[$0]:A:h}/__lib"

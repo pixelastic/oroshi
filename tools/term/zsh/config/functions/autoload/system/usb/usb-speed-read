@@ -1,0 +1,41 @@
+# Print the read speed of a directory in MB/s, sampled on its largest file
+# Usage:
+# $ usb-speed-read /media/tim/KEY   # Prints an integer, 0 if nothing to read
+source help-check || return 0
+setopt local_options err_return
+
+local sourceDirectory="$1"
+local SAMPLE_MB=64
+
+# Largest file gives the most representative sequential read
+local sample="$(fd \
+  --type file \
+  --no-ignore \
+  . "$sourceDirectory" \
+  --exec stat --format "%s %n" \
+  | sort --numeric-sort --reverse \
+  | head -1 \
+  | cut --delimiter ' ' --fields 2-)"
+
+# Nothing to sample
+if [[ "$sample" == "" ]]; then
+  echo 0
+  return 0
+fi
+
+# iflag=direct bypasses the page cache so the key itself is measured
+local report="$(LC_ALL=C dd \
+  if="$sample" \
+  of=/dev/null \
+  bs=1M \
+  count=$SAMPLE_MB \
+  iflag=direct 2>&1 | tail -1)"
+
+# dd ends with "... , 1.2 s, 55.3 MB/s" (or GB/s, kB/s)
+local value="${${(s: :)report}[-2]}"
+local unit="${${(s: :)report}[-1]}"
+
+[[ "$unit" == "GB/s" ]] && value=$(( value * 1000 ))
+[[ "$unit" == "kB/s" ]] && value=$(( value / 1000 ))
+
+printf '%d\n' "$value"

@@ -2,7 +2,7 @@
 # Usage:
 # $ git-tag-list-remote           # Display all tags of current remote
 # $ git-tag-list-remote upstream  # Display all tags of upstream
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

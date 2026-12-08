@@ -2,7 +2,7 @@
 # Usage:
 # $ js-test-path ./path/to/module.js           # → ./path/to/__tests__/module.js
 # $ js-test-path ./path/to/__tests__/module.js # Test file, returned as-is
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filePath="$1"

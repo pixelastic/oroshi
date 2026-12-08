@@ -4,7 +4,7 @@
 # $ subtitle-delay ./movie.srt --delay -0.5   # 0.5 seconds earlier
 # A cue pushed before zero is clamped to zero. A cue that ends before zero is
 # dropped.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local srt="$1"

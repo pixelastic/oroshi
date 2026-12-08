@@ -2,7 +2,7 @@
 # Usage:
 # $ md5 my-thing           # 09aba8b0082a20bb0f846317d0170462
 # $ md5 --short my-thing   # 09aba8b0
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

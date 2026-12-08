@@ -2,7 +2,7 @@
 # Usage:
 # $ todo-add --domain Git --size small --slug git-prune "Prune remote refs"
 # $ todo-add --domain Git --size small --slug git-prune --blocked-by git-cleanup "Prune refs"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

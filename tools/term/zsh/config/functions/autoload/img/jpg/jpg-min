@@ -2,7 +2,7 @@
 # Usage:
 # $ jpg-min ./path/to/file.jpg
 # $ jpg-min ./*.jpg
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 img-min "$@"

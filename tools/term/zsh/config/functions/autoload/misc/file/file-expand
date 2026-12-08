@@ -4,7 +4,7 @@
 # $ file-expand --filter is-go dir/               # Only .go files
 # $ file-expand --filter is-go --map go-test dir/  # Filtered and mapped
 # $ file-expand file1 dir1/ file2                  # Mixed inputs
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

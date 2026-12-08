@@ -3,7 +3,7 @@
 # $ rm-for-cli ./path/to/file.txt   # Delete one file
 # $ rm-for-cli ./path/to/*.txt      # Delete all *.txt
 # $ rm-for-cli -rf ./path/to/dir    # rm-compatible flags are silently ignored
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Strip rm-compatible flags (-f, -r, -rf, etc.) — no-ops for trash-put

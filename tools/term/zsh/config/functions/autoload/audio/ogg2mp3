@@ -2,7 +2,7 @@
 # Usage:
 # $ ogg2mp3 file.ogg             # Creates file.mp3
 # $ ogg2mp3 a.ogg b.ogg          # Creates a.mp3 and b.mp3
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # Nothing to convert without input

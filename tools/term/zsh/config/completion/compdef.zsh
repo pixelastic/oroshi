@@ -17,7 +17,7 @@
 # active even if deleted from this file. To be sure to remove them:
 # - rm -f ~/.zcompdump
 # - reload the shell
-source helper-help-handler || return 0
+source help-check || return 0
 
 source ${0:A:h}/compdef-glob-from-group.zsh
 

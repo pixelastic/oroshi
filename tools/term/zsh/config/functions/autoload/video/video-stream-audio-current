@@ -1,7 +1,7 @@
 # Display the current default audio stream
 # Usage:
 # $ video-stream-audio-current ./path/video.mp4
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local fileInput=$1
 

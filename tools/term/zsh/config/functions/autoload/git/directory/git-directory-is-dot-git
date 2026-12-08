@@ -1,6 +1,6 @@
 # Check if currently in a .git folder
 # In .git
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 [[ $PWD == *\.git ]] && return 0
 # In a subdirectory of .git

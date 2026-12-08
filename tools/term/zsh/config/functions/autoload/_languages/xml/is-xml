@@ -2,7 +2,7 @@
 # Usage:
 # $ is-xml /path/to/config.xml    # exit 0 (.xml extension)
 # $ is-xml /path/to/script.js     # exit 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

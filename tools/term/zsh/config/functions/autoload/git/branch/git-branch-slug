@@ -5,7 +5,7 @@
 # $ git-branch-slug progress.json                # progress-json
 # $ git-branch-slug                              # current branch of current repo
 # $ git-branch-slug --repo /path/to/repo         # current branch of specified repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

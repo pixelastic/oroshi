@@ -7,7 +7,7 @@
 # $ make-connection-list "airtable"
 # $ make-connection-list "airtable" --limit 10
 # $ make-connection-list "airtable" --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 # The raw command is named like this wrapper, with a -raw suffix

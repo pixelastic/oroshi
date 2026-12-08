@@ -6,7 +6,7 @@
 # Usage:
 # $ make-execution-read cfcfaf06224143df8310fb2ce8543aa3 --scenarioId 925
 # $ make-execution-read cfcfaf06224143df8310fb2ce8543aa3 --scenarioId 925 --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

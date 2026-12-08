@@ -1,7 +1,7 @@
 # Rebase current branch up to specified commit, interactively
 # Usage:
 # $ git-branch-rebase-interactive d34b33f
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local commitHash=$1

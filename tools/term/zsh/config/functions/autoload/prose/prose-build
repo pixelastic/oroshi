@@ -1,7 +1,7 @@
 # Merge Vale profiles: default.ini + per-profile overrides → dist/*.ini
 # Usage:
 # $ prose-build              # Rebuild all profiles
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local VALE_DIR="$OROSHI_ROOT/tools/prose/vale"

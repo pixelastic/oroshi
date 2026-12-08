@@ -18,7 +18,7 @@
 # $ yarn-link ../path/to/aberlaas              # Links all workspaces of a monorepo
 # $ yarn-link ../path/to/single-module         # Links a single module
 # $ yarn-link ../path/to/one ../path/to/two    # Link several modules at once
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local inputPaths=($@)
 local yarnIsBerry="1"

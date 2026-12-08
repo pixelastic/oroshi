@@ -3,7 +3,7 @@
 # $ png-silhouette ./icon.png                              # → ./icon.silhouette.png (black)
 # $ png-silhouette --color red ./icon.png                  # → ./icon.silhouette.png (red)
 # $ png-silhouette --output ./out.png ./icon.png           # → ./out.png
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \

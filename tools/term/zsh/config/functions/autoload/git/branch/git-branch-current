@@ -3,7 +3,7 @@
 # $ git-branch-current           # main
 # $ git-branch-current /path/repo  # branch of repo at path
 # $ git-branch-current           # Returns 1 if not in a git repo
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local repoDirectory="${1:-$PWD}"
 local branchName="$(git -C "$repoDirectory" rev-parse --abbrev-ref HEAD 2>/dev/null)"

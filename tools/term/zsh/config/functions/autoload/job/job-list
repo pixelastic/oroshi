@@ -5,7 +5,7 @@
 # $ job-list scan         # Only the job named scan
 # $ job-list --json       # JSON array with the same fields
 # $ job-list scan --json
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 icons-load-definitions

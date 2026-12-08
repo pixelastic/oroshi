@@ -3,7 +3,7 @@
 # $ kitty-window-id-by-name {name}   # Print the id of the window with this name
 # Returns: 2 when called without name, 1 when no window has this name.
 # Both print a message on stderr
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local windowName="$1"

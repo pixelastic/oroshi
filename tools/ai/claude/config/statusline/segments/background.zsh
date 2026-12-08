@@ -4,7 +4,7 @@
 # Usage:
 # $ getBackgroundSegment abc-123  # REPLY holds the icons for session abc-123
 function getBackgroundSegment() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   local sessionId="$1"
 
   REPLY=""

@@ -3,7 +3,7 @@
 # Usage:
 # $ git-worktree-list-raw          # fix/bug▮/path▮0▮2▮0▮3mn▮fix typo
 # $ git-worktree-list-raw --reply  # write to $REPLY, no echo
-source helper-help-handler || return 0
+source help-check || return 0
 
 setopt local_options err_return
 

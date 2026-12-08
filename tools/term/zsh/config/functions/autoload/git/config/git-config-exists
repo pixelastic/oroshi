@@ -1,7 +1,7 @@
 # Check if a config key is defined
 # Usage:
 # $ git-config-exists branch.main.remote
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local configName="$1"

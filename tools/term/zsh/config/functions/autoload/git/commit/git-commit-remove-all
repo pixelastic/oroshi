@@ -1,7 +1,7 @@
 # Remove local commits until the one specified (included)
 # Usage:
 # $ git-commit-remove-all abcdef
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local commitHash=$1

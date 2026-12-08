@@ -8,7 +8,7 @@
 # $ git-pullrequest-search --repo pixelastic/imoen  # Another repo
 # [{"id","title","state","date","author","url","labels","body","head","base","checks"}]
 # state is draft, open, closed or merged. checks is success, failure, pending or empty.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return pipe_fail
 
 DEFAULT_LIMIT=25

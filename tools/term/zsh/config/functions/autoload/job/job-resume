@@ -2,7 +2,7 @@
 # An expired job cannot be resumed
 # Usage:
 # $ job-resume scan
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 EXPIRED_FIX="use job-update to set a new date or job-trigger to run it now"

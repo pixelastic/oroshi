@@ -11,7 +11,7 @@
 # $ git-branch-distance main                       # Between main and its remote
 # $ git-branch-distance                            # Between current branch and its remote
 # Main branch, default to the current branch
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local branchSource="$1"
 if [[ "$branchSource" == "" ]]; then

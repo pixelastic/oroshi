@@ -7,7 +7,7 @@
 # $ make-scenario-module-list 925 --days 15
 # $ make-scenario-module-list 925 --days 15 --app airtable
 # $ make-scenario-module-list 925 --days 15 --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

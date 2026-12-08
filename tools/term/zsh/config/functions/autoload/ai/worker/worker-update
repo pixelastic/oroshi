@@ -3,7 +3,7 @@
 # $ worker-update                  # Print the result of closed workers under their slug, mark them acknowledged
 # $ worker-update --acknowledged   # Print the results of acknowledged workers again
 # Keeps the result on disk. Prints nothing when there is nothing to read.
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/workerListByStatus.zsh"

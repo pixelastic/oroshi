@@ -4,7 +4,7 @@
 # $ git-tag-colorize main               # v1.0
 # $ git-tag-colorize --with-icon        # $ICONS[git-tag-default] v1.0
 # $ git-tag-colorize --with-icon --zsh  # zsh prompt codes
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 colors-load-definitions

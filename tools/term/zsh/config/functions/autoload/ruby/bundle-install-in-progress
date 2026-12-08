@@ -2,7 +2,7 @@
 # The lockfile is set by vit
 # Usage:
 # $ bundle-install-in-progress && echo "Installing..."
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local lockfile="$(git-directory-root)/.git/oroshi_bundle_install_in_progress"
 

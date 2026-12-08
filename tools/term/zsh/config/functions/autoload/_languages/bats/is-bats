@@ -2,7 +2,7 @@
 # Usage:
 # $ is-bats /path/to/test.bats         # exit 0 (.bats extension)
 # $ is-bats /path/to/helper            # exit 0 if ft=bats modeline on line 1
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local filepath="$1"

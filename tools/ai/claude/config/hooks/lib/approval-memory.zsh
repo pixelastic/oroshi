@@ -24,7 +24,7 @@ SESSION_ALLOW_LIST_THRESHOLD=3
 # Usage:
 # $ approvalRequestOpen --tool-use-id toolu_01 --command wget --command curl
 function approvalRequestOpen() {
-  source helper-help-handler || return 0
+  source help-check || return 0
   # No session: nothing to track
   [[ "$CLAUDE_SESSION_ID" == "" ]] && return 0
 

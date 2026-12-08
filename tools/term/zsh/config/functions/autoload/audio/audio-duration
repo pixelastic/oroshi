@@ -1,7 +1,7 @@
 # Get the duration of an audio/video file in seconds
 # Usage:
 # $ audio-duration input.wav  # Returns duration in seconds (e.g., 831.488000)
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local input=$1

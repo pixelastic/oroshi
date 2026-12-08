@@ -1,7 +1,7 @@
 # Sets the description of the specified repo
 # Usage:
 # $ git-github-repo-description-set owner/repo "New description"
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 local repoName=$1
 local description=$2
