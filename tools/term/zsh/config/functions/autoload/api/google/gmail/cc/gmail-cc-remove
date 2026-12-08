@@ -13,7 +13,7 @@
 # $ gmail-cc-remove --draftId d1 a@b.c d@e.f
 # $ gmail-cc-remove --draftId d1 --all
 # $ gmail-cc-remove --draftId d1 a@b.c --account perso
-source helper-help-handler || return 0
+source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"

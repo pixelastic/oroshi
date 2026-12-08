@@ -44,3 +44,4 @@
 2026-11-10 Port the Colt Express board game (train, programmed actions, shooting for loot) to a Super Nintendo game: find a way to vibe-code it on a SNES engine domain:Ideas size:large id:colt-express
 2026-11-13 Add many new podcasts to the LUNI story box (boîte à histoires), including "Les deux minutes du peuple", which I never did domain:Ideas size:large id:story-podcasts
 2026-11-15 Study the GTAJS port (top-down original GTA in JavaScript) and assess how hard a Nantes edition would be: generate city maps (Paris, Nantes, other real cities) from OpenStreetMap data domain:Ideas size:large id:gta-nantes
+2026-12-08 On rebase failure caused by conflicts, automatically launch an LLM agent to resolve each conflict by keeping both sides, then automatically continue the rebase domain:Git size:medium id:rebase-resolve
