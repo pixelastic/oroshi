@@ -47,13 +47,6 @@ if [[ "$prompt" == "" ]]; then
   return 1
 fi
 
-# Load the API keys, in case we're called from outside of an interactive shell
-local keyFolder="$OROSHI_ROOT/private/config/term/zsh/local/${HOST}"
-local keyFile
-for keyFile in groq.zsh anthropic.zsh; do
-  [[ -f "$keyFolder/$keyFile" ]] && source "$keyFolder/$keyFile"
-done
-
 # The prompt goes through stdin, as large prompts (like big diffs) would exceed
 # the max argument length if passed as CLI args
 local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-prompt.js

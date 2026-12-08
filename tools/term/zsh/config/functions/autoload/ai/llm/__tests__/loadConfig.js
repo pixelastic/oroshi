@@ -11,8 +11,8 @@ describe('loadConfig', () => {
   });
 
   const validProvider = {
-    baseUrl: 'https://api.example.com/v1',
-    apiKeyEnv: 'EXAMPLE_API_KEY',
+    service: 'example',
+    apiPath: 'v1',
     protocol: 'openai',
     knownModels: ['model-a'],
   };
@@ -56,8 +56,8 @@ describe('loadConfig', () => {
     const actual = await loadConfig();
 
     expect(actual).toHaveProperty('providers.groq', {
-      baseUrl: 'https://api.groq.com/openai/v1',
-      apiKeyEnv: 'GROQ_API_KEY',
+      service: 'groq',
+      apiPath: 'openai/v1',
       protocol: 'openai',
       knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
       aliases: {
@@ -71,8 +71,8 @@ describe('loadConfig', () => {
     const actual = await loadConfig();
 
     expect(actual).toHaveProperty('providers.anthropic', {
-      baseUrl: 'https://api.anthropic.com/v1',
-      apiKeyEnv: 'OROSHI_ANTHROPIC_API_KEY',
+      service: 'oroshi_anthropic',
+      apiPath: 'v1',
       protocol: 'anthropic',
       knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
       aliases: {
@@ -116,14 +116,14 @@ describe('loadConfig', () => {
       expected: 'providers must be an object',
     },
     {
-      title: 'baseUrl missing',
-      input: { baseUrl: undefined },
-      expected: 'providers.example.baseUrl must be a non-empty string',
+      title: 'service missing',
+      input: { service: undefined },
+      expected: 'providers.example.service must be a non-empty string',
     },
     {
-      title: 'apiKeyEnv missing',
-      input: { apiKeyEnv: undefined },
-      expected: 'providers.example.apiKeyEnv must be a non-empty string',
+      title: 'apiPath missing',
+      input: { apiPath: undefined },
+      expected: 'providers.example.apiPath must be a non-empty string',
     },
     {
       title: 'unknown protocol',

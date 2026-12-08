@@ -57,11 +57,11 @@ __ = {
     const path = `providers.${name}`;
     const isFilled = (value) => _.isString(value) && value !== '';
 
-    if (!isFilled(provider?.baseUrl)) {
-      return `${path}.baseUrl must be a non-empty string`;
+    if (!isFilled(provider?.service)) {
+      return `${path}.service must be a non-empty string`;
     }
-    if (!isFilled(provider.apiKeyEnv)) {
-      return `${path}.apiKeyEnv must be a non-empty string`;
+    if (!isFilled(provider.apiPath)) {
+      return `${path}.apiPath must be a non-empty string`;
     }
     if (!_.includes(PROTOCOLS, provider.protocol)) {
       return `${path}.protocol must be one of: ${PROTOCOLS.join(', ')}`;

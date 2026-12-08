@@ -16,13 +16,17 @@ function isFileTooBig() {
 # Transcribe a single file with Groq
 function transcribeFile() {
   local fileToTranscribe=$1
+  # Split in two lines, so a missing secret stops the script
+  # zsh-lint disable=noSplitLocal
+  local apiKey
+  apiKey="$(secret-get GROQ_WAV2TXT_API_KEY)"
   curl \
     --silent \
     --show-error \
     --fail-with-body \
     --request POST \
     https://api.groq.com/openai/v1/audio/transcriptions \
-    --header "Authorization: Bearer $GROQ_WAV2TXT_API_KEY" \
+    --header "Authorization: Bearer $apiKey" \
     --header "Content-Type: multipart/form-data" \
     --form file="@${fileToTranscribe}" \
     --form model="whisper-large-v3" \
@@ -55,8 +59,6 @@ function splitAndTranscribe() {
 [[ "$ZSH_EVAL_CONTEXT" != "toplevel" ]] && return 0
 
 local input=$1
-
-source "$OROSHI_ROOT/private/config/term/zsh/local/${HOST}/secret/groq.zsh"
 
 # Main logic
 local rawTranscription=""

@@ -2,24 +2,15 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  # Fake OROSHI_ROOT with fake key files, so tests never load the real keys
-  bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
-  bats_mock_env HOST "test-host"
-  GROQ_CONFIG="$BATS_TMP_DIR/oroshi/private/config/term/zsh/local/test-host/groq.zsh"
-  mkdir -p "$(dirname "$GROQ_CONFIG")"
-  echo "export GROQ_API_KEY=test-key-abc" >"$GROQ_CONFIG"
-  echo "export ANTHROPIC_API_KEY=test-anthropic-key" >"$(dirname "$GROQ_CONFIG")/anthropic.zsh"
 }
 
-# Mock node, so tests never reach the network. It records the arguments, the
-# stdin and the API key it received, and prints a reply
+# Mock node, so tests never reach the network. It records the arguments and the
+# stdin it received, and prints a reply
 _mock_node() {
   cat <<'BASH'
   node() {
     printf '%s\n' "$@" > "$BATS_TMP_DIR/node.args"
     cat > "$BATS_TMP_DIR/node.stdin"
-    printf '%s' "$GROQ_API_KEY" > "$BATS_TMP_DIR/node.key"
-    printf '%s' "$ANTHROPIC_API_KEY" > "$BATS_TMP_DIR/node.anthropic-key"
     echo "mock reply"
   }
 BASH
@@ -30,7 +21,7 @@ _mock_node_failure() {
   cat <<'BASH'
   node() {
     cat > /dev/null
-    echo "Missing API key, set GROQ_API_KEY" >&2
+    echo "Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY" >&2
     return 1
   }
 BASH
@@ -83,22 +74,6 @@ BASH
   [[ "$(cat "$BATS_TMP_DIR/node.stdin")" == "positional" ]]
 }
 
-@test "loads the provider key file, for non-interactive shells" {
-  eval "$(_mock_node)"
-  bats_mock node
-
-  bats_run_zsh "llm-prompt --model groq/openai/gpt-oss-120b 'say ok'"
-  [[ "$(cat "$BATS_TMP_DIR/node.key")" == "test-key-abc" ]]
-}
-
-@test "loads the Anthropic key file too" {
-  eval "$(_mock_node)"
-  bats_mock node
-
-  bats_run_zsh "llm-prompt --model anthropic/claude-haiku-4-5-20251001 'say ok'"
-  [[ "$(cat "$BATS_TMP_DIR/node.anthropic-key")" == "test-anthropic-key" ]]
-}
-
 @test "fails with usage when there is no prompt and no stdin" {
   eval "$(_mock_node)"
   bats_mock node
@@ -119,7 +94,7 @@ BASH
 
   bats_run_zsh "llm-prompt --model groq/openai/gpt-oss-120b 'say ok'"
   [[ "$status" -eq 1 ]]
-  [[ "$output" == "Missing API key, set GROQ_API_KEY" ]]
+  [[ "$output" == "Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY" ]]
 }
 
 @test "prints its usage on --help" {

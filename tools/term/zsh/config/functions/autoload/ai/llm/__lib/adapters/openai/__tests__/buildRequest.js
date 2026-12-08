@@ -1,18 +1,20 @@
 import { buildRequest } from '../buildRequest.js';
 
 describe('buildRequest', () => {
-  const provider = { baseUrl: 'https://api.groq.com/openai/v1' };
+  const provider = { apiPath: 'openai/v1' };
+  const baseUrl = 'https://proxy.example.com/groq';
 
   it('targets the chat completions endpoint with a bearer header', () => {
     const actual = buildRequest({
       provider,
+      baseUrl,
       model: 'openai/gpt-oss-120b',
       apiKey: 'secret',
       prompt: 'say ok',
     });
 
     expect(actual).toEqual({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
+      url: 'https://proxy.example.com/groq/openai/v1/chat/completions',
       headers: {
         Authorization: 'Bearer secret',
         'Content-Type': 'application/json',
@@ -41,6 +43,7 @@ describe('buildRequest', () => {
   ])('$title', ({ input, expected }) => {
     const actual = buildRequest({
       provider,
+      baseUrl,
       model: 'openai/gpt-oss-120b',
       apiKey: 'secret',
       system: input,

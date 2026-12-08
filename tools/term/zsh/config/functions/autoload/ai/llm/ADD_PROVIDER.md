@@ -21,15 +21,17 @@ Take a hypothetical provider `acme`, with the API at
 
 ```jsonc
 "acme": {
-  "baseUrl": "https://api.acme.example/v1",
-  "apiKeyEnv": "ACME_API_KEY",
+  "service": "acme",
+  "apiPath": "v1",
   "protocol": "openai",
   "knownModels": ["acme-chat-1"]
 }
 ```
 
-- `baseUrl` is the API root. The `openai` adapter appends `/chat/completions`.
-- `apiKeyEnv` is the name of the variable that holds the key.
+- `service` is the name of the route in the nono profile (see step 2).
+  `getApiAccess` resolves it to the base URL and the key.
+- `apiPath` is the path of the API after the base URL of the service. The
+  `openai` adapter appends `/chat/completions`.
 - `protocol` is `openai` for any provider that speaks the OpenAI chat
   completions format. No new code is needed.
 - `knownModels` (optional) lists the models that `llm-model-list` shows. The
@@ -38,20 +40,46 @@ Take a hypothetical provider `acme`, with the API at
 `llm.jsonc` has a syntax check. An invalid provider fails on each call with a
 message that names the faulty key.
 
-### 2. Set the key variable
+### 2. Add the route and the secret
 
-The key never goes in `llm.jsonc`. Export it from a key file in the private
-folder of the host:
+The key never goes in `llm.jsonc`. Add a route to the nono profile,
+`$OROSHI_ROOT/private/config/ai/nono/oroshi.json`:
 
-```zsh
-# $OROSHI_ROOT/private/config/term/zsh/local/$HOST/acme.zsh
-export ACME_API_KEY="..."
+```jsonc
+// network.credentials: add "acme"
+// network.custom_credentials:
+"acme": {
+  "upstream": "https://api.acme.example",
+  "credential_key": "cmd://acme",
+  "env_var": "ACME_API_KEY",
+  "inject_header": "Authorization",
+  "credential_format": "Bearer {}"
+},
+// credential_capture:
+"acme": { "command": ["bin-zsh", "secret-get", "ACME_API_KEY"] }
 ```
 
-`llm-prompt` loads key files by name, so a new file must be added to the list in
-the `for keyFile in groq.zsh anthropic.zsh` loop of `llm-prompt`. Without it,
-the key is only visible in a shell that already loaded the file. A missing key
-fails with `Missing API key, set ACME_API_KEY`.
+- `upstream` is the API root, without `apiPath`.
+- `inject_header` and `credential_format` tell how the provider wants its key.
+  Anthropic uses the header `x-api-key` with the format `{}`.
+- `env_var` is the route name in upper case, followed by `_API_KEY`.
+- The secret name in `credential_capture` is the name given to `secret-set`. It
+  can differ from `env_var`: the route `oroshi_anthropic` captures
+  `ANTHROPIC_API_KEY_PRO`.
+- Never name a route `anthropic` or `openai`. In the sandbox, nono would set
+  `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Prefix the
+  name instead, like `oroshi_anthropic`.
+- For a second account of a provider, add a second route and a second provider
+  that points to it, like `oroshi_anthropic_perso`.
+
+Then store the key:
+
+```zsh
+secret-set ACME_API_KEY
+```
+
+A missing key fails with
+`Unknown secret ACME_API_KEY, set it with: secret-set ACME_API_KEY`.
 
 ### 3. Optional: add aliases
 
@@ -79,7 +107,8 @@ A text reply means the provider works. The error messages tell what to fix:
 | Message                                       | Fix                                         |
 | --------------------------------------------- | ------------------------------------------- |
 | `Unknown provider "acme"`                     | The provider is not in `llm.jsonc`          |
-| `Missing API key, set ACME_API_KEY`           | The key variable is not exported            |
+| `No route for acme in the nono profile`       | The route of step 2 is missing              |
+| `Unknown secret ACME_API_KEY, ...`            | The secret is not stored                    |
 | `Invalid configuration (...)`                 | The provider entry has a bad or empty key   |
 | An HTTP error with the message of the service | The URL, the key or the model name is wrong |
 
@@ -90,8 +119,9 @@ When the provider does not speak the `openai` protocol, write an adapter. Use
 
 1. Create `__lib/adapters/<protocol>/` with `buildRequest.js`, `parseReply.js`
    and an `index.js` that exports both.
-   - `buildRequest({ provider, model, apiKey, system, prompt })` returns
-     `{ url, headers, body }`.
+   - `buildRequest({ provider, baseUrl, model, apiKey, system, prompt })`
+     returns `{ url, headers, body }`. It builds the URL from `baseUrl` and
+     `provider.apiPath`, and puts `apiKey` in the header the provider expects.
    - `parseReply(response)` returns the reply text, and throws when there is
      none.
 2. Add the adapter to the `ADAPTERS` map in `__lib/llmPrompt.js`.

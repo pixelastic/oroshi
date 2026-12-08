@@ -2,14 +2,14 @@ import { resolveModel } from '../__lib/resolveModel.js';
 
 describe('resolveModel', () => {
   const groq = {
-    baseUrl: 'https://api.groq.com/openai/v1',
-    apiKeyEnv: 'GROQ_API_KEY',
+    service: 'groq',
+    apiPath: 'openai/v1',
     protocol: 'openai',
     knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   };
   const anthropic = {
-    baseUrl: 'https://api.anthropic.com/v1',
-    apiKeyEnv: 'ANTHROPIC_API_KEY',
+    service: 'oroshi_anthropic',
+    apiPath: 'v1',
     protocol: 'anthropic',
     knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
     aliases: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5' },

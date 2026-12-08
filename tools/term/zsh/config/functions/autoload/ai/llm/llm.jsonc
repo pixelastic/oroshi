@@ -1,8 +1,9 @@
 // Source configuration of the llm commands. See GLOSSARY.md for the terms and
 // ADD_PROVIDER.md to add a provider or a model.
 // A provider has:
-// - baseUrl: root of the provider API
-// - apiKeyEnv: environment variable holding the API key
+// - service: name of the route in the nono profile. getApiAccess resolves it to
+//   the base URL and the key, so no key lives in this file
+// - apiPath: path of the provider API, after the base URL of the service
 // - protocol: wire format spoken by the provider (openai, anthropic)
 // - knownModels (optional): models listed by llm-model-list. Any other model
 //   identifier is also accepted, and goes to the provider as is
@@ -21,8 +22,8 @@
   },
   "providers": {
     "groq": {
-      "baseUrl": "https://api.groq.com/openai/v1",
-      "apiKeyEnv": "GROQ_API_KEY",
+      "service": "groq",
+      "apiPath": "openai/v1",
       "protocol": "openai",
       "knownModels": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
       "aliases": {
@@ -31,8 +32,8 @@
       }
     },
     "anthropic": {
-      "baseUrl": "https://api.anthropic.com/v1",
-      "apiKeyEnv": "OROSHI_ANTHROPIC_API_KEY",
+      "service": "oroshi_anthropic",
+      "apiPath": "v1",
       "protocol": "anthropic",
       "knownModels": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
       "aliases": {

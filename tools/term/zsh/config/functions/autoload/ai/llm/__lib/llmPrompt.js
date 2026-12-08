@@ -1,3 +1,4 @@
+import { getApiAccess } from '../../../api/__shared/__lib/getApiAccess.js';
 import * as anthropic from './adapters/anthropic/index.js';
 import * as openai from './adapters/openai/index.js';
 import { callModel } from './callModel.js';
@@ -21,16 +22,14 @@ export async function llmPrompt({ model, system, prompt }) {
   const resolved = resolveModel(config, model);
   const { provider, protocol } = resolved;
 
-  const apiKey = __.getEnv(provider.apiKeyEnv);
-  if (!apiKey) {
-    throw new Error(`Missing API key, set ${provider.apiKeyEnv}`);
-  }
+  const { baseUrl, key } = await __.getApiAccess(provider.service);
 
   const adapter = ADAPTERS[protocol];
   const request = adapter.buildRequest({
     provider,
+    baseUrl,
     model: resolved.model,
-    apiKey,
+    apiKey: key,
     system,
     prompt,
   });
@@ -39,14 +38,7 @@ export async function llmPrompt({ model, system, prompt }) {
 }
 
 __ = {
-  /**
-   * Read an environment variable
-   * @param {string} name - Variable name
-   * @returns {string|undefined} Its value, if set
-   */
-  getEnv(name) {
-    return process.env[name];
-  },
+  getApiAccess,
   loadConfig,
   callModel,
 };

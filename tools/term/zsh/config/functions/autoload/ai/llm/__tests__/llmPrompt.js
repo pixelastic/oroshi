@@ -1,30 +1,35 @@
+import { firostError } from 'firost';
 import { __, llmPrompt } from '../__lib/llmPrompt.js';
 
 describe('llmPrompt', () => {
   const config = {
     providers: {
       groq: {
-        baseUrl: 'https://api.groq.com/openai/v1',
-        apiKeyEnv: 'GROQ_API_KEY',
+        service: 'groq',
+        apiPath: 'openai/v1',
         protocol: 'openai',
         knownModels: ['openai/gpt-oss-120b'],
       },
       anthropic: {
-        baseUrl: 'https://api.anthropic.com/v1',
-        apiKeyEnv: 'ANTHROPIC_API_KEY',
+        service: 'oroshi_anthropic',
+        apiPath: 'v1',
         protocol: 'anthropic',
         knownModels: ['claude-haiku-4-5-20251001'],
+      },
+      anthropic_perso: {
+        service: 'oroshi_anthropic_perso',
+        apiPath: 'v1',
+        protocol: 'anthropic',
       },
     },
   };
 
   beforeEach(() => {
     vi.spyOn(__, 'loadConfig').mockReturnValue(config);
-    vi.spyOn(__, 'getEnv').mockImplementation((name) =>
-      ['GROQ_API_KEY', 'ANTHROPIC_API_KEY'].includes(name)
-        ? 'secret'
-        : undefined,
-    );
+    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: `https://${service}.example.com`,
+      key: `${service}-key`,
+    }));
     vi.spyOn(__, 'callModel').mockReturnValue({
       choices: [{ message: { content: 'ok' } }],
     });
@@ -39,17 +44,18 @@ describe('llmPrompt', () => {
     expect(actual).toEqual('ok');
   });
 
-  it('sends the OpenAI request for Groq, system prompt included', async () => {
+  it('sends the OpenAI request for Groq to the base URL of its service', async () => {
     await llmPrompt({
       model: 'groq/openai/gpt-oss-120b',
       system: 'Be brief',
       prompt: 'say ok',
     });
 
+    expect(__.getApiAccess).toHaveBeenCalledWith('groq');
     expect(__.callModel).toHaveBeenCalledWith({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
+      url: 'https://groq.example.com/openai/v1/chat/completions',
       headers: {
-        Authorization: 'Bearer secret',
+        Authorization: 'Bearer groq-key',
         'Content-Type': 'application/json',
       },
       body: {
@@ -62,7 +68,7 @@ describe('llmPrompt', () => {
     });
   });
 
-  it('sends the Messages request and reads the reply for Claude', async () => {
+  it('sends the Messages request, key in its header, and reads the reply for Claude', async () => {
     __.callModel.mockReturnValue({
       type: 'message',
       content: [{ type: 'text', text: 'claude ok' }],
@@ -76,9 +82,9 @@ describe('llmPrompt', () => {
 
     expect(actual).toEqual('claude ok');
     expect(__.callModel).toHaveBeenCalledWith({
-      url: 'https://api.anthropic.com/v1/messages',
+      url: 'https://oroshi_anthropic.example.com/v1/messages',
       headers: {
-        'x-api-key': 'secret',
+        'x-api-key': 'oroshi_anthropic-key',
         'anthropic-version': '2026-10-21',
         'content-type': 'application/json',
       },
@@ -89,6 +95,25 @@ describe('llmPrompt', () => {
         messages: [{ role: 'user', content: 'say ok' }],
       },
     });
+  });
+
+  it('selects the key of the account of the provider', async () => {
+    __.callModel.mockReturnValue({
+      type: 'message',
+      content: [{ type: 'text', text: 'perso ok' }],
+    });
+
+    await llmPrompt({ model: 'anthropic_perso/claude-haiku', prompt: 'hi' });
+
+    expect(__.getApiAccess).toHaveBeenCalledWith('oroshi_anthropic_perso');
+    expect(__.callModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://oroshi_anthropic_perso.example.com/v1/messages',
+        headers: expect.objectContaining({
+          'x-api-key': 'oroshi_anthropic_perso-key',
+        }),
+      }),
+    );
   });
 
   it('throws readably on an Anthropic error body', async () => {
@@ -110,33 +135,28 @@ describe('llmPrompt', () => {
     expect(actual).toHaveProperty('message', 'Provider error: Overloaded');
   });
 
-  it.each([
-    {
-      title: 'Groq',
-      model: 'groq/openai/gpt-oss-120b',
-      expected: 'Missing API key, set GROQ_API_KEY',
-    },
-    {
-      title: 'Anthropic',
-      model: 'anthropic/claude-haiku-4-5-20251001',
-      expected: 'Missing API key, set ANTHROPIC_API_KEY',
-    },
-  ])(
-    'throws naming the key variable when the $title key is missing',
-    async ({ model, expected }) => {
-      __.getEnv.mockReturnValue(undefined);
+  it('lets the missing secret error through, without calling the model', async () => {
+    __.getApiAccess.mockImplementation(() => {
+      throw firostError(
+        'API_ACCESS_SECRET_FAILED',
+        'Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY',
+      );
+    });
 
-      let actual = null;
-      try {
-        await llmPrompt({ model, prompt: 'say ok' });
-      } catch (error) {
-        actual = error;
-      }
+    let actual = null;
+    try {
+      await llmPrompt({ model: 'groq/openai/gpt-oss-120b', prompt: 'say ok' });
+    } catch (error) {
+      actual = error;
+    }
 
-      expect(actual).toHaveProperty('message', expected);
-      expect(__.callModel).not.toHaveBeenCalled();
-    },
-  );
+    expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
+    expect(actual).toHaveProperty(
+      'message',
+      'Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY',
+    );
+    expect(__.callModel).not.toHaveBeenCalled();
+  });
 
   it('sends a model that is not in the known models as is', async () => {
     await llmPrompt({ model: 'groq/some-org/some-model', prompt: 'say ok' });
