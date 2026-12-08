@@ -32,8 +32,8 @@ setup() {
   [[ "$output" == "bonjour le monde" ]]
 }
 
-@test "transcribeFile sends the GROQ_WAV2TXT_API_KEY secret as bearer key" {
-  secret-get() { [[ "$1" == GROQ_WAV2TXT_API_KEY ]] && printf 'stored-key'; }
+@test "transcribeFile sends the GROQ_API_KEY_STT secret as bearer key" {
+  secret-get() { [[ "$1" == GROQ_API_KEY_STT ]] && printf 'stored-key'; }
   curl() { printf '%s\n' "$@"; }
   bats_mock secret-get curl
 
@@ -54,7 +54,7 @@ setup() {
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && transcribeFile '$BATS_TMP_DIR/recording.wav'"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"Unknown secret GROQ_WAV2TXT_API_KEY"* ]]
+  [[ "$output" == *"Unknown secret GROQ_API_KEY_STT"* ]]
   [[ "$output" != *"should not be called"* ]]
 }
 
