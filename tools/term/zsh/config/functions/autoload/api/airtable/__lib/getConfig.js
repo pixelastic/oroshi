@@ -1,28 +1,30 @@
-import { firostError } from 'firost';
+import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
 
 export let __;
 
 /**
- * Read the configuration of Airtable from the environment
- * @returns {Promise<object>} The credentials of the selected account
+ * Read the configuration of Airtable: the base URL and the key come from
+ * getApiAccess
+ * @param {object} [options] - Options
+ * @param {boolean} [options.content] - Use the content host, which serves the uploads
+ * @returns {Promise<object>} The base URL and the key of the selected account
  */
-export async function getConfig() {
+export async function getConfig(options = {}) {
+  const { content } = options;
   const { account } = __;
 
-  // The account selects the variable: AIRTABLE_TOKEN_<ACCOUNT>
-  const suffix = account ? `_${account.toUpperCase()}` : '';
-  const variable = `AIRTABLE_TOKEN${suffix}`;
-  const token = process.env[variable];
+  // The account and the host select the route in the nono profile:
+  // airtable[_<account>][_content]
+  const service = ['airtable', account, content && 'content']
+    .filter(Boolean)
+    .join('_');
 
-  // Fail early when the variable is empty
-  if (!token) {
-    throw firostError('AIRTABLE_CREDENTIALS_MISSING', `Set ${variable}`);
-  }
-
-  return { token };
+  const { baseUrl, key } = await __.getApiAccess(service);
+  return { baseUrl, key };
 }
 
 // The account that setAccount changes. Null is the default account
 __ = {
   account: null,
+  getApiAccess,
 };

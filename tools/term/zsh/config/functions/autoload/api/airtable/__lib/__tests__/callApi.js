@@ -8,7 +8,10 @@ describe('callApi', () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(__, 'getConfig').mockReturnValue({ token: 'secret-token' });
+    vi.spyOn(__, 'getConfig').mockReturnValue({
+      baseUrl: 'https://api.example.com',
+      key: 'secret-key',
+    });
     vi.spyOn(__, 'fetch').mockReturnValue(
       response(200, JSON.stringify({ id: 'recA' })),
     );
@@ -36,11 +39,11 @@ describe('callApi', () => {
     });
 
     const [url, request] = __.fetch.mock.calls[0];
-    expect(url).toEqual('https://api.airtable.com/v0/appA/tblA?pageSize=10');
+    expect(url).toEqual('https://api.example.com/v0/appA/tblA?pageSize=10');
     expect(request).toHaveProperty('method', 'POST');
     expect(request).toHaveProperty(
       'headers.Authorization',
-      'Bearer secret-token',
+      'Bearer secret-key',
     );
     expect(request).toHaveProperty(
       'body',
@@ -55,15 +58,19 @@ describe('callApi', () => {
     expect(actual).toEqual('Other');
   });
 
-  it('uses the base URL it is given instead of the default one', async () => {
-    await callApi('appA/recA/fldA/upload', {
-      baseUrl: 'https://content.airtable.com/v0',
-      method: 'POST',
-    });
+  it('asks for the configuration of the content host when told so', async () => {
+    __.getConfig.mockImplementation((options) => ({
+      baseUrl: options?.content
+        ? 'https://content.example.com'
+        : 'https://api.example.com',
+      key: 'secret-key',
+    }));
+
+    await callApi('appA/recA/fldA/upload', { content: true, method: 'POST' });
 
     const actual = __.fetch.mock.calls[0][0];
     expect(actual).toEqual(
-      'https://content.airtable.com/v0/appA/recA/fldA/upload',
+      'https://content.example.com/v0/appA/recA/fldA/upload',
     );
   });
 

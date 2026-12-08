@@ -4,13 +4,11 @@ import { getConfig } from './getConfig.js';
 
 export let __;
 
-const BASE_URL = 'https://api.airtable.com/v0';
-
 /**
  * Call the Airtable API
  * @param {string} path - Path of the endpoint
  * @param {object} [options] - Request options
- * @param {string} [options.baseUrl] - Base URL of the endpoint, for an entity served by another host
+ * @param {boolean} [options.content] - Call the content host, which serves the uploads
  * @param {string} [options.method] - HTTP method
  * @param {object} [options.body] - Body of the request
  * @param {object} [options.query] - Query parameters, merged over the defaults
@@ -18,18 +16,18 @@ const BASE_URL = 'https://api.airtable.com/v0';
  * @returns {Promise<object|string>} The response of the API, or the empty body
  */
 export async function callApi(path, options = {}) {
-  const { baseUrl = BASE_URL, method = 'GET', body, query, headers } = options;
+  const { content, method = 'GET', body, query, headers } = options;
 
-  const { token } = await __.getConfig();
+  const { baseUrl, key } = await __.getConfig({ content });
 
   // A passed query key replaces a default key
   const defaultQuery = {};
   const search = queryString({ ...defaultQuery, ...query });
-  const url = `${baseUrl}/${path}${search}`;
+  const url = `${baseUrl}/v0/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included
   const defaultHeaders = {
-    Authorization: `Bearer ${token}`,
+    Authorization: `Bearer ${key}`,
     'Content-Type': 'application/json',
   };
 

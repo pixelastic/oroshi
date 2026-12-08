@@ -6,7 +6,6 @@ import { recordRead } from '../record/recordRead.js';
 
 export let __;
 
-const CONTENT_URL = 'https://content.airtable.com/v0';
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 /**
@@ -61,7 +60,7 @@ export async function attachmentAdd(options) {
   await __.callApi(
     `${baseId}/${recordId}/${encodeURIComponent(field)}/uploadAttachment`,
     {
-      baseUrl: CONTENT_URL,
+      content: true,
       method: 'POST',
       body: {
         contentType,

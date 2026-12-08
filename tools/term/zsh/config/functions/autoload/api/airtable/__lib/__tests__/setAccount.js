@@ -1,20 +1,25 @@
-import { getConfig } from '../getConfig.js';
+import { __ as configInternals, getConfig } from '../getConfig.js';
 import { setAccount } from '../setAccount.js';
 
 describe('setAccount', () => {
   beforeEach(() => {
-    vi.stubEnv('AIRTABLE_TOKEN', 'default-token');
-    vi.stubEnv('AIRTABLE_TOKEN_PERSO', 'perso-token');
+    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: 'https://example.com',
+      key: `${service}-key`,
+    }));
   });
   afterEach(() => {
     setAccount();
-    vi.unstubAllEnvs();
   });
 
   it.each([
-    { title: 'a named account', input: 'perso', expected: 'perso-token' },
-    { title: 'an empty value', input: '', expected: 'default-token' },
-    { title: 'no value', input: undefined, expected: 'default-token' },
+    {
+      title: 'a named account',
+      input: 'perso',
+      expected: 'airtable_perso-key',
+    },
+    { title: 'an empty value', input: '', expected: 'airtable-key' },
+    { title: 'no value', input: undefined, expected: 'airtable-key' },
   ])(
     'selects the right credentials for $title',
     async ({ input, expected }) => {
@@ -23,7 +28,7 @@ describe('setAccount', () => {
 
       const actual = await getConfig();
 
-      expect(actual).toEqual({ token: expected });
+      expect(actual).toEqual({ baseUrl: 'https://example.com', key: expected });
     },
   );
 });

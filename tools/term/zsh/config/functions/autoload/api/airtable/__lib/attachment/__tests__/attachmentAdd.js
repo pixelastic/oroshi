@@ -44,7 +44,7 @@ describe('attachmentAdd', () => {
     expect(__.callApi).toHaveBeenCalledWith(
       'appDEVREL123/recABC/Logo/uploadAttachment',
       {
-        baseUrl: 'https://content.airtable.com/v0',
+        content: true,
         method: 'POST',
         body: {
           contentType: 'image/png',

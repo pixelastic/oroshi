@@ -1,28 +1,72 @@
+import { firostError } from 'firost';
 import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.stubEnv('AIRTABLE_TOKEN', 'default-token');
-    vi.stubEnv('AIRTABLE_TOKEN_PERSO', 'perso-token');
+    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: `https://${service}.example.com`,
+      key: `${service}-key`,
+    }));
   });
   afterEach(() => {
     __.account = null;
-    vi.unstubAllEnvs();
   });
 
   it.each([
-    { title: 'default account', input: null, expected: 'default-token' },
-    { title: 'named account', input: 'perso', expected: 'perso-token' },
-  ])('returns the token of the $title', async ({ input, expected }) => {
-    __.account = input;
+    {
+      title: 'default account',
+      account: null,
+      options: undefined,
+      expected: {
+        baseUrl: 'https://airtable.example.com',
+        key: 'airtable-key',
+      },
+    },
+    {
+      title: 'named account',
+      account: 'perso',
+      options: undefined,
+      expected: {
+        baseUrl: 'https://airtable_perso.example.com',
+        key: 'airtable_perso-key',
+      },
+    },
+    {
+      title: 'default account, content host',
+      account: null,
+      options: { content: true },
+      expected: {
+        baseUrl: 'https://airtable_content.example.com',
+        key: 'airtable_content-key',
+      },
+    },
+    {
+      title: 'named account, content host',
+      account: 'perso',
+      options: { content: true },
+      expected: {
+        baseUrl: 'https://airtable_perso_content.example.com',
+        key: 'airtable_perso_content-key',
+      },
+    },
+  ])(
+    'returns the base URL and the key of the $title',
+    async ({ account, options, expected }) => {
+      __.account = account;
 
-    const actual = await getConfig();
+      const actual = await getConfig(options);
 
-    expect(actual).toEqual({ token: expected });
-  });
+      expect(actual).toEqual(expected);
+    },
+  );
 
-  it('throws when the variable is empty', async () => {
-    vi.stubEnv('AIRTABLE_TOKEN', '');
+  it('lets the error of getApiAccess through when the secret is missing', async () => {
+    __.getApiAccess.mockImplementation(() => {
+      throw firostError(
+        'API_ACCESS_SECRET_FAILED',
+        'Unknown secret AIRTABLE_TOKEN',
+      );
+    });
 
     let actual = null;
     try {
@@ -31,7 +75,7 @@ describe('getConfig', () => {
       actual = error;
     }
 
-    expect(actual).toHaveProperty('code', 'AIRTABLE_CREDENTIALS_MISSING');
-    expect(actual).toHaveProperty('message', 'Set AIRTABLE_TOKEN');
+    expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
+    expect(actual).toHaveProperty('message', 'Unknown secret AIRTABLE_TOKEN');
   });
 });
