@@ -4,11 +4,10 @@
 source help-check || return 0
 setopt local_options err_return
 
-# API key must be set
-if [[ "${WHATFONTIS_API_KEY:-}" == "" ]]; then
-  echoerr "WHATFONTIS_API_KEY is not set"
-  return 1
-fi
+# Split in two lines, so a missing secret stops the script
+# zsh-lint disable=noSplitLocal
+local apiKey
+apiKey="$(secret-get WHATFONTIS_API_KEY)"
 
 local imagePath=$1
 local tmpBase64="$(mktemp)"
@@ -18,7 +17,7 @@ local response="$(curl \
     --silent \
     --show-error \
     --fail \
-    --form "API_KEY=$WHATFONTIS_API_KEY" \
+    --form "API_KEY=$apiKey" \
     --form "IMAGEBASE64=1" \
     --form "urlimagebase64=<$tmpBase64" \
     --form "NOTTEXTBOXSDETECTION=0" \

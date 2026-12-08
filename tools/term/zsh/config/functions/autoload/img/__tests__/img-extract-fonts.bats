@@ -2,28 +2,37 @@ bats_load_library 'helper'
 
 setup() {
 	bats_tmp_dir
+	# Stub the secret store: only WHATFONTIS_API_KEY is stored
+	secret-get() { [[ "$1" == WHATFONTIS_API_KEY ]] && printf "test-key"; }
+	bats_mock secret-get
 	# Create a tiny test image
 	magick -size 10x10 xc:white "$BATS_TMP_DIR/test.png"
 }
 
 # API key validation
 
-@test "exits non-zero when WHATFONTIS_API_KEY is not set" {
+@test "exits non-zero when the WHATFONTIS_API_KEY secret is missing" {
 	curl() { :; }
-	bats_mock curl
+	secret-get() {
+		echo "Unknown secret $1, set it with: secret-set $1" >&2
+		return 1
+	}
+	bats_mock curl secret-get
 
-	unset WHATFONTIS_API_KEY
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	[[ "$status" -ne 0 ]]
 }
 
-@test "prints error message to stderr when API key is missing" {
+@test "prints the secret-get error when the secret is missing" {
 	curl() { :; }
-	bats_mock curl
+	secret-get() {
+		echo "Unknown secret $1, set it with: secret-set $1" >&2
+		return 1
+	}
+	bats_mock curl secret-get
 
-	unset WHATFONTIS_API_KEY
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
-	[[ "$output" == *"WHATFONTIS_API_KEY"* ]]
+	[[ "$output" == *"secret-set WHATFONTIS_API_KEY"* ]]
 }
 
 # JSON output
@@ -34,7 +43,6 @@ setup() {
 	}
 	bats_mock curl
 
-	export WHATFONTIS_API_KEY="test-key"
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	[[ "$status" -eq 0 ]]
 	echo "$output" | jq empty
@@ -46,7 +54,6 @@ setup() {
 	}
 	bats_mock curl
 
-	export WHATFONTIS_API_KEY="test-key"
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	local keys
 	keys=$(echo "$output" | jq -r '.[0] | keys[]' | sort)
@@ -62,7 +69,6 @@ setup() {
 	}
 	bats_mock curl
 
-	export WHATFONTIS_API_KEY="test-key"
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	local args
 	args=$(cat "$BATS_TMP_DIR/curl_args.txt")
@@ -77,10 +83,29 @@ setup() {
 	}
 	bats_mock curl
 
-	export WHATFONTIS_API_KEY="test-key"
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	local args
 	args=$(cat "$BATS_TMP_DIR/curl_args.txt")
 	[[ "$args" == *"limit=10"* ]]
 	[[ "$args" == *"FREEFONTS=1"* ]]
+}
+
+@test "sends the WHATFONTIS_API_KEY secret as API_KEY form field" {
+	curl() {
+		echo "$@" > "$BATS_TMP_DIR/curl_args.txt"
+		echo '[]'
+	}
+	bats_mock curl
+
+	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
+	[[ "$(cat "$BATS_TMP_DIR/curl_args.txt")" == *"API_KEY=test-key"* ]]
+}
+
+@test "does not call the API when the secret is missing" {
+	curl() { echo "called" > "$BATS_TMP_DIR/curl_called.txt"; }
+	secret-get() { return 1; }
+	bats_mock curl secret-get
+
+	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
+	[[ ! -f "$BATS_TMP_DIR/curl_called.txt" ]]
 }

@@ -2,6 +2,9 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # Stub the secret store: only OPENAI_API_KEY_PERSO is stored
+  secret-get() { [[ "$1" == OPENAI_API_KEY_PERSO ]] && printf "test-key"; }
+  bats_mock secret-get
 }
 
 # Mock curl that only returns RSS feed
@@ -26,7 +29,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -45,7 +47,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -53,18 +54,17 @@ BASH
   [[ "$pass1" == *"--use-open-ai-tts"* ]]
 }
 
-@test "passes --open-ai-api-key with OPENAI_API_KEY_PERSO env var to studio-pack-generator" {
+@test "passes --open-ai-api-key with OPENAI_API_KEY_PERSO secret to studio-pack-generator" {
   studio-pack-generator() { echo "$@" >> "$BATS_TMP_DIR/spg_calls.txt"; }
   eval "$(_curl_rss_only)"
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key-123
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
   local pass1=$(sed -n '1p' "$BATS_TMP_DIR/spg_calls.txt")
-  [[ "$pass1" == *"--open-ai-api-key test-key-123"* ]]
+  [[ "$pass1" == *"--open-ai-api-key test-key"* ]]
 }
 
 @test "passes --lang fr to studio-pack-generator" {
@@ -73,7 +73,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -87,7 +86,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -101,7 +99,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -119,7 +116,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii --force-tts https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -136,7 +132,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -174,7 +169,6 @@ BASH
   bats_mock studio-pack-generator curl txt2svg svg2png resizeToLunii
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-openai-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii --force-generate-episode-thumbnails https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -194,7 +188,6 @@ BASH
   bats_mock studio-pack-generator curl img-dimensions magick
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -215,7 +208,6 @@ BASH
   bats_mock studio-pack-generator curl img-dimensions magick
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -235,7 +227,6 @@ BASH
   bats_mock studio-pack-generator curl img-dimensions magick
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -250,7 +241,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -267,7 +257,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "rss2lunii --output-dir $targetDir https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -284,7 +273,6 @@ BASH
   bats_mock studio-pack-generator curl
   bats_disable_worktree_aware
 
-  export OPENAI_API_KEY_PERSO=test-key
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii --force-generate-episode-thumbnails --force-tts https://example.com/feed.xml"
   [[ "$status" -eq 0 ]]
 
@@ -293,3 +281,19 @@ BASH
   [[ "$allCalls" != *"--force-tts"* ]]
 }
 
+@test "fails with the message of secret-get when the OPENAI_API_KEY_PERSO secret is missing" {
+  mkdir -p "$BATS_TMP_DIR/mypack"
+  studio-pack-generator() { echo "called" >> "$BATS_TMP_DIR/spg_calls.txt"; }
+  secret-get() {
+    echo "Unknown secret $1, set it with: secret-set $1" >&2
+    return 1
+  }
+  eval "$(_curl_rss_only)"
+  bats_mock studio-pack-generator curl secret-get
+  bats_disable_worktree_aware
+
+  bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"secret-set OPENAI_API_KEY_PERSO"* ]]
+  [[ ! -f "$BATS_TMP_DIR/spg_calls.txt" ]]
+}

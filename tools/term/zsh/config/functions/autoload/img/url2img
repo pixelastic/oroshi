@@ -19,17 +19,16 @@ fi
 
 local output=${2:-$defaultOutput}
 
-# Check if API key is set
-if [[ "$MICROLINK_API_KEY" == "" ]]; then
-  echo "Error: MICROLINK_API_KEY environment variable is not set"
-  return 1
-fi
-
 # Check if URL is provided
 if [[ "$url" == "" ]]; then
   echo "Usage: url2img <url> [output-file]"
   return 1
 fi
+
+# Split in two lines, so a missing secret stops the script
+# zsh-lint disable=noSplitLocal
+local apiKey
+apiKey="$(secret-get MICROLINK_API_KEY)"
 
 # URL-encode the URL parameter
 local encodedUrl=$(echo "$url" | jq --slurp --raw-input --raw-output @uri)
@@ -42,7 +41,7 @@ apiUrl+="&embed=screenshot.url"
 apiUrl+="&viewport.width=1920"
 apiUrl+="&viewport.height=1200"
 apiUrl+="&viewport.deviceScaleFactor=1"
-apiUrl+="&apiKey=${MICROLINK_API_KEY}"
+apiUrl+="&apiKey=${apiKey}"
 
 # Download the screenshot directly
 wget --quiet "$apiUrl" --output-document "$output"
