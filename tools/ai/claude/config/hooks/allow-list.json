@@ -584,6 +584,7 @@
   "node_modules/.bin/eslint",
   "node_modules/.bin/vitest",
   "nohup",
+  "nono",
   "notion block list",
   "notion db query",
   "notion",

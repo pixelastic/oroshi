@@ -14,6 +14,10 @@ setup() {
   claude-is-color-patched() { return 0; }
   claude-is-suggestion-patched() { return 0; }
   bats_mock kitty-tab-notification-remove claude-is-color-patched claude-is-suggestion-patched
+
+  # Run under a fake nono and keep its profile link out of the real config
+  bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
+  _fake_nono
 }
 
 @test "runs claude binary from OROSHI_ROOT node_modules" {
@@ -213,4 +217,47 @@ _mock_suggestion_unpatched() {
   bats_run_zsh "claude"
 
   [[ "$(grep --count generate-suggestion "$BATS_TMP_DIR/calls.txt")" -eq 1 ]]
+}
+
+# --- Sandbox ---
+
+# Fake nono that logs its args, then runs the command after the `--`
+_fake_nono() {
+  nono() {
+    echo "nono $*" >> "$BATS_TMP_DIR/nono-calls.txt"
+    while [[ "$1" != "--" ]]; do shift; done
+    shift
+    "$@"
+  }
+  bats_mock nono
+}
+
+@test "runs claude inside nono with the oroshi profile" {
+  _fake_binary_logging_calls
+
+  bats_run_zsh "claude --resume abc"
+
+  local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
+  local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --profile $profile -- $binary --resume abc" ]]
+  [[ "$(tail -n 1 "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
+}
+
+@test "links the base profile where nono looks up profile names" {
+  mkdir -p "$BATS_TMP_DIR/oroshi/tools/ai/nono" "$BATS_TMP_DIR/config"
+  echo '{}' > "$BATS_TMP_DIR/oroshi/tools/ai/nono/oroshi-base.json"
+
+  bats_run_zsh "claude"
+
+  [[ "$(readlink "$BATS_TMP_DIR/config/nono/profiles/oroshi-base.json")" == "$BATS_TMP_DIR/oroshi/tools/ai/nono/oroshi-base.json" ]]
+}
+
+@test "skips nono when OROSHI_CLAUDE_NO_SANDBOX is set" {
+  _fake_binary_logging_calls
+  bats_mock_env OROSHI_CLAUDE_NO_SANDBOX 1
+
+  bats_run_zsh "claude --resume abc"
+
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
+  [[ ! -f "$BATS_TMP_DIR/nono-calls.txt" ]]
 }

@@ -1,6 +1,8 @@
 # Wrapper around claude, patching its syntax colors and suggestion key first when needed
+# Runs claude inside the nono sandbox, with the oroshi profile
 # Usage:
 # $ claude
+# $ OROSHI_CLAUDE_NO_SANDBOX=1 claude   # Skip nono (debugging)
 source help-check || return 0
 setopt local_options err_return
 
@@ -25,8 +27,21 @@ if ! claude-is-suggestion-patched; then
   $generateSuggestion || echo "✘ Could not patch Claude Code suggestion key"
 fi
 
+local launcher=()
+
+# Run inside nono unless the escape hatch is set
+if [[ "$OROSHI_CLAUDE_NO_SANDBOX" == "" ]]; then
+  # nono resolves "extends" by profile name, so the base profile must be linked
+  local profileFolder="${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles"
+  mkdir --parents "$profileFolder"
+  local baseProfile="$OROSHI_ROOT/tools/ai/nono/oroshi-base.json"
+  ln --symbolic --force "$baseProfile" "$profileFolder/oroshi-base.json"
+
+  launcher=(nono run --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
+fi
+
 # Binary may exit non-zero; continue to cleanup
-$OROSHI_ROOT/node_modules/.bin/claude "$@" || true
+$launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@" || true
 
 # Remove any leftover notification marker
 kitty-tab-notification-remove
