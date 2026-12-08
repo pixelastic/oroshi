@@ -15,8 +15,10 @@ command belongs in the header of its wrapper.
 
 ### Authentication
 
-CircleCI is a **Key API**. Its token is `CIRCLECI_TOKEN`, sent as
-`Circle-Token: <token>`. There is no **Login**.
+CircleCI is a **Key API**. Its token is the secret `CIRCLECI_TOKEN`, read with
+`getApiAccess('circleci')` and sent as `Circle-Token: <token>`. Another account
+chosen with `--account` has its own route, `circleci_<account>`, in the nono
+profile. There is no **Login**.
 
 ### Entities
 

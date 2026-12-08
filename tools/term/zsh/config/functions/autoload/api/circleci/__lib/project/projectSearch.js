@@ -2,7 +2,7 @@ import { _ } from 'golgoth';
 import { callApi } from '../callApi.js';
 import { defaultLimit } from '../defaultLimit.js';
 import { toLimit } from '../toLimit.js';
-import { v1BaseUrl } from '../v1BaseUrl.js';
+import { v1ApiPath } from '../v1ApiPath.js';
 import { formatProject } from './formatProject.js';
 
 export let __;
@@ -24,7 +24,7 @@ export async function projectSearch(options) {
 
   // The v2 API has no list of Projects. The v1.1 list is not paginated, and
   // holds only the Projects that the account follows
-  const response = await __.callApi('projects', { baseUrl: v1BaseUrl });
+  const response = await __.callApi('projects', { apiPath: v1ApiPath });
 
   return _.chain(response)
     .map(__.toProject)

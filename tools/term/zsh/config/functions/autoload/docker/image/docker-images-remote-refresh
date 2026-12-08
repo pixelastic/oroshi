@@ -14,9 +14,12 @@ mkdir --parents ${cacheFolder}
 local outputFile="$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote.txt"
 
 # Save the list of all official images, as stored on GitHub
+# zsh-lint disable=noSplitLocal
+local token
+token="$(secret-get GITHUB_TOKEN_READONLY)"
 curl \
   --silent \
-  --header "Authorization: token $GITHUB_TOKEN_READONLY" \
+  --header "Authorization: token $token" \
   https://api.github.com/repos/docker-library/official-images/contents/library \
   > ${cacheFolder}/library.json
 

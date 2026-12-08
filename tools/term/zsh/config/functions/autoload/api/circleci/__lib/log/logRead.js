@@ -5,7 +5,7 @@ import { callApi } from '../callApi.js';
 import { parseCircleciUrl } from '../parseCircleciUrl.js';
 import { resolveRunId } from '../resolveRunId.js';
 import { runRead } from '../run/runRead.js';
-import { v1BaseUrl } from '../v1BaseUrl.js';
+import { v1ApiPath } from '../v1ApiPath.js';
 
 export let __;
 
@@ -44,7 +44,7 @@ export async function logRead(options) {
 
   const stepsByJob = await pMap(jobs, async (item) => {
     const detail = await __.callApi(`project/${run.project}/${item.number}`, {
-      baseUrl: v1BaseUrl,
+      apiPath: v1ApiPath,
     });
     return _.chain(detail.steps)
       .flatMap('actions')

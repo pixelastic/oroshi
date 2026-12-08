@@ -71,10 +71,10 @@ describe('logRead', () => {
     expect(__.runRead).toHaveBeenCalledWith({ runId: 'runA' });
     expect(__.callApi).toHaveBeenCalledTimes(2);
     expect(__.callApi).toHaveBeenCalledWith('project/gh/org/repo/10', {
-      baseUrl: 'https://circleci.com/api/v1.1',
+      apiPath: 'api/v1.1',
     });
     expect(__.callApi).toHaveBeenCalledWith('project/gh/org/repo/11', {
-      baseUrl: 'https://circleci.com/api/v1.1',
+      apiPath: 'api/v1.1',
     });
   });
 

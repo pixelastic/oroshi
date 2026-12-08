@@ -14,4 +14,9 @@ project=${project:s/git@github.com:/}
 project=${project:s/.git/}
 local apiUrl="https://api.github.com/${namespace}/${project}/${endpoint}"
 
-curl --silent --header "authorization: Bearer $GITHUB_TOKEN_READONLY" "$apiUrl"
+# Fails with the secret-get message when the token is not stored
+# zsh-lint disable=noSplitLocal
+local token
+token="$(secret-get GITHUB_TOKEN_READONLY)"
+
+curl --silent --header "authorization: Bearer $token" "$apiUrl"

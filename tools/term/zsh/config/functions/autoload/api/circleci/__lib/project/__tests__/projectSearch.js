@@ -46,7 +46,7 @@ describe('projectSearch', () => {
 
     expect(__.callApi).toHaveBeenCalledTimes(1);
     expect(__.callApi).toHaveBeenCalledWith('projects', {
-      baseUrl: 'https://circleci.com/api/v1.1',
+      apiPath: 'api/v1.1',
     });
   });
 

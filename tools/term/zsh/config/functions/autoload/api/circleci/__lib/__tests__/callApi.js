@@ -8,7 +8,10 @@ describe('callApi', () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(__, 'getConfig').mockReturnValue({ token: 'secret-token' });
+    vi.spyOn(__, 'getConfig').mockReturnValue({
+      baseUrl: 'https://api.example.com',
+      key: 'secret-token',
+    });
     vi.spyOn(__, 'fetch').mockReturnValue(
       response(200, JSON.stringify({ items: [] })),
     );
@@ -18,18 +21,18 @@ describe('callApi', () => {
     {
       title: 'the v2 URL built from the path',
       options: {},
-      expected: 'https://circleci.com/api/v2/project/gh/org/repo',
+      expected: 'https://api.example.com/api/v2/project/gh/org/repo',
     },
     {
-      title: 'the base URL it is given instead of the default one',
-      options: { baseUrl: 'https://circleci.com/api/v1.1' },
-      expected: 'https://circleci.com/api/v1.1/project/gh/org/repo',
+      title: 'the API path it is given instead of the default one',
+      options: { apiPath: 'api/v1.1' },
+      expected: 'https://api.example.com/api/v1.1/project/gh/org/repo',
     },
     {
       title: 'the query merged over the defaults',
       options: { query: { branch: 'main', limit: 10 } },
       expected:
-        'https://circleci.com/api/v2/project/gh/org/repo?branch=main&limit=10',
+        'https://api.example.com/api/v2/project/gh/org/repo?branch=main&limit=10',
     },
   ])('calls $title', async ({ options, expected }) => {
     await callApi('project/gh/org/repo', options);

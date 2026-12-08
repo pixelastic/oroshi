@@ -4,13 +4,11 @@ import { getConfig } from './getConfig.js';
 
 export let __;
 
-const BASE_URL = 'https://circleci.com/api/v2';
-
 /**
  * Call the CircleCI API
  * @param {string} path - Path of the endpoint
  * @param {object} [options] - Request options
- * @param {string} [options.baseUrl] - Base URL of the endpoint, for an endpoint served by another version
+ * @param {string} [options.apiPath] - Path of the API, for an endpoint served by another version
  * @param {string} [options.method] - HTTP method
  * @param {object} [options.body] - Body of the request
  * @param {object} [options.query] - Query parameters, merged over the defaults
@@ -18,19 +16,19 @@ const BASE_URL = 'https://circleci.com/api/v2';
  * @returns {Promise<object|string>} The response of the API, or the empty body
  */
 export async function callApi(path, options = {}) {
-  const { baseUrl = BASE_URL, method = 'GET', body, query, headers } = options;
+  const { apiPath = 'api/v2', method = 'GET', body, query, headers } = options;
 
-  const { token } = await __.getConfig();
+  const { baseUrl, key } = await __.getConfig();
 
   // A passed query key replaces a default key
   const defaultQuery = {};
   const search = queryString({ ...defaultQuery, ...query });
-  const url = `${baseUrl}/${path}${search}`;
+  const url = `${baseUrl}/${apiPath}/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included.
   // CircleCI expects the token in Circle-Token, not in Authorization
   const defaultHeaders = {
-    'Circle-Token': token,
+    'Circle-Token': key,
     'Content-Type': 'application/json',
   };
 

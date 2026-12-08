@@ -1,9 +1,15 @@
 # Display current GitHub rate limit
 source help-check || return 0
 setopt local_options err_return
+
+# Fails with the secret-get message when the token is not stored
+# zsh-lint disable=noSplitLocal
+local token
+token="$(secret-get GITHUB_TOKEN_READONLY)"
+
 curl \
-  -s \
-  -H "Accept: application/vnd.github.v3+json" \
-  -H "Authorization: Bearer $GITHUB_TOKEN_READONLY" \
+  --silent \
+  --header "Accept: application/vnd.github.v3+json" \
+  --header "Authorization: Bearer $token" \
   https://api.github.com/rate_limit \
   | jq --raw-output '.resources.core'

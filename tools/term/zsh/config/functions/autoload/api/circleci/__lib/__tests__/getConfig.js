@@ -2,35 +2,47 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.stubEnv('CIRCLECI_TOKEN', 'default-token');
-    vi.stubEnv('CIRCLECI_TOKEN_PERSO', 'perso-token');
+    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: `https://${service}.example.com`,
+      key: `${service}-key`,
+    }));
   });
   afterEach(() => {
     __.account = null;
-    vi.unstubAllEnvs();
   });
 
   it.each([
     {
       title: 'default account',
       input: null,
-      expected: { token: 'default-token' },
+      expected: {
+        baseUrl: 'https://circleci.example.com',
+        key: 'circleci-key',
+      },
     },
     {
       title: 'named account',
       input: 'perso',
-      expected: { token: 'perso-token' },
+      expected: {
+        baseUrl: 'https://circleci_perso.example.com',
+        key: 'circleci_perso-key',
+      },
     },
-  ])('returns the token of the $title', async ({ input, expected }) => {
-    __.account = input;
+  ])(
+    'returns the base URL and the key of the $title',
+    async ({ input, expected }) => {
+      __.account = input;
 
-    const actual = await getConfig();
+      const actual = await getConfig();
 
-    expect(actual).toEqual(expected);
-  });
+      expect(actual).toEqual(expected);
+    },
+  );
 
-  it('throws when the token is empty', async () => {
-    vi.stubEnv('CIRCLECI_TOKEN', '');
+  it('passes on the error of an unreachable key', async () => {
+    __.getApiAccess.mockImplementation(() => {
+      throw new Error('Unknown secret');
+    });
 
     let actual = null;
     try {
@@ -39,7 +51,6 @@ describe('getConfig', () => {
       actual = error;
     }
 
-    expect(actual).toHaveProperty('code', 'CIRCLECI_CREDENTIALS_MISSING');
-    expect(actual).toHaveProperty('message', 'Set CIRCLECI_TOKEN');
+    expect(actual).toHaveProperty('message', 'Unknown secret');
   });
 });
