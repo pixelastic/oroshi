@@ -16,14 +16,18 @@ its wrapper.
 
 **Token**:
 
-The Atlassian API token (`CONFLUENCE_TOKEN`) of this **Key API**, sent with the
-**Email** as Basic auth. There is no **Login**.
+The Atlassian API token of this **Key API**, with the **Email**. The secret
+`CONFLUENCE_TOKEN` stores them as the base64 of `email:token`, read with
+`getApiAccess('confluence')` and sent as `Authorization: Basic <secret>`.
+Another account chosen with `--account` has its own route,
+`confluence_<account>`, in the nono profile. There is no **Login**.
 
 _Avoid_: key, password, OAuth token
 
 **Email**:
 
-The Atlassian account email (`CONFLUENCE_EMAIL`) that owns the **Token**.
+The Atlassian account email that owns the **Token**. It lives inside the
+**Token** secret, not in the environment.
 
 _Avoid_: user, username, login
 
@@ -90,8 +94,8 @@ read-only on purpose, so that an agent cannot change the documents of a team.
 - "id" can be a numeric ID or a URL — resolved: `read` takes both, as a **Page
   ID**.
 - The variable names carried an `OROSHI_` prefix in the first version —
-  resolved: the variables are `CONFLUENCE_EMAIL`, `CONFLUENCE_TOKEN`,
-  `CONFLUENCE_CLOUD_ID` and `CONFLUENCE_DOMAIN`.
+  resolved: the variables are `CONFLUENCE_CLOUD_ID` and `CONFLUENCE_DOMAIN`. The
+  **Email** and the **Token** live in the `CONFLUENCE_TOKEN` secret.
 - The glossary of the API calls Confluence an **OAuth API** — resolved: it is a
   **Key API**, since it authenticates with an **Email** and a **Token**.
 

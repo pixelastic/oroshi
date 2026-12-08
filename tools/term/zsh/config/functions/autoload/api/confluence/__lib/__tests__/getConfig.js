@@ -1,15 +1,16 @@
+import { firostError } from 'firost';
 import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.stubEnv('CONFLUENCE_EMAIL', 'me@work.com');
-    vi.stubEnv('CONFLUENCE_TOKEN', 'default-token');
     vi.stubEnv('CONFLUENCE_CLOUD_ID', 'default-cloud');
     vi.stubEnv('CONFLUENCE_DOMAIN', 'work.atlassian.net');
-    vi.stubEnv('CONFLUENCE_EMAIL_PERSO', 'me@home.com');
-    vi.stubEnv('CONFLUENCE_TOKEN_PERSO', 'perso-token');
     vi.stubEnv('CONFLUENCE_CLOUD_ID_PERSO', 'perso-cloud');
     vi.stubEnv('CONFLUENCE_DOMAIN_PERSO', 'home.atlassian.net');
+    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
+      baseUrl: `https://${service}.example.com`,
+      key: `${service}-key`,
+    }));
   });
   afterEach(() => {
     __.account = null;
@@ -21,8 +22,8 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        email: 'me@work.com',
-        token: 'default-token',
+        baseUrl: 'https://confluence.example.com',
+        key: 'confluence-key',
         cloudId: 'default-cloud',
         domain: 'work.atlassian.net',
       },
@@ -31,23 +32,24 @@ describe('getConfig', () => {
       title: 'named account',
       input: 'perso',
       expected: {
-        email: 'me@home.com',
-        token: 'perso-token',
+        baseUrl: 'https://confluence_perso.example.com',
+        key: 'confluence_perso-key',
         cloudId: 'perso-cloud',
         domain: 'home.atlassian.net',
       },
     },
-  ])('returns the credentials of the $title', async ({ input, expected }) => {
-    __.account = input;
+  ])(
+    'returns the base URL, the key and the site of the $title',
+    async ({ input, expected }) => {
+      __.account = input;
 
-    const actual = await getConfig();
+      const actual = await getConfig();
 
-    expect(actual).toEqual(expected);
-  });
+      expect(actual).toEqual(expected);
+    },
+  );
 
   it.each([
-    { variable: 'CONFLUENCE_EMAIL' },
-    { variable: 'CONFLUENCE_TOKEN' },
     { variable: 'CONFLUENCE_CLOUD_ID' },
     { variable: 'CONFLUENCE_DOMAIN' },
   ])('throws when $variable is empty', async ({ variable }) => {
@@ -66,7 +68,7 @@ describe('getConfig', () => {
 
   it('names the suffixed variable in the error of a named account', async () => {
     __.account = 'perso';
-    vi.stubEnv('CONFLUENCE_TOKEN_PERSO', '');
+    vi.stubEnv('CONFLUENCE_CLOUD_ID_PERSO', '');
 
     let actual = null;
     try {
@@ -75,6 +77,25 @@ describe('getConfig', () => {
       actual = error;
     }
 
-    expect(actual).toHaveProperty('message', 'Set CONFLUENCE_TOKEN_PERSO');
+    expect(actual).toHaveProperty('message', 'Set CONFLUENCE_CLOUD_ID_PERSO');
+  });
+
+  it('lets the error of getApiAccess through when the secret is missing', async () => {
+    __.getApiAccess.mockImplementation(() => {
+      throw firostError(
+        'API_ACCESS_SECRET_FAILED',
+        'Unknown secret CONFLUENCE_TOKEN',
+      );
+    });
+
+    let actual = null;
+    try {
+      await getConfig();
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
+    expect(actual).toHaveProperty('message', 'Unknown secret CONFLUENCE_TOKEN');
   });
 });

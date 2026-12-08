@@ -9,8 +9,8 @@ describe('callApi', () => {
 
   beforeEach(() => {
     vi.spyOn(__, 'getConfig').mockReturnValue({
-      email: 'me@work.com',
-      token: 'secret-token',
+      baseUrl: 'https://api.example.com',
+      key: 'secret-key',
       cloudId: 'cloud-123',
       domain: 'work.atlassian.net',
     });
@@ -29,17 +29,11 @@ describe('callApi', () => {
     await callApi('pages/123', { query: { 'body-format': 'storage' } });
 
     const [url, request] = __.fetch.mock.calls[0];
-    const credentials = Buffer.from('me@work.com:secret-token').toString(
-      'base64',
-    );
     expect(url).toEqual(
-      'https://api.atlassian.com/ex/confluence/cloud-123/wiki/api/v2/pages/123?body-format=storage',
+      'https://api.example.com/ex/confluence/cloud-123/wiki/api/v2/pages/123?body-format=storage',
     );
     expect(request).toHaveProperty('method', 'GET');
-    expect(request).toHaveProperty(
-      'headers.Authorization',
-      `Basic ${credentials}`,
-    );
+    expect(request).toHaveProperty('headers.Authorization', 'Basic secret-key');
   });
 
   it('uses the API path it is given instead of the default one', async () => {
@@ -47,7 +41,7 @@ describe('callApi', () => {
 
     const actual = __.fetch.mock.calls[0][0];
     expect(actual).toEqual(
-      'https://api.atlassian.com/ex/confluence/cloud-123/wiki/rest/api/search',
+      'https://api.example.com/ex/confluence/cloud-123/wiki/rest/api/search',
     );
   });
 

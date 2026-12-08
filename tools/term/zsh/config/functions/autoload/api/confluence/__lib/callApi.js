@@ -4,8 +4,6 @@ import { getConfig } from './getConfig.js';
 
 export let __;
 
-const GATEWAY_URL = 'https://api.atlassian.com/ex/confluence';
-
 /**
  * Call the Confluence API, through the Atlassian gateway
  * @param {string} path - Path of the endpoint, from the v2 API
@@ -20,17 +18,17 @@ const GATEWAY_URL = 'https://api.atlassian.com/ex/confluence';
 export async function callApi(path, options = {}) {
   const { method = 'GET', body, query, headers } = options;
 
-  const { email, token, cloudId } = await __.getConfig();
+  const { baseUrl, key, cloudId } = await __.getConfig();
   const { apiPath = 'wiki/api/v2' } = options;
-  const baseUrl = `${GATEWAY_URL}/${cloudId}/${apiPath}`;
+  const gatewayUrl = `${baseUrl}/ex/confluence/${cloudId}/${apiPath}`;
 
   const search = queryString(query);
-  const url = `${baseUrl}/${path}${search}`;
+  const url = `${gatewayUrl}/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included
-  const credentials = Buffer.from(`${email}:${token}`).toString('base64');
   const defaultHeaders = {
-    Authorization: `Basic ${credentials}`,
+    // The key is the base64 of email:token
+    Authorization: `Basic ${key}`,
     'Content-Type': 'application/json',
   };
 
