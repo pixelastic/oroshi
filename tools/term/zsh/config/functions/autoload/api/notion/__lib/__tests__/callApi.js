@@ -8,7 +8,10 @@ describe('callApi', () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(__, 'getConfig').mockReturnValue({ token: 'secret-token' });
+    vi.spyOn(__, 'getConfig').mockReturnValue({
+      baseUrl: 'https://api.example.com',
+      key: 'secret-key',
+    });
     vi.spyOn(__, 'fetch').mockReturnValue(
       response(200, JSON.stringify({ id: 'pageA' })),
     );
@@ -32,12 +35,12 @@ describe('callApi', () => {
     await callApi('pages', { method: 'POST', body: { title: 'A' } });
 
     const [url, request] = __.fetch.mock.calls[0];
-    expect(url).toEqual('https://api.notion.com/v1/pages');
+    expect(url).toEqual('https://api.example.com/v1/pages');
     expect(request).toHaveProperty('method', 'POST');
     expect(request).toHaveProperty('headers.Notion-Version', '2026-03-11');
     expect(request).toHaveProperty(
       'headers.Authorization',
-      'Bearer secret-token',
+      'Bearer secret-key',
     );
     expect(request).toHaveProperty('headers.Content-Type', 'application/json');
     expect(request).toHaveProperty('body', JSON.stringify({ title: 'A' }));
@@ -47,7 +50,7 @@ describe('callApi', () => {
     await callApi('search', { query: { page_size: 10 } });
 
     const actual = __.fetch.mock.calls[0][0];
-    expect(actual).toEqual('https://api.notion.com/v1/search?page_size=10');
+    expect(actual).toEqual('https://api.example.com/v1/search?page_size=10');
   });
 
   it('lets the headers replace the default ones', async () => {

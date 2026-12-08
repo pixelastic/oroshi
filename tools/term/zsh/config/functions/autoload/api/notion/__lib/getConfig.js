@@ -1,28 +1,24 @@
-import { firostError } from 'firost';
+import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
 
 export let __;
 
 /**
- * Read the configuration of Notion from the environment
- * @returns {Promise<object>} The credentials of the selected account
+ * Read the configuration of Notion: the base URL and the key come from
+ * getApiAccess
+ * @returns {Promise<object>} The base URL and the key of the selected account
  */
 export async function getConfig() {
   const { account } = __;
 
-  // The account selects the variable: NOTION_TOKEN_<ACCOUNT>
-  const suffix = account ? `_${account.toUpperCase()}` : '';
-  const variable = `NOTION_TOKEN${suffix}`;
-  const token = process.env[variable];
+  // The account has its own route in the nono profile: notion_<account>
+  const service = account ? `notion_${account}` : 'notion';
 
-  // Fail early when the variable is empty
-  if (!token) {
-    throw firostError('NOTION_CREDENTIALS_MISSING', `Set ${variable}`);
-  }
-
-  return { token };
+  const { baseUrl, key } = await __.getApiAccess(service);
+  return { baseUrl, key };
 }
 
 // The account that setAccount changes. Null is the default account
 __ = {
   account: null,
+  getApiAccess,
 };

@@ -4,7 +4,6 @@ import { getConfig } from './getConfig.js';
 
 export let __;
 
-const BASE_URL = 'https://api.notion.com/v1';
 const API_VERSION = '2026-03-11';
 
 /**
@@ -20,14 +19,14 @@ const API_VERSION = '2026-03-11';
 export async function callApi(path, options = {}) {
   const { method = 'GET', body, query, headers } = options;
 
-  const { token } = await __.getConfig();
+  const { baseUrl, key } = await __.getConfig();
 
   const search = queryString(query);
-  const url = `${BASE_URL}/${path}${search}`;
+  const url = `${baseUrl}/v1/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included
   const defaultHeaders = {
-    Authorization: `Bearer ${token}`,
+    Authorization: `Bearer ${key}`,
     'Notion-Version': API_VERSION,
     'Content-Type': 'application/json',
   };
