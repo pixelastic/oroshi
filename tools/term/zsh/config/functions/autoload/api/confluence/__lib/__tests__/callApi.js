@@ -50,7 +50,7 @@ describe('callApi', () => {
       title: 'a 401, with a message about the token',
       setup: () => response(401, 'Unauthorized'),
       expected:
-        '401 Unauthorized, the CONFLUENCE_TOKEN token is expired or wrong',
+        '401 Unauthorized, the CONFLUENCE_API_TOKEN token is expired or wrong',
     },
     {
       title: 'a 404, with a message about a missing or restricted page',

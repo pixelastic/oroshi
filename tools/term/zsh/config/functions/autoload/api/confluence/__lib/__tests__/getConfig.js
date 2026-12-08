@@ -84,7 +84,7 @@ describe('getConfig', () => {
     __.getApiAccess.mockImplementation(() => {
       throw firostError(
         'API_ACCESS_SECRET_FAILED',
-        'Unknown secret CONFLUENCE_TOKEN',
+        'Unknown secret CONFLUENCE_API_TOKEN',
       );
     });
 
@@ -96,6 +96,9 @@ describe('getConfig', () => {
     }
 
     expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
-    expect(actual).toHaveProperty('message', 'Unknown secret CONFLUENCE_TOKEN');
+    expect(actual).toHaveProperty(
+      'message',
+      'Unknown secret CONFLUENCE_API_TOKEN',
+    );
   });
 });

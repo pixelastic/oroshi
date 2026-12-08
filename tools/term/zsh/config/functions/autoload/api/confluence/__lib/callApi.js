@@ -50,7 +50,7 @@ export async function callApi(path, options = {}) {
   if (response.status === 401) {
     throw firostError(
       'CONFLUENCE_REQUEST_FAILED',
-      '401 Unauthorized, the CONFLUENCE_TOKEN token is expired or wrong',
+      '401 Unauthorized, the CONFLUENCE_API_TOKEN token is expired or wrong',
     );
   }
 

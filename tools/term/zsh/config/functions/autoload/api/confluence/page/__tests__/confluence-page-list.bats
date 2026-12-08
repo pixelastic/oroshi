@@ -43,12 +43,12 @@ setup() {
 
 @test "exits non-zero when the raw list fails" {
   confluence-page-list-raw() {
-    echo "CONFLUENCE_TOKEN is not set" >&2
+    echo "CONFLUENCE_API_TOKEN is not set" >&2
     return 1
   }
   bats_mock confluence-page-list-raw
 
   bats_run_zsh "confluence-page-list meetup"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"CONFLUENCE_TOKEN is not set"* ]]
+  [[ "$output" == *"CONFLUENCE_API_TOKEN is not set"* ]]
 }
