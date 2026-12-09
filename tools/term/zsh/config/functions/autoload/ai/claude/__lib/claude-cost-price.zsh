@@ -85,7 +85,7 @@ function __claude-cost-price() {
 # Print the cost in dollars, rounded to 2 decimals, of the session files given as arguments
 # The cost is priced again from the stored tokens, so a change of the price table applies without rereading the transcripts
 # Usage:
-# $ __claude-cost-price-sessions ~/.local/state/claude/cost/sessions/2026/12/*/*.json  # 15.5
+# $ __claude-cost-price-sessions $OROSHI_FOLDER_STATE/claude/cost/sessions/2026/12/*/*.json  # 15.5
 function __claude-cost-price-sessions() {
   jq \
     --null-input \

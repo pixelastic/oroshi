@@ -13,7 +13,7 @@ function getMonthCostSegment() {
   # Detached and silent, so the render never waits for it: the debounce makes most calls free
   claude-cost --sync </dev/null >/dev/null 2>&1 &!
 
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
 
   # The month file is named after the UTC month
   local TZ=UTC

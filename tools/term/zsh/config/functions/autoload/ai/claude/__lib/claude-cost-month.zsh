@@ -3,7 +3,7 @@
 # A past month file is frozen once it was written after the month ended: the first run of the next month rewrites it
 # A missing previous month file is built from its session files, with zeros when it has none
 # Usage:
-# $ __claude-cost-month-write 2026-12          # Writes ~/.local/state/claude/cost/2026-12.json
+# $ __claude-cost-month-write 2026-12          # Writes $OROSHI_FOLDER_STATE/claude/cost/2026-12.json
 # $ __claude-cost-month-write --force 2026-12  # Also rewrites the previous month file
 setopt local_options bare_glob_qual
 
@@ -18,7 +18,7 @@ function __claude-cost-month-write() {
 
   local isForce=${#flagForce}
   local month="$1"
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
   local currentMonth="$(date --utc +%Y-%m)"
 
   # Frozen past month: its file was written after the month ended, so it holds the final total

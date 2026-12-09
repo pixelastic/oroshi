@@ -48,7 +48,7 @@ function __claude-cost-session-models() {
 function __claude-cost-session-write() {
   local transcriptPath="$1"
   local sessionId="${transcriptPath:t:r}"
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
 
   # The time is taken before reading the transcript, so a message appended during the computation is newer
   local computedAt="$(date --utc +%Y-%m-%dT%H:%M:%S.%3NZ)"
@@ -95,7 +95,7 @@ function __claude-cost-session-write() {
 function __claude-cost-session-is-fresh() {
   local transcriptPath="$1"
   local sessionId="${transcriptPath:t:r}"
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
 
   # The file is stored under the opening date, which is unknown without reading the transcript
   local sessionFiles=("$costDirectory"/sessions/*/*/*/*-$sessionId.json(N))

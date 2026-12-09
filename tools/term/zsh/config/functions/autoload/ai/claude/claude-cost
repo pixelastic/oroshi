@@ -21,7 +21,7 @@ zparseopts -E -D -- -sync=flagSync -rebuild=flagRebuild
 local isSync=${#flagSync}
 local isRebuild=${#flagRebuild}
 local month="$(date --utc +%Y-%m)"
-local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
 
 # A rebuild includes a synchronization
 [[ $isRebuild == 1 ]] && isSync=0

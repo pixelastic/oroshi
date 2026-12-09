@@ -19,7 +19,7 @@ DEBOUNCE_SECONDS=60
 # Merge a numeric field into the state file
 # Usage: __claude-cost-sync-state-write lastSyncAt 1796241949
 function __claude-cost-sync-state-write() {
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
   local stateFile="$costDirectory/state.json"
 
   local state="{}"
@@ -37,7 +37,7 @@ function __claude-cost-sync-state-write() {
 # Succeed when the last synchronization is less than 60 seconds old
 # A rebuild (--rebuild as argument) has no debounce
 function __claude-cost-sync-is-recent() {
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
   local stateFile="$costDirectory/state.json"
 
   # A rebuild always runs
@@ -58,7 +58,7 @@ function __claude-cost-sync() {
 
   local isRebuild=${#flagRebuild}
   local month="$1"
-  local costDirectory="${CLAUDE_COST_DIR:-$HOME/.local/state/claude/cost}"
+  local costDirectory="${CLAUDE_COST_DIR:-$OROSHI_FOLDER_STATE/claude/cost}"
   local projectsDirectory="${CLAUDE_PROJECTS_DIR:-$HOME/.claude/projects}"
 
   # Another synchronization ran less than a minute ago
