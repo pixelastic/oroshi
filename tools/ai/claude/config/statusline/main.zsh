@@ -151,7 +151,7 @@ fi
 
 # Outside the sandbox, the whole line sits on the sudo background
 # Every color reset is followed by the background again, so the gaps between segments keep it
-if [[ "$OROSHI_CLAUDE_SUDO" == "1" ]]; then
+if [[ "$OROSHI_SANDBOX" != "1" ]]; then
   local reset=$'\e[0m'
   local sudoBackground=$'\e[48;5;'"$COLORS[claude-sudo-background]"m
   line="${sudoBackground}${line//$reset/${reset}${sudoBackground}}${reset}"

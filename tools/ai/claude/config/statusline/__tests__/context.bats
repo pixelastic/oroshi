@@ -2,6 +2,7 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  export OROSHI_SANDBOX=1
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   bats_disable_worktree_aware
 
@@ -124,21 +125,21 @@ session_is_tangent() {
   [[ ! -e "$KITTY_CALLS" ]]
 }
 
-@test "passes --sudo to the badge when OROSHI_CLAUDE_SUDO is 1" {
+@test "passes --sudo to the badge outside the sandbox" {
   context-badge() { echo "ARGS[${*:2}]"; }
   bats_mock context-badge
 
-  bats_run_zsh "export OROSHI_CLAUDE_SUDO=1; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
+  bats_run_zsh "unset OROSHI_SANDBOX; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == "ARGS[--sudo]" ]]
 }
 
-@test "does not pass --sudo to the badge when OROSHI_CLAUDE_SUDO is 0" {
+@test "does not pass --sudo to the badge inside the sandbox" {
   context-badge() { echo "ARGS[${*:2}]"; }
   bats_mock context-badge
 
-  bats_run_zsh "export OROSHI_CLAUDE_SUDO=0; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
+  bats_run_zsh "export OROSHI_SANDBOX=1; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == "ARGS[]" ]]

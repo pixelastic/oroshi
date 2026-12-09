@@ -2,6 +2,7 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  export OROSHI_SANDBOX=1
   export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
   export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 
@@ -427,7 +428,7 @@ write_compacted_transcript() {
 }
 
 @test "sudo: the whole line sits on the sudo background" {
-  bats_run_zsh "export OROSHI_CLAUDE_SUDO=1; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
+  bats_run_zsh "unset OROSHI_SANDBOX; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == $'\e[48;5;29m'* ]]
@@ -436,7 +437,7 @@ write_compacted_transcript() {
 }
 
 @test "sudo: no background outside sudo mode" {
-  bats_run_zsh "export OROSHI_CLAUDE_SUDO=0; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
+  bats_run_zsh "export OROSHI_SANDBOX=1; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" != *"48;5;29m"* ]]

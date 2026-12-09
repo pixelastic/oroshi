@@ -1,7 +1,7 @@
 # Statusline context segment: the badge of the project and workflow the directory belongs to
 # A tangent session gets the tangent badge, named after its state folder slug
 # A worker session gets the worker badge, named after its state folder slug
-# A session running outside the sandbox (OROSHI_CLAUDE_SUDO=1) gets the sudo badge first
+# A session running outside the sandbox (OROSHI_SANDBOX unset) gets the sudo badge first
 # Usage:
 # $ getContextSegment "$PWD" abc-123  # REPLY is the badge, empty when the directory belongs to no project
 TANGENT_FUNCTIONS="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/ai/tangent"
@@ -32,7 +32,7 @@ function getContextSegment() {
 
   # Sudo mode: sudo badge prefix
   local sudoFlag=()
-  [[ "$OROSHI_CLAUDE_SUDO" == "1" ]] && sudoFlag=(--sudo)
+  [[ "$OROSHI_SANDBOX" != "1" ]] && sudoFlag=(--sudo)
 
   # Tangent session: tangent badge named after its slug, whatever tab it runs in
   local directory
