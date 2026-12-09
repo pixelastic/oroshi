@@ -75,7 +75,10 @@ local gitFolder="$(git-directory-commondir)"
 (
   # make claude create all files with 644 and folders with 755, so that nono can run them
   umask 022
-  nono run \
+  # nono logs harmless warnings (e.g. a mediated git killed mid-handshake) to stderr,
+  # which corrupts the Claude TUI. Send them to a file instead.
+  NONO_LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/nono.log" \
+    nono run \
     --allow-cwd $gitAllow \
     --profile "$mainRoot/private/config/ai/nono/oroshi.json" \
     -- \
