@@ -239,7 +239,7 @@ _fake_nono() {
 
   local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
   local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --profile $profile -- $binary --resume abc" ]]
+  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --profile $profile -- $binary --resume abc" ]]
   [[ "$(tail -n 1 "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
 }
 

@@ -37,7 +37,8 @@ if [[ "$OROSHI_CLAUDE_NO_SANDBOX" == "" ]]; then
   local baseProfile="$OROSHI_ROOT/tools/ai/nono/oroshi-base.json"
   ln --symbolic --force "$baseProfile" "$profileFolder/oroshi-base.json"
 
-  launcher=(nono run --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
+  # The profile grants the cwd readwrite, so skip the confirmation prompt
+  launcher=(nono run --allow-cwd --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
 fi
 
 # Binary may exit non-zero; continue to cleanup

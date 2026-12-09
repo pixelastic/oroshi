@@ -70,7 +70,7 @@ The key never goes in `llm.jsonc`. Add a route to the nono profile,
   `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Prefix the
   name instead, like `oroshi_anthropic`.
 - For a second account of a provider, add a second route and a second provider
-  that points to it, like `oroshi_anthropic_perso`.
+  that points to it, like `oroshi_anthropic_second`.
 
 Then store the key:
 

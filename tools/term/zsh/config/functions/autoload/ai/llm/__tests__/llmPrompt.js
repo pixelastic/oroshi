@@ -16,8 +16,8 @@ describe('llmPrompt', () => {
         protocol: 'anthropic',
         knownModels: ['claude-haiku-4-5-20251001'],
       },
-      anthropic_perso: {
-        service: 'oroshi_anthropic_perso',
+      anthropic_second: {
+        service: 'oroshi_anthropic_second',
         apiPath: 'v1',
         protocol: 'anthropic',
       },
@@ -100,17 +100,17 @@ describe('llmPrompt', () => {
   it('selects the key of the account of the provider', async () => {
     __.callModel.mockReturnValue({
       type: 'message',
-      content: [{ type: 'text', text: 'perso ok' }],
+      content: [{ type: 'text', text: 'second ok' }],
     });
 
-    await llmPrompt({ model: 'anthropic_perso/claude-haiku', prompt: 'hi' });
+    await llmPrompt({ model: 'anthropic_second/claude-haiku', prompt: 'hi' });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith('oroshi_anthropic_perso');
+    expect(__.getApiAccess).toHaveBeenCalledWith('oroshi_anthropic_second');
     expect(__.callModel).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: 'https://oroshi_anthropic_perso.example.com/v1/messages',
+        url: 'https://oroshi_anthropic_second.example.com/v1/messages',
         headers: expect.objectContaining({
-          'x-api-key': 'oroshi_anthropic_perso-key',
+          'x-api-key': 'oroshi_anthropic_second-key',
         }),
       }),
     );
