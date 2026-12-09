@@ -70,7 +70,12 @@ function getContextSegment() {
   # Hit: the cached directory is the current one
   local cacheFile="${sessionDirectory}/statusline/context-badge.json"
   local cachedBadge
-  if cachedBadge="$(jq --exit-status --raw-output --arg cwd "$currentDirectory" 'select(.cwd == $cwd) | .badge' "$cacheFile" 2>/dev/null)"; then
+  if cachedBadge="$(jq \
+    --exit-status \
+    --raw-output \
+    --arg cwd "$currentDirectory" \
+    'select(.cwd == $cwd) | .badge' \
+    "$cacheFile" 2>/dev/null)"; then
     REPLY="$cachedBadge"
     return 0
   fi
