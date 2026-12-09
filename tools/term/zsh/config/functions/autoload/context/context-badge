@@ -1,5 +1,6 @@
 # Render a Context Badge for a path or project name
 # Project Badge always; Worktree Badge appended when inside a linked worktree
+# Sudo Badge prepended first when --sudo is given
 # Tangent Badge appended last when --tangent is given
 # Worker Badge appended last when --worker is given
 # Output: raw ANSI escape sequences; use --zsh for zsh prompt %K{ codes
@@ -7,6 +8,7 @@
 # $ context-badge /path/inside/project
 # $ context-badge my-project-name
 # $ context-badge /path/inside/project --zsh
+# $ context-badge /path/inside/project --sudo
 # $ context-badge /path/inside/project --tangent my-tangent
 # $ context-badge /path/inside/project --worker my-worker
 # $ context-badge /path/outside/all    # empty output
@@ -19,9 +21,11 @@ projects-load-definitions
 
 zparseopts -E -D \
   -zsh=flagZsh \
+  -sudo=flagSudo \
   -tangent:=flagTangent \
   -worker:=flagWorker
 local isZsh=${#flagZsh}
+local isSudo=${#flagSudo}
 local tangentName="${flagTangent[2]}"
 local workerName="${flagWorker[2]}"
 
@@ -52,6 +56,10 @@ local separatorIcon="$ICONS[badge-separator]"
 local worktreeForeground=$COLORS[git-worktree-foreground]
 local worktreeBackground=$COLORS[git-worktree]
 
+# sudo info
+local sudoForeground=$COLORS[claude-sudo-badge-foreground]
+local sudoBackground=$COLORS[claude-sudo-badge]
+
 # tangent info
 local tangentForeground=$COLORS[claude-spinoff-tangent-badge-foreground]
 local tangentBackground=$COLORS[claude-spinoff-tangent-badge]
@@ -67,6 +75,12 @@ function _colorize() {
 
   colorize "${1}" ${2} ${3} ${zshFlag[@]}
 }
+
+# Sudo badge, before the project badge
+if [[ $isSudo == "1" ]]; then
+  _colorize " ${ICONS[claude-sudo]}" $sudoForeground $sudoBackground
+  _colorize "${separatorIcon}" $sudoBackground $projectBackground
+fi
 
 # Project badge
 _colorize "${projectDisplay} " $projectForeground $projectBackground

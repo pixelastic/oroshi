@@ -123,3 +123,23 @@ session_is_tangent() {
   [[ "$output" == "BADGE" ]]
   [[ ! -e "$KITTY_CALLS" ]]
 }
+
+@test "passes --sudo to the badge when OROSHI_CLAUDE_SUDO is 1" {
+  context-badge() { echo "ARGS[${*:2}]"; }
+  bats_mock context-badge
+
+  bats_run_zsh "export OROSHI_CLAUDE_SUDO=1; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "ARGS[--sudo]" ]]
+}
+
+@test "does not pass --sudo to the badge when OROSHI_CLAUDE_SUDO is 0" {
+  context-badge() { echo "ARGS[${*:2}]"; }
+  bats_mock context-badge
+
+  bats_run_zsh "export OROSHI_CLAUDE_SUDO=0; source '$SEGMENT'; getContextSegment /some/dir ''; print -r -- \$REPLY"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "ARGS[]" ]]
+}

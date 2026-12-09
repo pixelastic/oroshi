@@ -119,6 +119,13 @@
     "commandMode":    "teal-6",
     "text":           "white",
 
+    // Sudo badge and statusline background: session running outside the sandbox
+    "sudo": {
+      "badge":            "red-5",
+      "badge-foreground": "gray-1",
+      "background":       "red-9"
+    },
+
     // Statusline segments colored by value (cost, messages, tokens)
     "threshold": {
       "normal": "gray",

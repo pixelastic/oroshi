@@ -272,3 +272,22 @@ _fake_nono() {
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
   [[ ! -f "$BATS_TMP_DIR/nono-calls.txt" ]]
 }
+
+@test "flags the session as sudo when --no-sandbox is passed" {
+  printf '#!/bin/zsh\necho "sudo=$OROSHI_CLAUDE_SUDO" >> "$BATS_TMP_DIR/calls.txt"\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+
+  bats_run_zsh "claude --no-sandbox"
+
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "sudo=1" ]]
+}
+
+@test "does not flag the session as sudo inside nono" {
+  _fake_nono
+  printf '#!/bin/zsh\necho "sudo=$OROSHI_CLAUDE_SUDO" >> "$BATS_TMP_DIR/calls.txt"\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+
+  bats_run_zsh "claude"
+
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "sudo=0" ]]
+}

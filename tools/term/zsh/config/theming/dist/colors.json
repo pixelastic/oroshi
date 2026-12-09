@@ -279,6 +279,18 @@
     "ansi": 115,
     "hex": "#818cf8"
   },
+  "claude-sudo-background": {
+    "ansi": 29,
+    "hex": "#450a0a"
+  },
+  "claude-sudo-badge": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "claude-sudo-badge-foreground": {
+    "ansi": 201,
+    "hex": "#ffffff"
+  },
   "claude-text": {
     "ansi": 201,
     "hex": "#ffffff"

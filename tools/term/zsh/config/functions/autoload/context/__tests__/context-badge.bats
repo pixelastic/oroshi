@@ -209,3 +209,33 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
+
+# --- Sudo ---
+
+@test "sudo: sudo badge comes first, before the project badge" {
+  colors-load-definitions() {
+    typeset -gA COLORS
+    COLORS[claude-sudo-badge]=196
+    COLORS[claude-sudo-badge-foreground]=250
+  }
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[badge-separator]="S"
+    ICONS[claude-sudo]="U "
+  }
+  bats_mock colors-load-definitions icons-load-definitions
+
+  bats_run_zsh "context-badge /some/path --sudo"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$actual" == " U S x my-project S" ]]
+  [[ "$output" == *"48;5;196"* ]]
+}
+
+@test "sudo: output without the flag has no sudo badge" {
+  bats_run_zsh "context-badge /some/path"
+  local actual="$(bats_strip_ansi "$output")"
+
+  [[ "$actual" == " x my-project S" ]]
+}

@@ -71,7 +71,8 @@ if (( ! isNoSandbox )); then
 fi
 
 # Binary may exit non-zero; continue to cleanup
-$launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@" || true
+# The statusline reads OROSHI_CLAUDE_SUDO to show the sudo badge
+OROSHI_CLAUDE_SUDO=$isNoSandbox $launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@" || true
 
 # Remove any leftover notification marker
 kitty-tab-notification-remove

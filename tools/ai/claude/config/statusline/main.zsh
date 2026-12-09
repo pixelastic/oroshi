@@ -137,13 +137,24 @@ local leftGlyphs="${visibleLeft//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
 local rightGlyphs="${visibleRight//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
 local gap=$((availableWidth - ${#visibleLeft} - ${#leftGlyphs} - ${#visibleRight} - ${#rightGlyphs}))
 
+local line
 if [[ "$right" == "" ]]; then
   # Nothing on the right
-  print "$left"
+  line="$left"
 elif ((gap >= 1)); then
   # Pad with no-break spaces to push the right part to the right edge
-  print "${left}${(pl:$gap::$separator:)${:-}}${right}"
+  line="${left}${(pl:$gap::$separator:)${:-}}${right}"
 else
   # No room for the right part: show only the left part
-  print "$left"
+  line="$left"
 fi
+
+# Outside the sandbox, the whole line sits on the sudo background
+# Every color reset is followed by the background again, so the gaps between segments keep it
+if [[ "$OROSHI_CLAUDE_SUDO" == "1" ]]; then
+  local reset=$'\e[0m'
+  local sudoBackground=$'\e[48;5;'"$COLORS[claude-sudo-background]"m
+  line="${sudoBackground}${line//$reset/${reset}${sudoBackground}}${reset}"
+fi
+
+print "$line"

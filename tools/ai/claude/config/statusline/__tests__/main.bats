@@ -23,6 +23,7 @@ setup() {
     COLORS[claude-nextCost]=60
     COLORS[claude-mcp]=6
     COLORS[claude-ralph-auto]=226
+    COLORS[claude-sudo-background]=29
   }
   context-badge() { echo "BADGE"; }
   icons-load-definitions() {
@@ -423,4 +424,20 @@ write_compacted_transcript() {
   statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" == *"142 / 0${NBSP}MCP${NBSP}test" ]]
+}
+
+@test "sudo: the whole line sits on the sudo background" {
+  bats_run_zsh "export OROSHI_CLAUDE_SUDO=1; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == $'\e[48;5;29m'* ]]
+  # Each reset is followed by the background again
+  [[ "$output" == *$'\e[0m\e[48;5;29m'* ]]
+}
+
+@test "sudo: no background outside sudo mode" {
+  bats_run_zsh "export OROSHI_CLAUDE_SUDO=0; ${OROSHI_ROOT}/tools/ai/claude/config/statusline/index.zsh --dry-run"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"48;5;29m"* ]]
 }
