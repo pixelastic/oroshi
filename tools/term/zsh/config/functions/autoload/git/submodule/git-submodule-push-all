@@ -1,0 +1,51 @@
+# Push every direct submodule that is clean, on a branch and ahead of upstream
+# Prints one line per pushed or skipped submodule, identical ones stay silent.
+# Usage:
+# $ git-submodule-push-all             # Current repo
+# $ git-submodule-push-all --repo /p   # Specific repo
+# $ git-submodule-push-all --no-verify --dry-run   # Forwarded to each push
+source help-check || return 0
+setopt local_options err_return
+
+zparseopts -E -D \
+  -repo:=flagRepo \
+  -no-verify=flagNoVerify \
+  -dry-run=flagDryRun
+
+local repoPath="${flagRepo[2]:-.}"
+
+local pushFlags=(${flagNoVerify} ${flagDryRun})
+
+local submoduleList="$(git-submodule-list-raw "$repoPath")"
+
+local rawLine
+for rawLine in ${(f)submoduleList}; do
+  local fields=(${(@ps/▮/)rawLine})
+  local name="$fields[1]"
+  local submodulePath="$repoPath/$name"
+
+  # Submodule is not checked out
+  [[ ! -e "$submodulePath/.git" ]] && continue
+
+  # Uncommitted changes would not be part of the push
+  local dirtyCount="$(git-directory-dirty-count "$submodulePath")"
+  if [[ "$dirtyCount" != "0" ]]; then
+    echo "skipped $name (dirty)"
+    continue
+  fi
+
+  # git-branch-push-status reads the current directory
+  local pushStatus="$(cd "$submodulePath" && git-branch-push-status)"
+
+  # Nothing to push
+  [[ "$pushStatus" == "identical" ]] && continue
+
+  # Only an ahead branch can be pushed without rewriting history
+  if [[ "$pushStatus" != "ahead" ]]; then
+    echo "skipped $name (${pushStatus//_/ })"
+    continue
+  fi
+
+  git-branch-push --repo "$submodulePath" "${pushFlags[@]}"
+  echo "pushed $name"
+done

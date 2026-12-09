@@ -5,13 +5,16 @@
 # $ git-branch-push main origin      # Pushes branch main to remote origin
 # $ git-branch-push --force          # Also pass in flags
 # $ git-branch-push --repo /path     # Pushes from given repo
+# $ git-branch-push --include-submodules   # Pushes eligible submodules first
 source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \
-  -repo:=flagRepo
+  -repo:=flagRepo \
+  -include-submodules=flagIncludeSubmodules
 
 local repoPath="${flagRepo[2]}"
+local isIncludingSubmodules=${#flagIncludeSubmodules}
 
 # Filter positional arguments and flags
 local positionalArgs=()
@@ -31,6 +34,14 @@ local remoteName="$positionalArgs[2]"
 # Target a specific repo if --repo was passed
 local repoArgs=()
 [[ "$repoPath" != "" ]] && repoArgs=("-C" "$repoPath")
+
+# Push eligible submodules first, only forwarding the safe flags
+if [[ $isIncludingSubmodules == 1 ]]; then
+  local submoduleArgs=()
+  [[ "${flagArgs[--no-verify]}" != "" ]] && submoduleArgs+=(--no-verify)
+  [[ "${flagArgs[--dry-run]}" != "" ]] && submoduleArgs+=(--dry-run)
+  git-submodule-push-all --repo "${repoPath:-.}" "${submoduleArgs[@]}"
+fi
 
 git ${repoArgs[@]} push \
   --set-upstream "$remoteName" \
