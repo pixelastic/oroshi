@@ -7,7 +7,7 @@ local channelName=$1
 # Split in two lines, so a missing secret stops the script
 # zsh-lint disable=noSplitLocal
 local apiKey
-apiKey="$(secret-get YOUTUBE_API_KEY)"
+apiKey="$(secret-read YOUTUBE_API_KEY)"
 local searchUrl="https://www.googleapis.com/youtube/v3/search"
 searchUrl+="?part=snippet"
 searchUrl+="&type=channel"

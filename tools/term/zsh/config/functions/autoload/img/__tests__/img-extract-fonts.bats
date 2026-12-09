@@ -3,8 +3,8 @@ bats_load_library 'helper'
 setup() {
 	bats_tmp_dir
 	# Stub the secret store: only WHATFONTIS_API_KEY is stored
-	secret-get() { [[ "$1" == WHATFONTIS_API_KEY ]] && printf "test-key"; }
-	bats_mock secret-get
+	secret-read() { [[ "$1" == WHATFONTIS_API_KEY ]] && printf "test-key"; }
+	bats_mock secret-read
 	# Create a tiny test image
 	magick -size 10x10 xc:white "$BATS_TMP_DIR/test.png"
 }
@@ -13,26 +13,26 @@ setup() {
 
 @test "exits non-zero when the WHATFONTIS_API_KEY secret is missing" {
 	curl() { :; }
-	secret-get() {
-		echo "Unknown secret $1, set it with: secret-set $1" >&2
+	secret-read() {
+		echo "Unknown secret $1, set it with: secret-write $1" >&2
 		return 1
 	}
-	bats_mock curl secret-get
+	bats_mock curl secret-read
 
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	[[ "$status" -ne 0 ]]
 }
 
-@test "prints the secret-get error when the secret is missing" {
+@test "prints the secret-read error when the secret is missing" {
 	curl() { :; }
-	secret-get() {
-		echo "Unknown secret $1, set it with: secret-set $1" >&2
+	secret-read() {
+		echo "Unknown secret $1, set it with: secret-write $1" >&2
 		return 1
 	}
-	bats_mock curl secret-get
+	bats_mock curl secret-read
 
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
-	[[ "$output" == *"secret-set WHATFONTIS_API_KEY"* ]]
+	[[ "$output" == *"secret-write WHATFONTIS_API_KEY"* ]]
 }
 
 # JSON output
@@ -103,8 +103,8 @@ setup() {
 
 @test "does not call the API when the secret is missing" {
 	curl() { echo "called" > "$BATS_TMP_DIR/curl_called.txt"; }
-	secret-get() { return 1; }
-	bats_mock curl secret-get
+	secret-read() { return 1; }
+	bats_mock curl secret-read
 
 	bats_run_zsh "img-extract-fonts $BATS_TMP_DIR/test.png"
 	[[ ! -f "$BATS_TMP_DIR/curl_called.txt" ]]

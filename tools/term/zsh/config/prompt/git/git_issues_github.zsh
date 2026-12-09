@@ -10,7 +10,7 @@ function oroshi-prompt-populate:git_issues_github() {
   icons-load-definitions
 
   # No stored GITHUB_TOKEN
-  if ! secret-list | grep --quiet --line-regexp GITHUB_TOKEN; then
+  if ! secret-list-raw | grep --quiet --line-regexp GITHUB_TOKEN; then
     OROSHI_PROMPT_PARTS[git_issues_github]="%F{$COLORS[error]}$ICONS[git-issue]%f"
     return
   fi

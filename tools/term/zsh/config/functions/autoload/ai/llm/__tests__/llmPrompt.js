@@ -139,7 +139,7 @@ describe('llmPrompt', () => {
     __.getApiAccess.mockImplementation(() => {
       throw firostError(
         'API_ACCESS_SECRET_FAILED',
-        'Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY',
+        'Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY',
       );
     });
 
@@ -153,7 +153,7 @@ describe('llmPrompt', () => {
     expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
     expect(actual).toHaveProperty(
       'message',
-      'Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY',
+      'Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY',
     );
     expect(__.callModel).not.toHaveBeenCalled();
   });

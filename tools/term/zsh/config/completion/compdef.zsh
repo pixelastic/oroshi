@@ -355,8 +355,8 @@ compdef "_files -g '*.(zsh|bats)'" \
 # }}}
 # Secrets {{{
 compdef _secret-names \
-  secret-get \
-  secret-set
+  secret-read \
+  secret-write
 # }}}
 
 unfunction compdef-glob-from-group

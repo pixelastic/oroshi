@@ -9,32 +9,27 @@ setup() {
   bats_mock_env OROSHI_SECRET_FOLDER "$BATS_TMP_DIR/secrets"
 }
 
-@test "lists the names, one per line, sorted" {
-  bats_run_zsh "secret-set ZETA_TOKEN" <<<"zzz-value"
-  bats_run_zsh "secret-set ALPHA_TOKEN" <<<"aaa-value"
+@test "shows the names sorted, with their modification date, in aligned columns" {
+  bats_run_zsh "secret-write ZETA_TOKEN" <<<"zzz-value"
+  bats_run_zsh "secret-write ALPHA_TOKEN" <<<"aaa-value"
+  touch -d 2026-01-02 "$BATS_TMP_DIR/secrets/ALPHA_TOKEN.age"
+  touch -d 2026-03-04 "$BATS_TMP_DIR/secrets/ZETA_TOKEN.age"
 
-  bats_run_zsh "secret-list"
+  bats_run_zsh "secret-list | text-ansi-remove"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'ALPHA_TOKEN\nZETA_TOKEN' ]]
+  [[ "${lines[0]}" == "ALPHA_TOKEN  2026-01-02" ]]
+  [[ "${lines[1]}" == "ZETA_TOKEN   2026-03-04" ]]
 }
 
 @test "never prints values" {
-  bats_run_zsh "secret-set MY_TOKEN" <<<"abc123"
+  bats_run_zsh "secret-write MY_TOKEN" <<<"abc123"
 
   bats_run_zsh "secret-list"
   [[ "$output" != *"abc123"* ]]
 }
 
-@test "prints nothing when no secret exists" {
+@test "prints nothing and fails when no secret exists" {
   bats_run_zsh "secret-list"
-  [[ "$status" -eq 0 ]]
+  [[ "$status" -eq 1 ]]
   [[ "$output" == "" ]]
-}
-
-@test "ignores files that are not secrets" {
-  bats_run_zsh "secret-set MY_TOKEN" <<<"abc123"
-  touch "$BATS_TMP_DIR/secrets/README.md"
-
-  bats_run_zsh "secret-list"
-  [[ "$output" == "MY_TOKEN" ]]
 }

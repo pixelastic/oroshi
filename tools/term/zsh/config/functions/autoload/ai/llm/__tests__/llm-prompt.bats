@@ -21,7 +21,7 @@ _mock_node_failure() {
   cat <<'BASH'
   node() {
     cat > /dev/null
-    echo "Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY" >&2
+    echo "Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY" >&2
     return 1
   }
 BASH
@@ -94,7 +94,7 @@ BASH
 
   bats_run_zsh "llm-prompt --model groq/openai/gpt-oss-120b 'say ok'"
   [[ "$status" -eq 1 ]]
-  [[ "$output" == "Unknown secret GROQ_API_KEY, set it with: secret-set GROQ_API_KEY" ]]
+  [[ "$output" == "Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY" ]]
 }
 
 @test "prints its usage on --help" {

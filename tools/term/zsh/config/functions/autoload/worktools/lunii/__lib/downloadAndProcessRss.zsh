@@ -9,7 +9,7 @@ function downloadAndProcessRss() {
   # Split in two lines, so a missing secret stops the script
   # zsh-lint disable=noSplitLocal
   local apiKey
-  apiKey="$(secret-get OPENAI_API_KEY_PERSO)"
+  apiKey="$(secret-read OPENAI_API_KEY_PERSO)"
 
   studio-pack-generator \
     --skip-zip-generation \

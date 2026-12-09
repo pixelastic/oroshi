@@ -3,8 +3,8 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   # Stub the secret store: only OPENAI_API_KEY_PERSO is stored
-  secret-get() { [[ "$1" == OPENAI_API_KEY_PERSO ]] && printf "test-key"; }
-  bats_mock secret-get
+  secret-read() { [[ "$1" == OPENAI_API_KEY_PERSO ]] && printf "test-key"; }
+  bats_mock secret-read
 }
 
 # Mock curl that only returns RSS feed
@@ -281,19 +281,19 @@ BASH
   [[ "$allCalls" != *"--force-tts"* ]]
 }
 
-@test "fails with the message of secret-get when the OPENAI_API_KEY_PERSO secret is missing" {
+@test "fails with the message of secret-read when the OPENAI_API_KEY_PERSO secret is missing" {
   mkdir -p "$BATS_TMP_DIR/mypack"
   studio-pack-generator() { echo "called" >> "$BATS_TMP_DIR/spg_calls.txt"; }
-  secret-get() {
-    echo "Unknown secret $1, set it with: secret-set $1" >&2
+  secret-read() {
+    echo "Unknown secret $1, set it with: secret-write $1" >&2
     return 1
   }
   eval "$(_curl_rss_only)"
-  bats_mock studio-pack-generator curl secret-get
+  bats_mock studio-pack-generator curl secret-read
   bats_disable_worktree_aware
 
   bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"secret-set OPENAI_API_KEY_PERSO"* ]]
+  [[ "$output" == *"secret-write OPENAI_API_KEY_PERSO"* ]]
   [[ ! -f "$BATS_TMP_DIR/spg_calls.txt" ]]
 }

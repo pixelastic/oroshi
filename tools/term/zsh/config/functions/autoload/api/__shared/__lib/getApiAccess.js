@@ -11,7 +11,7 @@ const PROFILE_RELATIVE_PATH = 'private/config/ai/nono/oroshi.json';
 /**
  * Get the base URL and the key to call a service, in the sandbox or outside it
  * In the sandbox, the base URL is the local nono proxy and the key a placeholder
- * Outside it, the base URL is the upstream and the key is read with secret-get
+ * Outside it, the base URL is the upstream and the key is read with secret-read
  * @param {string} service - Name of the route in the nono profile, such as make
  * @returns {Promise<object>} { baseUrl, key }
  */
@@ -54,7 +54,7 @@ __ = {
     });
   },
   /**
-   * Read the upstream URL from the nono profile, and the key with secret-get
+   * Read the upstream URL from the nono profile, and the key with secret-read
    * @param {string} service - Name of the route
    * @returns {Promise<object>} { baseUrl, key }
    */
@@ -82,24 +82,24 @@ __ = {
    */
   getSecretName(profile, service) {
     const command = _.get(profile, ['credential_capture', service, 'command']);
-    const index = _.indexOf(command, 'secret-get');
+    const index = _.indexOf(command, 'secret-read');
     const secretName = index === -1 ? null : command[index + 1];
     if (!secretName) {
       throw firostError(
         'API_ACCESS_SECRET_MISSING',
-        `The nono profile has no secret-get capture for ${service}`,
+        `The nono profile has no secret-read capture for ${service}`,
       );
     }
     return secretName;
   },
   /**
-   * Read a secret with secret-get
+   * Read a secret with secret-read
    * @param {string} secretName - Name of the secret
    * @returns {Promise<string>} The decrypted value
    */
   async readSecret(secretName) {
     try {
-      const result = await __.run(['bin-zsh', 'secret-get', secretName], {
+      const result = await __.run(['bin-zsh', 'secret-read', secretName], {
         stdout: false,
       });
       return result.stdout;

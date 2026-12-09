@@ -19,7 +19,7 @@ function transcribeFile() {
   # Split in two lines, so a missing secret stops the script
   # zsh-lint disable=noSplitLocal
   local apiKey
-  apiKey="$(secret-get GROQ_API_KEY_STT)"
+  apiKey="$(secret-read GROQ_API_KEY_STT)"
   curl \
     --silent \
     --show-error \

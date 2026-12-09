@@ -28,7 +28,7 @@ fi
 # Split in two lines, so a missing secret stops the script
 # zsh-lint disable=noSplitLocal
 local apiKey
-apiKey="$(secret-get MICROLINK_API_KEY)"
+apiKey="$(secret-read MICROLINK_API_KEY)"
 
 # URL-encode the URL parameter
 local encodedUrl=$(echo "$url" | jq --slurp --raw-input --raw-output @uri)

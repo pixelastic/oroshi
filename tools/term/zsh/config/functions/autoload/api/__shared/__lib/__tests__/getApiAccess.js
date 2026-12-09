@@ -14,7 +14,7 @@ describe('getApiAccess', () => {
       },
     },
     credential_capture: {
-      make: { command: ['bin-zsh', 'secret-get', 'MAKE_DOT_COM_API_KEY'] },
+      make: { command: ['bin-zsh', 'secret-read', 'MAKE_DOT_COM_API_KEY'] },
     },
   };
 
@@ -42,7 +42,7 @@ describe('getApiAccess', () => {
       });
     });
 
-    it('never calls secret-get', async () => {
+    it('never calls secret-read', async () => {
       await getApiAccess('make');
 
       expect(__.run).not.toHaveBeenCalled();
@@ -76,11 +76,11 @@ describe('getApiAccess', () => {
       });
     });
 
-    it('reads the key with secret-get', async () => {
+    it('reads the key with secret-read', async () => {
       await getApiAccess('make');
 
       expect(__.run).toHaveBeenCalledWith(
-        ['bin-zsh', 'secret-get', 'MAKE_DOT_COM_API_KEY'],
+        ['bin-zsh', 'secret-read', 'MAKE_DOT_COM_API_KEY'],
         { stdout: false },
       );
     });
@@ -100,7 +100,7 @@ describe('getApiAccess', () => {
       );
     });
 
-    it('throws when the route has no secret-get capture', async () => {
+    it('throws when the route has no secret-read capture', async () => {
       vi.spyOn(__, 'readProfile').mockReturnValue({
         ...profile,
         credential_capture: { make: { command: ['gh', 'auth', 'token'] } },
@@ -116,7 +116,7 @@ describe('getApiAccess', () => {
       expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_MISSING');
     });
 
-    it('throws when secret-get fails', async () => {
+    it('throws when secret-read fails', async () => {
       vi.spyOn(__, 'run').mockImplementation(() => {
         throw new Error('Unknown secret MAKE_DOT_COM_API_KEY');
       });

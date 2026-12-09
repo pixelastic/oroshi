@@ -22,9 +22,9 @@ setup() {
 # --- transcribeFile ---
 
 @test "transcribeFile outputs plain text from a single curl call" {
-  secret-get() { printf "stored-key"; }
+  secret-read() { printf "stored-key"; }
   curl() { echo "bonjour le monde"; }
-  bats_mock secret-get curl
+  bats_mock secret-read curl
 
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && transcribeFile '$BATS_TMP_DIR/recording.wav'"
@@ -33,9 +33,9 @@ setup() {
 }
 
 @test "transcribeFile sends the GROQ_API_KEY_STT secret as bearer key" {
-  secret-get() { [[ "$1" == GROQ_API_KEY_STT ]] && printf 'stored-key'; }
+  secret-read() { [[ "$1" == GROQ_API_KEY_STT ]] && printf 'stored-key'; }
   curl() { printf '%s\n' "$@"; }
-  bats_mock secret-get curl
+  bats_mock secret-read curl
 
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && transcribeFile '$BATS_TMP_DIR/recording.wav'"
@@ -43,13 +43,13 @@ setup() {
   [[ "$output" == *"Authorization: Bearer stored-key"* ]]
 }
 
-@test "transcribeFile fails with the message of secret-get when the secret is missing" {
-  secret-get() {
-    echo "Unknown secret $1, set it with: secret-set $1" >&2
+@test "transcribeFile fails with the message of secret-read when the secret is missing" {
+  secret-read() {
+    echo "Unknown secret $1, set it with: secret-write $1" >&2
     return 1
   }
   curl() { echo "should not be called"; }
-  bats_mock secret-get curl
+  bats_mock secret-read curl
 
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && transcribeFile '$BATS_TMP_DIR/recording.wav'"
@@ -68,7 +68,7 @@ setup() {
     echo "$BATS_TMP_DIR/recording-part1.wav"
     echo "$BATS_TMP_DIR/recording-part2.wav"
   }
-  secret-get() { printf "stored-key"; }
+  secret-read() { printf "stored-key"; }
   # Mock curl to return different text per chunk
   curl() {
     for arg in "$@"; do
@@ -76,7 +76,7 @@ setup() {
       [[ "$arg" == file=@*part2* ]] && { echo "deuxième partie"; return; }
     done
   }
-  bats_mock audio-split secret-get curl
+  bats_mock audio-split secret-read curl
 
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && splitAndTranscribe '$BATS_TMP_DIR/recording.wav'"

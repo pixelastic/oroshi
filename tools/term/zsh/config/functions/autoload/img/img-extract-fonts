@@ -7,7 +7,7 @@ setopt local_options err_return
 # Split in two lines, so a missing secret stops the script
 # zsh-lint disable=noSplitLocal
 local apiKey
-apiKey="$(secret-get WHATFONTIS_API_KEY)"
+apiKey="$(secret-read WHATFONTIS_API_KEY)"
 
 local imagePath=$1
 local tmpBase64="$(mktemp)"

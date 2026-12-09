@@ -2,10 +2,10 @@
 source help-check || return 0
 setopt local_options err_return
 
-# Fails with the secret-get message when the token is not stored
+# Fails with the secret-read message when the token is not stored
 # zsh-lint disable=noSplitLocal
 local token
-token="$(secret-get GITHUB_TOKEN)"
+token="$(secret-read GITHUB_TOKEN)"
 
 curl \
   --silent \

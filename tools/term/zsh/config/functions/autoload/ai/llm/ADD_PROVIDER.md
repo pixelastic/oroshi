@@ -56,15 +56,15 @@ The key never goes in `llm.jsonc`. Add a route to the nono profile,
   "credential_format": "Bearer {}"
 },
 // credential_capture:
-"acme": { "command": ["bin-zsh", "secret-get", "ACME_API_KEY"] }
+"acme": { "command": ["bin-zsh", "secret-read", "ACME_API_KEY"] }
 ```
 
 - `upstream` is the API root, without `apiPath`.
 - `inject_header` and `credential_format` tell how the provider wants its key.
   Anthropic uses the header `x-api-key` with the format `{}`.
 - `env_var` is the route name in upper case, followed by `_API_KEY`.
-- The secret name in `credential_capture` is the name given to `secret-set`. It
-  can differ from `env_var`: the route `oroshi_anthropic` captures
+- The secret name in `credential_capture` is the name given to `secret-write`.
+  It can differ from `env_var`: the route `oroshi_anthropic` captures
   `ANTHROPIC_API_KEY_PRO`.
 - Never name a route `anthropic` or `openai`. In the sandbox, nono would set
   `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Prefix the
@@ -75,11 +75,11 @@ The key never goes in `llm.jsonc`. Add a route to the nono profile,
 Then store the key:
 
 ```zsh
-secret-set ACME_API_KEY
+secret-write ACME_API_KEY
 ```
 
 A missing key fails with
-`Unknown secret ACME_API_KEY, set it with: secret-set ACME_API_KEY`.
+`Unknown secret ACME_API_KEY, set it with: secret-write ACME_API_KEY`.
 
 ### 3. Optional: add aliases
 
