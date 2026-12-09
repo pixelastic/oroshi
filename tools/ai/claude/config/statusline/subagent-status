@@ -5,7 +5,7 @@
 # An empty content hides the native sub-agent row.
 # No native row ever shows.
 # Usage:
-# $ statusline-subagent < subagent-status.json
+# $ subagent-status < subagent-status.json
 set -e
 
 source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"

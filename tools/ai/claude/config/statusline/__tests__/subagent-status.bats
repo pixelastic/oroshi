@@ -19,7 +19,7 @@ subagent_json() {
 
 # Run statusline-subagent on the input.json fixture
 subagent_exec() {
-  bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline-subagent" <"${BATS_TMP_DIR}/input.json"
+  bats_run_zsh "${OROSHI_ROOT}/tools/ai/claude/config/statusline/subagent-status" <"${BATS_TMP_DIR}/input.json"
 }
 
 subagent_run() {

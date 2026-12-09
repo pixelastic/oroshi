@@ -130,7 +130,7 @@
   },
   "subagentStatusLine": {
     "type": "command",
-    "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline-subagent"
+    "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/subagent-status"
   },
   "outputStyle": "terse",
   "effortLevel": "high",
