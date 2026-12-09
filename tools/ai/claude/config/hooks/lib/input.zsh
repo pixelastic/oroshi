@@ -41,8 +41,8 @@ function inputKeyRead() {
 # Replace one key of the hook JSON by a string, inputKeyRead then gives the new value
 # Changes CLAUDE_HOOK_INPUT, so call it directly, never inside $(...)
 # Usage:
-# $ inputKeyWrite '.tool_input.command' "rm-guarded a"
-# $ inputKeyRead '.tool_input.command'  # rm-guarded a
+# $ inputKeyWrite '.tool_input.command' "find-guarded a"
+# $ inputKeyRead '.tool_input.command'  # find-guarded a
 function inputKeyWrite() {
   CLAUDE_HOOK_INPUT="$(jq \
     --compact-output \

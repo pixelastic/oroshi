@@ -21,10 +21,10 @@ run_hook() {
 # Rewrite rules and allow-lists are tested in lib/solkan.bats
 
 @test "integration: allow rewrites the command and keeps the other tool input keys" {
-  run_hook <<<'{"tool_name":"Bash","tool_use_id":"toolu_1","tool_input":{"command":"rmdir a","description":"Remove a","timeout":5000,"run_in_background":true}}'
+  run_hook <<<'{"tool_name":"Bash","tool_use_id":"toolu_1","tool_input":{"command":"find a","description":"Remove a","timeout":5000,"run_in_background":true}}'
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.permissionDecision' 'allow'
-  expect_json '.hookSpecificOutput.updatedInput.command' 'rmdir-guarded a'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'find-guarded a'
   expect_json '.hookSpecificOutput.updatedInput.description' '[bg:toolu_1] Remove a'
   expect_json '.hookSpecificOutput.updatedInput.timeout' '5000'
   expect_json '.hookSpecificOutput.updatedInput.run_in_background' 'true'
@@ -88,15 +88,15 @@ run_hook() {
 @test "allow: uses the command rewritten by solkan" {
   solkanEvaluate() {
     SOLKAN_VERDICT=allow
-    SOLKAN_COMMAND='rm-guarded foo.txt'
+    SOLKAN_COMMAND='find-guarded foo.txt'
     SOLKAN_REJECTED=()
   }
   bats_mock solkanEvaluate
 
-  run_hook <<<'{"tool_name":"Bash","tool_input":{"command":"rm foo.txt"}}'
+  run_hook <<<'{"tool_name":"Bash","tool_input":{"command":"find foo.txt"}}'
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.permissionDecision' 'allow'
-  expect_json '.hookSpecificOutput.updatedInput.command' 'rm-guarded foo.txt'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'find-guarded foo.txt'
 }
 
 @test "preserves \xa0 as literal chars through full hook pipeline" {

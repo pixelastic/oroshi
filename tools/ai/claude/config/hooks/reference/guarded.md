@@ -5,7 +5,7 @@ Commands that check what they are asked to do, and how a refusal reaches Claude.
 ## Language
 
 **guarded**: A command from the **rewrite list** that checks what it is asked to
-do (e.g. `rm-guarded`). It may refuse to act. _Avoid_: safe command, wrapped
+do (e.g. `find-guarded`). It may refuse to act. _Avoid_: safe command, wrapped
 command, protected command
 
 **guarded refusal**: A **guarded** command declining to act. It says so with a

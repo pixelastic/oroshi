@@ -111,13 +111,13 @@ setup() {
 # inputKeyWrite
 
 @test "inputKeyWrite makes inputKeyRead give the new value" {
-  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'rm-guarded a'; inputKeyRead '.tool_input.command'" <<<'{"tool_input":{"command":"rm a"}}'
+  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'find-guarded a'; inputKeyRead '.tool_input.command'" <<<'{"tool_input":{"command":"find a"}}'
   [[ "$status" -eq 0 ]]
-  [[ "$output" = "rm-guarded a" ]]
+  [[ "$output" = "find-guarded a" ]]
 }
 
 @test "inputKeyWrite leaves every other key untouched" {
-  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'rm-guarded a'; print -r -- \"\$CLAUDE_HOOK_INPUT\"" <<<'{"tool_name":"Bash","cwd":"/tmp","tool_input":{"command":"rm a","description":"Remove","timeout":5000}}'
+  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'find-guarded a'; print -r -- \"\$CLAUDE_HOOK_INPUT\"" <<<'{"tool_name":"Bash","cwd":"/tmp","tool_input":{"command":"find a","description":"Remove","timeout":5000}}'
   [[ "$status" -eq 0 ]]
   expect_json '.tool_input.description' 'Remove'
   expect_json '.tool_input.timeout' '5000'
@@ -126,7 +126,7 @@ setup() {
 }
 
 @test "inputKeyWrite prints nothing" {
-  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'rm-guarded a'" <<<'{"tool_input":{"command":"rm a"}}'
+  bats_run_zsh "${sourcePrefix}; hookInit; inputKeyWrite '.tool_input.command' 'find-guarded a'" <<<'{"tool_input":{"command":"find a"}}'
   [[ "$status" -eq 0 ]]
   [[ "$output" = "" ]]
 }

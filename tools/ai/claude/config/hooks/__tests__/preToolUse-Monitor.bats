@@ -31,11 +31,11 @@ run_hook() {
   expect_json '.hookSpecificOutput.updatedInput.timeout_ms' '60000'
 }
 
-@test "applies the rmdir guard-rail inside a loop" {
-  run_hook <<<'{"tool_name":"Monitor","tool_input":{"command":"until rmdir a; do sleep 2; done"}}'
+@test "applies the find guard-rail inside a loop" {
+  run_hook <<<'{"tool_name":"Monitor","tool_input":{"command":"until find a; do sleep 2; done"}}'
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.permissionDecision' 'allow'
-  expect_json '.hookSpecificOutput.updatedInput.command' 'until rmdir-guarded a; do sleep 2; done'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'until find-guarded a; do sleep 2; done'
 }
 
 @test "does not apply the token-saving rewrite to a single command" {

@@ -1,5 +1,5 @@
 # Guarded helpers: spot the refusals of a guarded command, and tell Claude about them
-# A guarded command (e.g. rm-guarded) that refuses to act writes a refusal line in its output
+# A guarded command (e.g. find-guarded) that refuses to act writes a refusal line in its output
 # A refusal line starts with the refusal prefix, then the message for Claude
 # Needs lib/input.zsh sourced and hookInit called first (CLAUDE_HOOK_INPUT is the post event JSON)
 # Usage:

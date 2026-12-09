@@ -1,6 +1,4 @@
 # AI-powered prompts
-# TODO:
-# do something similar with midjourney
 
 alias mj="ai-mj"
 alias tm="task-master"

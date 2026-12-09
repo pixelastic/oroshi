@@ -128,13 +128,11 @@ reject [] [wget,telnet]" ]]
 @test "solkanEvaluate applies the guard-rails, alone or in a compound command" {
   runSolkanScript <<'ZSH'
 rewriteOf 'git status'
-rewriteOf 'rmdir a'
 rewriteOf 'find . -name x | head'
 rewriteOf '/usr/bin/find . -name x'
 ZSH
   [[ "$status" -eq 0 ]]
   [[ "$output" == "allow: git status
-allow: rmdir-guarded a
 allow: find-guarded . -name x | head
 allow: /usr/bin/find . -name x" ]]
 }
@@ -144,7 +142,6 @@ allow: /usr/bin/find . -name x" ]]
 rewriteOf 'ls -la dir'
 rewriteOf 'grep -c x f'
 rewriteOf 'cat hooks/stop'
-rewriteOf 'rmdir emptydir'
 rewriteOf 'google-login'
 rewriteOf 'google-login --account perso'
 rewriteOf 'google-login --account perso | cat && google-login || echo failed'
@@ -153,7 +150,6 @@ ZSH
   [[ "$output" == "allow: ls-token-saving -la dir
 allow: grep -c x f
 allow: cat hooks/stop
-allow: rmdir-guarded emptydir
 allow: google-login-guarded
 allow: google-login-guarded --account perso
 allow: google-login-guarded --account perso | cat && google-login-guarded || echo failed" ]]
@@ -164,7 +160,7 @@ allow: google-login-guarded --account perso | cat && google-login-guarded || ech
 rewriteOf 'zsh-test a.bats'
 rewriteOf 'zsh-test "a | b.bats"'
 rewriteOf --skip-token-saving 'zsh-test a.bats'
-rewriteOf --skip-token-saving 'rmdir a'
+rewriteOf --skip-token-saving 'find a'
 rewriteOf 'zsh-test a.bats | head'
 rewriteOf 'zsh-test a.bats && echo ok'
 ZSH
@@ -172,7 +168,7 @@ ZSH
   [[ "$output" == 'allow: zsh-test-token-saving a.bats
 allow: zsh-test-token-saving "a | b.bats"
 allow: zsh-test a.bats
-allow: rmdir-guarded a
+allow: find-guarded a
 allow: zsh-test a.bats | head
 allow: zsh-test a.bats && echo ok' ]]
 }

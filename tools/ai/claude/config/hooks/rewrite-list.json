@@ -1,5 +1,4 @@
 {
   "find": "find-guarded",
-  "google-login": "google-login-guarded",
-  "rmdir": "rmdir-guarded"
+  "google-login": "google-login-guarded"
 }
