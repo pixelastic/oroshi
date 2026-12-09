@@ -32,23 +32,27 @@ zparseopts -E -D -no-sandbox=flagNoSandbox
 
 local isNoSandbox=${#flagNoSandbox}
 
-local launcher=()
+local claudeBinary="$OROSHI_ROOT/node_modules/.bin/claude"
 
-# Run inside nono unless --no-sandbox is passed. A sandboxed agent that calls claude --no-sandbox
-# stays confined: the child process inherits the kernel restrictions of its parent
-if (( ! isNoSandbox )); then
-  # The profiles always come from the main checkout, never from a worktree: an agent that
-  # edits its worktree must not be able to loosen its own sandbox
-  local mainRoot="${OROSHI_MAIN_ROOT:-$HOME/.oroshi}"
+# Run claude as a normal process, outside the sandbox
+if [[ $isNoSandbox == "1" ]]; then
+  # Binary may exit non-zero; continue to cleanup
+  $claudeBinary "$@" || true
 
-  # Commits and sidequest worktrees write in the git folder shared by a repo and
-  # its worktrees. It lives outside the cwd, so grant it for the current repo only
-  local gitFolder="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
-  local gitGrant=()
-  [[ "$gitFolder" != "" ]] && gitGrant=(--allow "$gitFolder")
+  # Remove any leftover notification marker
+  kitty-tab-notification-remove
+  return 0
+fi
 
-  # nono only lets the agent execute files and folders that are not group-writable. Our umask
-  # makes new helpers group-writable, so strip that bit from every folder of the PATH
+# In sandbox mode, nono refuses to execute files and folders that the group can
+# write. So before starting, we remove the group write bit from all our
+# executables, and we start claude with umask 022 so nothing it writes gets that
+# bit back
+
+# Make every executable that nono may run non-writable by the group
+# Walks the folders of the PATH and the nono executable_dirs, and strips the group and other write
+# bits from their files, from the symlink targets and from the folders of those targets
+function removeGroupWriteFromExecutables() {
   local binaryFolders=("$OROSHI_ROOT/scripts/bin" "$OROSHI_ROOT/private/scripts/bin")
   binaryFolders+=("$OROSHI_ROOT/private/secrets/bin")
   # The hooks and the statusline are listed in executable_dirs of the nono profile
@@ -63,15 +67,29 @@ if (( ! isNoSandbox )); then
     local symlinkTargets=(${(f)"$(find "$binaryFolder" -maxdepth 1 -type l -exec realpath {} +)"})
     [[ ${#symlinkTargets} -gt 0 ]] && chmod g-w,o-w $symlinkTargets ${symlinkTargets:h}
   done
+}
+removeGroupWriteFromExecutables
 
-  # The profile grants the cwd access, so skip the confirmation prompt
-  launcher=(nono run --allow-cwd $gitGrant --profile "$mainRoot/private/config/ai/nono/oroshi.json" --)
-fi
+# The profiles always come from the main checkout, never from a worktree: an agent that
+# edits its worktree must not be able to loosen its own sandbox
+local mainRoot="${OROSHI_MAIN_ROOT:-$HOME/.oroshi}"
+
+# Commits and sidequest worktrees write in the git folder shared by a repo and
+# its worktrees, so we need to allow writing to it
+local gitAllow=()
+local gitFolder="$(git-directory-commondir)"
+[[ "$gitFolder" != "" ]] && gitAllow=(--allow "$gitFolder")
 
 # Binary may exit non-zero; continue to cleanup
-# The subshell umask keeps every file the agent writes (checkouts, edits) free of the group-write
-# bit that nono rejects on executables. The interactive shell keeps its own umask
-(umask 022; $launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@") || true
+(
+  # make claude create all files with 644 and folders with 755, so that nono can run them
+  umask 022
+  nono run \
+    --allow-cwd $gitAllow \
+    --profile "$mainRoot/private/config/ai/nono/oroshi.json" \
+    -- \
+    $claudeBinary "$@"
+) || true
 
 # Remove any leftover notification marker
 kitty-tab-notification-remove

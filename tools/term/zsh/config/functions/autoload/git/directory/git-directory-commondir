@@ -1,0 +1,13 @@
+# Returns the common git directory (GIT_COMMON_DIR) shared by a repo and all its worktrees
+# In a regular repo: path to the .git folder
+# In a linked worktree: path to the .git folder of the main repo
+# Usage:
+# $ git-directory-commondir              # Current directory
+# $ git-directory-commondir /path/to/dir # Given directory
+source help-check || return 0
+setopt local_options err_return
+
+local targetPath="${1:-$PWD}"
+# git -C requires a directory; normalize file paths to their parent dir
+[[ -f "$targetPath" ]] && targetPath="${targetPath:h}"
+git -C "$targetPath" rev-parse --path-format=absolute --git-common-dir 2>/dev/null

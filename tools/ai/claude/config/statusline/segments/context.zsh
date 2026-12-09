@@ -2,7 +2,8 @@
 # A tangent session gets the tangent badge, named after its state folder slug
 # A worker session gets the worker badge, named after its state folder slug
 # A session running outside the sandbox (OROSHI_SANDBOX unset) gets the sudo badge first
-# The rendered badge is cached in statusline/context-badge.json of the session directory, keyed by directory
+# The rendered badge is cached in statusline/context-badge.json of the session directory, keyed by
+# directory and mode (sandbox or sudo, tangent or worker slug)
 # Usage:
 # $ getContextSegment "$PWD" abc-123  # REPLY is the badge, empty when the directory belongs to no project
 source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
@@ -55,6 +56,25 @@ function contextBadgeRender() {
   REPLY="$(context-badge "$currentDirectory" $sudoFlag)"
 }
 
+# Print what besides the directory changes the badge: sandbox or sudo, then the tangent or worker slug
+# Uses globs only, so it is cheap enough to run on every render
+# Usage:
+# $ contextBadgeMode abc-123  # sandbox, sudo, sandbox tangent:slug, sudo worker:slug…
+function contextBadgeMode() {
+  local sessionId="$1"
+
+  local mode="sudo"
+  [[ "$OROSHI_SANDBOX" == "1" ]] && mode="sandbox"
+
+  local directory
+  if directory="$(tangentFindDirectory "$sessionId")"; then
+    mode+=" tangent:${directory:t}"
+  elif directory="$(workerFindDirectory "$sessionId")"; then
+    mode+=" worker:${directory:t}"
+  fi
+  print -r -- "$mode"
+}
+
 function getContextSegment() {
   source help-check || return 0
   local currentDirectory="$1"
@@ -67,14 +87,16 @@ function getContextSegment() {
     return 0
   fi
 
-  # Hit: the cached directory is the current one
+  # Hit: the cached directory and mode are the current ones
+  local mode="$(contextBadgeMode "$sessionId")"
   local cacheFile="${sessionDirectory}/statusline/context-badge.json"
   local cachedBadge
   if cachedBadge="$(jq \
     --exit-status \
     --raw-output \
     --arg cwd "$currentDirectory" \
-    'select(.cwd == $cwd) | .badge' \
+    --arg mode "$mode" \
+    'select(.cwd == $cwd and .mode == $mode) | .badge' \
     "$cacheFile" 2>/dev/null)"; then
     REPLY="$cachedBadge"
     return 0
@@ -86,7 +108,8 @@ function getContextSegment() {
   local temporaryFile="$(mktemp "${cacheFile}.XXXXXX")"
   jq --null-input --compact-output \
     --arg cwd "$currentDirectory" \
+    --arg mode "$mode" \
     --arg badge "$REPLY" \
-    '{cwd: $cwd, badge: $badge}' >"$temporaryFile"
+    '{cwd: $cwd, mode: $mode, badge: $badge}' >"$temporaryFile"
   mv "$temporaryFile" "$cacheFile"
 }

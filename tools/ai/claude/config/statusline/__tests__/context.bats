@@ -180,7 +180,7 @@ git_call_count() {
 
 @test "recomputes the badge and rewrites the cache when the directory changes" {
   mkdir -p "$(dirname "$CACHE_FILE")"
-  jo cwd=/old/dir badge=STALE >"$CACHE_FILE"
+  jo cwd=/old/dir mode=sandbox badge=STALE >"$CACHE_FILE"
 
   context_segment /some/dir abc-123
   [[ "$output" == "BADGE" ]]
@@ -228,4 +228,40 @@ git_call_count() {
   context_segment /some/dir abc-123
   [[ "$output" == "WORKER[some-slug]" ]]
   [[ "$(git_call_count)" -eq 0 ]]
+}
+
+@test "saves the mode in the context badge cache" {
+  context_segment /some/dir abc-123
+  [[ "$(jq --raw-output '.mode' "$CACHE_FILE")" == "sandbox" ]]
+}
+
+@test "recomputes the badge when the session leaves the sandbox" {
+  context_segment /some/dir abc-123
+  rm "$GIT_CALLS"
+
+  OROSHI_SANDBOX="" context_segment /some/dir abc-123
+  [[ "$(git_call_count)" -eq 1 ]]
+  [[ "$(jq --raw-output '.mode' "$CACHE_FILE")" == "sudo" ]]
+}
+
+@test "recomputes the badge when the session becomes a tangent session" {
+  context_segment /some/dir abc-123
+  rm "$GIT_CALLS"
+
+  make_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$output" == "BADGE[some-slug]" ]]
+  [[ "$(git_call_count)" -eq 1 ]]
+  [[ "$(jq --raw-output '.mode' "$CACHE_FILE")" == "sandbox tangent:some-slug" ]]
+}
+
+@test "recomputes the badge when the session becomes a worker session" {
+  context_segment /some/dir abc-123
+  rm "$GIT_CALLS"
+
+  make_worker_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$output" == "WORKER[some-slug]" ]]
+  [[ "$(git_call_count)" -eq 1 ]]
+  [[ "$(jq --raw-output '.mode' "$CACHE_FILE")" == "sandbox worker:some-slug" ]]
 }
