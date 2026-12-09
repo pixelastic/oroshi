@@ -23,7 +23,7 @@ for rawLine in ${(f)submoduleList}; do
 
   # Push the submodule to its remote
   echo "Pushing $submoduleName..."
-  git-branch-push-pretty --repo "$PWD/$submoduleName"
+  git-branch-push --repo "$PWD/$submoduleName"
 done
 
 # Record the commits that are about to leave the worktree, for the archive
