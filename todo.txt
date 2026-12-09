@@ -58,3 +58,4 @@
 2026-12-09 see if it wouldn't make sense to put the worktrees and plans dir in oroshi state folder instead domain: size:small id:001d74dc-d79f-48ac-a4e7-0e41b4191850
 2026-12-09 add a keybinding to copy clipboard the last agent response domain: size:small id:bb1cd2ba-186e-4dc8-82b2-5e5e60c56afc
 2026-12-09 sort correctly files in opt, etc and src domain: size:small id:4b70ca0f-8a4f-4bc6-b0f9-aa7e8d7e73f9
+2026-12-09 officially document using __ for private methods, kebab-case for PATH/fpath available and hacks for tmp workarounds domain: size:small id:7fab4020-3eff-4f69-b1e8-11b39ba51739

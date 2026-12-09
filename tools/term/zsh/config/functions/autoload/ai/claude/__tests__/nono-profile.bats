@@ -24,3 +24,13 @@ setup() {
   [[ "${lines[0]}" == "1" ]]
   [[ "${lines[1]}" != "null" ]]
 }
+
+@test "profile allows the eslint_d daemon ports" {
+  local preload="$OROSHI_ROOT/scripts/bin/eslint_d/__lib/preload.js"
+  local min="$(sed --silent 's/^const PORT_MIN = \([0-9]*\);$/\1/p' "$preload")"
+  local max="$(sed --silent 's/^const PORT_MAX = \([0-9]*\);$/\1/p' "$preload")"
+
+  run jq --compact-output '.network.open_port_range' "$PROFILE"
+
+  [[ "$output" == "[[$min,$max]]" ]]
+}

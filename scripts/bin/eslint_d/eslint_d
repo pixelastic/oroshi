@@ -1,0 +1,46 @@
+#!/usr/bin/env zsh
+# HACK: run eslint_d so that its daemon can start in the nono sandbox
+# Usage: ESLINT_D_ROOT=/project eslint_d [eslint_d args]
+#
+# Why this hack exists:
+# - The eslint_d daemon asks the OS for a random port: server.listen(0) in
+#   https://github.com/mantoni/eslint_d.js/blob/main/lib/daemon.js
+#   eslint_d has no option to choose the port (see also
+#   https://github.com/mantoni/eslint_d.js/issues/45)
+# - In the sandbox, nono only lets a process bind ports from a list, and it
+#   cannot list port 0: https://github.com/nolabs-ai/nono/issues/2187
+#   Without this hack, the daemon dies with EACCES and the client prints
+#   "Timed out waiting for config"
+#
+# What it does:
+# - In the sandbox, it preloads __lib/preload.js in the daemon. The
+#   allows (network.open_port_range), chosen from a hash of ESLINT_D_ROOT
+#   (the current directory when unset). The range is in preload.js
+#   (the current directory when unset)
+# - Outside the sandbox, it runs the real eslint_d as is
+#
+# When to remove it:
+# - Once https://github.com/nolabs-ai/nono/pull/2194 is released, and
+#   listen(0) works in nono run with an open_port_range
+# - Then delete this whole folder, and add a symlink scripts/bin/eslint_d to
+#   ../../node_modules/.bin/eslint_d
+# - Keep open_port_range in the nono profile
+#
+# Why open_port_range, not listen_port_range: the eslint_d client also connects
+# to the daemon from the sandbox, and listen_port_range allows bind only
+# Why not isolate net,loopback: nono refuses it while a command policy has
+# network.allow_all, which the ssh policy needs for git
+
+set -e
+
+
+ROOT="${0:A:h:h:h:h}"
+REAL_ESLINT_D="$ROOT/node_modules/.bin/eslint_d"
+PRELOAD="${0:A:h}/__lib/preload.js"
+
+# Outside the sandbox, the daemon listens on a random port without issue
+[[ $OROSHI_SANDBOX != 1 ]] && exec "$REAL_ESLINT_D" "$@"
+
+export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import $PRELOAD"
+export ESLINT_D_PORT_SEED="${ESLINT_D_ROOT:-$PWD}"
+exec "$REAL_ESLINT_D" "$@"
