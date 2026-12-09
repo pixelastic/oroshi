@@ -282,6 +282,7 @@
   "git-github-api",
   "git-github-open",
   "git-github-project-name",
+  "git-github-project-owner",
   "git-github-rate-limit",
   "git-github-repo-description",
   "git-github-repo-exists",

@@ -52,3 +52,4 @@
 2026-12-09 Check if really need to protect .gnupg domain: size:small id:f8ac64d0-b7f5-4f02-b281-345b99fbf67b
 2026-12-09 make https github helper work domain: size:small id:9c7272a4-03fc-465c-b04c-188c002f776e
 2026-12-09 make ssh github helper work domain: size:small id:b8597fff-e6cc-4d3e-a052-c910a9445ec5
+2026-12-09 git-pull-request-list should return 0, even if no pr is available domain: size:small id:90b43877-31f3-458d-ac90-6d76589375ce
