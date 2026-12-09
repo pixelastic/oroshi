@@ -7,7 +7,7 @@ setup() {
 
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   export SESSION_DIR="$BATS_TMP_DIR/cache/claude/sessions/abc-123"
-  mkdir -p "$SESSION_DIR"
+  mkdir -p "$SESSION_DIR/statusline"
 
   colors-load-definitions() {
     typeset -gA COLORS
@@ -26,7 +26,7 @@ run_segment() {
 }
 
 @test "shows one blinking colored icon per running monitor" {
-  echo '{"monitors":[{"id":"a","status":"running"},{"id":"b","status":"running"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"monitors":[{"id":"a","status":"running"},{"id":"b","status":"running"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -34,7 +34,7 @@ run_segment() {
 }
 
 @test "shows nothing when the monitors list is empty" {
-  echo '{"monitors":[]}' >"$SESSION_DIR/statusline.json"
+  echo '{"monitors":[]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -48,7 +48,7 @@ run_segment() {
 }
 
 @test "shows nothing when the state file is invalid" {
-  echo 'not json' >"$SESSION_DIR/statusline.json"
+  echo 'not json' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]

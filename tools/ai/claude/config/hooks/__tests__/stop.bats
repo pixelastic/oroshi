@@ -172,12 +172,12 @@ make_transcript() {
   [[ "$(cat "$BATS_TMP_DIR/kitty-notify-args")" = "--sound no" ]]
 }
 
-@test "saves the flagged background tasks into the session statusline.json" {
+@test "saves the flagged background tasks into the session statusline/state.json" {
   export OROSHI_CLAUDE_STOP_SOUND="no"
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
 
   run_stop '{"session_id":"abc-123","background_tasks":[{"id":"b1","type":"shell","status":"running","description":"[bg:toolu_1] Build"}]}'
 
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --raw-output '.shells[0].id' "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json")" = "b1" ]]
+  [[ "$(jq --raw-output '.shells[0].id' "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/state.json")" = "b1" ]]
 }

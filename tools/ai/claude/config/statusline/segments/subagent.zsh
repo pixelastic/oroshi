@@ -1,5 +1,5 @@
 # Statusline sub-agent segment: one colorized dot per sub-agent of a Claude session
-# Reads the sub-agents from statusline.json in the session directory
+# Reads the sub-agents from statusline/state.json in the session directory
 # REPLY is empty when the file is missing, invalid, or has no sub-agents
 # Usage:
 # $ getSubagentSegment abc-123  # REPLY holds the dots for session abc-123
@@ -19,7 +19,7 @@ function getSubagentSegment() {
   # No session: no sub-agents to show
   [[ "$sessionDirectory" == "" ]] && return 0
 
-  local stateFile="${sessionDirectory}/statusline.json"
+  local stateFile="${sessionDirectory}/statusline/state.json"
 
   # Missing or invalid state file: no sub-agents to show
   [[ ! -f "$stateFile" ]] && return 0

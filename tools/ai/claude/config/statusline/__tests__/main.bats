@@ -254,8 +254,8 @@ write_compacted_transcript() {
 
 @test "sub-agent badge: rendered before the mcp badge and the model" {
   write_mcp_transcript
-  mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123"
-  echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json"
+  mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline"
+  echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/state.json"
   statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" == *"DOT${EN_SPACE}${NBSP}MCP${NBSP}test" ]]

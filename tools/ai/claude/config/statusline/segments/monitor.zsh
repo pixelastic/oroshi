@@ -1,5 +1,5 @@
 # Statusline monitor segment: one icon per running monitor of a Claude session
-# Reads the monitors from statusline.json in the session directory, written by the Stop hook
+# Reads the monitors from statusline/state.json in the session directory, written by the Stop hook
 # REPLY is empty when the file is missing, invalid, or has no monitor
 # Usage:
 # $ getMonitorSegment abc-123  # REPLY holds the icons for session abc-123
@@ -19,7 +19,7 @@ function getMonitorSegment() {
   # No session: no monitor to show
   [[ "$sessionDirectory" == "" ]] && return 0
 
-  local stateFile="${sessionDirectory}/statusline.json"
+  local stateFile="${sessionDirectory}/statusline/state.json"
 
   # Missing or invalid state file: no monitor to show
   [[ ! -f "$stateFile" ]] && return 0

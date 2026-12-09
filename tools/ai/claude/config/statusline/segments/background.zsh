@@ -1,5 +1,5 @@
 # Statusline background segment: one icon per running background shell of a Claude session
-# Reads the shells from statusline.json in the session directory, written by the Stop hook
+# Reads the shells from statusline/state.json in the session directory, written by the Stop hook
 # REPLY is empty when the file is missing, invalid, or has no background shell
 # Usage:
 # $ getBackgroundSegment abc-123  # REPLY holds the icons for session abc-123
@@ -19,7 +19,7 @@ function getBackgroundSegment() {
   # No session: no background shell to show
   [[ "$sessionDirectory" == "" ]] && return 0
 
-  local stateFile="${sessionDirectory}/statusline.json"
+  local stateFile="${sessionDirectory}/statusline/state.json"
 
   # Missing or invalid state file: no background shell to show
   [[ ! -f "$stateFile" ]] && return 0

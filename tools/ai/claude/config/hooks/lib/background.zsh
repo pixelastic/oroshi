@@ -27,7 +27,7 @@ function backgroundFlagWrite() {
   inputKeyWrite '.tool_input.description' "${flag} ${description}"
 }
 
-# Save the flagged background shells and monitors into the statusline.json of the session
+# Save the flagged background shells and monitors into the statusline/state.json of the session
 # Keeps the other keys of the file. Does nothing without a session id.
 # Usage:
 # $ backgroundStateSave "$stdinData"  # .shells and .monitors hold {id, status, description}
@@ -38,12 +38,12 @@ function backgroundStateSave() {
   [[ "$sessionDirectory" == "" ]] && return 0
 
   # A missing or invalid state file starts from an empty object
-  local stateFile="${sessionDirectory}/statusline.json"
+  local stateFile="${sessionDirectory}/statusline/state.json"
   local currentState="{}"
   json-is-valid --input "$stateFile" 2>/dev/null && currentState="$(cat -- "$stateFile")"
 
   # Write to a temporary file, then rename it: the statusline never reads a half-written file
-  mkdir --parents "$sessionDirectory"
+  mkdir --parents "${stateFile:h}"
   local temporaryFile="$(mktemp "${stateFile}.XXXXXX")"
   jq --compact-output --argjson input "$hookInput" '
     ($input.background_tasks // []) as $tasks

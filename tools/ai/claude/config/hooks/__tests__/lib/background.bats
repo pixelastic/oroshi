@@ -3,7 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
-  STATE_FILE="$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json"
+  STATE_FILE="$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/state.json"
   sourcePrefix="source '${BATS_TEST_DIRNAME}/../../lib/input.zsh'; source '${BATS_TEST_DIRNAME}/../../lib/background.zsh'"
 }
 
@@ -71,4 +71,12 @@ setup() {
   bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"background_tasks\":[]}'"
   [[ "$status" -eq 0 ]]
   [[ ! -e "$BATS_TMP_DIR/cache" ]]
+}
+
+@test "backgroundStateSave creates the statusline folder when it is missing" {
+  mkdir --parents "$BATS_TMP_DIR/cache/claude/sessions/abc-123"
+  bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"session_id\":\"abc-123\"}'"
+  [[ "$status" -eq 0 ]]
+  [[ -d "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline" ]]
+  [[ -f "$STATE_FILE" ]]
 }

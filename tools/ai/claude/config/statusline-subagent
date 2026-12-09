@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Hide the native Claude Code sub-agent rows, and save the pending and running ones into the session statusline.json
+# Hide the native Claude Code sub-agent rows, and save the pending and running ones into the session statusline/state.json
 # Claude Code pipes the subagentStatusLine JSON on stdin at each refresh tick.
 # The script prints one {"id","content":""} line per task.
 # An empty content hides the native sub-agent row.
@@ -33,13 +33,13 @@ local subagents="$(jq --compact-output '
 
 # Start from the existing state to keep its other keys
 # A missing or invalid state file starts from an empty object
-local stateFile="${sessionDirectory}/statusline.json"
+local stateFile="${sessionDirectory}/statusline/state.json"
 local currentState="{}"
 json-is-valid --input "$stateFile" 2>/dev/null && currentState="$(cat -- "$stateFile")"
 
 # Write to a temporary file, then rename it
 # The statusline then never reads a half-written file
-mkdir --parents "$sessionDirectory"
+mkdir --parents "${stateFile:h}"
 local temporaryFile="$(mktemp "${stateFile}.XXXXXX")"
 jq --compact-output \
   --argjson subagents "$subagents" \

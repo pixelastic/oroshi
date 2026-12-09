@@ -8,7 +8,7 @@ setup() {
 
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   export SESSION_DIR="$BATS_TMP_DIR/cache/claude/sessions/abc-123"
-  mkdir -p "$SESSION_DIR"
+  mkdir -p "$SESSION_DIR/statusline"
 
   colors-load-definitions() {
     typeset -gA COLORS
@@ -31,7 +31,7 @@ run_segment() {
 }
 
 @test "colors a running code review sub-agent with the claude-spinoff-subagent-review-code color" {
-  echo '{"subagents":[{"id":"a1","status":"running","description":"Code review"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running","description":"Code review"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -39,7 +39,7 @@ run_segment() {
 }
 
 @test "colors a running spec review sub-agent with the claude-spinoff-subagent-review-spec color" {
-  echo '{"subagents":[{"id":"a1","status":"running","description":"Spec review"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running","description":"Spec review"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -47,7 +47,7 @@ run_segment() {
 }
 
 @test "matches review descriptions by their case-insensitive start" {
-  echo '{"subagents":[{"id":"a1","status":"running","description":"code Review axis"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running","description":"code Review axis"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -55,7 +55,7 @@ run_segment() {
 }
 
 @test "colors a pending review sub-agent with the claude-spinoff-subagent-pending color" {
-  echo '{"subagents":[{"id":"a1","status":"pending","description":"Code review"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"pending","description":"Code review"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -63,7 +63,7 @@ run_segment() {
 }
 
 @test "colors a running sub-agent with another description with the claude-spinoff-subagent-running color" {
-  echo '{"subagents":[{"id":"a1","status":"running","description":"Explore the codebase"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running","description":"Explore the codebase"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -71,7 +71,7 @@ run_segment() {
 }
 
 @test "keeps a U+2002 after each dot" {
-  echo '{"subagents":[{"id":"b1","status":"pending"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"b1","status":"pending"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -79,7 +79,7 @@ run_segment() {
 }
 
 @test "renders mixed pending and running dots in state file order" {
-  echo '{"subagents":[{"id":"a1","status":"running"},{"id":"b1","status":"pending"},{"id":"a2","status":"running"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running"},{"id":"b1","status":"pending"},{"id":"a2","status":"running"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -87,21 +87,21 @@ run_segment() {
 }
 
 @test "renders one dot per sub-agent" {
-  echo '{"subagents":[{"id":"a1","status":"running"},{"id":"a2","status":"running"}]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[{"id":"a1","status":"running"},{"id":"a2","status":"running"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
   [[ "$(bats_strip_ansi "$output")" == "DOT${EN_SPACE}DOT${EN_SPACE}" ]]
 }
 
-@test "renders nothing when statusline.json is missing" {
+@test "renders nothing when statusline/state.json is missing" {
   run_segment
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
 
-@test "renders nothing when statusline.json is not valid JSON" {
-  echo '{"subagents":[' >"$SESSION_DIR/statusline.json"
+@test "renders nothing when statusline/state.json is not valid JSON" {
+  echo '{"subagents":[' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
@@ -109,7 +109,7 @@ run_segment() {
 }
 
 @test "renders nothing when the subagents list is empty" {
-  echo '{"subagents":[]}' >"$SESSION_DIR/statusline.json"
+  echo '{"subagents":[]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
