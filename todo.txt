@@ -45,3 +45,10 @@
 2026-11-13 Add many new podcasts to the LUNI story box (boîte à histoires), including "Les deux minutes du peuple", which I never did domain:Ideas size:large id:story-podcasts
 2026-11-15 Study the GTAJS port (top-down original GTA in JavaScript) and assess how hard a Nantes edition would be: generate city maps (Paris, Nantes, other real cities) from OpenStreetMap data domain:Ideas size:large id:gta-nantes
 2026-12-08 On rebase failure caused by conflicts, automatically launch an LLM agent to resolve each conflict by keeping both sides, then automatically continue the rebase domain:Git size:medium id:rebase-resolve
+2026-12-09 Allow todo from an agent, topydo is blocked domain: size:small id:todo-agent
+2026-12-09 Allow agents to create sidequests domain: size:small id:b63b3f89-4402-4374-9382-fdaaeb0b1d2c
+2026-12-09 vbps should push all the inner submodules domain: size:small id:2144d412-c8fb-4a09-90c0-e3700cb68dac
+2026-12-09 Add a marker in the statusbar if in no SANDBOX mode domain: size:small id:db459671-b60f-4099-b1d9-28d83cb1e91a
+2026-12-09 Check if really need to protect .gnupg domain: size:small id:f8ac64d0-b7f5-4f02-b281-345b99fbf67b
+2026-12-09 make https github helper work domain: size:small id:9c7272a4-03fc-465c-b04c-188c002f776e
+2026-12-09 make ssh github helper work domain: size:small id:b8597fff-e6cc-4d3e-a052-c910a9445ec5
