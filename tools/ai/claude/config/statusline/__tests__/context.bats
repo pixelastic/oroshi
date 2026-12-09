@@ -4,12 +4,21 @@ setup() {
   bats_tmp_dir
   export OROSHI_SANDBOX=1
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   bats_disable_worktree_aware
 
+  # Counting git shim, put first in PATH by context_segment: a badge render that needs git calls it
+  mkdir -p "$BATS_TMP_DIR/bin"
+  export GIT_CALLS="$BATS_TMP_DIR/git-calls.txt"
+  printf '#!/bin/sh\necho called >>"$GIT_CALLS"\n' >"$BATS_TMP_DIR/bin/git"
+  chmod +x "$BATS_TMP_DIR/bin/git"
+
+  CACHE_FILE="$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/context-badge.json"
   SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/context.zsh"
   export KITTY_CALLS="$BATS_TMP_DIR/kitty-calls.txt"
 
   context-badge() {
+    command git status >/dev/null 2>&1
     [[ "$1" != "/some/dir" ]] && return 0
     case "$2" in
       --tangent) echo "BADGE[$3]" ;;
@@ -41,7 +50,7 @@ make_worker_marker() {
 # Source the segment, call it with the given directory and session id and print the REPLY
 # Usage: context_segment [currentDir] [sessionId]
 context_segment() {
-  bats_run_zsh "source '$SEGMENT'; getContextSegment '${1:-/other/dir}' '$2'; print -r -- \$REPLY"
+  bats_run_zsh "export PATH='$BATS_TMP_DIR/bin':\$PATH; source '$SEGMENT'; getContextSegment '${1:-/other/dir}' '$2'; print -r -- \$REPLY"
 }
 
 # Source the segment, call the guard with the given session id
@@ -143,4 +152,80 @@ session_is_tangent() {
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == "ARGS[]" ]]
+}
+
+# Count the git calls the badge render made
+# Usage: git_call_count
+git_call_count() {
+  [[ -f "$GIT_CALLS" ]] && wc --lines <"$GIT_CALLS" | tr --delete ' ' || echo 0
+}
+
+@test "saves the badge and the directory in the context badge cache" {
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.cwd' "$CACHE_FILE")" == "/some/dir" ]]
+  [[ "$(jq --raw-output '.badge' "$CACHE_FILE")" == "BADGE" ]]
+}
+
+@test "returns the cached badge without calling git when the directory is unchanged" {
+  context_segment /some/dir abc-123
+  [[ "$(git_call_count)" -eq 1 ]]
+  rm "$GIT_CALLS"
+
+  context_segment /some/dir abc-123
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "BADGE" ]]
+  [[ "$(git_call_count)" -eq 0 ]]
+}
+
+@test "recomputes the badge and rewrites the cache when the directory changes" {
+  mkdir -p "$(dirname "$CACHE_FILE")"
+  jo cwd=/old/dir badge=STALE >"$CACHE_FILE"
+
+  context_segment /some/dir abc-123
+  [[ "$output" == "BADGE" ]]
+  [[ "$(git_call_count)" -eq 1 ]]
+  [[ "$(jq --raw-output '.cwd' "$CACHE_FILE")" == "/some/dir" ]]
+  [[ "$(jq --raw-output '.badge' "$CACHE_FILE")" == "BADGE" ]]
+}
+
+@test "recomputes the badge and rewrites the cache when the cache file is invalid" {
+  mkdir -p "$(dirname "$CACHE_FILE")"
+  echo "not json" >"$CACHE_FILE"
+
+  context_segment /some/dir abc-123
+  [[ "$output" == "BADGE" ]]
+  [[ "$(git_call_count)" -eq 1 ]]
+  [[ "$(jq --raw-output '.badge' "$CACHE_FILE")" == "BADGE" ]]
+}
+
+@test "writes no cache file without a session id" {
+  context_segment /some/dir ""
+  [[ "$output" == "BADGE" ]]
+  [[ ! -e "$BATS_TMP_DIR/cache" ]]
+
+  context_segment /some/dir ""
+  [[ "$(git_call_count)" -eq 2 ]]
+}
+
+@test "caches the tangent badge of a tangent session" {
+  make_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$output" == "BADGE[some-slug]" ]]
+  rm "$GIT_CALLS"
+
+  context_segment /some/dir abc-123
+  [[ "$output" == "BADGE[some-slug]" ]]
+  [[ "$(git_call_count)" -eq 0 ]]
+}
+
+@test "caches the worker badge of a worker session" {
+  make_worker_marker abc-123
+  context_segment /some/dir abc-123
+  [[ "$output" == "WORKER[some-slug]" ]]
+  rm "$GIT_CALLS"
+
+  context_segment /some/dir abc-123
+  [[ "$output" == "WORKER[some-slug]" ]]
+  [[ "$(git_call_count)" -eq 0 ]]
 }
