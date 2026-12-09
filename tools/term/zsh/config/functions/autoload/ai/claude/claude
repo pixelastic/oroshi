@@ -69,7 +69,9 @@ if (( ! isNoSandbox )); then
 fi
 
 # Binary may exit non-zero; continue to cleanup
-$launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@" || true
+# The subshell umask keeps every file the agent writes (checkouts, edits) free of the group-write
+# bit that nono rejects on executables. The interactive shell keeps its own umask
+(umask 022; $launcher "$OROSHI_ROOT/node_modules/.bin/claude" "$@") || true
 
 # Remove any leftover notification marker
 kitty-tab-notification-remove
