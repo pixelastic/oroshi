@@ -10,6 +10,10 @@ setup() {
 }
 
 @test "fast-forwards main to current HEAD" {
+  git-dependencies-update() { :; }
+  bats_mock git-dependencies-update
+  bats_disable_worktree_aware
+
   cd "${BATS_GIT_WORKTREES}my-repo--fix-bug"
   local fixHead="$(git rev-parse HEAD)"
   bats_run_zsh "git-worktree-push"
@@ -324,25 +328,20 @@ EOF
   [[ ! -f "$BATS_TMP_DIR/prose-build-calls" ]]
 }
 
-@test "calls git-commit-diffstat with pre-merge HEAD and --repo after merge" {
+@test "prints no diff tree" {
   git-dependencies-update() { :; }
-  git-commit-diffstat() { echo "$@" >> "$BATS_TMP_DIR/diffstat-calls"; }
+  git-commit-diffstat() { echo "called" >> "$BATS_TMP_DIR/diffstat-calls"; }
   bats_mock git-dependencies-update git-commit-diffstat
   bats_disable_worktree_aware
 
-  local mainPath="$BATS_GIT_DIR"
-  local preMergeHead="$(git -C "$mainPath" rev-parse HEAD)"
-
   bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-push"
   [[ "$status" -eq 0 ]]
-  [[ -f "$BATS_TMP_DIR/diffstat-calls" ]]
-  [[ "$(cat "$BATS_TMP_DIR/diffstat-calls")" == "$preMergeHead --repo $mainPath" ]]
+  [[ ! -f "$BATS_TMP_DIR/diffstat-calls" ]]
 }
 
 @test "merge runs with --quiet flag" {
   git-dependencies-update() { :; }
-  git-commit-diffstat() { :; }
-  bats_mock git-dependencies-update git-commit-diffstat
+  bats_mock git-dependencies-update
   bats_disable_worktree_aware
 
   bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-push"

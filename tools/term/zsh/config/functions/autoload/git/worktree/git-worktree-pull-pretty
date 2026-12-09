@@ -1,0 +1,11 @@
+# Pull main into current worktree, then print the diff tree of what came in
+# Usage:
+# $ git-worktree-pull-pretty
+source help-check || return 0
+setopt local_options err_return
+
+local previousCommit="$(git rev-parse HEAD)"
+
+git-worktree-pull "$@"
+
+git-commit-diffstat "$previousCommit"

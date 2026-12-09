@@ -1,0 +1,12 @@
+# Push current worktree into main, then print the diff tree of what main gained
+# Usage:
+# $ git-worktree-push-pretty
+source help-check || return 0
+setopt local_options err_return
+
+local mainPath="$(git-worktree-main)"
+local previousCommit="$(git -C "$mainPath" rev-parse HEAD)"
+
+git-worktree-push "$@"
+
+git-commit-diffstat "$previousCommit" --repo "$mainPath"
