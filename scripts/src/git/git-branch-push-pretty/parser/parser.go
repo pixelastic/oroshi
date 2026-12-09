@@ -15,6 +15,7 @@ const (
 	RemoteMessage
 	Error
 	UpToDate
+	SubmoduleNotice
 	Noise
 )
 
@@ -41,6 +42,7 @@ var (
 	destinationRe = regexp.MustCompile(`^To\s+(.+)$`)
 	lfsSizeRe     = regexp.MustCompile(`\)\s*,\s+(\d+(?:\.\d+)?\s*[KMGT]?B)\s*\|`)
 	sizeRe        = regexp.MustCompile(`^(\d+(?:\.\d+)?)\s*([KMGT]?)B$`)
+	submoduleRe   = regexp.MustCompile(`^(?:pushed|skipped) \S+(?: \(.+\))?\s*$`)
 )
 
 // LFSPhase is the phase name Git LFS gives its upload progress.
@@ -78,6 +80,10 @@ func ParseLine(line string) Event {
 
 	if m := progressRe.FindStringSubmatch(line); m != nil {
 		return parseProgress(m, line)
+	}
+
+	if submoduleRe.MatchString(line) {
+		return Event{Type: SubmoduleNotice, Raw: strings.TrimSpace(line)}
 	}
 
 	if m := destinationRe.FindStringSubmatch(line); m != nil {

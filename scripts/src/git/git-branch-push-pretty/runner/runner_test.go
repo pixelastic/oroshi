@@ -428,3 +428,43 @@ func TestWeightLFSProgressSkipsTotalWithoutUploadedSize(t *testing.T) {
 	event := WeightLFSProgress(lfsEvent(0, 0), 300_000_000)
 	assert.Empty(t, event.Detail)
 }
+
+// --- Submodule flag ---
+
+func TestParseArgsKeepsIncludeSubmodulesOutOfPositionalArgs(t *testing.T) {
+	var calls [][]string
+	runner := func(name string, args ...string) (string, error) {
+		calls = append(calls, args)
+		return "resolved\n", nil
+	}
+	branch, remote, _, err := ParseArgs([]string{"--include-submodules"}, runner)
+	require.NoError(t, err)
+	assert.Equal(t, "resolved", branch)
+	assert.Equal(t, "resolved", remote)
+	assert.Len(t, calls, 2)
+}
+
+func TestParseArgsForwardsIncludeSubmodules(t *testing.T) {
+	runner := mockRunner(map[string]string{})
+	_, _, pushArgs, err := ParseArgs([]string{"main", "origin", "--include-submodules"}, runner)
+	require.NoError(t, err)
+	assert.Contains(t, pushArgs, "--include-submodules")
+}
+
+// --- Submodule notices ---
+
+func TestEventToMsgConvertsSubmoduleNotice(t *testing.T) {
+	msg := EventToMsg(parser.Event{Type: parser.SubmoduleNotice, Raw: "pushed lib/foo"})
+	assert.Equal(t, tui.SubmoduleNoticeMsg{Text: "pushed lib/foo"}, msg)
+}
+
+func TestStreamOutputSendsSubmoduleNoticeWithoutProgress(t *testing.T) {
+	messages := collectMessages("pushed lib/foo\nskipped lib/bar (dirty)\n")
+	// LineMsg + SubmoduleNoticeMsg, twice
+	require.Len(t, messages, 4)
+	assert.Equal(t, tui.SubmoduleNoticeMsg{Text: "pushed lib/foo"}, messages[1])
+	assert.Equal(t, tui.SubmoduleNoticeMsg{Text: "skipped lib/bar (dirty)"}, messages[3])
+	for _, msg := range messages {
+		assert.NotEqual(t, progress.PhaseMsg{}, msg)
+	}
+}

@@ -23,6 +23,11 @@ type RemoteMessageMsg struct {
 	Text string
 }
 
+// SubmoduleNoticeMsg carries a notice line about a submodule that was pushed or skipped.
+type SubmoduleNoticeMsg struct {
+	Text string
+}
+
 // Config holds the initial configuration for the TUI model.
 type Config struct {
 	BranchName  string
@@ -34,15 +39,16 @@ type Config struct {
 // Model is the bubbletea model for the push progress TUI.
 // It composes the shared progress model and adds the push summary.
 type Model struct {
-	progress       progress.Model
-	upToDate       bool
-	branchName     string
-	remoteName     string
-	branchColor    int
-	remoteColor    int
-	fromRef        string
-	toRef          string
-	remoteMessages []string
+	progress         progress.Model
+	upToDate         bool
+	branchName       string
+	remoteName       string
+	branchColor      int
+	remoteColor      int
+	fromRef          string
+	toRef            string
+	remoteMessages   []string
+	submoduleNotices []string
 }
 
 // ExitCode returns the subprocess exit code after DoneMsg is received.
@@ -100,6 +106,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.toRef = msg.ToRef
 	case RemoteMessageMsg:
 		m.remoteMessages = append(m.remoteMessages, msg.Text)
+	case SubmoduleNoticeMsg:
+		m.submoduleNotices = append(m.submoduleNotices, msg.Text)
 	default:
 		var cmd tea.Cmd
 		m.progress, cmd = m.progress.Update(msg)
@@ -115,12 +123,20 @@ func (m Model) Summary() string {
 	if m.ExitCode() != 0 {
 		return ""
 	}
-	return m.viewSummary()
+	return m.viewSubmoduleNotices() + m.viewSummary()
 }
 
 // View implements tea.Model.
 func (m Model) View() string {
 	return m.progress.View()
+}
+
+// viewSubmoduleNotices returns one line per submodule notice, each ending with a newline.
+func (m Model) viewSubmoduleNotices() string {
+	if len(m.submoduleNotices) == 0 {
+		return ""
+	}
+	return strings.Join(m.submoduleNotices, "\n") + "\n"
 }
 
 func (m Model) viewSummary() string {

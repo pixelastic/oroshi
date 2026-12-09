@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -191,4 +192,35 @@ func TestSummaryEmptyAfterCtrlC(t *testing.T) {
 func TestSummaryEmptyWhenPushFailed(t *testing.T) {
 	m1, _ := newOriginModel().Update(progress.DoneMsg{ExitCode: 1})
 	assert.Empty(t, m1.(Model).Summary())
+}
+
+// --- Submodule notices ---
+
+func TestSummaryShowsSubmoduleNotices(t *testing.T) {
+	m := newOriginModel()
+	m1, _ := m.Update(SubmoduleNoticeMsg{Text: "pushed lib/foo"})
+	m2, _ := m1.Update(SubmoduleNoticeMsg{Text: "skipped lib/bar (dirty)"})
+	m3, _ := m2.Update(progress.DoneMsg{ExitCode: 0})
+	summary := m3.(Model).Summary()
+	assert.Contains(t, summary, "pushed lib/foo")
+	assert.Contains(t, summary, "skipped lib/bar (dirty)")
+	assert.Contains(t, summary, "Branch")
+}
+
+func TestSummaryShowsSubmoduleNoticesBeforeBranchLine(t *testing.T) {
+	m1, _ := newOriginModel().Update(SubmoduleNoticeMsg{Text: "pushed lib/foo"})
+	m2, _ := m1.Update(progress.DoneMsg{ExitCode: 0})
+	summary := m2.(Model).Summary()
+	assert.Less(t, strings.Index(summary, "pushed lib/foo"), strings.Index(summary, "Branch"))
+}
+
+func TestSubmoduleNoticeDoesNotShowProgress(t *testing.T) {
+	m1, _ := newOriginModel().Update(SubmoduleNoticeMsg{Text: "pushed lib/foo"})
+	assert.NotContains(t, m1.(Model).View(), "%")
+}
+
+func TestSummaryShowsSubmoduleNoticesForSimpleModel(t *testing.T) {
+	m1, _ := New(42).Update(SubmoduleNoticeMsg{Text: "pushed lib/foo"})
+	m2, _ := m1.Update(progress.DoneMsg{ExitCode: 0})
+	assert.Contains(t, m2.(Model).Summary(), "pushed lib/foo")
 }

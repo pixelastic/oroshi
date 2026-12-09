@@ -91,6 +91,8 @@ func EventToMsg(event parser.Event) tea.Msg {
 		return nil
 	case parser.RemoteMessage:
 		return tui.RemoteMessageMsg{Text: event.Raw}
+	case parser.SubmoduleNotice:
+		return tui.SubmoduleNoticeMsg{Text: event.Raw}
 	default:
 		return nil
 	}

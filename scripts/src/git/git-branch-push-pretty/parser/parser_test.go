@@ -174,3 +174,29 @@ func TestGitPhasesHaveNoBytes(t *testing.T) {
 	e := ParseLine("Writing objects: 100% (5/5), 710 bytes | 710.00 KiB/s, done.")
 	assert.Zero(t, e.Bytes)
 }
+
+// --- Submodule notices ---
+
+func TestParsesPushedSubmoduleNotice(t *testing.T) {
+	e := ParseLine("pushed lib/foo")
+	assert.Equal(t, SubmoduleNotice, e.Type)
+	assert.Equal(t, "pushed lib/foo", e.Raw)
+}
+
+func TestParsesSkippedSubmoduleNotice(t *testing.T) {
+	e := ParseLine("skipped lib/foo (dirty)")
+	assert.Equal(t, SubmoduleNotice, e.Type)
+	assert.Equal(t, "skipped lib/foo (dirty)", e.Raw)
+}
+
+func TestSubmoduleNoticeIsNotProgress(t *testing.T) {
+	e := ParseLine("skipped lib/foo (behind)")
+	assert.NotEqual(t, Progress, e.Type)
+	assert.Zero(t, e.Percentage)
+}
+
+func TestSubmoduleNoticeWithTerminalPadding(t *testing.T) {
+	e := ParseLine("pushed lib/foo" + strings.Repeat(" ", 80))
+	assert.Equal(t, SubmoduleNotice, e.Type)
+	assert.Equal(t, "pushed lib/foo", e.Raw)
+}
