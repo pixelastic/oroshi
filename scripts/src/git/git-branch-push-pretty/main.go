@@ -112,6 +112,9 @@ func main() {
 	}
 
 	m := finalModel.(tui.Model)
+	if m.ExitCode() != 0 {
+		fmt.Fprint(os.Stderr, m.SubmoduleNotices())
+	}
 	for _, line := range m.Errors() {
 		fmt.Fprintln(os.Stderr, line)
 	}

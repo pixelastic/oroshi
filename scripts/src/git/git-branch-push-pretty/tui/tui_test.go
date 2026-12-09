@@ -219,6 +219,12 @@ func TestSubmoduleNoticeDoesNotShowProgress(t *testing.T) {
 	assert.NotContains(t, m1.(Model).View(), "%")
 }
 
+func TestSubmoduleNoticesSurviveFailedPush(t *testing.T) {
+	m1, _ := newOriginModel().Update(SubmoduleNoticeMsg{Text: "skipped lib/bar (dirty)"})
+	m2, _ := m1.Update(progress.DoneMsg{ExitCode: 1})
+	assert.Equal(t, "skipped lib/bar (dirty)\n", m2.(Model).SubmoduleNotices())
+}
+
 func TestSummaryShowsSubmoduleNoticesForSimpleModel(t *testing.T) {
 	m1, _ := New(42).Update(SubmoduleNoticeMsg{Text: "pushed lib/foo"})
 	m2, _ := m1.Update(progress.DoneMsg{ExitCode: 0})

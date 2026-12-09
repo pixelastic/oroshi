@@ -116,6 +116,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// SubmoduleNotices returns one line per submodule pushed or skipped, each ending
+// with a newline. Unlike Summary, it is kept when the push failed.
+func (m Model) SubmoduleNotices() string {
+	return m.viewSubmoduleNotices()
+}
+
 // Summary returns the styled summary line for the caller to print after p.Run().
 // BubbleTea clears its render area on exit, so the summary must be printed externally.
 // It is empty when the push failed or was interrupted.
