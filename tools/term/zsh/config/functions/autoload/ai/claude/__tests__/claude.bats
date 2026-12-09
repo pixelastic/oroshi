@@ -5,6 +5,7 @@ setup() {
 
   # Mock OROSHI_ROOT with a fake claude binary
   bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
+  bats_mock_env OROSHI_MAIN_ROOT "$BATS_TMP_DIR/main"
   mkdir -p "$BATS_TMP_DIR/oroshi/node_modules/.bin"
   printf '#!/bin/zsh\nexit 0\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
   chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
@@ -237,7 +238,7 @@ _fake_nono() {
 
   bats_run_zsh "cd $BATS_TMP_DIR && claude --resume abc"
 
-  local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
+  local profile="$BATS_TMP_DIR/main/private/config/ai/nono/oroshi.json"
   local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
   [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --profile $profile -- $binary --resume abc" ]]
   [[ "$(tail -n 1 "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
@@ -250,18 +251,9 @@ _fake_nono() {
 
   bats_run_zsh "cd $BATS_TMP_DIR/repo && claude --resume abc"
 
-  local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
+  local profile="$BATS_TMP_DIR/main/private/config/ai/nono/oroshi.json"
   local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
   [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --allow $BATS_TMP_DIR/repo/.git --profile $profile -- $binary --resume abc" ]]
-}
-
-@test "links the base profile where nono looks up profile names" {
-  mkdir -p "$BATS_TMP_DIR/oroshi/tools/ai/nono" "$BATS_TMP_DIR/config"
-  echo '{}' > "$BATS_TMP_DIR/oroshi/tools/ai/nono/oroshi-base.json"
-
-  bats_run_zsh "claude"
-
-  [[ "$(readlink "$BATS_TMP_DIR/config/nono/profiles/oroshi-base.json")" == "$BATS_TMP_DIR/oroshi/tools/ai/nono/oroshi-base.json" ]]
 }
 
 @test "skips nono and hides the flag from claude when --no-sandbox is passed" {

@@ -37,11 +37,9 @@ local launcher=()
 # Run inside nono unless --no-sandbox is passed. A sandboxed agent that calls claude --no-sandbox
 # stays confined: the child process inherits the kernel restrictions of its parent
 if (( ! isNoSandbox )); then
-  # nono resolves "extends" by profile name, so the base profile must be linked
-  local profileFolder="${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles"
-  mkdir --parents "$profileFolder"
-  local baseProfile="$OROSHI_ROOT/tools/ai/nono/oroshi-base.json"
-  ln --symbolic --force "$baseProfile" "$profileFolder/oroshi-base.json"
+  # The profiles always come from the main checkout, never from a worktree: an agent that
+  # edits its worktree must not be able to loosen its own sandbox
+  local mainRoot="${OROSHI_MAIN_ROOT:-$HOME/.oroshi}"
 
   # Commits and sidequest worktrees write in the git folder shared by a repo and
   # its worktrees. It lives outside the cwd, so grant it for the current repo only
@@ -67,7 +65,7 @@ if (( ! isNoSandbox )); then
   done
 
   # The profile grants the cwd access, so skip the confirmation prompt
-  launcher=(nono run --allow-cwd $gitGrant --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
+  launcher=(nono run --allow-cwd $gitGrant --profile "$mainRoot/private/config/ai/nono/oroshi.json" --)
 fi
 
 # Binary may exit non-zero; continue to cleanup
