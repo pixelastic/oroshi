@@ -235,12 +235,24 @@ _fake_nono() {
 @test "runs claude inside nono with the oroshi profile" {
   _fake_binary_logging_calls
 
-  bats_run_zsh "claude --resume abc"
+  bats_run_zsh "cd $BATS_TMP_DIR && claude --resume abc"
 
   local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
   local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
   [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --profile $profile -- $binary --resume abc" ]]
   [[ "$(tail -n 1 "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
+}
+
+@test "grants nono write access to the git folder of the current repo" {
+  _fake_binary_logging_calls
+  mkdir -p "$BATS_TMP_DIR/repo"
+  git init --quiet "$BATS_TMP_DIR/repo"
+
+  bats_run_zsh "cd $BATS_TMP_DIR/repo && claude --resume abc"
+
+  local profile="$BATS_TMP_DIR/oroshi/private/config/ai/nono/oroshi.json"
+  local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --allow $BATS_TMP_DIR/repo/.git --profile $profile -- $binary --resume abc" ]]
 }
 
 @test "links the base profile where nono looks up profile names" {

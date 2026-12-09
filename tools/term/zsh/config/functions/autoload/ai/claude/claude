@@ -37,8 +37,14 @@ if [[ "$OROSHI_CLAUDE_NO_SANDBOX" == "" ]]; then
   local baseProfile="$OROSHI_ROOT/tools/ai/nono/oroshi-base.json"
   ln --symbolic --force "$baseProfile" "$profileFolder/oroshi-base.json"
 
-  # The profile grants the cwd readwrite, so skip the confirmation prompt
-  launcher=(nono run --allow-cwd --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
+  # Commits and sidequest worktrees write in the git folder shared by a repo and
+  # its worktrees. It lives outside the cwd, so grant it for the current repo only
+  local gitFolder="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+  local gitGrant=()
+  [[ "$gitFolder" != "" ]] && gitGrant=(--allow "$gitFolder")
+
+  # The profile grants the cwd access, so skip the confirmation prompt
+  launcher=(nono run --allow-cwd $gitGrant --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
 fi
 
 # Binary may exit non-zero; continue to cleanup
