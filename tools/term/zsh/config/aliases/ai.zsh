@@ -6,6 +6,9 @@ alias tm="task-master"
 alias c="claude"
 alias cr="claude --resume"
 alias cc="claude --continue"
+alias 'c!'="claude --no-sandbox"
+alias 'cr!'="claude --no-sandbox --resume"
+alias 'cc!'="claude --no-sandbox --continue"
 
 # Ralph
 alias raplh="ralph"

@@ -2,7 +2,7 @@
 # Runs claude inside the nono sandbox, with the oroshi profile
 # Usage:
 # $ claude
-# $ OROSHI_CLAUDE_NO_SANDBOX=1 claude   # Skip nono (debugging)
+# $ claude --no-sandbox   # Skip nono (debugging)
 source help-check || return 0
 setopt local_options err_return
 
@@ -27,10 +27,16 @@ if ! claude-is-suggestion-patched; then
   $generateSuggestion || echo "✘ Could not patch Claude Code suggestion key"
 fi
 
+# --no-sandbox is ours, not claude's: zparseopts strips it from the arguments
+zparseopts -E -D -no-sandbox=flagNoSandbox
+
+local isNoSandbox=${#flagNoSandbox}
+
 local launcher=()
 
-# Run inside nono unless the escape hatch is set
-if [[ "$OROSHI_CLAUDE_NO_SANDBOX" == "" ]]; then
+# Run inside nono unless --no-sandbox is passed. A sandboxed agent that calls claude --no-sandbox
+# stays confined: the child process inherits the kernel restrictions of its parent
+if (( ! isNoSandbox )); then
   # nono resolves "extends" by profile name, so the base profile must be linked
   local profileFolder="${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles"
   mkdir --parents "$profileFolder"

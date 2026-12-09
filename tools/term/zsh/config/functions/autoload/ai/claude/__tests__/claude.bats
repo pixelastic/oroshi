@@ -264,11 +264,10 @@ _fake_nono() {
   [[ "$(readlink "$BATS_TMP_DIR/config/nono/profiles/oroshi-base.json")" == "$BATS_TMP_DIR/oroshi/tools/ai/nono/oroshi-base.json" ]]
 }
 
-@test "skips nono when OROSHI_CLAUDE_NO_SANDBOX is set" {
+@test "skips nono and hides the flag from claude when --no-sandbox is passed" {
   _fake_binary_logging_calls
-  bats_mock_env OROSHI_CLAUDE_NO_SANDBOX 1
 
-  bats_run_zsh "claude --resume abc"
+  bats_run_zsh "claude --no-sandbox --resume abc"
 
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
   [[ ! -f "$BATS_TMP_DIR/nono-calls.txt" ]]
