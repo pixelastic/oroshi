@@ -1,9 +1,0 @@
-{
-  "meta": {
-    "name": "oroshi-base",
-    "description": "Fixed denials of the oroshi sandbox. Child profiles cannot remove them."
-  },
-  "filesystem": {
-    "deny": ["$HOME/.age", "$HOME/.ssh", "$HOME/.gnupg"]
-  }
-}
