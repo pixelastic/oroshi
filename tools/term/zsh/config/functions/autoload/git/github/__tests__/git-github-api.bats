@@ -7,7 +7,7 @@ setup() {
   bats_git remote add origin git@github.com:pixelastic/testrepo.git
   # Stub the secret store and record what curl is asked to send
   secret-get() {
-    [[ "$1" == "GITHUB_TOKEN_READONLY" ]] || return 1
+    [[ "$1" == "GITHUB_TOKEN" ]] || return 1
     printf "readonly-token"
   }
   curl() {
@@ -18,7 +18,7 @@ setup() {
   bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
 }
 
-@test "sends the read-only token to the endpoint of the current repo" {
+@test "sends the token to the endpoint of the current repo" {
   bats_run_zsh "cd $BATS_GIT_DIR && git-github-api repos pulls/231"
   [[ "$status" -eq 0 ]]
   [[ "$output" == '{"ok":true}' ]]
@@ -27,13 +27,13 @@ setup() {
 
 @test "fails clearly when the secret is not stored" {
   secret-get() {
-    echo "Unknown secret GITHUB_TOKEN_READONLY, set it with: secret-set GITHUB_TOKEN_READONLY" >&2
+    echo "Unknown secret GITHUB_TOKEN, set it with: secret-set GITHUB_TOKEN" >&2
     return 1
   }
   bats_mock secret-get
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-github-api repos issues"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"secret-set GITHUB_TOKEN_READONLY"* ]]
+  [[ "$output" == *"secret-set GITHUB_TOKEN"* ]]
   [[ ! -e "$BATS_TMP_DIR/curl-args" ]]
 }

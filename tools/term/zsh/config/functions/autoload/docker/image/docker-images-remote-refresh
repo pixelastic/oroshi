@@ -16,7 +16,7 @@ local outputFile="$OROSHI_ROOT/tools/docker/docker/config/data/src/images-remote
 # Save the list of all official images, as stored on GitHub
 # zsh-lint disable=noSplitLocal
 local token
-token="$(secret-get GITHUB_TOKEN_READONLY)"
+token="$(secret-get GITHUB_TOKEN)"
 curl \
   --silent \
   --header "Authorization: token $token" \

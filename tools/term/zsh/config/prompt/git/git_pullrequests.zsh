@@ -8,8 +8,8 @@ function oroshi-prompt-populate:git_pullrequests() {
   colors-load-definitions
   icons-load-definitions
 
-  # No stored GITHUB_TOKEN_READONLY
-  if ! secret-list | grep --quiet --line-regexp GITHUB_TOKEN_READONLY; then
+  # No stored GITHUB_TOKEN
+  if ! secret-list | grep --quiet --line-regexp GITHUB_TOKEN; then
     OROSHI_PROMPT_PARTS[git_pullrequests]="%F{$COLORS[error]}$ICONS[git-pullrequest-default] %f"
     return
   fi

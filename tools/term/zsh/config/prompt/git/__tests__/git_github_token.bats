@@ -41,7 +41,7 @@ ZSCRIPT
 }
 
 @test "git_issues_github counts the issues when the token is stored" {
-  echo "GITHUB_TOKEN_READONLY" >"$BATS_TMP_DIR/stored-secrets"
+  echo "GITHUB_TOKEN" >"$BATS_TMP_DIR/stored-secrets"
   mkdir --parents "$BATS_TMP_DIR/state/github/pixelastic/testrepo"
   echo 3 >"$BATS_TMP_DIR/state/github/pixelastic/testrepo/issues"
 
@@ -59,7 +59,7 @@ ZSCRIPT
 }
 
 @test "git_pullrequests counts the pull requests when the token is stored" {
-  echo "GITHUB_TOKEN_READONLY" >"$BATS_TMP_DIR/stored-secrets"
+  echo "GITHUB_TOKEN" >"$BATS_TMP_DIR/stored-secrets"
   mkdir --parents "$BATS_TMP_DIR/state/github/pixelastic/testrepo"
   echo 4 >"$BATS_TMP_DIR/state/github/pixelastic/testrepo/pullrequests"
 
