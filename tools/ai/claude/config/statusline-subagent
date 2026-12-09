@@ -8,13 +8,15 @@
 # $ statusline-subagent < subagent-status.json
 set -e
 
+source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
+
 local stdinData="$(cat)"
 
 # Hide every native row, whatever its status
 jq --compact-output '.tasks // [] | .[] | {id, content: ""}' <<<"$stdinData"
 
 local sessionId="$(jq --raw-output '.session_id // ""' <<<"$stdinData")"
-local sessionDirectory="$(claude-session-dir "$sessionId")"
+local sessionDirectory="$(sessionDirectory "$sessionId")"
 
 # No session id: no session directory to write into
 [[ "$sessionDirectory" == "" ]] && exit 0

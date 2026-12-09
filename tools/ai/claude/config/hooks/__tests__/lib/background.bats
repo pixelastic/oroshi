@@ -2,8 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
-  STATE_FILE="$CLAUDE_SESSIONS_DIR/abc-123/statusline.json"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
+  STATE_FILE="$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json"
   sourcePrefix="source '${BATS_TEST_DIRNAME}/../../lib/input.zsh'; source '${BATS_TEST_DIRNAME}/../../lib/background.zsh'"
 }
 
@@ -70,5 +70,5 @@ setup() {
 @test "backgroundStateSave writes nothing without a session id" {
   bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"background_tasks\":[]}'"
   [[ "$status" -eq 0 ]]
-  [[ ! -e "$CLAUDE_SESSIONS_DIR" ]]
+  [[ ! -e "$BATS_TMP_DIR/cache" ]]
 }

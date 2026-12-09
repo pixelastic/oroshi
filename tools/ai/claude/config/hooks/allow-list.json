@@ -77,7 +77,6 @@
   "claude-history chat",
   "claude-is-color-patched",
   "claude-is-suggestion-patched",
-  "claude-session-dir",
   "claude-session-list-raw",
   "claude-stop",
   "claude-usage-report",

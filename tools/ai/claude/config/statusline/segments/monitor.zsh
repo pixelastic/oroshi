@@ -3,6 +3,8 @@
 # REPLY is empty when the file is missing, invalid, or has no monitor
 # Usage:
 # $ getMonitorSegment abc-123  # REPLY holds the icons for session abc-123
+source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
+
 function getMonitorSegment() {
   source help-check || return 0
   local sessionId="$1"
@@ -12,7 +14,7 @@ function getMonitorSegment() {
   icons-load-definitions
   colors-load-definitions
 
-  local sessionDirectory="$(claude-session-dir "$sessionId")"
+  local sessionDirectory="$(sessionDirectory "$sessionId")"
 
   # No session: no monitor to show
   [[ "$sessionDirectory" == "" ]] && return 0

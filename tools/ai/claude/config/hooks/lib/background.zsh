@@ -7,6 +7,8 @@
 # $ backgroundFlagWrite bg   # in PreToolUse, after hookInit
 # $ backgroundStateSave "$stdinData"  # in Stop, with the hook JSON
 
+source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
+
 # Prefix the description of the hook JSON with the kind flag and the tool use id
 # Changes CLAUDE_HOOK_INPUT, so call it directly, never inside $(...)
 # Usage:
@@ -32,7 +34,7 @@ function backgroundFlagWrite() {
 function backgroundStateSave() {
   local hookInput="$1"
   local sessionId="$(jq --raw-output '.session_id // ""' <<<"$hookInput")"
-  local sessionDirectory="$(claude-session-dir "$sessionId")"
+  local sessionDirectory="$(sessionDirectory "$sessionId")"
   [[ "$sessionDirectory" == "" ]] && return 0
 
   # A missing or invalid state file starts from an empty object

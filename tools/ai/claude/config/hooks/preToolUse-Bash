@@ -6,7 +6,7 @@
 # Reads hook JSON from stdin, writes hookSpecificOutput JSON to stdout
 #
 # Env overrides for testing:
-#   CLAUDE_SESSIONS_DIR   — defaults to /tmp/oroshi/claude/sessions
+#   OROSHI_FOLDER_CACHE — defaults to /tmp/oroshi
 #
 # TEST CASES - This hook must handle:
 # - echo hello                           -> accept (allowlisted)

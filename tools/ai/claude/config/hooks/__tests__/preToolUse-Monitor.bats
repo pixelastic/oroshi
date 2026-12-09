@@ -4,7 +4,7 @@ setup() {
   bats_tmp_dir
   SCRIPT="$BATS_TEST_DIRNAME/../preToolUse-Monitor"
   # Sandbox session dir so approval state stays isolated per test
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
 }
 
 # Run the hook with the stdin as hook JSON (bats_run_zsh detaches its own stdin)

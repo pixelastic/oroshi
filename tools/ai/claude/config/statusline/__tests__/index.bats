@@ -2,7 +2,7 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 
   NBSP=$'\u00a0'

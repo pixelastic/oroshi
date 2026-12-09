@@ -5,8 +5,8 @@ setup() {
 
   SEGMENT="${OROSHI_ROOT}/tools/ai/claude/config/statusline/segments/background.zsh"
 
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
-  export SESSION_DIR="$CLAUDE_SESSIONS_DIR/abc-123"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
+  export SESSION_DIR="$BATS_TMP_DIR/cache/claude/sessions/abc-123"
   mkdir -p "$SESSION_DIR"
 
   colors-load-definitions() {

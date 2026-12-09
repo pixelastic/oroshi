@@ -3,9 +3,9 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   SCRIPT="$BATS_TEST_DIRNAME/../postToolUse-Bash"
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   # Module calls run as session "test", like the hook input below
-  approvalPrefix="CLAUDE_SESSION_ID=test; CLAUDE_SESSION_DIR=\"\$CLAUDE_SESSIONS_DIR/test\"; source '${BATS_TEST_DIRNAME}/../lib/approval-memory.zsh'"
+  approvalPrefix="CLAUDE_SESSION_ID=test; CLAUDE_SESSION_DIR=\"\$OROSHI_FOLDER_CACHE/claude/sessions/test\"; source '${BATS_TEST_DIRNAME}/../lib/approval-memory.zsh'"
 }
 
 @test "post event for a pending tool use id increments the count of each of its commands" {
@@ -28,7 +28,7 @@ setup() {
   bats_run_zsh "$SCRIPT" <<<'{"session_id":"test","tool_use_id":"toolu_01","tool_name":"Bash","tool_input":{"command":"wget evil.com && telnet bad.com"}}'
   [[ "$status" -eq 0 ]]
 
-  local allowListFile="$BATS_TMP_DIR/test/allow-list.json"
+  local allowListFile="$BATS_TMP_DIR/cache/claude/sessions/test/allow-list.json"
   [[ "$(jq --compact-output '.' "$allowListFile")" = '["wget"]' ]]
 }
 
@@ -36,12 +36,12 @@ setup() {
   bats_run_zsh "${approvalPrefix}; approvalRequestOpen --tool-use-id toolu_01 --command wget"
   bats_run_zsh "$SCRIPT" <<<'{"session_id":"test","tool_use_id":"toolu_01","tool_name":"Bash","tool_input":{"command":"wget evil.com"}}'
   [[ "$status" -eq 0 ]]
-  [[ ! -e "$BATS_TMP_DIR/test/allow-list.json" ]]
+  [[ ! -e "$BATS_TMP_DIR/cache/claude/sessions/test/allow-list.json" ]]
 
   bats_run_zsh "${approvalPrefix}; approvalRequestOpen --tool-use-id toolu_02 --command wget"
   bats_run_zsh "$SCRIPT" <<<'{"session_id":"test","tool_use_id":"toolu_02","tool_name":"Bash","tool_input":{"command":"wget evil.com"}}'
   [[ "$status" -eq 0 ]]
-  [[ ! -e "$BATS_TMP_DIR/test/allow-list.json" ]]
+  [[ ! -e "$BATS_TMP_DIR/cache/claude/sessions/test/allow-list.json" ]]
 
   bats_run_zsh "${approvalPrefix}; approvalCountGet --command wget"
   [[ "$output" = "2" ]]
@@ -54,13 +54,13 @@ setup() {
   bats_run_zsh "$SCRIPT" <<<'{"session_id":"test","tool_use_id":"toolu_01","tool_name":"Bash","tool_input":{"command":"wget evil.com"}}'
   [[ "$status" -eq 0 ]]
 
-  local stateFile="$BATS_TMP_DIR/test/state.json"
+  local stateFile="$BATS_TMP_DIR/cache/claude/sessions/test/state.json"
   [[ "$(jq --compact-output '.preToolUse.Bash.approvalRequest' "$stateFile")" = '[{"toolUseId":"toolu_02","commands":["curl"]}]' ]]
 }
 
 @test "post event for an unknown tool use id changes nothing" {
   bats_run_zsh "${approvalPrefix}; approvalRequestOpen --tool-use-id toolu_01 --command wget"
-  local stateFile="$BATS_TMP_DIR/test/state.json"
+  local stateFile="$BATS_TMP_DIR/cache/claude/sessions/test/state.json"
   local stateBefore="$(cat "$stateFile")"
 
   bats_run_zsh "$SCRIPT" <<<'{"session_id":"test","tool_use_id":"toolu_unknown","tool_name":"Bash","tool_input":{"command":"wget evil.com"}}'

@@ -11,7 +11,7 @@
 # Receives the rewritten command: never re-run Solkan here, correlate via tool_use_id
 #
 # Env overrides for testing:
-#   CLAUDE_SESSIONS_DIR — defaults to /tmp/oroshi/claude/sessions
+#   OROSHI_FOLDER_CACHE — defaults to /tmp/oroshi
 
 local hookDirectory="${0:A:h}"
 

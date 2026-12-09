@@ -3,6 +3,8 @@
 # REPLY is empty when the file is missing, invalid, or has no sub-agents
 # Usage:
 # $ getSubagentSegment abc-123  # REPLY holds the dots for session abc-123
+source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
+
 function getSubagentSegment() {
   source help-check || return 0
   local sessionId="$1"
@@ -12,7 +14,7 @@ function getSubagentSegment() {
   icons-load-definitions
   colors-load-definitions
 
-  local sessionDirectory="$(claude-session-dir "$sessionId")"
+  local sessionDirectory="$(sessionDirectory "$sessionId")"
 
   # No session: no sub-agents to show
   [[ "$sessionDirectory" == "" ]] && return 0

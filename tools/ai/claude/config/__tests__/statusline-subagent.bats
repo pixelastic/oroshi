@@ -2,8 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
-  export STATE_FILE="$CLAUDE_SESSIONS_DIR/abc-123/statusline.json"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
+  export STATE_FILE="$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json"
 }
 
 # Build a subagentStatusLine payload from "id:type:status" arguments
@@ -71,14 +71,14 @@ subagent_run() {
 }
 
 @test "creates the session directory when it does not exist" {
-  [[ ! -e "$CLAUDE_SESSIONS_DIR" ]]
+  [[ ! -e "$BATS_TMP_DIR/cache" ]]
   subagent_run "a1:local_agent:running"
   [[ "$status" -eq 0 ]]
   [[ -f "$STATE_FILE" ]]
 }
 
 @test "preserves other top-level keys of an existing statusline.json" {
-  mkdir -p "$CLAUDE_SESSIONS_DIR/abc-123"
+  mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123"
   echo '{"other":{"key":"value"},"subagents":[{"id":"old","status":"running"}]}' >"$STATE_FILE"
 
   subagent_run "a1:local_agent:running"

@@ -26,10 +26,10 @@ setup() {
 }
 
 @test "hookInit sets CLAUDE_SESSION_DIR from the session id" {
-  export CLAUDE_SESSIONS_DIR="/tmp/sessions"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   bats_run_zsh "${sourcePrefix}; hookInit; print -r -- \"\$CLAUDE_SESSION_DIR\"" <<<'{"session_id":"abc-123"}'
   [[ "$status" -eq 0 ]]
-  [[ "$output" = "/tmp/sessions/abc-123" ]]
+  [[ "$output" = "$BATS_TMP_DIR/cache/claude/sessions/abc-123" ]]
 }
 
 @test "hookInit leaves both session variables empty without session_id" {
@@ -39,17 +39,10 @@ setup() {
 }
 
 @test "hookInit keeps the session variables out of the environment of child processes" {
-  export CLAUDE_SESSIONS_DIR="/tmp/sessions"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   bats_run_zsh "${sourcePrefix}; hookInit; zsh -c 'print -r -- \"[\$CLAUDE_SESSION_ID][\$CLAUDE_SESSION_DIR]\"'" <<<'{"session_id":"abc-123"}'
   [[ "$status" -eq 0 ]]
   [[ "$output" = "[][]" ]]
-}
-
-@test "hookInit resolves a relative sessions dir to an absolute path" {
-  export CLAUDE_SESSIONS_DIR="relative/sessions"
-  bats_run_zsh "cd '/tmp'; ${sourcePrefix}; hookInit; print -r -- \"\$CLAUDE_SESSION_DIR\"" <<<'{"session_id":"abc-123"}'
-  [[ "$status" -eq 0 ]]
-  [[ "$output" = "/tmp/relative/sessions/abc-123" ]]
 }
 
 @test "hookInit lets child processes run with a hook JSON over 128 KB" {

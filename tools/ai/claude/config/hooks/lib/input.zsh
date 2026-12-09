@@ -4,6 +4,8 @@
 # $ hookInit                                    # first call: keeps the JSON, sets the session variables
 # $ local command="$(inputKeyRead '.tool_input.command')"
 
+source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
+
 # Set up what the rest of the hook assumes, from the hook JSON on stdin
 # Must be the first call of the hook
 # Every variable is a shell variable, never exported: the hook functions see them, child processes do not
@@ -13,11 +15,11 @@
 # - CLAUDE_CWD and CLAUDE_GIT_ROOT: the working directory of the tool call and its git root
 #   CLAUDE_GIT_ROOT stays empty outside a git repo
 # Usage:
-# $ hookInit  # CLAUDE_SESSION_ID=<.session_id>, CLAUDE_SESSION_DIR=<sessions dir>/<.session_id>
+# $ hookInit  # CLAUDE_SESSION_ID=<.session_id>, CLAUDE_SESSION_DIR=$OROSHI_FOLDER_CACHE/claude/sessions/<.session_id>
 function hookInit() {
   CLAUDE_HOOK_INPUT="$(cat)"
   CLAUDE_SESSION_ID="$(inputKeyRead '.session_id')"
-  CLAUDE_SESSION_DIR="$(claude-session-dir "$CLAUDE_SESSION_ID")"
+  CLAUDE_SESSION_DIR="$(sessionDirectory "$CLAUDE_SESSION_ID")"
 
   CLAUDE_CWD="$(inputKeyRead '.cwd')"
 

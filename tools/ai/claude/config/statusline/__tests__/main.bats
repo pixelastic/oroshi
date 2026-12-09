@@ -3,7 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   export OROSHI_SANDBOX=1
-  export CLAUDE_SESSIONS_DIR="$BATS_TMP_DIR/sessions"
+  bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   export CLAUDE_COST_DIR="$BATS_TMP_DIR/cost"
 
   NBSP=$'\u00a0'
@@ -254,8 +254,8 @@ write_compacted_transcript() {
 
 @test "sub-agent badge: rendered before the mcp badge and the model" {
   write_mcp_transcript
-  mkdir -p "$CLAUDE_SESSIONS_DIR/abc-123"
-  echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$CLAUDE_SESSIONS_DIR/abc-123/statusline.json"
+  mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123"
+  echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline.json"
   statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
   [[ "$status" -eq 0 ]]
   [[ "$(plain_output)" == *"DOT${EN_SPACE}${NBSP}MCP${NBSP}test" ]]
