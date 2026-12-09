@@ -53,3 +53,4 @@
 2026-12-09 make https github helper work domain: size:small id:9c7272a4-03fc-465c-b04c-188c002f776e
 2026-12-09 make ssh github helper work domain: size:small id:b8597fff-e6cc-4d3e-a052-c910a9445ec5
 2026-12-09 git-pull-request-list should return 0, even if no pr is available domain: size:small id:90b43877-31f3-458d-ac90-6d76589375ce
+2026-12-09 review all nono config and add comprehensive tests to understand what we protect from domain: size:small id:10bff524-5344-4f39-a275-9caa1388c913

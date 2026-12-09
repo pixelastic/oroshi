@@ -18,8 +18,12 @@ export HOST
 
 # Define $PATH, adding all scripts from OROSHI_ROOT
 typeset -aU path
+# Inside the nono sandbox, git and ssh are only reachable through the shims that nono
+# prepended to $PATH. Rebuilding $PATH must keep them first, or the real binaries are denied
+local nonoShims=(${(M)path:#/tmp/nono-tool-sandbox-*/shims})
 source $OROSHI_ROOT/tools/term/zsh/config/path.zsh
 oroshi-reload-path $OROSHI_ROOT
+path=($nonoShims $path)
 
 # Define $fpath, adding all autoloaded functions from OROSHI_ROOT
 typeset -aU fpath

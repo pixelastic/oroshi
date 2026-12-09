@@ -49,6 +49,23 @@ if (( ! isNoSandbox )); then
   local gitGrant=()
   [[ "$gitFolder" != "" ]] && gitGrant=(--allow "$gitFolder")
 
+  # nono only lets the agent execute files and folders that are not group-writable. Our umask
+  # makes new helpers group-writable, so strip that bit from every folder of the PATH
+  local binaryFolders=("$OROSHI_ROOT/scripts/bin" "$OROSHI_ROOT/private/scripts/bin")
+  binaryFolders+=("$OROSHI_ROOT/private/secrets/bin")
+  # The hooks and the statusline are listed in executable_dirs of the nono profile
+  local claudeConfig="$OROSHI_ROOT/tools/ai/claude/config"
+  binaryFolders+=("$claudeConfig/hooks" "$claudeConfig/statusline")
+  local binaryFolder
+  for binaryFolder in $binaryFolders; do
+    [[ ! -d "$binaryFolder" ]] && continue
+    find "$binaryFolder" -not -path '*/node_modules/*' -perm /g+w,o+w -exec chmod g-w,o-w {} +
+
+    # nono follows the symlinks: the target and its folder must not be group-writable either
+    local symlinkTargets=(${(f)"$(find "$binaryFolder" -maxdepth 1 -type l -exec realpath {} +)"})
+    [[ ${#symlinkTargets} -gt 0 ]] && chmod g-w,o-w $symlinkTargets ${symlinkTargets:h}
+  done
+
   # The profile grants the cwd access, so skip the confirmation prompt
   launcher=(nono run --allow-cwd $gitGrant --profile "$OROSHI_ROOT/private/config/ai/nono/oroshi.json" --)
 fi
