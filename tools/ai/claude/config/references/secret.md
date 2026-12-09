@@ -15,4 +15,6 @@ repository.
 
 Names accept uppercase letters, digits and underscores only.
 
-If unsure about flags, run `<helper> --help`.
+The helpers are scripts in `private/secrets/bin`, not autoloaded functions. They
+have no `--help`. Agents do not call `secret-read`: nono captures keys itself
+and injects them.

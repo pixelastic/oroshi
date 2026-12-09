@@ -14,7 +14,12 @@ describe('getApiAccess', () => {
       },
     },
     credential_capture: {
-      make: { command: ['bin-zsh', 'secret-read', 'MAKE_DOT_COM_API_KEY'] },
+      make: {
+        command: [
+          '/home/tim/.oroshi/private/secrets/bin/secret-read',
+          'MAKE_DOT_COM_API_KEY',
+        ],
+      },
     },
   };
 
@@ -80,7 +85,7 @@ describe('getApiAccess', () => {
       await getApiAccess('make');
 
       expect(__.run).toHaveBeenCalledWith(
-        ['bin-zsh', 'secret-read', 'MAKE_DOT_COM_API_KEY'],
+        ['secret-read', 'MAKE_DOT_COM_API_KEY'],
         { stdout: false },
       );
     });

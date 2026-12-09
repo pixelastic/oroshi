@@ -56,13 +56,18 @@ The key never goes in `llm.jsonc`. Add a route to the nono profile,
   "credential_format": "Bearer {}"
 },
 // credential_capture:
-"acme": { "command": ["bin-zsh", "secret-read", "ACME_API_KEY"] }
+"acme": {
+  "command": ["/home/tim/.oroshi/private/secrets/bin/secret-read", "ACME_API_KEY"]
+}
 ```
 
 - `upstream` is the API root, without `apiPath`.
 - `inject_header` and `credential_format` tell how the provider wants its key.
   Anthropic uses the header `x-api-key` with the format `{}`.
 - `env_var` is the route name in upper case, followed by `_API_KEY`.
+- `command[0]` is the absolute path of `secret-read`, in the main checkout. nono
+  runs it outside the sandbox, and refuses a bare name found in a folder the
+  sandbox can write to.
 - The secret name in `credential_capture` is the name given to `secret-write`.
   It can differ from `env_var`: the route `oroshi_anthropic` captures
   `ANTHROPIC_API_KEY_PRO`.

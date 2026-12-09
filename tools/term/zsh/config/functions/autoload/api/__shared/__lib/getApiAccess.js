@@ -82,8 +82,8 @@ __ = {
    */
   getSecretName(profile, service) {
     const command = _.get(profile, ['credential_capture', service, 'command']);
-    const index = _.indexOf(command, 'secret-read');
-    const secretName = index === -1 ? null : command[index + 1];
+    const isSecretRead = path.basename(_.get(command, 0, '')) === 'secret-read';
+    const secretName = isSecretRead ? command[1] : null;
     if (!secretName) {
       throw firostError(
         'API_ACCESS_SECRET_MISSING',
@@ -99,7 +99,7 @@ __ = {
    */
   async readSecret(secretName) {
     try {
-      const result = await __.run(['bin-zsh', 'secret-read', secretName], {
+      const result = await __.run(['secret-read', secretName], {
         stdout: false,
       });
       return result.stdout;
