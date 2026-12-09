@@ -41,4 +41,4 @@ git-dependencies-update
 git-worktree-is-oroshi || return 0
 
 # Build prose (Vale packages)
-prose-build
+OROSHI_ROOT="$worktreeDirectory" prose-build

@@ -2,6 +2,7 @@
 
 mkdir -p ~/local
 mkdir -p ~/local/etc
+mkdir -p ~/local/opt
 mkdir -p ~/local/src
 mkdir -p ~/local/bin
 mkdir -p ~/local/tmp
