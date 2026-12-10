@@ -70,15 +70,18 @@ for dir in "${packageDirs[@]}"; do
   # -failfast only stops inside one package: stop at the first failing package too
   [[ $isFailFast == 1 && $exitCode -ne 0 ]] && break
 
-  local relPath="${dir#"$moduleRoot"/}"
+  # The package at the module root has no relative path: its pattern is just ./...
+  local relPath="${dir#"$moduleRoot"}"
+  relPath="${relPath#/}"
+  local pattern="./${relPath:+$relPath/}..."
 
   # Token saving: print only the failures, then go to the next package
   if [[ $isTokenSaving -eq 1 ]]; then
-    _go-test-failures-only "${goArgs[@]}" "./${relPath}/..." || exitCode=$?
+    _go-test-failures-only "${goArgs[@]}" "$pattern" || exitCode=$?
     continue
   fi
 
-  go test "${goArgs[@]}" "./${relPath}/..." || exitCode=$?
+  go test "${goArgs[@]}" "$pattern" || exitCode=$?
 done
 
 # Token saving: nothing was printed because every test passed

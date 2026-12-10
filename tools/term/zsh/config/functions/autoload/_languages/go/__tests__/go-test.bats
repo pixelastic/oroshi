@@ -23,6 +23,19 @@ setup() {
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" = *"test ./pkg/parser/..."* ]]
 }
 
+@test "runs go test on the module root package of a file at the module root" {
+  echo "package mymod" > "$BATS_TMP_DIR/mymod/root.go"
+  echo "package mymod" > "$BATS_TMP_DIR/mymod/root_test.go"
+
+  go() { echo "go $*" >> "$BATS_TMP_DIR/calls.txt"; }
+  bats_mock go
+  bats_disable_worktree_aware
+
+  bats_run_zsh "cd $BATS_TMP_DIR/mymod && go-test $BATS_TMP_DIR/mymod/root.go"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" = *"test ./..."* ]]
+}
+
 @test "deduplicates packages when multiple files are in the same directory" {
   echo "package parser" > "$BATS_TMP_DIR/mymod/pkg/parser/helpers.go"
 

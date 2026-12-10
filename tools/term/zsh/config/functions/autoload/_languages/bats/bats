@@ -19,7 +19,8 @@ if git-worktree-is-oroshi; then
   source "$oroshiRoot/tools/term/zsh/config/path.zsh"
 fi
 
-export BATS_LIB_PATH="${oroshiRoot}/tools/term/bats/config"
+# The private libraries come after the public ones
+export BATS_LIB_PATH="${oroshiRoot}/tools/term/bats/config:${oroshiRoot}/private/tools/term/bats/config"
 
 local filterArgs=()
 [[ $isSlow == 0 ]] && filterArgs+=(--filter-tags '!slow')
