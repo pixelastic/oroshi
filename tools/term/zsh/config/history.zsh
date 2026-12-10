@@ -17,3 +17,17 @@ setopt HIST_REDUCE_BLANKS
 setopt HIST_IGNORE_SPACE
 # Always print the last command before executing it when using "!!"
 setopt HIST_VERIFY
+
+# Drop any line containing a denied command
+autoload -Uz add-zsh-hook
+function oroshi-history-deny-zshaddhistory() {
+  local denied=(
+    secret-write
+  )
+  local word
+  for word in ${=1//[^[:alnum:]_-]/ }; do
+    (( ${denied[(Ie)$word]} )) && return 1
+  done
+  return 0
+}
+add-zsh-hook zshaddhistory oroshi-history-deny-zshaddhistory
