@@ -62,3 +62,4 @@
 2026-12-10 split the nono profile into several profiles for go, js, zsh, etc? domain: size:small id:b6de0bd4-c614-4e31-a698-fe0820ead3d4
 2026-12-10 move private/config to private/tools domain: size:small id:51cc528f-a61a-4873-9c33-2b536222ea05
 2026-12-10 ctrl-shift-i no longer only copy the last message, but everything domain: size:small id:97fd50a2-7b19-48bb-a863-a03a3a799c91
+2026-12-10 make a hook that removes all API key-like strings before log in claude? domain: size:small id:c9fe9dc4-df79-4917-808d-046766eb6c56
