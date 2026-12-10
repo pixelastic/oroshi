@@ -12,8 +12,10 @@ local isSlow=${#flagSlow}
 local oroshiRoot=~/.oroshi
 
 # In oroshi worktrees, use the worktree config
-if git-worktree-is-oroshi; then
-  oroshiRoot="$(git-directory-root)"
+# --force climbs out of submodules (private), whose own git root is not the worktree
+local gitRoot="$(git-directory-root --force)"
+if git-worktree-is-oroshi "$gitRoot"; then
+  oroshiRoot="$gitRoot"
   # Rebuild PATH so bash bats process resolves scripts to the worktree
   export OROSHI_ROOT="$oroshiRoot"
   source "$oroshiRoot/tools/term/zsh/config/path.zsh"

@@ -46,6 +46,6 @@
     "precommit:test": "./scripts/yarn/precommit-test",
     "prose-build": "bin-zsh prose-build",
     "test": "./scripts/yarn/test",
-    "test:sandbox": "bin-zsh zsh-test --slow tools/term/zsh/config/functions/autoload/sandbox/__tests__"
+    "test:sandbox": "bin-zsh zsh-test --slow private/tools/term/zsh/config/functions/autoload/term/sandbox/__tests__"
   }
 }
