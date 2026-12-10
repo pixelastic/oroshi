@@ -45,6 +45,7 @@
     "precommit:lint": "./scripts/yarn/precommit-lint",
     "precommit:test": "./scripts/yarn/precommit-test",
     "prose-build": "bin-zsh prose-build",
-    "test": "./scripts/yarn/test"
+    "test": "./scripts/yarn/test",
+    "test:sandbox": "bin-zsh zsh-test --slow tools/term/zsh/config/functions/autoload/sandbox/__tests__"
   }
 }
