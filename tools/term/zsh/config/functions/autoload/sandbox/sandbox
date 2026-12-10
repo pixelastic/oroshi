@@ -47,7 +47,7 @@ local gitFolder="$(git-directory-commondir)"
   NONO_LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/nono.log" \
     nono run \
     --allow-cwd $gitAllow \
-    --profile "$mainRoot/private/config/ai/nono/oroshi.json" \
+    --profile "$mainRoot/private/tools/term/nono/config/profiles/oroshi.json" \
     -- \
     "$@"
 )

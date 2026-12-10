@@ -43,7 +43,7 @@ message that names the faulty key.
 ### 2. Add the route and the secret
 
 The key never goes in `llm.jsonc`. Add a route to the nono profile,
-`$OROSHI_ROOT/private/config/ai/nono/oroshi.json`:
+`$OROSHI_ROOT/private/tools/term/nono/config/profiles/oroshi.json`:
 
 ```jsonc
 // network.credentials: add "acme"
