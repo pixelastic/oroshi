@@ -79,3 +79,11 @@ mock_auto_collaborators() {
   [[ "$status" -eq 0 ]]
   [[ ! -f "$CALLS" ]]
 }
+
+@test "auto: queues ralph-auto-next with --no-sandbox when the session runs outside the sandbox" {
+  mock_auto_collaborators
+  jq -n '{"mode":"auto","sandbox":false}' > "$PRD_DIR/ralph.json"
+  bats_run_zsh "ralph-end $PRD_DIR"
+  [[ "$status" -eq 0 ]]
+  [[ "$(grep "queue:" "$CALLS")" == "queue: ralph-auto-next --no-sandbox $WORKTREE" ]]
+}

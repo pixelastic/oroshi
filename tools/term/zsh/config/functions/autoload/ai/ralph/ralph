@@ -1,12 +1,13 @@
 # Run a ralph session on the plan of a worktree
 #
 # Usage:
-# $ ralph [--auto] [worktree]   # worktree defaults to the current directory
+# $ ralph [--auto] [--no-sandbox] [worktree]   # worktree defaults to the current directory
 source help-check || return 0
 setopt local_options err_return
 
 local autoFlag
-zparseopts -D -E -- -auto=autoFlag
+local noSandboxFlag
+zparseopts -D -E -- -auto=autoFlag -no-sandbox=noSandboxFlag
 
 local mode="single"
 [[ "$autoFlag" != "" ]] && mode="auto"
@@ -36,7 +37,14 @@ if [[ "$doneCount" != "" && "$doneCount" == "$totalCount" ]]; then
 fi
 
 # Initialize the lock
-jq --null-input --arg mode "$mode" '{"mode":$mode}' >"$dir/ralph.json"
+# --no-sandbox is recorded so the auto chain keeps running outside the sandbox
+local sandbox=true
+[[ "$noSandboxFlag" != "" ]] && sandbox=false
+jq --null-input \
+  --arg mode "$mode" \
+  --argjson sandbox "$sandbox" \
+  '{"mode":$mode} + (if $sandbox then {} else {"sandbox":false} end)' \
+  >"$dir/ralph.json"
 
 # Navigate to git root
 cd "$(git-directory-root)"
@@ -45,8 +53,11 @@ cd "$(git-directory-root)"
 local permissionMode="acceptEdits"
 [[ "$mode" == "auto" ]] && permissionMode="auto"
 local claudeExit=0
+local claudeArgs=()
+[[ "$noSandboxFlag" != "" ]] && claudeArgs+=(--no-sandbox)
 CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
   claude \
+  $claudeArgs \
   --permission-mode "$permissionMode" \
   "/ralph $dir" || claudeExit=$?
 

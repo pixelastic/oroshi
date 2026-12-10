@@ -205,3 +205,26 @@ mock_plan_directory() {
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/claude-called" ]]
 }
+
+@test "--no-sandbox records sandbox false in ralph.json and passes --no-sandbox to Claude" {
+  ralph-is-running() { return 1; }
+  git-directory-root() { echo "$BATS_TMP_DIR"; }
+  claude() { echo "ARGS:$*"; }
+  bats_mock ralph-is-running git-directory-root claude
+
+  mock_plan_directory
+  bats_run_zsh "ralph --auto --no-sandbox '$WORKTREE'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"ARGS:--no-sandbox --permission-mode auto"* ]]
+}
+
+@test "does not pass --no-sandbox to Claude by default" {
+  ralph-is-running() { return 1; }
+  git-directory-root() { echo "$BATS_TMP_DIR"; }
+  claude() { echo "ARGS:$*"; }
+  bats_mock ralph-is-running git-directory-root claude
+
+  mock_plan_directory
+  bats_run_zsh "ralph '$WORKTREE'"
+  [[ "$output" != *"--no-sandbox"* ]]
+}

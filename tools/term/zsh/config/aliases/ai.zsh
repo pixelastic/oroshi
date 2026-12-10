@@ -16,6 +16,8 @@ alias rpalh="ralph"
 alias alph="ralph"
 alias ra="ralph"
 alias raa="ralph --auto"
+alias 'ra!'="ralph --no-sandbox"
+alias 'raa!'="ralph --auto --no-sandbox"
 alias raR="ralph-clear"
 
 # Skills

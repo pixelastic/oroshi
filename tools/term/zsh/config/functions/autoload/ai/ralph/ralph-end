@@ -20,7 +20,10 @@ local mode="$(ralph-mode "$planDirectory")"
 local worktree="$(plan-worktree "$planDirectory")"
 
 # Add the next command to the zsh queue
-zsh-queue-write "ralph-auto-next ${(q)worktree}"
+# Keep the auto chain outside the sandbox when the session started outside it
+local noSandbox=""
+[[ "$(jq --raw-output '.sandbox == false' "$planDirectory/ralph.json" 2>/dev/null)" == "true" ]] && noSandbox="--no-sandbox "
+zsh-queue-write "ralph-auto-next ${noSandbox}${(q)worktree}"
 
 # now, stop Claude, so zsh takes over
 claude-stop

@@ -2,11 +2,16 @@
 # or the final review after the last issue
 #
 # Usage:
-# $ ralph-auto-next [worktree]   # worktree defaults to the current directory
+# $ ralph-auto-next [--no-sandbox] [worktree]   # worktree defaults to the current directory
 source help-check || return 0
 setopt local_options err_return
 
+local noSandboxFlag
+zparseopts -D -E -- -no-sandbox=noSandboxFlag
+
 local worktree="${1:-.}"
+local claudeArgs=()
+[[ "$noSandboxFlag" != "" ]] && claudeArgs+=(--no-sandbox)
 
 # Nothing to commit when the session changed no code, skip the commit
 # A failed commit stops the chain (err_return)
@@ -26,10 +31,11 @@ local totalCount=$progress[2]
 if [[ "$doneCount" == "$totalCount" ]]; then
   CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
     claude \
+    $claudeArgs \
     --permission-mode auto \
     "/ralph-review ${planDirectory}"
   return $?
 fi
 
 # Otherwise, keep going with the next issue
-ralph --auto "${worktree:a}"
+ralph --auto $claudeArgs "${worktree:a}"

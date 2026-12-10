@@ -181,3 +181,16 @@ mock_collaborators() {
   run grep --extended-regexp '(^|[;&|])[[:space:]]*exec[[:space:]]' "$BATS_TEST_DIRNAME/../ralph-auto-next"
   [[ "$status" -ne 0 ]]
 }
+
+@test "--no-sandbox runs the review outside the sandbox" {
+  mock_collaborators
+  export PROGRESS="3▮3"
+  bats_run_zsh "ralph-auto-next --no-sandbox $PRD_DIR"
+  [[ "$(tail -n 1 "$CALLS")" == "claude --no-sandbox --permission-mode auto /ralph-review $PRD_DIR" ]]
+}
+
+@test "--no-sandbox is passed on to the next ralph session" {
+  mock_collaborators
+  bats_run_zsh "ralph-auto-next --no-sandbox $PRD_DIR"
+  [[ "$(tail -n 1 "$CALLS")" == "ralph --auto --no-sandbox $PRD_DIR" ]]
+}
