@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 
+# Folder roles are documented in ./README.md
 mkdir -p ~/local
-mkdir -p ~/local/etc
-mkdir -p ~/local/opt
-mkdir -p ~/local/src
 mkdir -p ~/local/bin
+mkdir -p ~/local/opt
+mkdir -p ~/local/clone
+mkdir -p ~/local/dev
+mkdir -p ~/local/state
+mkdir -p ~/local/worktrees
+mkdir -p ~/local/scratch
 mkdir -p ~/local/tmp
-mkdir -p ~/local/tmp/oroshi
-mkdir -p ~/local/www
 
-mkdir ~/.marks
+mkdir -p ~/.marks
 
-mkdir ~/perso
+mkdir -p ~/perso
