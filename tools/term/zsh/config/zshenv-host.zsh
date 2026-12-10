@@ -5,12 +5,12 @@
 
 # Where are all worktrees located? Defined here, not next to OROSHI_FOLDER_STATE
 # in zshenv-guest.zsh, because the OROSHI_ROOT detection below needs it first.
-export OROSHI_FOLDER_WORKTREES="${MOCK_OROSHI_FOLDER_WORKTREES:-$HOME/local/www/worktrees}"
+export OROSHI_FOLDER_WORKTREES="${MOCK_OROSHI_FOLDER_WORKTREES:-$HOME/local/worktrees}"
 export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_FOLDER_WORKTREES/_ARCHIVES"
 mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 
 # Where are all plans located?
-export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/www/plans}"
+export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/state/plans}"
 mkdir --parents "$OROSHI_FOLDER_PLANS"
 
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath

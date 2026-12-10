@@ -180,14 +180,14 @@ mock_env() {
   [[ "$output" = "$HOME/.oroshi" ]]
 }
 
-@test "OROSHI_FOLDER_WORKTREES defaults to ~/local/www/worktrees" {
+@test "OROSHI_FOLDER_WORKTREES defaults to ~/local/worktrees" {
   run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_WORKTREES"
-  [[ "$output" = "$HOME/local/www/worktrees" ]]
+  [[ "$output" = "$HOME/local/worktrees" ]]
 }
 
-@test "OROSHI_FOLDER_PLANS defaults to ~/local/www/plans" {
+@test "OROSHI_FOLDER_PLANS defaults to ~/local/state/plans" {
   run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_PLANS"
-  [[ "$output" = "$HOME/local/www/plans" ]]
+  [[ "$output" = "$HOME/local/state/plans" ]]
 }
 
 @test "OROSHI_FOLDER_WORKTREES follows the mocked worktrees folder" {

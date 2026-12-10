@@ -53,7 +53,7 @@ mock_command() {
 @test "OROSHI_FOLDER_STATE resolves to the persistent path" {
   run_bare_zsh "$sourcePrefix; echo \$OROSHI_FOLDER_STATE"
   [[ "$status" -eq 0 ]]
-  [[ "${lines[-1]}" = "$HOME/local/tmp/oroshi" ]]
+  [[ "${lines[-1]}" = "$HOME/local/state" ]]
 }
 
 @test "OROSHI_FOLDER_CACHE resolves to the discardable path" {

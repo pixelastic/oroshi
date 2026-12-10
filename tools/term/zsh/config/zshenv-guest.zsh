@@ -7,7 +7,7 @@ skip_global_compinit=1
 
 # Persistent runtime state: survives a reboot. Use for anything that must
 # outlive the session (session dumps, caches we want to keep, etc).
-export OROSHI_FOLDER_STATE="$HOME/local/tmp/oroshi"
+export OROSHI_FOLDER_STATE="$HOME/local/state"
 
 # Discardable runtime cache: lives under /tmp, lost on reboot or the system's
 # 30-day age cleanup. Use for throw-away runtime files (sockets, beacons, etc).
