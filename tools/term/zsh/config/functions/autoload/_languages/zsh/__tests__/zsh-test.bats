@@ -210,3 +210,15 @@ BATS
   [[ "$output" == *"ok 1 foo"* ]]
   [[ "$output" == *"1..2"* ]]
 }
+
+@test "forwards --slow to bats" {
+  bats_run_zsh "zsh-test --slow $BATS_TMP_DIR/src/foo.zsh"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == *"--slow"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == *"$BATS_TMP_DIR/src/__tests__/foo.bats" ]]
+}
+
+@test "does not pass --slow to bats by default" {
+  bats_run_zsh "zsh-test $BATS_TMP_DIR/src/foo.zsh"
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" != *"--slow"* ]]
+}

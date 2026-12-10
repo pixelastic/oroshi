@@ -1,8 +1,13 @@
 # Runs bats tests
 # Usage:
-# $ bats ./path/to/file.bats
+# $ bats ./path/to/file.bats          # Skips tests tagged `# bats test_tags=slow`
+# $ bats --slow ./path/to/file.bats   # Runs the slow tests too
 source help-check || return 0
 setopt local_options err_return
+
+zparseopts -E -D -- -slow=flagSlow
+
+local isSlow=${#flagSlow}
 
 local oroshiRoot=~/.oroshi
 
@@ -15,4 +20,8 @@ if git-worktree-is-oroshi; then
 fi
 
 export BATS_LIB_PATH="${oroshiRoot}/tools/term/bats/config"
-"${oroshiRoot}/node_modules/bats/bin/bats" "$@"
+
+local filterArgs=()
+[[ $isSlow == 0 ]] && filterArgs+=(--filter-tags '!slow')
+
+"${oroshiRoot}/node_modules/bats/bin/bats" "${filterArgs[@]}" "$@"

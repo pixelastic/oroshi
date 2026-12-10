@@ -6,13 +6,15 @@
 # $ zsh-test ./misc/                         # Expand directory, run all its tests
 # $ zsh-test --fail-fast ./misc/             # Stop at the first failing test
 # $ zsh-test --token-saving ./misc/          # Show only failures, or "All tests passed."
+# $ zsh-test --slow ./misc/                  # Run tests tagged `# bats test_tags=slow` too
 source help-check || return 0
 setopt local_options err_return
 
-zparseopts -E -D -- -fail-fast=flagFailFast -token-saving=flagTokenSaving
+zparseopts -E -D -- -fail-fast=flagFailFast -token-saving=flagTokenSaving -slow=flagSlow
 
 local isFailFast=${#flagFailFast}
 local isTokenSaving=${#flagTokenSaving}
+local isSlow=${#flagSlow}
 
 # No arguments: nothing to test
 [[ $# -eq 0 ]] && return 0
@@ -35,6 +37,7 @@ fi
 local batsArgs=(--jobs "$(nproc)")
 # --abort only stops at the first failure when the tests of a file run in series
 [[ $isFailFast == 1 ]] && batsArgs+=(--abort --no-parallelize-within-files)
+[[ $isSlow == 1 ]] && batsArgs+=(--slow)
 
 # Full bats output, exit code is bats's
 if [[ $isTokenSaving -eq 0 ]]; then
