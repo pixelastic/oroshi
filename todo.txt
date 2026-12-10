@@ -60,3 +60,4 @@
 2026-12-09 sort correctly files in opt, etc and src domain: size:small id:4b70ca0f-8a4f-4bc6-b0f9-aa7e8d7e73f9
 2026-12-09 officially document using __ for private methods, kebab-case for PATH/fpath available and hacks for tmp workarounds domain: size:small id:7fab4020-3eff-4f69-b1e8-11b39ba51739
 2026-12-10 split the nono profile into several profiles for go, js, zsh, etc? domain: size:small id:b6de0bd4-c614-4e31-a698-fe0820ead3d4
+2026-12-10 move private/config to private/tools domain: size:small id:51cc528f-a61a-4873-9c33-2b536222ea05
