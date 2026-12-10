@@ -11,4 +11,4 @@ setopt local_options err_return
 local slug="$(context-slug "$@")"
 [[ "$slug" == "" ]] && return 1
 
-print "$OROSHI_PLANS_DIR/$slug"
+print "$OROSHI_FOLDER_PLANS/$slug"

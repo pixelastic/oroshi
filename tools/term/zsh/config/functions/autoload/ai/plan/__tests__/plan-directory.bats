@@ -9,15 +9,15 @@ _mock_defaults() {
 
 setup() {
   bats_tmp_dir
-  export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-  mkdir -p "$MOCK_OROSHI_PLANS_DIR"
+  export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+  mkdir -p "$MOCK_OROSHI_FOLDER_PLANS"
 }
 
-@test "returns OROSHI_PLANS_DIR/<slug> from context-slug" {
+@test "returns OROSHI_FOLDER_PLANS/<slug> from context-slug" {
   _mock_defaults
   bats_run_zsh "cd $BATS_TMP_DIR && plan-directory"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "$MOCK_OROSHI_PLANS_DIR/repo--feat_my-feat" ]]
+  [[ "$output" == "$MOCK_OROSHI_FOLDER_PLANS/repo--feat_my-feat" ]]
 }
 
 @test "exits 1 when context-slug fails" {

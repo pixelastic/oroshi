@@ -65,20 +65,20 @@ setup() {
 ## `bats_git_worktree`
 
 Creates a linked worktree inside the isolated git repo. Scripts read
-`$OROSHI_WORKTREES_DIR` at runtime — export `MOCK_OROSHI_WORKTREES_DIR` in
+`$OROSHI_FOLDER_WORKTREES` at runtime — export `MOCK_OROSHI_FOLDER_WORKTREES` in
 `setup()` to control where worktrees land.
 
 ```bash
 setup() {
   bats_git_dir 'my-repo'
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-  mkdir -p "$MOCK_OROSHI_WORKTREES_DIR"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+  mkdir -p "$MOCK_OROSHI_FOLDER_WORKTREES"
 }
 
 @test "creates a worktree directory" {
   bats_run_zsh "cd $BATS_GIT_DIR && my-function fix/bug"
   [[ "$status" -eq 0 ]]
-  [[ -d "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" ]]
 }
 ```
 

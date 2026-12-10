@@ -2,7 +2,7 @@
 # by the ralph auto icon when the plan runs in auto mode
 # REPLY is empty when there is no plan directory or no badge
 # Usage:
-# $ getRalphSegment ~/www/worktrees/foo  # REPLY holds the plan badge and the auto icon
+# $ getRalphSegment $OROSHI_FOLDER_WORKTREES/foo  # REPLY holds the plan badge and the auto icon
 function getRalphSegment() {
   source help-check || return 0
   local currentDirectory="$1"

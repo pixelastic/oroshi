@@ -2,10 +2,10 @@ bats_load_library 'helper'
 
 setup() {
   bats_git_dir 'my-repo'
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-  mkdir -p "$MOCK_OROSHI_WORKTREES_DIR"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+  mkdir -p "$MOCK_OROSHI_FOLDER_WORKTREES"
 
-  # Mocked OROSHI_WORKTREES_DIR breaks worktree detection, which would fall
+  # Mocked OROSHI_FOLDER_WORKTREES breaks worktree detection, which would fall
   # back to the main checkout's functions instead of this worktree's
   bats_disable_worktree_aware
 }
@@ -13,7 +13,7 @@ setup() {
 @test "creates worktree directory with correct name" {
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/bug"
   [[ "$status" -eq 0 ]]
-  [[ -d "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" ]]
 }
 
 @test "creates the branch if it does not exist" {
@@ -31,7 +31,7 @@ setup() {
 @test "cds into the created worktree" {
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/bug && echo \$PWD"
   [[ "$status" -eq 0 ]]
-  [[ "$output" = "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" ]]
+  [[ "$output" = "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" ]]
 }
 
 @test "is idempotent — does not fail if worktree already exists" {
@@ -42,7 +42,7 @@ setup() {
 
 @test "converts slashes to underscores in directory name" {
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create feat/some/deep-branch"
-  [[ -d "$MOCK_OROSHI_WORKTREES_DIR/my-repo--feat_some_deep-branch" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--feat_some_deep-branch" ]]
 }
 
 @test "returns 1 outside any git repo" {
@@ -72,7 +72,7 @@ setup() {
   bats_git_dir '.dot-repo'
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/bug"
   [[ "$status" -eq 0 ]]
-  [[ -d "$MOCK_OROSHI_WORKTREES_DIR/dot-repo--fix_bug" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/dot-repo--fix_bug" ]]
 }
 
 @test "calls git-dependencies-update without origin commit" {

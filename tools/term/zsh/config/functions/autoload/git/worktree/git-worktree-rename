@@ -25,7 +25,7 @@ local repoName="$(git-directory-name)"
 
 local oldDirectory="$(git-worktree-path "$oldBranch")"
 local newSlug="$(git-branch-slug "$newBranch")"
-local newDirectory="${OROSHI_WORKTREES_DIR}/${repoName}--${newSlug}"
+local newDirectory="${OROSHI_FOLDER_WORKTREES}/${repoName}--${newSlug}"
 
 local oldPlanDirectory="$(plan-directory --project "$repoName" --branch "$oldBranch")"
 local newPlanDirectory="$(plan-directory --project "$repoName" --branch "$newBranch")"

@@ -130,7 +130,7 @@ describe('resolveScope', () => {
   describe('project', () => {
     let files;
     beforeEach(async () => {
-      vi.stubEnv('OROSHI_WORKTREES_DIR', '/home/tim/worktrees');
+      vi.stubEnv('OROSHI_FOLDER_WORKTREES', '/home/tim/worktrees');
       vi.spyOn(__, 'projectMain').mockImplementation((name) =>
         name === 'oroshi' ? mainPath : null,
       );

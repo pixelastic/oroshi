@@ -83,7 +83,7 @@ setup_project() {
 # The Worktrees store is the folder holding the Worktree of setup()
 setup_projects() {
   setup_project
-  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")'"
+  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")'"
 }
 
 @test "projects: prints each project that has sessions, with its name and session count" {

@@ -55,7 +55,7 @@ mock_env() {
   mkdir -p "$zshenvConfigDir"
   echo "echo guest" > "$zshenvConfigDir/zshenv-guest.zsh"
 
-  mock_env "MOCK_OROSHI_WORKTREES_DIR" "$worktreeRoot"
+  mock_env "MOCK_OROSHI_FOLDER_WORKTREES" "$worktreeRoot"
   run_bare_zsh "cd '$worktreeRoot/$worktreeDirName'; $sourcePrefix"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "guest" ]]
@@ -87,7 +87,7 @@ mock_env() {
   echo "" > "$zshenvConfigDir/zshenv-guest.zsh"
 
   # OROSHI_ROOT should be the worktree root, not the submodule root
-  mock_env "MOCK_OROSHI_WORKTREES_DIR" "$worktreeRoot"
+  mock_env "MOCK_OROSHI_FOLDER_WORKTREES" "$worktreeRoot"
   run_bare_zsh "cd '$worktreeRoot/$worktreeDirName/private'; $sourcePrefix && echo \$OROSHI_ROOT"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "$worktreeRoot/$worktreeDirName" ]]
@@ -111,7 +111,7 @@ mock_env() {
   # Make a real worktree of oroshi
   worktreeDir="$BATS_TMP_DIR/worktrees/oroshi--bats-test"
   git -C "$OROSHI_ROOT" worktree add --detach "$worktreeDir"
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
   cd "$worktreeDir"
 
   # Ensure fixtures dir exists and has the full chain
@@ -138,7 +138,7 @@ mock_env() {
   # Make a real worktree of oroshi
   worktreeDir="$BATS_TMP_DIR/worktrees/oroshi--bats-test"
   git -C "$OROSHI_ROOT" worktree add --detach "$worktreeDir"
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
   cd "$worktreeDir"
 
   # Ensure fixtures dir exists and has the full chain
@@ -174,8 +174,30 @@ mock_env() {
   worktreeDirName="aberlaas--something"
   bats_git_dir "worktrees/$worktreeDirName"
 
-  mock_env "MOCK_OROSHI_WORKTREES_DIR" "$worktreeRoot"
+  mock_env "MOCK_OROSHI_FOLDER_WORKTREES" "$worktreeRoot"
   run_bare_zsh "cd '$worktreeRoot/$worktreeDirName'; $sourcePrefix && echo \$OROSHI_ROOT"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "$HOME/.oroshi" ]]
+}
+
+@test "OROSHI_FOLDER_WORKTREES defaults to ~/local/www/worktrees" {
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_WORKTREES"
+  [[ "$output" = "$HOME/local/www/worktrees" ]]
+}
+
+@test "OROSHI_FOLDER_PLANS defaults to ~/local/www/plans" {
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_PLANS"
+  [[ "$output" = "$HOME/local/www/plans" ]]
+}
+
+@test "OROSHI_FOLDER_WORKTREES follows the mocked worktrees folder" {
+  mock_env "MOCK_OROSHI_FOLDER_WORKTREES" "$BATS_TMP_DIR/custom-worktrees"
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_WORKTREES"
+  [[ "$output" = "$BATS_TMP_DIR/custom-worktrees" ]]
+}
+
+@test "OROSHI_FOLDER_PLANS follows the mocked plans folder" {
+  mock_env "MOCK_OROSHI_FOLDER_PLANS" "$BATS_TMP_DIR/custom-plans"
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_PLANS"
+  [[ "$output" = "$BATS_TMP_DIR/custom-plans" ]]
 }

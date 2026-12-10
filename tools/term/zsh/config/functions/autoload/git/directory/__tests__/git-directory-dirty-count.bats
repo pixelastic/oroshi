@@ -38,11 +38,11 @@ setup() {
 }
 
 @test "accepts a path argument and counts from that path" {
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-  mkdir -p "$MOCK_OROSHI_WORKTREES_DIR"
-  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" -b fix/bug
-  echo "change" >> "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug/tracked.txt"
-  bats_run_zsh "git-directory-dirty-count '$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug'"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+  mkdir -p "$MOCK_OROSHI_FOLDER_WORKTREES"
+  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" -b fix/bug
+  echo "change" >> "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug/tracked.txt"
+  bats_run_zsh "git-directory-dirty-count '$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug'"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "1" ]]
 }

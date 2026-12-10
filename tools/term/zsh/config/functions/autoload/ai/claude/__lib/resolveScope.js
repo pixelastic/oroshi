@@ -99,7 +99,7 @@ __ = {
 
     // Folders of deleted Worktrees and plan directories only share a prefix
     const stores = _.compact([
-      process.env.OROSHI_WORKTREES_DIR,
+      process.env.OROSHI_FOLDER_WORKTREES,
       mainPath && path.dirname(planDirectories[0]),
     ]);
     const folders = _.map(

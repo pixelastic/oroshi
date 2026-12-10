@@ -127,7 +127,7 @@ function fzf-preview() {
     [[ "$cmdPath" == "" ]] && return 0
 
     # Oroshi commands: header + file content
-    if [[ "$cmdPath" == "$OROSHI_ROOT"/* ]] || [[ "$cmdPath" == "$OROSHI_WORKTREES_DIR"/oroshi--* ]]; then
+    if [[ "$cmdPath" == "$OROSHI_ROOT"/* ]] || [[ "$cmdPath" == "$OROSHI_FOLDER_WORKTREES"/oroshi--* ]]; then
       fzf-preview-function-header "$name" "oroshi command"
       bat \
         --paging=never \
@@ -176,7 +176,7 @@ function fzf-preview() {
     fi
 
     # Oroshi autoloaded functions: header + file content
-    if [[ "$funcSource" == "$OROSHI_ROOT"/* ]] || [[ "$funcSource" == "$OROSHI_WORKTREES_DIR"/oroshi--* ]]; then
+    if [[ "$funcSource" == "$OROSHI_ROOT"/* ]] || [[ "$funcSource" == "$OROSHI_FOLDER_WORKTREES"/oroshi--* ]]; then
       fzf-preview-function-header "$name" "autoloaded function"
       bat \
         --paging=never \

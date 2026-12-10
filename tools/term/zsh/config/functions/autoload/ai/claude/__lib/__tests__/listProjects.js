@@ -54,7 +54,7 @@ describe('listProjects', () => {
   });
 
   it('finds the folders of deleted Worktrees through the Worktrees store', async () => {
-    vi.stubEnv('OROSHI_WORKTREES_DIR', '/home/tim/worktrees');
+    vi.stubEnv('OROSHI_FOLDER_WORKTREES', '/home/tim/worktrees');
     vi.spyOn(__, 'folderNames').mockReturnValue([
       '-home-tim-worktrees-lonely--feature',
     ]);

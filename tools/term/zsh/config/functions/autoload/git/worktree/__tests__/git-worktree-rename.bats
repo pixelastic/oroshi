@@ -6,7 +6,7 @@ setup() {
 
   git-directory-name() { echo "$BATS_GIT_REPO_NAME"; }
   bats_mock git-directory-name
-  bats_mock_env OROSHI_WORKTREES_DIR "$BATS_GIT_WORKTREES"
+  bats_mock_env OROSHI_FOLDER_WORKTREES "$BATS_GIT_WORKTREES"
   bats_disable_worktree_aware
 }
 
@@ -189,7 +189,7 @@ setup() {
   bats_run_zsh "export OROSHI_ROOT='$worktreePath' && cd $worktreePath && git-worktree-rename refactor && echo \$OROSHI_ROOT"
   bats_debug
   [[ "$status" -eq 0 ]]
-  # newDir inherits OROSHI_WORKTREES_DIR trailing slash
+  # newDir inherits OROSHI_FOLDER_WORKTREES trailing slash
   [[ "${lines[-1]}" = "${BATS_GIT_WORKTREES}/my-repo--refactor" ]]
 }
 

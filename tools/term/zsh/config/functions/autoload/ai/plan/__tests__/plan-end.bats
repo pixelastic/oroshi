@@ -3,16 +3,16 @@ bats_load_library 'helper'
 # Setup: isolated plans + worktrees stores
 setup() {
 	bats_tmp_dir
-	# Mocking OROSHI_WORKTREES_DIR defeats worktree detection, so lock the root
+	# Mocking OROSHI_FOLDER_WORKTREES defeats worktree detection, so lock the root
 	bats_disable_worktree_aware
-	export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-	export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-	mkdir -p "$MOCK_OROSHI_PLANS_DIR" "$MOCK_OROSHI_WORKTREES_DIR"
+	export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+	export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+	mkdir -p "$MOCK_OROSHI_FOLDER_PLANS" "$MOCK_OROSHI_FOLDER_WORKTREES"
 }
 
 # Plan dir as a git repo with an initial commit and a dirty file
 _mock_plan_repo() {
-	local planDirectory="$MOCK_OROSHI_PLANS_DIR/repo--my-feature"
+	local planDirectory="$MOCK_OROSHI_FOLDER_PLANS/repo--my-feature"
 	git init --initial-branch=main --quiet "$planDirectory"
 	git -C "$planDirectory" config user.email "bats@oroshi"
 	git -C "$planDirectory" config user.name "Bats"
@@ -26,7 +26,7 @@ _mock_plan_repo() {
 
 # Worktree matching the plan dir, set as the current Context Root
 _mock_in_worktree() {
-	local worktreeDirectory="$MOCK_OROSHI_WORKTREES_DIR/repo--my-feature"
+	local worktreeDirectory="$MOCK_OROSHI_FOLDER_WORKTREES/repo--my-feature"
 	mkdir -p "$worktreeDirectory"
 	echo "$worktreeDirectory" > "$BATS_TMP_DIR/context-root.txt"
 }
@@ -114,7 +114,7 @@ _mock_side_effects() {
 
 # Worktree on branch feat/my-feature, while the Context Root is the Git Repo Main
 _mock_in_main() {
-	local worktreeDirectory="$MOCK_OROSHI_WORKTREES_DIR/repo--my-feature"
+	local worktreeDirectory="$MOCK_OROSHI_FOLDER_WORKTREES/repo--my-feature"
 	git init --initial-branch=feat/my-feature --quiet "$worktreeDirectory"
 	git -C "$worktreeDirectory" -c user.email="bats@oroshi" -c user.name="Bats" \
 		commit --allow-empty --quiet --message="init"

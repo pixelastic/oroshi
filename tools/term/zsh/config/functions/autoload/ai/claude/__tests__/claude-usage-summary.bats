@@ -141,7 +141,7 @@ setup_project() {
 @test "project sums existing and deleted Worktrees, not look-alike repos" {
   setup_project
   # The zshenv resets the store, so the override must come after startup
-  bats_run_zsh "unset FORCE_COLOR; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo --json"
+  bats_run_zsh "unset FORCE_COLOR; OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")' claude-usage-summary project repo --json"
   [[ "$status" -eq 0 ]]
   [[ "$(jq --compact-output . <<< "$output")" = '{"scope":"project","id":"repo","input":101,"output":202,"cacheRead":303,"cacheWrite":404}' ]]
 }

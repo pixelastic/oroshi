@@ -3,12 +3,12 @@ bats_load_library 'helper'
 setup() {
   bats_git_dir 'my-repo'
   bats_git_worktree 'feature'
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
   export OROSHI_WORKTREE_ARCHIVES_DIR="$BATS_TMP_DIR/worktrees/_ARCHIVES"
 
   # The plan directory of the worktree
-  export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-  export PLAN_DIR="$MOCK_OROSHI_PLANS_DIR/my-repo--feature"
+  export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+  export PLAN_DIR="$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"
   mkdir -p "$PLAN_DIR"
   plan-directory() { echo "$PLAN_DIR"; }
   bats_mock plan-directory

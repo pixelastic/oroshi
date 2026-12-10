@@ -7,7 +7,7 @@ setup() {
   # The hook reads these folders from the environment, so we pin them
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
-  bats_mock_env OROSHI_PLANS_DIR "$BATS_TMP_DIR/plans"
+  bats_mock_env OROSHI_FOLDER_PLANS "$BATS_TMP_DIR/plans"
 }
 
 # Run the hook with the given JSON on stdin (bats_run_zsh itself closes stdin)

@@ -23,7 +23,7 @@ local filePath="$(inputKeyRead '.tool_input.file_path')"
 local -a allowList=(
   "${OROSHI_FOLDER_CACHE}/**"
   "${OROSHI_FOLDER_STATE}/**"
-  "${OROSHI_PLANS_DIR}/**"
+  "${OROSHI_FOLDER_PLANS}/**"
   "$HOME/.oroshi/todo.txt"
 )
 

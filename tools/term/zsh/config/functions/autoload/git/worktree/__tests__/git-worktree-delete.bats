@@ -3,7 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_git_dir 'my-repo'
   bats_git_worktree 'feature'
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
   export OROSHI_WORKTREE_ARCHIVES_DIR="$BATS_TMP_DIR/worktrees/_ARCHIVES"
 }
 
@@ -98,9 +98,9 @@ setup() {
 # ── Ralph guard ───────────────────────────────────────────────────────────────
 
 @test "blocks deletion when ralph session is active in external plan dir" {
-  export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-  mkdir -p "$MOCK_OROSHI_PLANS_DIR/my-repo--feature"
-  plan-directory() { echo "$MOCK_OROSHI_PLANS_DIR/my-repo--feature"; }
+  export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+  mkdir -p "$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"
+  plan-directory() { echo "$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"; }
   ralph-is-running() { return 0; }
   bats_mock plan-directory ralph-is-running
   bats_disable_worktree_aware
@@ -111,9 +111,9 @@ setup() {
 }
 
 @test "--force does not bypass the ralph guard" {
-  export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-  mkdir -p "$MOCK_OROSHI_PLANS_DIR/my-repo--feature"
-  plan-directory() { echo "$MOCK_OROSHI_PLANS_DIR/my-repo--feature"; }
+  export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+  mkdir -p "$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"
+  plan-directory() { echo "$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"; }
   ralph-is-running() { return 0; }
   bats_mock plan-directory ralph-is-running
   bats_disable_worktree_aware

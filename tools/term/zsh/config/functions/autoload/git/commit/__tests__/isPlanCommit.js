@@ -2,7 +2,7 @@ import { isPlanCommit } from '../__lib/isPlanCommit.js';
 
 describe('isPlanCommit', () => {
   beforeEach(() => {
-    vi.stubEnv('OROSHI_PLANS_DIR', '/plans');
+    vi.stubEnv('OROSHI_FOLDER_PLANS', '/plans');
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -39,8 +39,8 @@ describe('isPlanCommit', () => {
     expect(actual).toEqual(expected);
   });
 
-  it('returns false when OROSHI_PLANS_DIR is not set', () => {
-    vi.stubEnv('OROSHI_PLANS_DIR', '');
+  it('returns false when OROSHI_FOLDER_PLANS is not set', () => {
+    vi.stubEnv('OROSHI_FOLDER_PLANS', '');
 
     const actual = isPlanCommit('/plans/my-plan', [{ name: 'PRD.md' }]);
 

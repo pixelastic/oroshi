@@ -4,7 +4,7 @@
 
 function oroshi-chpwd() {
   local isInOroshiWorktree="0"
-  [[ "$PWD" == "$OROSHI_WORKTREES_DIR/oroshi--"* ]] && isInOroshiWorktree="1"
+  [[ "$PWD" == "$OROSHI_FOLDER_WORKTREES/oroshi--"* ]] && isInOroshiWorktree="1"
 
   # Return early if moving from regular dir to regular dir
   [[ $isInOroshiWorktree == "0" && "$OROSHI_ROOT" == "$HOME/.oroshi" ]] && return 0

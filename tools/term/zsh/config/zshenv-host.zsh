@@ -3,14 +3,15 @@
 # So its responsibility is to guess if OROSHI_ROOT should be the main oroshi
 # repo, or one of its worktrees, and then load all other config from there.
 
-# Where are all worktrees located?
-export OROSHI_WORKTREES_DIR="${MOCK_OROSHI_WORKTREES_DIR:-$HOME/local/www/worktrees}"
-export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_WORKTREES_DIR/_ARCHIVES"
+# Where are all worktrees located? Defined here, not next to OROSHI_FOLDER_STATE
+# in zshenv-guest.zsh, because the OROSHI_ROOT detection below needs it first.
+export OROSHI_FOLDER_WORKTREES="${MOCK_OROSHI_FOLDER_WORKTREES:-$HOME/local/www/worktrees}"
+export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_FOLDER_WORKTREES/_ARCHIVES"
 mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 
 # Where are all plans located?
-export OROSHI_PLANS_DIR="${MOCK_OROSHI_PLANS_DIR:-$HOME/local/www/plans}"
-mkdir --parents "$OROSHI_PLANS_DIR"
+export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/www/plans}"
+mkdir --parents "$OROSHI_FOLDER_PLANS"
 
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath
 # are inherited from the parent process as-is
@@ -19,7 +20,7 @@ if [[ "$OROSHI_DISABLE_WORKTREE_AWARE" != "1" ]]; then
   export OROSHI_ROOT="$HOME/.oroshi"
 
   # Switch to the worktree if we're in an oroshi worktree
-  if [[ "$PWD" == "$OROSHI_WORKTREES_DIR/oroshi--"* ]]; then
+  if [[ "$PWD" == "$OROSHI_FOLDER_WORKTREES/oroshi--"* ]]; then
     # If in a submodule, we get the superproject, otherwise we get the toplevel
     local superproject="$(git rev-parse --show-superproject-working-tree)"
     if [[ "$superproject" != "" ]]; then

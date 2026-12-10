@@ -5,19 +5,19 @@ _mock_defaults() {
   git-directory-is-worktree() { return 0; }
   git-directory-root() { echo "$BATS_TMP_DIR"; }
   git-branch-current() { echo "feature/my-feature"; }
-  plan-directory() { echo "$MOCK_OROSHI_PLANS_DIR/repo--feature_my-feature"; }
+  plan-directory() { echo "$MOCK_OROSHI_FOLDER_PLANS/repo--feature_my-feature"; }
   bats_mock git-directory-is-worktree git-directory-root git-branch-current plan-directory
 }
 
 setup() {
   bats_tmp_dir
-  export MOCK_OROSHI_PLANS_DIR="$BATS_TMP_DIR/plans"
-  mkdir -p "$MOCK_OROSHI_PLANS_DIR"
+  export MOCK_OROSHI_FOLDER_PLANS="$BATS_TMP_DIR/plans"
+  mkdir -p "$MOCK_OROSHI_FOLDER_PLANS"
 }
 
 @test "creates plan dir as git repo with initial commit, outputs JSON" {
   _mock_defaults
-  local planDir="$MOCK_OROSHI_PLANS_DIR/repo--feature_my-feature"
+  local planDir="$MOCK_OROSHI_FOLDER_PLANS/repo--feature_my-feature"
 
   bats_run_zsh "plan-start"
   [[ "$status" -eq 0 ]]
@@ -37,7 +37,7 @@ setup() {
 
 @test "idempotent: second call does not re-init" {
   _mock_defaults
-  local planDir="$MOCK_OROSHI_PLANS_DIR/repo--feature_my-feature"
+  local planDir="$MOCK_OROSHI_FOLDER_PLANS/repo--feature_my-feature"
 
   bats_run_zsh "plan-start"
   [[ "$status" -eq 0 ]]
@@ -65,7 +65,7 @@ setup() {
 
 @test "creates state.json with an empty issues array" {
   _mock_defaults
-  local planDir="$MOCK_OROSHI_PLANS_DIR/repo--feature_my-feature"
+  local planDir="$MOCK_OROSHI_FOLDER_PLANS/repo--feature_my-feature"
 
   bats_run_zsh "plan-start"
   [[ "$status" -eq 0 ]]
@@ -75,7 +75,7 @@ setup() {
 
 @test "does not overwrite an existing state.json" {
   _mock_defaults
-  local planDir="$MOCK_OROSHI_PLANS_DIR/repo--feature_my-feature"
+  local planDir="$MOCK_OROSHI_FOLDER_PLANS/repo--feature_my-feature"
   mkdir -p "$planDir"
   echo '{"issues":[{"id":"01"}]}' > "$planDir/state.json"
 

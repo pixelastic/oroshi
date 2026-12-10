@@ -65,8 +65,8 @@ __ = {
     }
     const prefixes = _.chain([
       projectPath,
-      process.env.OROSHI_WORKTREES_DIR &&
-        path.join(process.env.OROSHI_WORKTREES_DIR, `${name}--`),
+      process.env.OROSHI_FOLDER_WORKTREES &&
+        path.join(process.env.OROSHI_FOLDER_WORKTREES, `${name}--`),
     ])
       .compact()
       .map(scopeHelpers.folderName)

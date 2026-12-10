@@ -1,4 +1,4 @@
-# Ensure plan is created in a worktree, init plan dir in $OROSHI_PLANS_DIR
+# Ensure plan is created in a worktree, init plan dir in $OROSHI_FOLDER_PLANS
 # Usage:
 # $ plan-start [branchName]
 source help-check || return 0

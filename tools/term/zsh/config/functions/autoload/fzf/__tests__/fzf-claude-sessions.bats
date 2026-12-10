@@ -86,9 +86,9 @@ setup_project() {
 
 @test "--preview: whole project prints the summary table of the project" {
   setup_project
-  bats_run_zsh "FORCE_COLOR=1 OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo"
+  bats_run_zsh "FORCE_COLOR=1 OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")' claude-usage-summary project repo"
   local expected="$output"
-  bats_run_zsh "cd '$MAIN' && OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' fzf-claude-sessions --preview all"
+  bats_run_zsh "cd '$MAIN' && OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")' fzf-claude-sessions --preview all"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "$expected" ]]
 }
@@ -105,7 +105,7 @@ setup_project() {
 # sessions, and points the Worktrees store to the folder of the Worktree
 setup_projects() {
   setup_project
-  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")'"
+  PROJECTS_COMMAND="projects-load-definitions() { typeset -gA PROJECTS; PROJECTS[repo:path]='$MAIN'; PROJECTS[empty:path]='$BATS_TMP_DIR/empty'; }; OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")'"
 }
 
 @test "--source: opens on the projects level outside a repo" {
@@ -124,9 +124,9 @@ setup_projects() {
 
 @test "--preview: a project prints the summary table of that project" {
   setup_projects
-  bats_run_zsh "FORCE_COLOR=1 OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' claude-usage-summary project repo"
+  bats_run_zsh "FORCE_COLOR=1 OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")' claude-usage-summary project repo"
   local expected="$output"
-  bats_run_zsh "cd '$BATS_TMP_DIR' && OROSHI_WORKTREES_DIR='$(dirname "$WORKTREE")' fzf-claude-sessions --preview repo --level projects"
+  bats_run_zsh "cd '$BATS_TMP_DIR' && OROSHI_FOLDER_WORKTREES='$(dirname "$WORKTREE")' fzf-claude-sessions --preview repo --level projects"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "$expected" ]]
   [[ "$output" == *"cacheWrite"* ]]

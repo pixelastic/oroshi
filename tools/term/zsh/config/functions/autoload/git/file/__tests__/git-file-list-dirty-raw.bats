@@ -74,11 +74,11 @@ setup() {
 
 @test "accepts a path argument and lists dirty files in that path" {
   bats_disable_worktree_aware
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-  mkdir -p "$MOCK_OROSHI_WORKTREES_DIR"
-  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" -b fix/bug
-  echo "change" >> "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug/tracked.txt"
-  bats_run_zsh "git-file-list-dirty-raw '$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug'"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+  mkdir -p "$MOCK_OROSHI_FOLDER_WORKTREES"
+  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" -b fix/bug
+  echo "change" >> "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug/tracked.txt"
+  bats_run_zsh "git-file-list-dirty-raw '$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug'"
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"tracked.txt▮M"* ]]
 }
@@ -144,10 +144,10 @@ setup() {
 
 @test "returns empty output for a clean path argument" {
   bats_disable_worktree_aware
-  export MOCK_OROSHI_WORKTREES_DIR="$BATS_TMP_DIR/worktrees"
-  mkdir -p "$MOCK_OROSHI_WORKTREES_DIR"
-  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug" -b fix/bug
-  bats_run_zsh "git-file-list-dirty-raw '$MOCK_OROSHI_WORKTREES_DIR/my-repo--fix_bug'"
+  export MOCK_OROSHI_FOLDER_WORKTREES="$BATS_TMP_DIR/worktrees"
+  mkdir -p "$MOCK_OROSHI_FOLDER_WORKTREES"
+  git -C "$BATS_GIT_DIR" worktree add "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug" -b fix/bug
+  bats_run_zsh "git-file-list-dirty-raw '$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_bug'"
   [[ "$status" -eq 0 ]]
   [[ "$output" = "" ]]
 }

@@ -53,7 +53,7 @@ setup() {
 
 @test "deduces directory from worktree context when called with no argument" {
   bats_plans_dir
-  local planDirectory="$MOCK_OROSHI_PLANS_DIR/repo--feat_no-arg"
+  local planDirectory="$MOCK_OROSHI_FOLDER_PLANS/repo--feat_no-arg"
   mkdir -p "$planDirectory"
   printf '{"issues":[{"id":"01","issue":"i.md","done":true,"blocked_by":[]},{"id":"02","issue":"i.md","done":false,"blocked_by":[]}]}' > "$planDirectory/state.json"
 

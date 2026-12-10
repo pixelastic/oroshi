@@ -7,7 +7,7 @@ setup() {
   bats_disable_worktree_aware
 
   # The plan directory of the worktree
-  export PLAN_DIR="$MOCK_OROSHI_PLANS_DIR/my-repo--feature"
+  export PLAN_DIR="$MOCK_OROSHI_FOLDER_PLANS/my-repo--feature"
   plan-directory() { echo "$PLAN_DIR"; }
   bats_mock plan-directory
 }
@@ -62,5 +62,5 @@ setup() {
 
   bats_run_zsh "git-worktree-commits-record ${BATS_GIT_WORKTREES}my-repo--feature"
   [[ "$status" -eq 0 ]]
-  [[ -z "$(find "$MOCK_OROSHI_PLANS_DIR" -type f)" ]]
+  [[ -z "$(find "$MOCK_OROSHI_FOLDER_PLANS" -type f)" ]]
 }
