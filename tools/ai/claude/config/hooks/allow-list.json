@@ -716,6 +716,7 @@
   "scripts/bin/ai/review/review-diff",
   "secret-list",
   "secret-list-raw",
+  "secret-read",
   "sed",
   "selene",
   "sensors",
