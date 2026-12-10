@@ -32,6 +32,19 @@ file path: `<command> <filepath>`.
 
 - Run `plan-directory` to find the PRD and issues for a given worktree
 
+## Spinoffs
+
+When a task is too big for the main session, we may externalize it to one of the
+following spinoffs:
+
+I can ask you to create one of the following:
+
+- A `/sidequest` to work on a large task that requires its own PRD, worktree and
+  kitty tab.
+- A `/worker` to work on a small task in its own kitty tab, then report its
+  findings.
+- A `/tangent` to discuss a specific question and report its conclusion.
+
 ## Helpers
 
 Prefer focused helpers of the following domains rather than raw commands:

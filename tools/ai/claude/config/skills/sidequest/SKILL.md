@@ -1,6 +1,6 @@
 ---
 name: sidequest
-description: Use when user asks to make a sidequest. This will compact a specific part of the conversation, and start a new kitty tab + worktree to work on that part.
+description: Use when the user asks to start a sidequest. This will start a new worktree in a new kitty tab, to work on a specific part of the conversation.
 ---
 
 # Sidequest

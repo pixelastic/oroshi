@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Use when user asks to hand a task to a worker, or to delegate a task to a separate agent. Writes a brief with a Goal, Decisions, Files and a Done criterion, and opens a new Kitty tab with its own Claude session, which does the task and ends with a written result.
+description: Use when the user asks to start a worker. It will open a new kitty tab to work on a task and come back with a conclusion.
 ---
 
 # Worker

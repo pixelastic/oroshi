@@ -1,6 +1,6 @@
 ---
 name: tangent
-description: Use when user asks to open a tangent, or to discuss one question on the side without bloating the current session. Writes a short brief with a Purpose and opens a new Kitty tab with its own Claude session, which starts a grill-me interview and ends with a written conclusion.
+description: Use when the user asks to start a tangent. It will start a new kitty tab to discuss a specific open question and come back with a conclusion.
 ---
 
 # Tangent

@@ -12,6 +12,20 @@ a tangent, a background shell or a monitor.
 
 _Avoid_: satellite, companion, side task, background task, parallel task
 
+**Worker**:
+
+A spinoff that does one task in its own Kitty tab, in the current directory, and
+ends with a written result. The user can watch it.
+
+_Avoid_: sub-agent, helper, delegate
+
+**Sub-agent**:
+
+A spinoff started with the `Agent` tool, which runs inside the session and
+returns only its conclusion. The user cannot watch it.
+
+_Avoid_: worker, helper, delegate
+
 **Background shell**:
 
 A Bash command started with `run_in_background`, which keeps running after the
