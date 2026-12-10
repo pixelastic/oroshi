@@ -64,3 +64,5 @@
 2026-12-10 make a hook that removes all API key-like strings before log in claude? domain: size:small id:c9fe9dc4-df79-4917-808d-046766eb6c56
 2026-12-10 sed -i fails because it wants to create a file in the repo domain:sandbox size:small id:d0d1c369-ca0e-491a-9e90-fb5bd8e14c63
 2026-12-10 todo-add fails because topydo wants to write a backup in ~/.oroshi/.todo.bak and it's denied domain:sandbox size:small id:01aeafac-e509-49da-a3f9-0894abaee71a
+2026-12-10 I cannot have a worker in oroshi, because it cannot write in it domain:sandbox size:small id:a15baf0c-db01-45fb-a265-f9211647806c
+2026-12-10 I cannot create a sidequest in oroshi, tehre is a perission issue with vale domain:sandbox size:small id:30dd1193-9a76-4c6f-a6ff-303cb3ce9793
