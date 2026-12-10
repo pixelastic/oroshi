@@ -10,7 +10,7 @@ export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_FOLDER_WORKTREES/_ARCHIVES"
 mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 
 # Where are all plans located?
-export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/state/plans}"
+export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/plans}"
 mkdir --parents "$OROSHI_FOLDER_PLANS"
 
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath

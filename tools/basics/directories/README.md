@@ -5,11 +5,13 @@ folder has one role and one sandbox rule.
 
 | Folder      | Role                                                   | Sandbox access                                        |
 | ----------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| `mount`     | network and cloud drives (`gdrive`, `hylea`, `s3`)     | none                                                  |
 | `bin`       | symlinks to executables                                | read, execute                                         |
 | `opt`       | clones that are executed, downloaded binaries          | read, execute                                         |
 | `clone`     | clones that are only read, never executed              | read, write                                           |
 | `dev`       | `algolia`, `pixelastic.com`, `projects`, `rp`, `talks` | launch folder, plus folders listed in linked projects |
-| `state`     | the oroshi state folder: plans, session dumps, backups | read, write                                           |
+| `plans`     | PRDs and issues of the worktrees                       | read, write                                           |
+| `state`     | the oroshi state folder: session dumps, backups        | read, write                                           |
 | `worktrees` | sidequest worktrees                                    | read, write, execute                                  |
 | `scratch`   | throw-away agent scripts                               | read, write, execute                                  |
 | `tmp`       | the user's default drop folder                         | read, write; launch folder also executes              |
@@ -60,10 +62,18 @@ that are linked to it.
 - Goes in: projects that the owner works on.
 - Does not go in: clones of other people's repos (use `clone` or `opt`).
 
+### `plans`
+
+Holds the PRD and issues of each worktree, one folder per worktree. The
+`OROSHI_FOLDER_PLANS` variable points here.
+
+- Goes in: plan folders created by `/plan`.
+- Does not go in: code, throw-away files.
+
 ### `state`
 
-Holds the oroshi state folder: plans, session dumps and backups. The sandbox
-cannot execute from it.
+Holds the oroshi state folder: session dumps and backups. The sandbox cannot
+execute from it.
 
 - Goes in: data that must persist.
 - Does not go in: executables, throw-away files (use the cache folder).
@@ -84,6 +94,13 @@ Holds throw-away scripts that agents write and run.
 
 - Goes in: debug scripts, one-off explorations.
 - Does not go in: anything worth keeping.
+
+### `mount`
+
+Holds the mount points of remote drives: `gdrive`, `hylea` (the NAS) and `s3`.
+
+- Goes in: empty folders that a mount command fills.
+- Does not go in: real files, because they hide behind the mount.
 
 ### `tmp`
 
