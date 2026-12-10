@@ -9,6 +9,7 @@
 # state is draft, open, closed or merged. files is a list of paths, or with
 # --full a list of {path,additions,deletions}, and the diff is added.
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return pipe_fail
 
 zparseopts -E -D \

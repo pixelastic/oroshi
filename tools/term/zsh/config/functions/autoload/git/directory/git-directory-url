@@ -3,6 +3,7 @@
 # $ git-directory-url
 # Stop if not in a GitHub repo
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 git-directory-is-github || return 1
 

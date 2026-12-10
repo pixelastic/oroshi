@@ -29,3 +29,9 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"$FAKE_ROOT_A/scripts/bin/alpha"* ]]
 }
+
+@test "PATH contains the private source helpers of the root" {
+  bats_run_zsh "oroshi-reload-path $FAKE_ROOT_B; echo \$PATH"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"$FAKE_ROOT_B/private/scripts/bin/source"* ]]
+}

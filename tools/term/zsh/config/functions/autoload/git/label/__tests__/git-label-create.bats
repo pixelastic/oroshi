@@ -2,6 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # The script requires a token, so it never reads the real secret store
+  bats_mock_env GITHUB_TOKEN "test-token"
 
   # gh records the arguments of each call. The label then appears in
   # git-label-list-raw, as GitHub would list it after the creation

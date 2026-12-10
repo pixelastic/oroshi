@@ -2,6 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # The script requires a token, so it never reads the real secret store
+  bats_mock_env GITHUB_TOKEN "test-token"
 
   # gh records its arguments and prints the content of gh-response
   git-directory-is-github() { return 0; }

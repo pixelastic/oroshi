@@ -9,6 +9,7 @@
 # [{"id","title","state","date","author","url","labels","body","head","base","checks"}]
 # state is draft, open, closed or merged. checks is success, failure, pending or empty.
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return pipe_fail
 
 DEFAULT_LIMIT=25

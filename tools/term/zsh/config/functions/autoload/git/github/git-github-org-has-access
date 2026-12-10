@@ -4,6 +4,7 @@
 # $ git-github-org-has-access algolia   # Return 0
 # $ git-github-org-has-access kjdslkjd  # Print gh error, return 1
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 local orgName=$1
 

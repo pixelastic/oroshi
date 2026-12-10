@@ -1,10 +1,11 @@
 # Calls the GitHub API on the specified namespace and endpoint for the current
-# repo. It builds https://api.github.com/<namespace>/<owner/repo>/<endpoint>
-# and sends a GET request with GITHUB_TOKEN. It takes no other flag
+# repo. It builds <namespace>/<owner/repo>/<endpoint> and sends a GET request
+# with gh, which holds the credential. It takes no other flag
 # Usage:
 # $ git-github-api repos pulls/231   # Pull request 231 of the current repo
 # $ git-github-api repos issues      # Issues of the current repo
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 local namespace=$1
 local endpoint=$2
@@ -12,11 +13,7 @@ local endpoint=$2
 local project="$(git config --get remote.origin.url)"
 project=${project:s/git@github.com:/}
 project=${project:s/.git/}
-local apiUrl="https://api.github.com/${namespace}/${project}/${endpoint}"
+local apiPath="${namespace}/${project}"
+[[ "$endpoint" != "" ]] && apiPath+="/${endpoint}"
 
-# Fails with the secret-read message when the token is not stored
-# zsh-lint disable=noSplitLocal
-local token
-token="$(secret-read GITHUB_TOKEN)"
-
-curl --silent --header "authorization: Bearer $token" "$apiUrl"
+gh api "$apiPath"

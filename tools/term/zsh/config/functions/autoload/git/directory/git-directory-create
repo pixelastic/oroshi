@@ -9,6 +9,7 @@
 #                                              # (stops if the token cannot access algolia)
 # $ git-directory-create --algolia ./npcs      # Same as -a
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 
 zparseopts -E -D \

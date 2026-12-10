@@ -6,6 +6,7 @@
 # $ git-branch-rename-master-to-main firost          # pixelastic/firost
 # $ git-branch-rename-master-to-main owner/repo      # Custom owner
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 function main() {
   # Main execution

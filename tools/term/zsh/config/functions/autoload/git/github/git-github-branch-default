@@ -3,6 +3,7 @@
 # $ git-github-branch-default                    # Get default branch for current repo
 # $ git-github-branch-default owner/repo         # Get default branch for specific repo
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 local repo="$1"
 

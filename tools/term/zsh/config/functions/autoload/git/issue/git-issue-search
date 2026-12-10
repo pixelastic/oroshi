@@ -8,6 +8,7 @@
 # $ git-issue-search --repo pixelastic/imoen  # Another repo
 # [{"id","title","state","date","author","url","labels","body"}]
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 
 DEFAULT_LIMIT=25

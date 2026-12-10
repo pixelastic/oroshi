@@ -2,6 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # The script requires a token, so it never reads the real secret store
+  bats_mock_env GITHUB_TOKEN "test-token"
 
   # gh records the arguments of each call. `gh label delete` fails when the
   # gh-missing file exists, like a label that does not exist

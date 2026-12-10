@@ -7,6 +7,7 @@
 # $ git-label-attach bug --issueId 42 --repo pixelastic/imoen
 # {"name","issueId"} or {"name","pullrequestId"}
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return pipe_fail
 
 source "${functions_source[$0]:A:h:h}/github/__lib/target-resolve.zsh"

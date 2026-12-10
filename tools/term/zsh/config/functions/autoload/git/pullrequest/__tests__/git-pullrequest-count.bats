@@ -2,6 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # The script requires a token, so it never reads the real secret store
+  bats_mock_env GITHUB_TOKEN "test-token"
 
   git-directory-is-github() { return 0; }
   git-github-project() { echo "pixelastic/my-repo"; }

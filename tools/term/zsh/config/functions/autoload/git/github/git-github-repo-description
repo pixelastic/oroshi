@@ -2,6 +2,7 @@
 # Usage:
 # $ git-github-repo-description owner/repo
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return
 local repoName=$1
 

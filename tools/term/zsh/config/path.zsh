@@ -47,6 +47,9 @@ function oroshi-reload-path() {
     # Private binaries
     $root/private/scripts/bin
 
+    # Private sourced helpers (secret-require)
+    $root/private/scripts/bin/source
+
     # Secret helpers
     $root/private/secrets/bin
 

@@ -2,6 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  # The script requires a token, so it never reads the real secret store
+  bats_mock_env GITHUB_TOKEN "test-token"
 
   # gh records the arguments of each call. `gh pr view` prints the content of
   # gh-response, the pull request as it is after the edit

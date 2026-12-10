@@ -3,7 +3,7 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   # Stub everything around the guard, and the list of stored secrets
-  secret-list-raw() { cat "$BATS_TMP_DIR/stored-secrets"; }
+  secret-exists() { grep --quiet --line-regexp "$1" "$BATS_TMP_DIR/stored-secrets"; }
   git-directory-is-github() { return 0; }
   colors-load-definitions() { typeset -Ag COLORS=([error]=red); }
   icons-load-definitions() {
@@ -13,7 +13,7 @@ setup() {
   is-older() { return 1; }
   git-issue-count() { echo 3; }
   git-pullrequest-count() { echo 4; }
-  bats_mock secret-list-raw git-directory-is-github colors-load-definitions icons-load-definitions git-github-project is-older git-issue-count git-pullrequest-count
+  bats_mock secret-exists git-directory-is-github colors-load-definitions icons-load-definitions git-github-project is-older git-issue-count git-pullrequest-count
   bats_mock_env BATS_TMP_DIR "$BATS_TMP_DIR"
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
 }

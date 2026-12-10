@@ -8,6 +8,7 @@
 # $ git-issue-update 42 --title "T" --repo pixelastic/imoen
 # {"id","title","url"}
 source help-check || return 0
+source secret-require GITHUB_TOKEN || return 1
 setopt local_options err_return pipe_fail
 
 source "${functions_source[$0]:A:h:h}/github/__lib/body-resolve.zsh"
