@@ -1,5 +1,5 @@
 # Shift-Tab: Completion through fzf
-source "$HOME/local/etc/fzf-tab/fzf-tab.zsh"
+source "$HOME/local/opt/fzf-tab/fzf-tab.zsh"
 local fzfAutoload="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/fzf"
 source "$fzfAutoload/__lib/fzf-options-prompt-label.zsh"
 

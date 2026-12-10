@@ -9,7 +9,7 @@ local pdfName=$split[-1]
 local pdfId=$split[-2]
 echo "Downloading ${pdfName}"
 
-local SCRIBD_DL_PATH=~/local/src/scribd-dl
+local SCRIBD_DL_PATH=~/local/opt/scribd-dl
 local CURRENT_PATH="$(pwd)";
 
 # Stop if scribd-dl not installed

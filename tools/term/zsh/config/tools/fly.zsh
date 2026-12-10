@@ -1,2 +1,2 @@
 # Fly
-export FLYCTL_INSTALL="$HOME/local/etc/flyctl"
+export FLYCTL_INSTALL="$HOME/local/opt/flyctl"

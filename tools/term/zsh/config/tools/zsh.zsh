@@ -1,6 +1,6 @@
 # Highlighting as I type {{{
 # shellcheck source=/dev/null
-source ~/local/src/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source ~/local/opt/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # Documentation:
 # https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/docs/highlighters/main.md
 # https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/highlighters/main/main-highlighter.zsh

@@ -26,8 +26,8 @@ function ok() {
 
 function baldur() {
   # okbg
-  # cd "/home/tim/.local/share/Steam/steamapps/common/Baldur's Gate II Enhanced Edition/"
-  cd "/home/tim/.local/share/Steam/steamapps/common/BGEET/" || return
+  # cd "$HOME/.local/share/Steam/steamapps/common/Baldur's Gate II Enhanced Edition/"
+  cd "$HOME/.local/share/Steam/steamapps/common/BGEET/" || return
   wine ./Baldur.exe
   # okbgu
 }

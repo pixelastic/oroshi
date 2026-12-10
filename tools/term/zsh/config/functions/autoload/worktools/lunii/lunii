@@ -2,7 +2,7 @@
 source help-check || return 0
 setopt local_options err_return
 
-local STUDIO_BINARY=~/local/etc/lunii-studio/studio-linux.sh
+local STUDIO_BINARY=~/local/opt/lunii-studio/studio-linux.sh
 local WEBUI_URL=http://localhost:8080/
 local AIRTABLE_URL="https://airtable.com/appcrH2tahim0U4wd/tblULmeDs7tIWkmmb/viw1kU1L7VJK7N3GK"
 

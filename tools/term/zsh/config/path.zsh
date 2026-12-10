@@ -59,7 +59,7 @@ function oroshi-reload-path() {
     # Installed binaries
     ~/local/bin
     ~/.local/bin
-    ~/local/src/fzf/bin
+    ~/local/opt/fzf/bin
 
     # Language binaries
     $nodeBinariesPath

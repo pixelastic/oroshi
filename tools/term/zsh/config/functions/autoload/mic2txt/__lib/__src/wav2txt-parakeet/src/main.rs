@@ -44,7 +44,8 @@ fn read_samples(file: &Path) -> Result<Vec<f32>> {
 
 // Load a Parakeet instance
 fn load_parakeet() -> Result<ParakeetTDT> {
-    let model_path = PathBuf::from("/home/tim/local/src/parakeet");
+    let home = std::env::var("HOME").context("HOME is not set")?;
+    let model_path = PathBuf::from(home).join("local/opt/parakeet");
 
     if !model_path.exists() {
         anyhow::bail!(
