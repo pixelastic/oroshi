@@ -115,7 +115,7 @@
     "background": "amber-7",
     "foreground": "gray-2",
     "icon": "● ",
-    "path": "~/local/tmp/oroshi/claude"
+    "path": "~/local/state/claude"
   },
   "comics": {
     "icon": "X"

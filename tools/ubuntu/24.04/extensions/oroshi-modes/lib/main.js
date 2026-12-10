@@ -5,7 +5,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 const HOME = GLib.get_home_dir();
-const MODES_DIR = `${HOME}/local/tmp/oroshi/modes`;
+const MODES_DIR = `${HOME}/local/state/modes`;
 const COLORS_PATH = `${HOME}/.oroshi/tools/term/zsh/config/theming/dist/colors.json`;
 
 const INDICATORS = [

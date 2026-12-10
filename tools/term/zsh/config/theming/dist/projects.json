@@ -397,7 +397,7 @@
     },
     "hideNameInPrompt": false,
     "icon": "● ",
-    "path": "~/local/tmp/oroshi/claude"
+    "path": "~/local/state/claude"
   },
   "comics": {
     "hideNameInPrompt": false,

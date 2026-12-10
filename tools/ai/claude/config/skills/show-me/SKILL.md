@@ -49,11 +49,10 @@ src/
 ```
 
 - Show component interaction, control flow, or data flow with Mermaid. Write the
-  diagram to a `.mmd` file in `~/local/tmp/oroshi/claude/show-me/`, never in
-  `/tmp`: the user's browser cannot read it. Convert it with `mmd2svg -f`
-  (themed SVG, written next to the source), then open the SVG for the user. Use
-  `mmd2png -f` instead when the user needs a PNG. Do not paste the raw Mermaid
-  in the reply.
+  diagram to a `.mmd` file in `~/local/state/claude/show-me/`, never in `/tmp`:
+  the user's browser cannot read it. Convert it with `mmd2svg -f` (themed SVG,
+  written next to the source), then open the SVG for the user. Use `mmd2png -f`
+  instead when the user needs a PNG. Do not paste the raw Mermaid in the reply.
 
 ```text
 Bash(mmd2svg -f path/to/show-me-{description}.mmd)
@@ -137,8 +136,8 @@ function expandSkill(command: string): string {
   write one focused HTML file — a diagram, an infographic, or a short slide
   deck, whichever fits the point. Match the product's colors, type, spacing, and
   components; use real labels and data; support desktop and mobile. Write it in
-  `~/local/tmp/oroshi/claude/show-me/`, never in `/tmp`: the user's browser
-  cannot read it. Then open it for the user:
+  `~/local/state/claude/show-me/`, never in `/tmp`: the user's browser cannot
+  read it. Then open it for the user:
 
 ```text
 Bash(xdg-open path/to/show-me-{description}.html)

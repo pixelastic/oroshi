@@ -23,8 +23,7 @@ tangent is a discussion with a conclusion.
 
 **Goal:** Give the tangent just enough to start, with no history copied.
 
-**Exit criterion:** Brief written at
-`~/local/tmp/oroshi/claude/tangents/<slug>.md`.
+**Exit criterion:** Brief written at `~/local/state/claude/tangents/<slug>.md`.
 
 - **Slug:** derive a kebab-case slug of at most 2 words from the question.
 - Follow `references/template.md`.
@@ -59,7 +58,7 @@ opened in tab `<slug>`".
 ## Checklist
 
 - [ ] Slug derived (at most 2 words, kebab-case)
-- [ ] Brief at `~/local/tmp/oroshi/claude/tangents/<slug>.md`
+- [ ] Brief at `~/local/state/claude/tangents/<slug>.md`
 - [ ] `## Agent Instructions` section is verbatim and first in the brief
 - [ ] Brief holds a Purpose (one or two sentences) and one question, no copied
       history

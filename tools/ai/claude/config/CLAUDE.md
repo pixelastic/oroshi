@@ -10,6 +10,9 @@
 - DO: When editing code, preserve its comments. When deleting code, delete its
   comments with it.
 
+- DO: Read `~/.oroshi/tools/basics/directories/README.md` to choose where to put
+  installed software (`opt`, `clone`, `dev`)
+
 Each language has `*-lint` and potentially `*-test` commands. Run them with a
 file path: `<command> <filepath>`.
 

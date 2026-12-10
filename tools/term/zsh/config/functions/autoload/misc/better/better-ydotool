@@ -4,5 +4,5 @@
 source help-check || return 0
 setopt local_options err_return
 
-YDOTOOL_SOCKET=/home/tim/local/tmp/oroshi/ydotool/socket \
+YDOTOOL_SOCKET=/home/tim/local/state/ydotool/socket \
   ydotool $@
