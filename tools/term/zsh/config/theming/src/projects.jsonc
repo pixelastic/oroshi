@@ -3,7 +3,7 @@
     "background": "yellow-7",
     "foreground": "gray-9",
     "icon": " ",
-    "path": "~/local/www/projects/aberlaas"
+    "path": "~/local/dev/projects/aberlaas"
   },
   "algolia": {
     "background": "blue-7",
@@ -14,55 +14,55 @@
     "background": "blue-7",
     "foreground": "gray-2",
     "icon": " ",
-    "path": "~/local/www/projects/algolia-indexing"
+    "path": "~/local/dev/projects/algolia-indexing"
   },
   "aoinan": {
     "background": "orange-8",
     "foreground": "gray-3",
     "icon": "<> ",
-    "path": "~/local/www/projects/aoinan"
+    "path": "~/local/dev/projects/aoinan"
   },
   "api-cloudflare": {
     "background": "orange",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/api.pixelastic.com/cloudflare"
+    "path": "~/local/dev/pixelastic.com/api.pixelastic.com/cloudflare"
   },
   "api-fly": {
     "background": "purple",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/api.pixelastic.com/fly"
+    "path": "~/local/dev/pixelastic.com/api.pixelastic.com/fly"
   },
   "api-netlify": {
     "background": "teal-6",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/api.pixelastic.com/netlify"
+    "path": "~/local/dev/pixelastic.com/api.pixelastic.com/netlify"
   },
   "armory": {
     "background": "gray",
     "foreground": "yellow-5",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/armory"
+    "path": "~/local/dev/pixelastic.com/gamemaster/armory"
   },
   "asheron": {
     "background": "emerald-8",
     "foreground": "fuchsia-2",
     "icon": " ",
-    "path": "~/local/www/projects/asheron"
+    "path": "~/local/dev/projects/asheron"
   },
   "auctioneer": {
     "background": "cyan-7",
     "foreground": "cyan-1",
     "icon": " ",
-    "path": "~/local/www/projects/auctioneer/auctioneer"
+    "path": "~/local/dev/projects/auctioneer/auctioneer"
   },
   "auctioneer-data": {
     "background": "cyan-5",
     "foreground": "gray-1",
     "icon": " ",
-    "path": "~/local/www/projects/auctioneer/auctioneer-data"
+    "path": "~/local/dev/projects/auctioneer/auctioneer-data"
   },
   "bg": {
     "background": "orange",
@@ -73,19 +73,19 @@
     "background": "green",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/blog.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/blog.pixelastic.com"
   },
   "bodwynn": {
     "background": "violet-3",
     "foreground": "violet-8",
     "icon": "󰇈 ",
-    "path": "~/local/www/algolia/bodwynn"
+    "path": "~/local/dev/algolia/bodwynn"
   },
   "bodwynn-data": {
     "background": "violet-4",
     "foreground": "violet-8",
     "icon": "󰇈  ",
-    "path": "~/local/www/algolia/bodwynn-data"
+    "path": "~/local/dev/algolia/bodwynn-data"
   },
   "books": {
     "background": "cyan-5",
@@ -97,19 +97,19 @@
     "background": "gray-8",
     "foreground": "gray-3",
     "icon": "ⓑ ",
-    "path": "~/local/www/algolia/brefsearch/brefsearch"
+    "path": "~/local/dev/algolia/brefsearch/brefsearch"
   },
   "brefsearch-data": {
     "background": "gray-8",
     "foreground": "gray-3",
     "icon": "ⓑ  ",
-    "path": "~/local/www/algolia/brefsearch/brefsearch-data"
+    "path": "~/local/dev/algolia/brefsearch/brefsearch-data"
   },
   "brefsearch-media": {
     "background": "gray-8",
     "foreground": "gray-3",
     "icon": "ⓑ  ",
-    "path": "~/local/www/algolia/brefsearch/brefsearch-media"
+    "path": "~/local/dev/algolia/brefsearch/brefsearch-media"
   },
   "claude": {
     "background": "amber-7",
@@ -124,13 +124,13 @@
     "background": "blue-6",
     "foreground": "blue-0",
     "icon": " ",
-    "path": "~/local/www/algolia/commitology"
+    "path": "~/local/dev/algolia/commitology"
   },
   "commitology-data": {
     "background": "blue-9",
     "foreground": "blue-0",
     "icon": " ",
-    "path": "~/local/www/algolia/commitology-data"
+    "path": "~/local/dev/algolia/commitology-data"
   },
   "crafting": {
     "background": "yellow-9",
@@ -140,25 +140,25 @@
     "background": "violet-8",
     "foreground": "violet-1",
     "icon": " ",
-    "path": "~/local/www/algolia/crsearch/crsearch"
+    "path": "~/local/dev/algolia/crsearch/crsearch"
   },
   "crsearch-data": {
     "background": "purple-9",
     "foreground": "purple-1",
     "icon": "  ",
-    "path": "~/local/www/algolia/crsearch/crsearch-data"
+    "path": "~/local/dev/algolia/crsearch/crsearch-data"
   },
   "crsearch-media": {
     "background": "purple-8",
     "foreground": "purple-1",
     "icon": "  ",
-    "path": "~/local/www/algolia/crsearch/crsearch-media"
+    "path": "~/local/dev/algolia/crsearch/crsearch-media"
   },
   "dashboard": {
     "background": "green-7",
     "foreground": "green-3",
     "icon": " ",
-    "path": "~/local/www/projects/dashboard"
+    "path": "~/local/dev/projects/dashboard"
   },
   "dropbox": {
     "background": "blue-9",
@@ -170,43 +170,43 @@
     "background": "yellow-7",
     "foreground": "black",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/dungeons/dungeons"
+    "path": "~/local/dev/pixelastic.com/gamemaster/dungeons/dungeons"
   },
   "dungeons-pages": {
     "background": "yellow-6",
     "foreground": "black",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/dungeons/dungeons-pages"
+    "path": "~/local/dev/pixelastic.com/gamemaster/dungeons/dungeons-pages"
   },
   "dungeons-pictures": {
     "background": "yellow-5",
     "foreground": "black",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/dungeons/dungeons-pictures"
+    "path": "~/local/dev/pixelastic.com/gamemaster/dungeons/dungeons-pictures"
   },
   "emulation": {
     "background": "gray-1",
     "foreground": "green-5",
     "icon": "󰊖 ",
-    "path": "~/local/www/projects/emulation"
+    "path": "~/local/dev/projects/emulation"
   },
   "ensureUrlTrailingSlash": {
     "background": "blue-9",
     "foreground": "gray-2",
     "icon": " ",
-    "path": "~/local/www/projects/ensure-url-trailing-slash"
+    "path": "~/local/dev/projects/ensure-url-trailing-slash"
   },
   "firost": {
     "background": "green",
     "foreground": "gray-2",
     "icon": "❯ ",
-    "path": "~/local/www/projects/firost"
+    "path": "~/local/dev/projects/firost"
   },
   "gamemaster": {
     "background": "purple-8",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/gamemaster.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/gamemaster/gamemaster.pixelastic.com"
   },
   "gdrive": {
     "background": "yellow",
@@ -218,25 +218,25 @@
     "background": "purple-7",
     "foreground": "yellow-1",
     "icon": "✨ ",
-    "path": "~/local/www/projects/gilmore"
+    "path": "~/local/dev/projects/gilmore"
   },
   "golgoth": {
     "background": "orange",
     "foreground": "orange-1",
     "icon": " ",
-    "path": "~/local/www/projects/golgoth"
+    "path": "~/local/dev/projects/golgoth"
   },
   "grimoire": {
     "background": "amber-9",
     "foreground": "amber-4",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/grimoire.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/grimoire.pixelastic.com"
   },
   "haerdalis": {
     "background": "purple-7",
     "foreground": "purple-1",
     "icon": "<} ",
-    "path": "~/local/www/projects/haerdalis"
+    "path": "~/local/dev/projects/haerdalis"
   },
   "home": {
     "background": "green",
@@ -255,31 +255,31 @@
     "background": "pink",
     "foreground": "gray-3",
     "icon": "  ",
-    "path": "~/local/www/projects/imoen"
+    "path": "~/local/dev/projects/imoen"
   },
   "items": {
     "background": "orange-9",
     "foreground": "white",
     "icon": "ﰤ ",
-    "path": "~/local/www/pixelastic.com/gamemaster/items/items"
+    "path": "~/local/dev/pixelastic.com/gamemaster/items/items"
   },
   "items-data": {
     "background": "orange-8",
     "foreground": "white",
     "icon": "ﰤ ",
-    "path": "~/local/www/pixelastic.com/gamemaster/items/items-data"
+    "path": "~/local/dev/pixelastic.com/gamemaster/items/items-data"
   },
   "karakazgal": {
     "background": "red-9",
     "foreground": "yellow-3",
     "icon": "󰩉 ",
-    "path": "~/local/www/projects/karakazgal"
+    "path": "~/local/dev/projects/karakazgal"
   },
   "keyleth": {
     "background": "amber-9",
     "foreground": "amber-3",
     "icon": "󰌪 ",
-    "path": "~/local/www/projects/keyleth"
+    "path": "~/local/dev/projects/keyleth"
   },
   "kindle": {
     "background": "blue-9",
@@ -291,37 +291,37 @@
     "background": "red-9",
     "foreground": "red-1",
     "icon": "🩸 ",
-    "path": "~/local/www/rp/korvosa"
+    "path": "~/local/dev/rp/korvosa"
   },
   "landscapes": {
     "background": "blue-9",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/projects/landscapes/landscapes"
+    "path": "~/local/dev/projects/landscapes/landscapes"
   },
   "landscapes-data": {
     "background": "blue-8",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/projects/landscapes/landscapes-data"
+    "path": "~/local/dev/projects/landscapes/landscapes-data"
   },
   "magic": {
     "background": "red-8",
     "foreground": "black",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/projects/magic"
+    "path": "~/local/dev/pixelastic.com/projects/magic"
   },
   "maps": {
     "background": "blue-6",
     "foreground": "gray-2",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/maps/maps"
+    "path": "~/local/dev/pixelastic.com/gamemaster/maps/maps"
   },
   "maps-data": {
     "background": "blue-9",
     "foreground": "gray-2",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/maps/maps-data"
+    "path": "~/local/dev/pixelastic.com/gamemaster/maps/maps-data"
   },
   "media": {
     "background": "gray",
@@ -333,49 +333,49 @@
     "background": "red-9",
     "foreground": "white",
     "icon": " ",
-    "path": "~/local/www/algolia/meetups"
+    "path": "~/local/dev/algolia/meetups"
   },
   "meetups-algolia": {
     "background": "orange-7",
     "foreground": "orange-2",
     "icon": "󰖟 ",
-    "path": "~/local/www/algolia/meetups/meetups-algolia"
+    "path": "~/local/dev/algolia/meetups/meetups-algolia"
   },
   "meetups-calendar": {
     "background": "orange-8",
     "foreground": "orange-2",
     "icon": " ",
-    "path": "~/local/www/algolia/meetups/meetups-calendar"
+    "path": "~/local/dev/algolia/meetups/meetups-calendar"
   },
   "meetups-calendar-sync": {
     "background": "sky-8",
     "foreground": "sky-1",
     "icon": "  ",
-    "path": "~/local/www/algolia/meetups/meetups-calendar-sync"
+    "path": "~/local/dev/algolia/meetups/meetups-calendar-sync"
   },
   "meetups-recordings-sync": {
     "background": "blue-4",
     "foreground": "blue-8",
     "icon": " ",
-    "path": "~/local/www/algolia/meetups/meetups-recordings-sync"
+    "path": "~/local/dev/algolia/meetups/meetups-recordings-sync"
   },
   "monsters": {
     "background": "gray-8",
     "foreground": "red-8",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/monsters/monsters"
+    "path": "~/local/dev/pixelastic.com/gamemaster/monsters/monsters"
   },
   "monsters-pages": {
     "background": "yellow",
     "foreground": "gray-8",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/monsters/monsters-pages"
+    "path": "~/local/dev/pixelastic.com/gamemaster/monsters/monsters-pages"
   },
   "monsters-pictures": {
     "background": "gray-8",
     "foreground": "green",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/monsters/monsters-pictures"
+    "path": "~/local/dev/pixelastic.com/gamemaster/monsters/monsters-pictures"
   },
   "movies": {
     "icon": " "
@@ -387,19 +387,19 @@
     "background": "blue-3",
     "foreground": "gray-8",
     "icon": "煮",
-    "path": "~/local/www/projects/norska/norska"
+    "path": "~/local/dev/projects/norska/norska"
   },
   "npm-search": {
     "background": "sky-6",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/algolia/npm-search"
+    "path": "~/local/dev/algolia/npm-search"
   },
   "on-circle": {
     "background": "red-3",
     "foreground": "gray-9",
     "icon": "⬤ ",
-    "path": "~/local/www/projects/on-circle"
+    "path": "~/local/dev/projects/on-circle"
   },
   "oroshi": {
     "background": "green",
@@ -411,19 +411,19 @@
     "background": "gray-4",
     "foreground": "black",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/painting.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/painting.pixelastic.com"
   },
   "pantheon": {
     "background": "purple-6",
     "foreground": "gray-4",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/pantheon"
+    "path": "~/local/dev/pixelastic.com/gamemaster/pantheon"
   },
   "pathfinder-books": {
     "background": "yellow-9",
     "foreground": "yellow-1",
     "icon": " ",
-    "path": "~/local/www/rp/pathfinder-books"
+    "path": "~/local/dev/rp/pathfinder-books"
   },
   "perso": {
     "background": "purple",
@@ -437,7 +437,7 @@
     "background": "blue-7",
     "foreground": "yellow-4",
     "icon": " ",
-    "path": "~/local/www/projects/pietro"
+    "path": "~/local/dev/projects/pietro"
   },
   "projects": {
     "background": "green",
@@ -448,19 +448,19 @@
     "background": "orange-6",
     "foreground": "gray-1",
     "icon": " ",
-    "path": "~/local/www/projects/reddinx"
+    "path": "~/local/dev/projects/reddinx"
   },
   "reims": {
     "background": "gray-7",
     "foreground": "white",
     "icon": " ",
-    "path": "~/local/www/projects/reims"
+    "path": "~/local/dev/projects/reims"
   },
   "renovate": {
     "background": "blue-4",
     "foreground": "gray-9",
     "icon": " ",
-    "path": "~/local/www/projects/renovate-config-aberlaas"
+    "path": "~/local/dev/projects/renovate-config-aberlaas"
   },
   "roleplay": {
     "background": "green-9",
@@ -497,121 +497,121 @@
     "background": "orange-9",
     "foreground": "orange-1",
     "icon": " ",
-    "path": "~/local/www/rp/screen"
+    "path": "~/local/dev/rp/screen"
   },
   "shar-teel": {
     "background": "purple-9",
     "foreground": "orange-4",
     "icon": " ",
-    "path": "~/local/www/projects/shar-teel"
+    "path": "~/local/dev/projects/shar-teel"
   },
   "shortwheel": {
     "background": "pink-7",
     "foreground": "purple-1",
     "icon": "󰠳 ",
-    "path": "~/local/www/projects/shortwheel"
+    "path": "~/local/dev/projects/shortwheel"
   },
   "signature": {
     "background": "gray-7",
     "foreground": "gray-2",
     "icon": " ",
-    "path": "~/local/www/projects/signature"
+    "path": "~/local/dev/projects/signature"
   },
   "society": {
     "background": "red-9",
     "foreground": "yellow-5",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/society/society"
+    "path": "~/local/dev/pixelastic.com/gamemaster/society/society"
   },
   "society-data": {
     "background": "red-9",
     "foreground": "yellow-5",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/society/society-data"
+    "path": "~/local/dev/pixelastic.com/gamemaster/society/society-data"
   },
   "society-pdfs": {
     "background": "red-9",
     "foreground": "yellow-5",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/gamemaster/society/society-pdfs"
+    "path": "~/local/dev/pixelastic.com/gamemaster/society/society-pdfs"
   },
   "solkan": {
     "background": "red-9",
     "foreground": "red-1",
     "icon": " ",
-    "path": "~/local/www/projects/solkan"
+    "path": "~/local/dev/projects/solkan"
   },
   "speaker-program": {
     "background": "teal-6",
     "foreground": "gray-3",
     "icon": " ",
-    "path": "~/local/www/algolia/speaker-program"
+    "path": "~/local/dev/algolia/speaker-program"
   },
   "spells": {
     "background": "blue-8",
     "foreground": "white",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/spells/spells"
+    "path": "~/local/dev/pixelastic.com/gamemaster/spells/spells"
   },
   "talk-blog": {
     "background": "green",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/talks/talk-blog"
+    "path": "~/local/dev/talks/talk-blog"
   },
   "talks": {
     "background": "yellow-8",
     "foreground": "white",
     "icon": "󰐨 ",
-    "path": "~/local/www/algolia/talks"
+    "path": "~/local/dev/algolia/talks"
   },
   "talks.pixelastic.com": {
     "background": "green-8",
     "foreground": "white",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/talks.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/talks.pixelastic.com"
   },
   "teasers": {
     "background": "blue-3",
     "foreground": "blue-8",
     "icon": " ",
-    "path": "~/local/www/algolia/meetups/meetups-teasers-generator"
+    "path": "~/local/dev/algolia/meetups/meetups-teasers-generator"
   },
   "terrainbuilding": {
     "background": "green-9",
     "foreground": "yellow-5",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/terrainbuilding/terrainbuilding"
+    "path": "~/local/dev/pixelastic.com/gamemaster/terrainbuilding/terrainbuilding"
   },
   "terrainbuilding-data": {
     "background": "green-8",
     "foreground": "yellow-6",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/gamemaster/terrainbuilding/terrainbuilding-data"
+    "path": "~/local/dev/pixelastic.com/gamemaster/terrainbuilding/terrainbuilding-data"
   },
   "theme-docs": {
     "background": "blue-3",
     "foreground": "gray-8",
     "icon": " ",
-    "path": "~/local/www/projects/norska-theme-docs"
+    "path": "~/local/dev/projects/norska-theme-docs"
   },
   "theme-search": {
     "background": "blue-5",
     "foreground": "white",
     "icon": " ",
-    "path": "~/local/www/projects/norska-theme-search"
+    "path": "~/local/dev/projects/norska-theme-search"
   },
   "theme-search-infinite": {
     "background": "blue-3",
     "foreground": "gray-8",
     "icon": " ",
-    "path": "~/local/www/projects/norska-theme-search-infinite"
+    "path": "~/local/dev/projects/norska-theme-search-infinite"
   },
   "theme-slides": {
     "background": "green-8",
     "foreground": "white",
     "icon": " ",
-    "path": "~/local/www/projects/norska-theme-slides"
+    "path": "~/local/dev/projects/norska-theme-slides"
   },
   "tmp": {
     "background": "gray",
@@ -621,7 +621,7 @@
     "background": "blue-8",
     "foreground": "gray-2",
     "icon": "  ",
-    "path": "~/local/www/pixelastic.com/videogames/videogames.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/videogames/videogames.pixelastic.com"
   },
   "videogames-helper": {
     "background": "blue-8",
@@ -642,7 +642,7 @@
     "background": "green",
     "foreground": "gray-2",
     "icon": " ",
-    "path": "~/local/www/pixelastic.com/www.pixelastic.com"
+    "path": "~/local/dev/pixelastic.com/www.pixelastic.com"
   },
   "zsh": {
     "icon": " "

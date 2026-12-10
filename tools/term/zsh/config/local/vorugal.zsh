@@ -13,7 +13,7 @@ function ok() {
 
 }
 
-alias loial=~/local/www/projects/loial/local/display
+alias loial=~/local/dev/projects/loial/local/display
 
 function dumptmp() {
   rsync \

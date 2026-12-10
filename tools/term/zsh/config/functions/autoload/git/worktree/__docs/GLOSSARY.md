@@ -84,7 +84,7 @@ _Avoid_: modified count, changed files count
 All worktrees, regardless of which repo they belong to, are created in a single
 directory (`$OROSHI_FOLDER_WORKTREES`). The alternative — a per-repo worktrees
 subfolder (siblings of the repo) — was rejected because it pollutes
-`~/local/www/projects/` and makes it impossible to get a global view of all work
+`~/local/dev/projects/` and makes it impossible to get a global view of all work
 in progress. The global store keeps `projects/` clean.
 
 ### Deleting a worktree deletes its branch

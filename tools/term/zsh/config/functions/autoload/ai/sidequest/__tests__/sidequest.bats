@@ -10,8 +10,8 @@ setup() {
   mkdir -p "$registryDir" "$skillDir"
   {
     printf 'typeset -gA PROJECTS\n'
-    printf 'PROJECTS[oroshi:path]="/home/tim/local/www/oroshi"\n'
-    printf 'PROJECTS[myproject:path]="/home/tim/local/www/myproject"\n'
+    printf 'PROJECTS[oroshi:path]="/home/tim/local/dev/oroshi"\n'
+    printf 'PROJECTS[myproject:path]="/home/tim/local/dev/myproject"\n'
   } > "$registryDir/projects.zsh"
   printf '## Agent Instructions\n\n1. Read this document\n' > "$skillDir/template.md"
   bats_mock_env "OROSHI_ROOT" "$BATS_TMP_DIR/root"

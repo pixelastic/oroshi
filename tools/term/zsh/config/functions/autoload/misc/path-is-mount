@@ -1,7 +1,7 @@
 # Check if a path lives on a remote mount (cifs, nfs, sshfs)
 # Usage:
 # $ path-is-mount ~/local/mount/hylea/_unsorted   # exit 0 (remote)
-# $ path-is-mount ~/local/www                     # exit 1 (local disk)
+# $ path-is-mount ~/local/dev                     # exit 1 (local disk)
 source help-check || return 0
 setopt local_options err_return
 

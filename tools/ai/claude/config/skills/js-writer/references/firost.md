@@ -3,7 +3,7 @@
 File I/O and system operations. Import what you need:
 `import { read, write } from 'firost'`
 
-Source code is available at `/home/tim/local/www/projects/firost`.
+Source code is available at `/home/tim/local/dev/projects/firost`.
 
 ## Paths
 

@@ -13,7 +13,7 @@ Turn real work into a short technical article in English. The skill reads the
 stops when the user approves.
 
 Every article is written in its own linked Worktree of the blog repository
-(`~/local/www/pixelastic.com/blog.pixelastic.com`). The skill runs inside that
+(`~/local/dev/pixelastic.com/blog.pixelastic.com`). The skill runs inside that
 Worktree and never creates it. Several articles can progress in parallel, one
 Worktree each.
 
