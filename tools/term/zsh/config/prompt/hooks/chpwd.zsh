@@ -17,4 +17,6 @@ function oroshi-chpwd() {
   export OROSHI_ROOT="$newRoot"
   oroshi-reload-path "$OROSHI_ROOT"
   oroshi-reload-fpath "$OROSHI_ROOT"
+
+  source "$OROSHI_ROOT/tools/term/zsh/config/tools/rg.zsh"
 }
