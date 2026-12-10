@@ -3,7 +3,7 @@
 set -e
 
 CONFIG_DIR=~/.config/nnn
-REPO_DIR=~/local/src/nnn
+REPO_DIR=~/local/opt/nnn
 
 # Link plugins to repo plugins
 rm --recursive --force ${CONFIG_DIR}/plugins

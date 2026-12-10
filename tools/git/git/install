@@ -3,7 +3,7 @@
 set -e
 
 # Installing git from source
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync https://github.com/git/git.git
 cd ./git
 

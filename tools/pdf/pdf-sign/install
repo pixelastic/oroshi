@@ -12,13 +12,13 @@ sudo apt-get update
 sudo apt-get install python3-tk
 
 # Clone code
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git@github.com:svenssonaxel/pdf-sign.git
 cd pdf-sign
 
 # Create binaries
 cd ~/local/bin
-ln --force --symbolic ../etc/pdf-sign/pdf-sign .
+ln --force --symbolic ../opt/pdf-sign/pdf-sign .
 
 # Copy my signature
 mkdir --parents ~/.pdf_signatures

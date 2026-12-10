@@ -6,7 +6,7 @@ set -e
 
 # Configuration
 configDirectory="${0:h}/config"
-qmkDirectory="${HOME}/local/src/qmk_firmware"
+qmkDirectory="${HOME}/local/clone/qmk_firmware"
 keymapDirectory="${qmkDirectory}/keyboards/ymdk/ymd09/keymaps/custom"
 
 # Check QMK is installed

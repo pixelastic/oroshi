@@ -4,7 +4,7 @@
 set -e
 
 local DOWNLOAD_URL="https://github.com/nektos/act/releases/download/v0.2.52/act_Linux_x86_64.tar.gz"
-local INSTALL_DIRECTORY=~/local/etc/act
+local INSTALL_DIRECTORY=~/local/opt/act
 local LOCAL_FILE="act.tar.gz"
 
 # Download file
@@ -18,4 +18,4 @@ rm $LOCAL_FILE
 
 # Link binary
 cd ~/local/bin
-ln --force --symbolic ../etc/act/act .
+ln --force --symbolic ../opt/act/act .

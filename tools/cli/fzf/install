@@ -1,8 +1,9 @@
 #!/usr/bin/env zsh
+# Install fzf and fzf-tab
 set -ex
 
 # Install fzf
-cd ~/local/src
+cd ~/local/opt
 git-directory-sync git@github.com:junegunn/fzf.git
 cd ./fzf
 echo "If asked, confirm that you want to:"
@@ -12,5 +13,5 @@ echo "- NOT not update your zshrc files"
 ./install
 
 # Install fzf-tabs, for Shift-Tab completion
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git@github.com:Aloxaf/fzf-tab.git

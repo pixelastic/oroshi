@@ -5,7 +5,7 @@ set -e
 
 local VERSION="4.9"
 local DOWNLOAD_URL="https://github.com/jarun/nnn/archive/refs/tags/v${VERSION}.zip"
-local INSTALL_DIR=~/local/src/nnn
+local INSTALL_DIR=~/local/opt/nnn
 local BINARY_NAME="nnn"
 
 # Download

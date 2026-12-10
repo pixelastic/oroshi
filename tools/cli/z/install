@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # zsh-z: To access most used directories
 # https://github.com/agkozak/zsh-z
+set -e
 
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git@github.com:agkozak/zsh-z.git

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-cd ~/local/src
+cd ~/local/opt
 wget https://get-flash-videos.googlecode.com/files/get-flash-videos_1.24-1_all.deb -O gfv.deb
 sudo dpkg -i gfv.deb
 rm gfv.deb

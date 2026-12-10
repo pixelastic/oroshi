@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-cd ~/local/etc/
+cd ~/local/opt/
 echo "Downloading source"
 wget "https://truecrack.googlecode.com/files/truecrack_v35.tar.gz" -o truecrack.tar.gz
 

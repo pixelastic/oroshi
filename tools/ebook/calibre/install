@@ -16,5 +16,5 @@ chmod +x ${installScript}
 
 # Install calibre, ebook-convert, ebook-meta and ebook-viewer
 ${installScript} \
-  install_dir=/home/$USER/local/etc \
+  install_dir=/home/$USER/local/opt \
   bin_dir=/home/$USER/local/bin

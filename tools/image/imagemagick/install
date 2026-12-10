@@ -8,7 +8,7 @@ set -e
 # its primary entrypoint
 
 local VERSION="7.1.2-30"
-local DOWNLOAD_DIR=~/local/etc/magick
+local DOWNLOAD_DIR=~/local/opt/magick
 local DOWNLOAD_URL="https://github.com/ImageMagick/ImageMagick/releases/download/${VERSION}/ImageMagick-${VERSION}-gcc-x86_64.AppImage"
 
 # Dependencies needed
@@ -24,6 +24,6 @@ chmod +x ./magick
 
 # Create links
 cd ~/local/bin
-ln --force --symbolic ./../etc/magick/magick ./magick
+ln --force --symbolic ./../opt/magick/magick ./magick
 
 "${0:h}/deploy"

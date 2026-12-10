@@ -4,10 +4,10 @@
 # Wayland-compatible version of xdotool
 set -e
 
-local INSTALL_PATH=~/local/etc/ydotool
+local INSTALL_PATH=~/local/opt/ydotool
 
 # Clone repo
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git@github.com:ReimuNotMoe/ydotool.git
 
 # Build if not yet built

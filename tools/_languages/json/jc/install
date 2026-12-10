@@ -4,7 +4,7 @@
 set -e
 
 DOWNLOAD_URL="https://github.com/kellyjonbrazil/jc/releases/download/v1.23.6/jc-1.23.6-linux-x86_64.tar.gz"
-INSTALL_DIR=~/local/etc/jc
+INSTALL_DIR=~/local/opt/jc
 BINARY_NAME=jc
 
 # Download and extract

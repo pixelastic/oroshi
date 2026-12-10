@@ -3,7 +3,7 @@ set -e
 
 sudo apt install openjdk-11-jdk
 
-cd ~/local/src
+cd ~/local/opt
 mkdir -p ./hexographer
 cd ./hexographer
 

@@ -2,7 +2,7 @@
 # Extract and peek inside a .mpq file (used by Blizzard games)
 
 echo "Cloning repo"
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git://github.com/Kanma/MPQExtractor.git
 
 echo "Updating submodules"
@@ -18,8 +18,8 @@ sudo apt-get install libbz2-dev
 echo "Compiling"
 mkdir ./build
 cd ./build
-cmake ~/local/etc/MPQExtractor/
+cmake ~/local/opt/MPQExtractor/
 make
 
 cd ~/local/bin
-ln -s ../etc/MPQExtractor/build/bin/MPQExtractor 
+ln --symbolic ../opt/MPQExtractor/build/bin/MPQExtractor 

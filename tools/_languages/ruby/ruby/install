@@ -5,7 +5,7 @@ set -ex
 local RUBY_VERSION="3.4.3"
 
 # Adding rbenv
-cd ~/local/src
+cd ~/local/opt
 git-directory-sync git@github.com:rbenv/rbenv-installer.git
 ./rbenv-installer/bin/rbenv-installer
 

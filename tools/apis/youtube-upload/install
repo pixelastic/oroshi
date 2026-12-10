@@ -3,7 +3,7 @@ set -e
 
 # Youtube upload
 pip install --user --upgrade google-api-python-client progressbar2
-cd ~/local/src
+cd ~/local/opt
 wget https://github.com/tokland/youtube-upload/archive/master.zip
 unzip master.zip
 rm master.zip

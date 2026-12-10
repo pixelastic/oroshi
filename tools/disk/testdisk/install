@@ -3,7 +3,7 @@
 
 
 echo "Downloading TestDisk"
-cd ~/local/etc
+cd ~/local/opt
 wget "http://www.cgsecurity.org/testdisk-6.14.linux26.tar.bz2" -o testdisk.tar.bz2
 
 echo "Extracting it"
@@ -12,4 +12,4 @@ mv ./testdisk-6.14 ./testdisk
 rm ./testdisk.tar.bz2
 
 cd ~/local/bin/
-ln -s ../etc/testdisk/testdisk_static ./testdisk
+ln --symbolic ../opt/testdisk/testdisk_static ./testdisk

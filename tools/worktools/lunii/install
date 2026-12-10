@@ -3,7 +3,7 @@
 # https://github.com/marian-m12l/studio
 set -e
 
-local INSTALL_DIR=~/local/etc/lunii-studio
+local INSTALL_DIR=~/local/opt/lunii-studio
 local DOWNLOAD_URL="https://github.com/marian-m12l/studio/releases/download/0.4.2/studio-web-ui-0.4.2-dist.zip"
 local PROJECT_NAME="lunii-studio"
 

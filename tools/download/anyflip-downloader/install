@@ -4,7 +4,7 @@
 set -e
 
 DOWNLOAD_URL="https://github.com/Lofter1/anyflip-downloader/releases/download/v0.1.12/anyflip-downloader_0.1.12_linux_amd64.tar.gz"
-DOWNLOAD_DIR=~/local/etc/anyflip/
+DOWNLOAD_DIR=~/local/opt/anyflip/
 DOWNLOAD_PATH=$DOWNLOAD_DIR/anyflip.tar.gz
 
 

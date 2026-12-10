@@ -5,7 +5,7 @@
 set -e
 
 # Install fly in custom dir
-export FLYCTL_INSTALL=~/local/etc/flyctl
+export FLYCTL_INSTALL=~/local/opt/flyctl
 mkdir $FLYCTL_INSTALL
 
 curl --location https://fly.io/install.sh | sh

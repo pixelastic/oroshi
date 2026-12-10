@@ -16,7 +16,7 @@
 # gem install scss_lint
 
 # echo "Installing sass2scss"
-# cd ~/local/src
+# cd ~/local/opt
 # mkdir -p ./sass2scss
 # cd ./sass2scss
 # wget https://github.com/mgreter/sass2scss/archive/v1.0.5.tar.gz -O sass2scss.tar.gz

@@ -4,8 +4,8 @@ set -e
 sudo apt-get install zsh
 
 # Install additional completions
-mkdir -p ~/local/src
-cd ~/local/src
+mkdir -p ~/local/opt
+cd ~/local/opt
 
 git clone git@github.com:zsh-users/zsh-completions.git
 git clone git@github.com:zsh-users/zsh-syntax-highlighting.git

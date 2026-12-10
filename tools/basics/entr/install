@@ -5,7 +5,7 @@
 set -e
 
 # Download
-cd ~/local/src
+cd ~/local/opt
 git-directory-sync git@github.com:eradman/entr.git
 
 # Install

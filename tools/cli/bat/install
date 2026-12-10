@@ -17,12 +17,12 @@ rm ./bat.deb
 # https://github.com/eth-p/bat-extras/blob/master/doc/batwatch.md
 # https://github.com/eth-p/bat-extras/blob/master/doc/batdiff.md
 # https://github.com/eth-p/bat-extras/blob/master/doc/prettybat.md
-cd ~/local/etc
+cd ~/local/opt
 git-directory-sync git@github.com:eth-p/bat-extras.git
-ln --force --symbolic ~/local/etc/bat-extras/src/batdiff.sh ~/local/bin/batdiff
-ln --force --symbolic ~/local/etc/bat-extras/src/batman.sh ~/local/bin/batman
-ln --force --symbolic ~/local/etc/bat-extras/src/batpipe.sh ~/local/bin/batpipe
-ln --force --symbolic ~/local/etc/bat-extras/src/batwatch.sh ~/local/bin/batwatch
-ln --force --symbolic ~/local/etc/bat-extras/src/prettybat.sh ~/local/bin/prettybat
+ln --force --symbolic ~/local/opt/bat-extras/src/batdiff.sh ~/local/bin/batdiff
+ln --force --symbolic ~/local/opt/bat-extras/src/batman.sh ~/local/bin/batman
+ln --force --symbolic ~/local/opt/bat-extras/src/batpipe.sh ~/local/bin/batpipe
+ln --force --symbolic ~/local/opt/bat-extras/src/batwatch.sh ~/local/bin/batwatch
+ln --force --symbolic ~/local/opt/bat-extras/src/prettybat.sh ~/local/bin/prettybat
 
 "${0:h}/deploy"

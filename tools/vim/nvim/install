@@ -9,7 +9,7 @@ BINARY_NAME="nvim"
 DOWNLOAD_URL="https://github.com/neovim/neovim/releases/download/v0.11.1/nvim-linux-x86_64.tar.gz"
 DOWNLOAD_DIR=~/local/tmp/nvim
 DOWNLOAD_PATH="${DOWNLOAD_DIR}/${BINARY_NAME}.tar.gz"
-INSTALL_DIR=~/local/etc/nvim
+INSTALL_DIR=~/local/opt/nvim
 
 # Download
 rm -rf $DOWNLOAD_DIR

@@ -5,7 +5,7 @@
 
 set -e
 
-qmkDirectory="${HOME}/local/src/qmk_firmware"
+qmkDirectory="${HOME}/local/clone/qmk_firmware"
 
 pipx install qmk
 

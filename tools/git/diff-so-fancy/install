@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -ex
 
-cd ~/local/src/
+cd ~/local/opt/
 git-directory-sync git@github.com:so-fancy/diff-so-fancy.git
 
 ln \
-  -s ./diff-so-fancy/diff-so-fancy \
+  --symbolic ~/local/opt/diff-so-fancy/diff-so-fancy \
   ~/local/bin

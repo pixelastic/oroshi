@@ -7,7 +7,7 @@ set -e
 
 VERSION="0.5.15"
 DOWNLOAD_URL="https://github.com/jersou/studio-pack-generator/releases/download/v${VERSION}/studio-pack-generator-${VERSION}-x86_64-linux.zip"
-INSTALL_DIR=~/local/etc/studio-pack-generator
+INSTALL_DIR=~/local/opt/studio-pack-generator
 BINARY_NAME="studio-pack-generator-x86_64-linux"
 
 # TTS dependency for menu generation
@@ -24,4 +24,4 @@ chmod +x "./$BINARY_NAME"
 
 # Create link
 cd ~/local/bin
-ln --force --symbolic ./../etc/studio-pack-generator/"$BINARY_NAME" ./studio-pack-generator
+ln --force --symbolic ./../opt/studio-pack-generator/"$BINARY_NAME" ./studio-pack-generator

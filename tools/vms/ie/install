@@ -6,7 +6,7 @@ wget http://download.virtualbox.org/virtualbox/5.0.10/virtualbox-5.0_5.0.10-1040
 bin-zsh install-deb ./virtualbox.deb
 
 
-cd ~/local/src
+cd ~/local/opt
 git-directory-sync git@github.com:xdissent/ievms.git
 sudo apt-get install unar
 cd ./ievms
