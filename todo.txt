@@ -61,3 +61,4 @@
 2026-12-09 officially document using __ for private methods, kebab-case for PATH/fpath available and hacks for tmp workarounds domain: size:small id:7fab4020-3eff-4f69-b1e8-11b39ba51739
 2026-12-10 split the nono profile into several profiles for go, js, zsh, etc? domain: size:small id:b6de0bd4-c614-4e31-a698-fe0820ead3d4
 2026-12-10 move private/config to private/tools domain: size:small id:51cc528f-a61a-4873-9c33-2b536222ea05
+2026-12-10 ctrl-shift-i no longer only copy the last message, but everything domain: size:small id:97fd50a2-7b19-48bb-a863-a03a3a799c91
