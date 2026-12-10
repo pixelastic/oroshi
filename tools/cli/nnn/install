@@ -22,6 +22,7 @@ rm "./${BINARY_NAME}.zip"
 rm --recursive --force ./nnn-${VERSION}
 
 # Install
-sudo make strip install PREFIX=/home/$USER/local
+make strip install PREFIX=$HOME/local/opt/nnn
+ln --symbolic --force ../opt/nnn/bin/nnn ~/local/bin/nnn
 
 "${0:h}/deploy"

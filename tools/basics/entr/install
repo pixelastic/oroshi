@@ -12,4 +12,5 @@ git-directory-sync git@github.com:eradman/entr.git
 cd ./entr
 ./configure
 CFLAGS="-static" make test
-PREFIX=$HOME/local make install
+PREFIX=$HOME/local/opt/entr make install
+ln --symbolic --force ../opt/entr/bin/entr ~/local/bin/entr
