@@ -1,8 +1,8 @@
 # Wrapper around claude, patching its syntax colors and suggestion key first when needed
-# Runs claude inside the nono sandbox, with the oroshi profile
+# Runs claude inside the sandbox
 # Usage:
 # $ claude
-# $ claude --no-sandbox   # Skip nono (debugging)
+# $ claude --no-sandbox   # Skip the sandbox (debugging)
 source help-check || return 0
 setopt local_options err_return
 
@@ -44,46 +44,8 @@ if [[ $isNoSandbox == "1" ]]; then
   return 0
 fi
 
-# In sandbox mode, nono refuses to execute files and folders that the group can
-# write. So before starting, we remove the group write bit from all our
-# executables, and we start claude with umask 022 so nothing it writes gets that
-# bit back
-
-# Make every executable that nono may run non-writable by the group
-# Walks the folders of the PATH and the nono executable_dirs
-source "${functions_source[$0]:A:h}/__lib/removeGroupWriteFromExecutables.zsh"
-local binaryFolders=("$OROSHI_ROOT/scripts/bin" "$OROSHI_ROOT/private/scripts/bin")
-binaryFolders+=("$OROSHI_ROOT/private/secrets/bin")
-# pipx and other user tools are symlinked here, nono ignores a group-writable PATH folder
-binaryFolders+=("$HOME/.local/bin")
-# The hooks and the statusline are listed in executable_dirs of the nono profile
-local claudeConfig="$OROSHI_ROOT/tools/ai/claude/config"
-binaryFolders+=("$claudeConfig/hooks" "$claudeConfig/statusline")
-removeGroupWriteFromExecutables $binaryFolders
-
-# The profiles always come from the main checkout, never from a worktree: an agent that
-# edits its worktree must not be able to loosen its own sandbox
-local mainRoot="${OROSHI_MAIN_ROOT:-$HOME/.oroshi}"
-
-# Commits and sidequest worktrees write in the git folder shared by a repo and
-# its worktrees, so we need to allow writing to it
-local gitAllow=()
-local gitFolder="$(git-directory-commondir)"
-[[ "$gitFolder" != "" ]] && gitAllow=(--allow "$gitFolder")
-
 # Binary may exit non-zero; continue to cleanup
-(
-  # make claude create all files with 644 and folders with 755, so that nono can run them
-  umask 022
-  # nono logs harmless warnings (e.g. a mediated git killed mid-handshake) to stderr,
-  # which corrupts the Claude TUI. Send them to a file instead.
-  NONO_LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/nono.log" \
-    nono run \
-    --allow-cwd $gitAllow \
-    --profile "$mainRoot/private/config/ai/nono/oroshi.json" \
-    -- \
-    $claudeBinary "$@"
-) || true
+sandbox $claudeBinary "$@" || true
 
 # Remove any leftover notification marker
 kitty-tab-notification-remove

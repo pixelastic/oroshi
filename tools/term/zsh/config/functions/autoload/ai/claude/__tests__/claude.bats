@@ -14,11 +14,8 @@ setup() {
   kitty-tab-notification-remove() { :; }
   claude-is-color-patched() { return 0; }
   claude-is-suggestion-patched() { return 0; }
-  bats_mock kitty-tab-notification-remove claude-is-color-patched claude-is-suggestion-patched
-
-  # Run under a fake nono and keep its profile link out of the real config
-  bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
-  _fake_nono
+  sandbox() { "$@"; }
+  bats_mock kitty-tab-notification-remove claude-is-color-patched claude-is-suggestion-patched sandbox
 }
 
 @test "runs claude binary from OROSHI_ROOT node_modules" {
@@ -222,45 +219,25 @@ _mock_suggestion_unpatched() {
 
 # --- Sandbox ---
 
-# Fake nono that logs its args, then runs the command after the `--`
-_fake_nono() {
-  nono() {
-    echo "nono $*" >> "$BATS_TMP_DIR/nono-calls.txt"
-    while [[ "$1" != "--" ]]; do shift; done
-    shift
+@test "runs claude through the sandbox command" {
+  _fake_binary_logging_calls
+  sandbox() {
+    echo "sandbox $*" >> "$BATS_TMP_DIR/sandbox-calls.txt"
     "$@"
   }
-  bats_mock nono
-}
+  bats_mock sandbox
 
-@test "runs claude inside nono with the oroshi profile" {
-  _fake_binary_logging_calls
+  bats_run_zsh "claude --resume abc"
 
-  bats_run_zsh "cd $BATS_TMP_DIR && claude --resume abc"
-
-  local profile="$BATS_TMP_DIR/main/private/config/ai/nono/oroshi.json"
   local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --profile $profile -- $binary --resume abc" ]]
-  [[ "$(tail -n 1 "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
+  [[ "$(cat "$BATS_TMP_DIR/sandbox-calls.txt")" == "sandbox $binary --resume abc" ]]
 }
 
-@test "grants nono write access to the git folder of the current repo" {
-  _fake_binary_logging_calls
-  mkdir -p "$BATS_TMP_DIR/repo"
-  git init --quiet "$BATS_TMP_DIR/repo"
-
-  bats_run_zsh "cd $BATS_TMP_DIR/repo && claude --resume abc"
-
-  local profile="$BATS_TMP_DIR/main/private/config/ai/nono/oroshi.json"
-  local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  [[ "$(cat "$BATS_TMP_DIR/nono-calls.txt")" == "nono run --allow-cwd --allow $BATS_TMP_DIR/repo/.git --profile $profile -- $binary --resume abc" ]]
-}
-
-@test "skips nono and hides the flag from claude when --no-sandbox is passed" {
+@test "skips the sandbox and hides the flag from claude when --no-sandbox is passed" {
   _fake_binary_logging_calls
 
   bats_run_zsh "claude --no-sandbox --resume abc"
 
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
-  [[ ! -f "$BATS_TMP_DIR/nono-calls.txt" ]]
+  [[ ! -f "$BATS_TMP_DIR/sandbox-calls.txt" ]]
 }
