@@ -25,10 +25,13 @@ export async function callApi(path, options = {}) {
   const search = queryString(query);
   const url = `${gatewayUrl}/${path}${search}`;
 
+  // In the sandbox, the nono proxy only accepts Bearer from the client, and
+  // injects the Basic header upstream
+  const scheme = process.env.OROSHI_SANDBOX === '1' ? 'Bearer' : 'Basic';
   // A passed header replaces a default header, the authentication included
   const defaultHeaders = {
     // The key is the base64 of email:token
-    Authorization: `Basic ${key}`,
+    Authorization: `${scheme} ${key}`,
     'Content-Type': 'application/json',
   };
 

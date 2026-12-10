@@ -19,6 +19,10 @@ describe('callApi', () => {
     );
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('returns the parsed JSON body', async () => {
     const actual = await callApi('pages/123');
 
@@ -34,6 +38,15 @@ describe('callApi', () => {
     );
     expect(request).toHaveProperty('method', 'GET');
     expect(request).toHaveProperty('headers.Authorization', 'Basic secret-key');
+  });
+
+  it('sends the Bearer authorization header in the sandbox', async () => {
+    vi.stubEnv('OROSHI_SANDBOX', '1');
+
+    await callApi('pages/123');
+
+    const actual = __.fetch.mock.calls[0][1].headers.Authorization;
+    expect(actual).toEqual('Bearer secret-key');
   });
 
   it('uses the API path it is given instead of the default one', async () => {
