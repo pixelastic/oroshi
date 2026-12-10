@@ -46,6 +46,7 @@ EOF
 
 teardown() {
   sandbox_cleanup
+  bats_cleanup
 }
 
 @test "go version matches the toolchain pinned in the nono profile" {
@@ -84,4 +85,40 @@ teardown() {
   bats_sandbox_run touch forbidden.txt
   [[ "$status" -ne 0 ]]
   [[ ! -e "$SANDBOX_PROJECT_DIR/forbidden.txt" ]]
+}
+
+# Uses the real network
+# bats test_tags=slow
+@test "go get adds a real dependency that a program can build and run" {
+  cat >"$SANDBOX_PROJECT_DIR/uuid.go" <<'EOF'
+package main
+
+import (
+	"fmt"
+
+	"github.com/google/uuid"
+)
+
+func init() {
+	fmt.Println(uuid.NewString())
+}
+EOF
+
+  # The project and the Go module cache are read-only in the sandbox, so the module
+  # file and the module cache live in a writable temp folder
+  bats_tmp_dir
+  cp "$SANDBOX_PROJECT_DIR/go.mod" "$BATS_TMP_DIR/go.mod"
+  # The pinned toolchain runs directly: switching toolchain would download it into the
+  # relocated GOPATH
+  local goBinary="$(go env GOROOT)/bin/go"
+  local goPathAssignment="GOPATH=$BATS_TMP_DIR/gopath"
+  # -modcacherw keeps the module cache deletable by the cleanup
+  local goFlagsAssignment="GOFLAGS=-modcacherw -modfile=$BATS_TMP_DIR/go.mod"
+
+  bats_sandbox_run env "$goPathAssignment" "$goFlagsAssignment" "$goBinary" get github.com/google/uuid
+  [[ "$status" -eq 0 ]]
+
+  bats_sandbox_run env "$goPathAssignment" "$goFlagsAssignment" "$goBinary" run .
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} ]]
 }
