@@ -97,10 +97,48 @@ The owner's default drop folder.
 When a script writes runtime data to disk, pick the folder by whether the data
 must survive a reboot.
 
-| Variable               | Path                     | Survives reboot?                          | Use for                                                                          |
-| ---------------------- | ------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------- |
-| `$OROSHI_FOLDER_STATE` | `$HOME/local/tmp/oroshi` | Yes                                       | Data that must persist: session dumps, saved layouts, caches worth keeping       |
-| `$OROSHI_FOLDER_CACHE` | `/tmp/oroshi`            | No — lost on reboot or 30-day age cleanup | Throw-away runtime files: sockets, PID/uuid markers, beacons, notification lists |
+| Variable               | Path                | Survives reboot?                          | Use for                                                                          |
+| ---------------------- | ------------------- | ----------------------------------------- | -------------------------------------------------------------------------------- |
+| `$OROSHI_FOLDER_STATE` | `$HOME/local/state` | Yes                                       | Data that must persist: session dumps, saved layouts, caches worth keeping       |
+| `$OROSHI_FOLDER_CACHE` | `/tmp/oroshi`       | No — lost on reboot or 30-day age cleanup | Throw-away runtime files: sockets, PID/uuid markers, beacons, notification lists |
 
 Default to `STATE`. Reach for `CACHE` only when losing the file on reboot is
 harmless (or desirable, as with stale sockets).
+
+## Cutover
+
+The `cutover` script next to this file moves the data from the old layout
+(`etc`, `src`, `www`, `tmp/oroshi`) to the folders above. The owner runs it
+once, outside the sandbox. An agent never runs it.
+
+Follow this order:
+
+1. **Merge** the branch that holds the new paths.
+2. **Close every session**: no `claude` and no kitty window in a worktree. The
+   script refuses to start otherwise, and names the worktree that blocks it.
+3. **Dry-run** from the main checkout:
+   `zsh ~/.oroshi/tools/basics/directories/cutover --dry-run`. It prints every
+   action and changes nothing. Read it.
+4. **Real run**: `zsh ~/.oroshi/tools/basics/directories/cutover`.
+
+The script stops at the first error and lists what it already moved. It leaves a
+non-empty old folder in place and reports it.
+
+What it does, in order:
+
+1. Creates the new layout.
+2. Moves each worktree with `git worktree move`, from its main repo. A worktree
+   with submodules is moved with `mv` and repaired, because git refuses to move
+   it.
+3. Moves the plans to `state/plans`, and the oroshi state of `tmp/oroshi` to
+   `state`.
+4. Moves `etc` and `src` to `opt` or `clone`. When a folder exists in both `etc`
+   and `src`, the copy with the latest change stays. The other goes to
+   `tmp/cutover-duplicates`.
+5. Moves `www/clone` to `clone`, and `algolia`, `pixelastic.com`, `projects`,
+   `rp`, `talks` to `dev`. It drops the empty `posts` and `sandbox-test`. Then
+   it links the worktrees to their moved main repos again.
+6. Re-points the symlinks of `~/local/bin` that target moved folders.
+7. Changes the state, worktrees and plans variables, and removes the old allows
+   of the base nono profile. It rebuilds the profile.
+8. Removes `etc`, `src` and `www` when they are empty.

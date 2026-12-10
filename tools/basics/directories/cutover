@@ -1,0 +1,450 @@
+#!/usr/bin/env zsh
+# One-shot cutover from the old ~/local layout (etc, src, www) to the new one.
+# Run it outside the sandbox, after the branch is merged and every session is
+# closed. Start with --dry-run: it prints every action and changes nothing.
+# Usage:
+# $ cutover --dry-run   # Print the actions, change nothing
+# $ cutover             # Move the data and change the variables
+set -e
+
+# This script runs on a fresh home, so it only relies on the helpers named below
+# (process-find, process-cwd, kitty-is-running, kitty-remote)
+LOCAL_FOLDER="$HOME/local"
+OROSHI_CHECKOUT="$HOME/.oroshi"
+SCRIPT_FOLDER="${0:A:h}"
+
+OLD_WWW="$LOCAL_FOLDER/www"
+OLD_WORKTREES="$OLD_WWW/worktrees"
+OLD_PLANS="$OLD_WWW/plans"
+OLD_STATE="$LOCAL_FOLDER/tmp/oroshi"
+OLD_ETC="$LOCAL_FOLDER/etc"
+OLD_SRC="$LOCAL_FOLDER/src"
+
+NEW_OPT="$LOCAL_FOLDER/opt"
+NEW_CLONE="$LOCAL_FOLDER/clone"
+NEW_DEV="$LOCAL_FOLDER/dev"
+NEW_STATE="$LOCAL_FOLDER/state"
+NEW_WORKTREES="$LOCAL_FOLDER/worktrees"
+
+# Where the loser of a duplicated folder goes. Nothing is deleted.
+DUPLICATES_FOLDER="$LOCAL_FOLDER/tmp/cutover-duplicates"
+
+# Mapping of src entries. Entries of etc all go to opt.
+OPT_FROM_SRC=(fzf entr zsh-syntax-highlighting zsh-completions scribd-dl open-in-chrome rbenv-installer parakeet cc3)
+CLONE_FROM_SRC=(argos claude-blog humanizer google-slides-mcp rtk qmk_firmware)
+DEV_FROM_WWW=(algolia pixelastic.com projects rp talks)
+DROPPED_FROM_WWW=(posts sandbox-test)
+
+zparseopts -E -D \
+  -dry-run=flagDryRun
+
+local isDryRun=${#flagDryRun}
+local entry
+local name
+local line
+
+# Stop on unknown args
+if [[ "$1" != "" ]]; then
+  print -u2 "Usage: cutover [--dry-run]"
+  exit 2
+fi
+
+# movedLog lists what the script moved. relocations maps an old path to its new
+# one. handled holds the old paths that no longer need a move.
+typeset -a movedLog leftovers linkedWorktrees
+typeset -A relocations handled
+
+# Print a step title
+function step() {
+  print "\n==> $1"
+}
+
+# Print a command, then run it. In dry-run, only print it.
+function run() {
+  print "  $*"
+  [[ $isDryRun == "1" ]] && return 0
+  "$@"
+}
+
+# Run a git command inside a repo, with run
+function runGit() {
+  local repo="$1"
+  shift
+  # zsh-lint disable=noShortFlags
+  run git -C "$repo" "$@"
+}
+
+# Print the path of a target relative to a folder, going up when needed
+function relativePath() {
+  realpath --no-symlinks --relative-to="$1" "$2"
+}
+
+# Print what was moved so far
+function reportMoved() {
+  print -u2 "\nMoved so far (${#movedLog}):"
+  local line
+  for line in $movedLog; do
+    print -u2 "  $line"
+  done
+}
+
+# Stop the script on the first error, naming what was already moved
+function fail() {
+  print -u2 "\nERROR: $1"
+  reportMoved
+  exit 1
+}
+
+# Print the new path of a path that moved, following the longest moved parent
+function relocate() {
+  local location="$1"
+  local best=""
+  local old
+  for old in ${(k)relocations}; do
+    # Skip the moved paths that are not a parent of location
+    [[ "$location" != "$old" && "$location" != "$old/"* ]] && continue
+    (( ${#old} > ${#best} )) && best="$old"
+  done
+
+  if [[ "$best" == "" ]]; then
+    print -- "$location"
+    return 0
+  fi
+  print -- "${relocations[$best]}${location#"$best"}"
+}
+
+# Move one entry to a destination that must not exist yet
+function moveEntry() {
+  local source="$1"
+  local destination="$2"
+
+  [[ -e "$destination" || -L "$destination" ]] && fail "Destination exists: $destination"
+  run mv "$source" "$destination" || fail "Cannot move $source"
+
+  movedLog+=("$source -> $destination")
+  relocations[$source]="$destination"
+  handled[$source]=1
+}
+
+# Move every entry of a folder into another one, then remove the empty folder
+function moveContents() {
+  local source="$1"
+  local destination="$2"
+  # Nothing to move when the source folder does not exist
+  [[ ! -d "$source" ]] && return 0
+
+  local entry
+  for entry in $source/*(DN); do
+    moveEntry "$entry" "$destination/${entry:t}"
+  done
+  removeFolderIfEmpty "$source"
+}
+
+# Remove a folder when nothing is left in it, otherwise report what is left
+function removeFolderIfEmpty() {
+  local folder="$1"
+  # Nothing to remove when the folder does not exist
+  [[ ! -d "$folder" ]] && return 0
+
+  local -a remaining=()
+  local entry
+  for entry in $folder/*(DN); do
+    [[ "${handled[$entry]}" == "" ]] && remaining+=("${entry:t}")
+  done
+
+  if (( ${#remaining} )); then
+    leftovers+=("$folder: ${(j:, :)remaining}")
+    return 0
+  fi
+
+  run rmdir "$folder" || fail "Cannot remove $folder"
+  handled[$folder]=1
+}
+
+# Print the time of the latest change in a folder, 0 if it holds no file
+function newestChange() {
+  local newest="$(
+    find "$1" -type f -printf '%T@\n' \
+      | sort --numeric-sort \
+      | tail -1
+  )"
+  print -- "${newest:-0}"
+}
+
+# Print the names of worktrees where a claude or a kitty window is open
+function listOpenSessionWorktrees() {
+  local -a locations=()
+  local pid
+  for pid in ${(f)"$(process-find claude)"}; do
+    locations+=("$(process-cwd "$pid" || true)")
+  done
+
+  if kitty-is-running; then
+    local kittyLocations="$(
+      kitty-remote ls \
+        | jq --raw-output '.[].tabs[].windows[] | .cwd, (.foreground_processes[]?.cwd // empty)'
+    )"
+    locations+=(${(f)kittyLocations})
+  fi
+
+  local location
+  for location in $locations; do
+    # Skip the sessions that run outside the old worktrees folder
+    [[ "$location" != "$OLD_WORKTREES/"* ]] && continue
+    print -- "${${location#"$OLD_WORKTREES/"}%%/*}"
+  done
+}
+
+# Move a linked worktree. git refuses to move one that has submodules, so it is
+# moved with mv and its link is repaired.
+function moveWorktree() {
+  local worktree="$1"
+  local destination="$NEW_WORKTREES/${worktree:t}"
+
+  local gitdir="${$(<"$worktree/.git")#gitdir: }"
+  local mainRepo="${gitdir%/.git/worktrees/*}"
+  # Stop if the .git file does not point to a main repo
+  [[ "$mainRepo" == "$gitdir" ]] && fail "Cannot find the main repo of $worktree"
+  # Stop if the destination is taken
+  [[ -e "$destination" ]] && fail "Destination exists: $destination"
+
+  if [[ -f "$worktree/.gitmodules" ]]; then
+    run mv "$worktree" "$destination" || fail "Cannot move $worktree"
+    runGit "$mainRepo" worktree repair "$destination" || fail "Cannot repair $destination"
+  else
+    runGit "$mainRepo" worktree move "$worktree" "$destination" || fail "Cannot move $worktree"
+  fi
+
+  movedLog+=("$worktree -> $destination")
+  relocations[$worktree]="$destination"
+  handled[$worktree]=1
+  linkedWorktrees+=("$mainRepo▮$worktree")
+}
+
+# Point the .git file of each submodule of a worktree to its module folder, and
+# the module back to its checkout. Both use relative paths, which the moves of
+# the worktree and of its main repo have broken.
+function relinkSubmodules() {
+  local worktree="$1"
+  # Nothing to relink in a worktree without submodules
+  [[ ! -f "$worktree/.gitmodules" ]] && return 0
+
+  if [[ $isDryRun == "1" ]]; then
+    print "  relink the submodules of $worktree"
+    return 0
+  fi
+
+  local adminDirectory="$(git -C "$worktree" rev-parse --absolute-git-dir)"
+  local submodulePaths="$(git config --file "$worktree/.gitmodules" --get-regexp '^submodule\..*\.path$')"
+  local line
+  local name
+  local submodulePath
+  local moduleDirectory
+  for line in ${(f)submodulePaths}; do
+    name="${${line%% *}#submodule.}"
+    name="${name%.path}"
+    submodulePath="${line#* }"
+    moduleDirectory="$adminDirectory/modules/$name"
+    # Skip the submodules that are not initialized in this worktree
+    [[ ! -f "$worktree/$submodulePath/.git" || ! -d "$moduleDirectory" ]] && continue
+
+    print "gitdir: $(relativePath "$worktree/$submodulePath" "$moduleDirectory")" \
+      >"$worktree/$submodulePath/.git"
+    git config \
+      --file "$moduleDirectory/config" \
+      core.worktree "$(relativePath "$moduleDirectory" "$worktree/$submodulePath")"
+  done
+}
+
+# Link every moved worktree to its main repo again, once the main repos moved
+function relinkWorktrees() {
+  local entry
+  local newMain
+  local newWorktree
+  local fields
+  for entry in $linkedWorktrees; do
+    fields=(${(@ps/▮/)entry})
+    newMain="$(relocate "$fields[1]")"
+    newWorktree="$(relocate "$fields[2]")"
+    runGit "$newMain" worktree repair "$newWorktree" || fail "Cannot repair $newWorktree"
+    relinkSubmodules "$newWorktree"
+  done
+}
+
+# Move an entry that exists and was not handled yet
+function moveUnlessHandled() {
+  local source="$1"
+  local destination="$2"
+  # Nothing to move when the source does not exist
+  [[ ! -e "$source" ]] && return 0
+  # Nothing to move when an earlier step moved it
+  [[ "${handled[$source]}" != "" ]] && return 0
+  moveEntry "$source" "$destination"
+}
+
+# Move the entries of etc, then of src, to opt or clone. When a folder exists in
+# both, the copy with the latest change wins and the other goes to the duplicates
+# folder.
+function moveEtcAndSrc() {
+  local name
+  local etcNewest
+  local srcNewest
+  local loser
+
+  for name in $OLD_ETC/*(N:t); do
+    # Only the plugins that go to opt from both folders conflict
+    [[ ! -e "$OLD_SRC/$name" || ${OPT_FROM_SRC[(Ie)$name]} == 0 ]] && continue
+
+    etcNewest="$(newestChange "$OLD_ETC/$name")"
+    srcNewest="$(newestChange "$OLD_SRC/$name")"
+    loser="$OLD_SRC/$name"
+    (( srcNewest > etcNewest )) && loser="$OLD_ETC/$name"
+
+    run mkdir --parents "$DUPLICATES_FOLDER" || fail "Cannot create $DUPLICATES_FOLDER"
+    moveEntry "$loser" "$DUPLICATES_FOLDER/${loser:h:t}-$name"
+    relocations[$loser]="$NEW_OPT/$name"
+  done
+
+  for name in $OLD_ETC/*(N:t); do
+    moveUnlessHandled "$OLD_ETC/$name" "$NEW_OPT/$name"
+  done
+  for name in $OPT_FROM_SRC; do
+    moveUnlessHandled "$OLD_SRC/$name" "$NEW_OPT/$name"
+  done
+  for name in $CLONE_FROM_SRC; do
+    moveUnlessHandled "$OLD_SRC/$name" "$NEW_CLONE/$name"
+  done
+}
+
+# Point every symlink of bin that targets a moved folder to its new place. A
+# relative link stays relative.
+function repointBinSymlinks() {
+  local link
+  local target
+  local absolute
+  local relocated
+  local newTarget
+  for link in $LOCAL_FOLDER/bin/*(N@); do
+    target="$(readlink "$link")"
+    absolute="$target"
+    [[ "$target" != /* ]] && absolute="${${:-$LOCAL_FOLDER/bin/$target}:a}"
+    absolute="${absolute//\/\//\/}"
+
+    relocated="$(relocate "$absolute")"
+    # Skip the symlinks whose target did not move
+    [[ "$relocated" == "$absolute" ]] && continue
+
+    newTarget="$relocated"
+    [[ "$target" != /* ]] && newTarget="$(relativePath "$LOCAL_FOLDER/bin" "$relocated")"
+    run ln \
+      --symbolic \
+      --force \
+      --no-dereference \
+      "$newTarget" \
+      "$link" || fail "Cannot re-point $link"
+    movedLog+=("symlink ${link:t}: $target -> $newTarget")
+  done
+}
+
+# Replace the old paths in the files that define or allow them. The state,
+# worktrees and plans variables get their new value. The base profile loses its
+# old allows, because the local concern grants the new folders.
+function changeVariablesAndProfile() {
+  local zshFolder="$OROSHI_CHECKOUT/tools/term/zsh/config"
+  local nonoFolder="$OROSHI_CHECKOUT/private/tools/term/nono/config/profiles/src"
+  local -a replaceFiles=("$zshFolder/zshenv-guest.zsh" "$zshFolder/zshenv-host.zsh" "$nonoFolder/concerns/git.jsonc")
+  local -a baseFiles=("$nonoFolder/oroshi.jsonc")
+
+  local file
+  for file in $replaceFiles $baseFiles; do
+    # Stop before any edit if a file is missing
+    [[ ! -f "$file" ]] && fail "Missing file: $file"
+  done
+
+  # The single quotes keep $HOME literal, as it is written in the files
+  for file in $replaceFiles; do
+    # shellcheck disable=SC2016
+    run sed \
+      --in-place \
+      --expression 's|\$HOME/local/tmp/oroshi|$HOME/local/state|' \
+      --expression 's|\$HOME/local/www/worktrees|$HOME/local/worktrees|' \
+      --expression 's|\$HOME/local/www/plans|$HOME/local/state/plans|' \
+      "$file" || fail "Cannot edit $file"
+  done
+
+  for file in $baseFiles; do
+    run sed \
+      --in-place \
+      --expression '/local\/www\/worktrees/d' \
+      --expression '/local\/www\/plans/d' \
+      --expression '/local\/tmp\/oroshi/d' \
+      "$file" || fail "Cannot edit $file"
+  done
+
+  [[ -f "$OROSHI_CHECKOUT/private/tools/term/nono/build" ]] &&
+  run zsh "$OROSHI_CHECKOUT/private/tools/term/nono/build"
+  return 0
+}
+
+# Refuse to start while a worktree has an open session
+step "Check open sessions"
+local blockingWorktrees=(${(u)$(listOpenSessionWorktrees)})
+if (( ${#blockingWorktrees} )); then
+  print -u2 "Close the open sessions in: ${(j:, :)blockingWorktrees}"
+  exit 1
+fi
+
+step "1. Create the new layout"
+run "$SCRIPT_FOLDER/install" || fail "Cannot create the layout"
+
+step "2. Move the worktrees"
+for entry in $OLD_WORKTREES/*(N); do
+  # Not a linked worktree (an archive folder): a plain move is enough
+  if [[ ! -f "$entry/.git" ]]; then
+    moveEntry "$entry" "$NEW_WORKTREES/${entry:t}"
+    continue
+  fi
+  moveWorktree "$entry"
+done
+removeFolderIfEmpty "$OLD_WORKTREES"
+
+step "3. Move plans and oroshi state"
+[[ -d "$OLD_PLANS" ]] && moveEntry "$OLD_PLANS" "$NEW_STATE/plans"
+moveContents "$OLD_STATE" "$NEW_STATE"
+
+step "4. Move etc and src to opt and clone"
+moveEtcAndSrc
+
+step "5. Move clone and dev folders"
+moveContents "$OLD_WWW/clone" "$NEW_CLONE"
+for name in $DEV_FROM_WWW; do
+  [[ -e "$OLD_WWW/$name" ]] && moveEntry "$OLD_WWW/$name" "$NEW_DEV/$name"
+done
+for name in $DROPPED_FROM_WWW; do
+  removeFolderIfEmpty "$OLD_WWW/$name"
+done
+relinkWorktrees
+
+step "6. Re-point the symlinks of bin"
+repointBinSymlinks
+
+step "7. Change the variables and the base profile"
+changeVariablesAndProfile
+
+step "8. Remove the empty old folders"
+removeFolderIfEmpty "$OLD_ETC"
+removeFolderIfEmpty "$OLD_SRC"
+removeFolderIfEmpty "$OLD_WWW"
+
+step "Summary"
+[[ $isDryRun == "1" ]] && print "Dry-run: nothing was changed."
+print "Moved: ${#movedLog}"
+for line in $movedLog; do
+  print "  $line"
+done
+if (( ${#leftovers} )); then
+  print "\nLeft in place:"
+  for line in $leftovers; do
+    print "  $line"
+  done
+fi
