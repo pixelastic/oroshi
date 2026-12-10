@@ -710,6 +710,7 @@
   "rss2lunii",
   "rsvg-convert",
   "ruff",
+  "sandbox",
   "sar",
   "scp",
   "scripts/bin/ai/review/review-diff",

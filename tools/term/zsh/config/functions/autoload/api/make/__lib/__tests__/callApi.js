@@ -18,6 +18,10 @@ describe('callApi', () => {
     );
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it.each([
     {
       title: 'the URL built from the base URL and the path',
@@ -57,6 +61,15 @@ describe('callApi', () => {
 
     const actual = __.fetch.mock.calls[0][1].headers.Authorization;
     expect(actual).toEqual(expected);
+  });
+
+  it('sends the Bearer authorization header in the sandbox', async () => {
+    vi.stubEnv('OROSHI_SANDBOX', '1');
+
+    await callApi('scenarios');
+
+    const actual = __.fetch.mock.calls[0][1].headers.Authorization;
+    expect(actual).toEqual('Bearer secret-key');
   });
 
   it('sends a JSON body', async () => {
