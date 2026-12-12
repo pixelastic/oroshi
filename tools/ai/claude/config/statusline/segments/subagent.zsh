@@ -45,6 +45,7 @@ function getSubagentSegment() {
 
   # One dot per sub-agent
   local dots=""
+  local line
   for line in ${(f)colorKeys}; do
     local fields=(${(@ps/▮/)line})
     colorize --reply "$ICONS[claude-spinoff-subagent]" "claude-spinoff-subagent-${fields[2]}"
