@@ -5,7 +5,7 @@ setup() {
 
   # Mock OROSHI_ROOT with a fake claude binary
   bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
-  bats_mock_env OROSHI_MAIN_ROOT "$BATS_TMP_DIR/main"
+  bats_mock_env OROSHI_ROOT_MAIN "$BATS_TMP_DIR/main"
   mkdir -p "$BATS_TMP_DIR/oroshi/node_modules/.bin"
   printf '#!/bin/zsh\nexit 0\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
   chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"

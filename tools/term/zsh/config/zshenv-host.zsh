@@ -13,6 +13,10 @@ mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/plans}"
 mkdir --parents "$OROSHI_FOLDER_PLANS"
 
+# Where is the main oroshi checkout? Unlike OROSHI_ROOT, it never follows a
+# worktree. A value already set is kept, so tests can mock it.
+export OROSHI_ROOT_MAIN="${OROSHI_ROOT_MAIN:-$HOME/.oroshi}"
+
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath
 # are inherited from the parent process as-is
 if [[ "$OROSHI_DISABLE_WORKTREE_AWARE" != "1" ]]; then

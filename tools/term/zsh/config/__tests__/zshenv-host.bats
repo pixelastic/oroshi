@@ -180,6 +180,40 @@ mock_env() {
   [[ "$output" = "$HOME/.oroshi" ]]
 }
 
+@test "OROSHI_ROOT_MAIN defaults to ~/.oroshi" {
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_ROOT_MAIN"
+  [[ "$output" = "$HOME/.oroshi" ]]
+}
+
+@test "OROSHI_ROOT_MAIN keeps a value set before the shell starts" {
+  mock_env "OROSHI_ROOT_MAIN" "$BATS_TMP_DIR/custom-main"
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_ROOT_MAIN"
+  [[ "$output" = "$BATS_TMP_DIR/custom-main" ]]
+}
+
+@test "OROSHI_ROOT_MAIN is the main checkout inside a worktree" {
+  # Add a git repo named as an oroshi worktree, with a fake zshenv-guest.zsh
+  worktreeRoot="$BATS_TMP_DIR/worktrees"
+  worktreeDirName="oroshi--something"
+  mkdir -p "$worktreeRoot"
+  bats_git_dir "worktrees/$worktreeDirName"
+  zshenvConfigDir="$worktreeRoot/$worktreeDirName/tools/term/zsh/config/"
+  mkdir -p "$zshenvConfigDir"
+  echo "" > "$zshenvConfigDir/zshenv-guest.zsh"
+
+  mock_env "MOCK_OROSHI_FOLDER_WORKTREES" "$worktreeRoot"
+  run_bare_zsh "cd '$worktreeRoot/$worktreeDirName'; $sourcePrefix && echo \$OROSHI_ROOT \$OROSHI_ROOT_MAIN"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "$worktreeRoot/$worktreeDirName $HOME/.oroshi" ]]
+}
+
+@test "OROSHI_ROOT_MAIN is set when worktree-aware is disabled" {
+  mock_env "OROSHI_DISABLE_WORKTREE_AWARE" "1"
+  mock_env "OROSHI_ROOT" "$OROSHI_ROOT"
+  run_bare_zsh "$sourcePrefix && echo \$OROSHI_ROOT_MAIN"
+  [[ "$output" = "$HOME/.oroshi" ]]
+}
+
 @test "OROSHI_FOLDER_WORKTREES defaults to ~/local/worktrees" {
   run_bare_zsh "$sourcePrefix && echo \$OROSHI_FOLDER_WORKTREES"
   [[ "$output" = "$HOME/local/worktrees" ]]
