@@ -17,7 +17,7 @@ multi-line, uses subshells, or involves non-trivial pipes.
 
 ## Pattern
 
-- **Target folder:** `/tmp/oroshi/claude/scripts/`
+- **Target folder:** `/home/tim/local/scratch/`
 - **Naming:** descriptive name, no file extension (e.g. `inspect-hooks`,
   `dump-state`)
 - **Shebang:** first line must be a shebang like `#!/usr/bin/env zsh`
@@ -37,8 +37,8 @@ jq --arg p "$pattern" '.[] | select(test($p))' "$file"
 ```
 
 ```sh
-chmod +x /tmp/oroshi/claude/scripts/inspect-allowlist
-/tmp/oroshi/claude/scripts/inspect-allowlist tools/ai/claude/config/hooks/allow-list.json "scripts"
+chmod +x /home/tim/local/scratch/inspect-allowlist
+/home/tim/local/scratch/inspect-allowlist tools/ai/claude/config/hooks/allow-list.json "scripts"
 ```
 
 ## Node Variant
@@ -54,6 +54,6 @@ entries.filter(e => e.includes(pattern)).forEach(e => console.log(e));
 ```
 
 ```sh
-chmod +x /tmp/oroshi/claude/scripts/inspect-allowlist
-/tmp/oroshi/claude/scripts/inspect-allowlist tools/ai/claude/config/hooks/allow-list.json scripts
+chmod +x /home/tim/local/scratch/inspect-allowlist
+/home/tim/local/scratch/inspect-allowlist tools/ai/claude/config/hooks/allow-list.json scripts
 ```

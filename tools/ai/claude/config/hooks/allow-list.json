@@ -711,6 +711,7 @@
   "rsvg-convert",
   "ruff",
   "sandbox",
+  "sandbox-build",
   "sar",
   "scp",
   "scripts/bin/ai/review/review-diff",
@@ -904,7 +905,7 @@
   "zsystem",
   "/bin/cat",
   "/bin/true",
-  "/tmp/oroshi/claude/scripts/**",
+  "/home/tim/local/scratch/**",
   "/usr/bin/curl",
   "/usr/bin/find",
   "/usr/bin/grep"

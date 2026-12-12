@@ -24,6 +24,8 @@ local -a allowList=(
   "${OROSHI_FOLDER_CACHE}/**"
   "${OROSHI_FOLDER_STATE}/**"
   "${OROSHI_FOLDER_PLANS}/**"
+  "${OROSHI_FOLDER_WORKTREES}/**"
+  "${OROSHI_FOLDER_SCRATCH}/**"
   "$HOME/.oroshi/todo.txt"
 )
 
