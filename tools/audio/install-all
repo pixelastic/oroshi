@@ -1,4 +1,5 @@
 #!/usr/bin/env zsh
+# Audio conversion, tagging and playback tools
 set -e
 
 # Utilities
@@ -14,6 +15,3 @@ set -e
 
 # Players
 "${0:h}/cmus/install"
-
-# Speech-to-text
-"${0:h}/whisper/install"
