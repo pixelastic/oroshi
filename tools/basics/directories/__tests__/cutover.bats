@@ -33,7 +33,7 @@ EOF
 export OROSHI_FOLDER_WORKTREES="${MOCK_OROSHI_FOLDER_WORKTREES:-$HOME/local/www/worktrees}"
 export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/www/plans}"
 EOF
-  cat >"$ROOT/private/tools/term/nono/config/profiles/src/oroshi.jsonc" <<'EOF'
+  cat >"$ROOT/private/tools/term/nono/config/profiles/src/base.jsonc" <<'EOF'
     "allow": [
       "$HOME/local/www/worktrees",
       "$HOME/local/www/plans",
@@ -159,7 +159,7 @@ snapshot() {
   [[ "$host" == *'$HOME/local/worktrees}'* ]]
   [[ "$host" == *'$HOME/local/state/plans}'* ]]
 
-  base="$(<"$ROOT/private/tools/term/nono/config/profiles/src/oroshi.jsonc")"
+  base="$(<"$ROOT/private/tools/term/nono/config/profiles/src/base.jsonc")"
   [[ "$base" != *"local/www"* ]]
   [[ "$base" != *"local/tmp/oroshi"* ]]
   [[ "$base" == *'"/tmp"'* ]]

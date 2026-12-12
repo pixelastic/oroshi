@@ -353,7 +353,7 @@ function changeVariablesAndProfile() {
   local zshFolder="$OROSHI_CHECKOUT/tools/term/zsh/config"
   local nonoFolder="$OROSHI_CHECKOUT/private/tools/term/nono/config/profiles/src"
   local -a replaceFiles=("$zshFolder/zshenv-guest.zsh" "$zshFolder/zshenv-host.zsh" "$nonoFolder/concerns/git.jsonc")
-  local -a baseFiles=("$nonoFolder/oroshi.jsonc")
+  local -a baseFiles=("$nonoFolder/base.jsonc")
 
   local file
   for file in $replaceFiles $baseFiles; do
