@@ -44,7 +44,7 @@ message that names the faulty key.
 
 The key never goes in `llm.jsonc`. Add a route to the nono profile,
 `$OROSHI_ROOT/private/tools/term/nono/config/profiles/src/concerns/api/<name>.jsonc`,
-listed in `build.include` of `base.jsonc`, then run `build`:
+listed in `build.include` of `profile.jsonc`, then run `sandbox-build`:
 
 ```jsonc
 // network.credentials: add "acme"
