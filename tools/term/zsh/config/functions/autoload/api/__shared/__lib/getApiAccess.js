@@ -7,7 +7,7 @@ export let __;
 // The nono profile is the single source of the routes: upstream URL, and the
 // secret name through the command that captures it
 const PROFILE_RELATIVE_PATH =
-  'private/tools/term/nono/config/profiles/dist/oroshi.json';
+  'private/tools/term/nono/config/profiles/dist/base.json';
 
 /**
  * Get the base URL and the key to call a service, in the sandbox or outside it
