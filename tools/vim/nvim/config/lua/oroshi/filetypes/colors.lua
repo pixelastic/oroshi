@@ -55,10 +55,7 @@ M.onInit = function()
   -- Git
   F.onWrite("*tools/git/git/config/src/gitconfig", executeCommands("$OROSHI_ROOT/tools/git/git/config/generate-config"))
   -- Nono
-  F.onWrite(
-    "*tools/term/nono/config/profiles/src/*.jsonc",
-    executeCommands("$OROSHI_ROOT/private/tools/term/nono/build")
-  )
+  F.onWrite("*tools/term/nono/config/profiles/src/*.jsonc", executeCommands("bin-zsh sandbox-build"))
   -- Kitty
   F.onWrite("*tools/term/kitty/config/colors.conf", executeCommands("colors-reload"))
   -- Neovim
