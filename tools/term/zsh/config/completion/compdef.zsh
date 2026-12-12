@@ -15,7 +15,7 @@
 #
 # Note: Because of compdef cache, compdef association defined here can stay
 # active even if deleted from this file. To be sure to remove them:
-# - rm -f ~/.zcompdump
+# - oroshi-reload-completion
 # - reload the shell
 source help-check || return 0
 

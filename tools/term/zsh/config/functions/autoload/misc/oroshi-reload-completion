@@ -11,6 +11,7 @@ done
 
 # Clear the completion cache
 compdump
-\rm --force ~/.zcompdump 2>/dev/null
+local dump=$OROSHI_FOLDER_STATE/zsh/zcompdump
+\rm --force $dump
 
-compinit -C
+compinit -C -d $dump
