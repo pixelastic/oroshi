@@ -25,6 +25,7 @@ O_require("oroshi/display")
 O_require("oroshi/disk")
 
 -- Filetypes
+O_require("oroshi/on-write")
 local vimConfigFolder = vim.env.OROSHI_ROOT .. "/tools/vim/nvim/config/lua/oroshi"
 local filetypePaths = F.glob("./filetypes/*.lua", {
   cwd = vimConfigFolder,

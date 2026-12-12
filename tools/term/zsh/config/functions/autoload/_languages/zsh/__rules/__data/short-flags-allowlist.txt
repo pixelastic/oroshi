@@ -42,7 +42,6 @@ git:-b
 go:-C
 go:-n
 gofumpt:-w
-gvm:-B
 # java options are single-dash words (-jar)
 java
 jo
