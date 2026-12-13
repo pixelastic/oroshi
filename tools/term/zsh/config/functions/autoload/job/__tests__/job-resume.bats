@@ -8,12 +8,11 @@ setup() {
   bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
 
-  # systemctl remembers whether the timer is enabled, so no real timer ever starts
+  # systemctl remembers whether the timer is enabled as a wants link, like systemd, so no real timer ever starts
   systemctl() {
     case "$2" in
-      enable) touch "$BATS_TMP_DIR/enabled" ;;
-      disable) rm -f "$BATS_TMP_DIR/enabled" ;;
-      is-enabled) [[ -f "$BATS_TMP_DIR/enabled" ]] ;;
+      enable) mkdir -p "$BATS_TMP_DIR/config/systemd/user/timers.target.wants" && touch "$BATS_TMP_DIR/config/systemd/user/timers.target.wants/$4" ;;
+      disable) rm -f "$BATS_TMP_DIR/config/systemd/user/timers.target.wants/$4" ;;
     esac
   }
 

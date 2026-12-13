@@ -65,3 +65,32 @@ run_build() {
   bats_run_zsh "$sourcePrefix && HOME=/home/x XDG_CONFIG_HOME= job-unit-folder"
   [[ "$output" == "/home/x/.config/systemd/user" ]]
 }
+
+@test "next run of a daily calendar is a future time at the calendar hour" {
+  bats_run_zsh "$sourcePrefix && job-unit-next-run '*-*-* 03:04:00'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ 03:04$ ]]
+  [[ $(date --date "$output" +%s) -gt $(date +%s) ]]
+  [[ $(date --date "$output" +%s) -le $(date --date "+1 day 1 minute" +%s) ]]
+}
+
+@test "next run of a weekly calendar falls on the calendar weekday" {
+  bats_run_zsh "$sourcePrefix && job-unit-next-run 'Mon *-*-* 03:04:00'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ 03:04$ ]]
+  [[ "$(LC_ALL=C date --date "$output" +%a)" == "Mon" ]]
+  [[ $(date --date "$output" +%s) -gt $(date +%s) ]]
+}
+
+@test "next run of a monthly calendar falls on the calendar day" {
+  bats_run_zsh "$sourcePrefix && job-unit-next-run '*-*-15 03:04:00'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-15\ 03:04$ ]]
+  [[ $(date --date "$output" +%s) -gt $(date +%s) ]]
+}
+
+@test "next run of a monthly calendar skips the months without that day" {
+  bats_run_zsh "$sourcePrefix && job-unit-next-run '*-*-31 03:04:00'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-31\ 03:04$ ]]
+}

@@ -84,3 +84,45 @@ EOF
   [[ "$debugLine" != "" ]] && echo "$debugLine"
   return 0
 }
+
+# Print the next run of a recurring calendar, as YYYY-MM-DD HH:MM
+# It reads the three shapes job-unit-build writes, so it needs no systemd-analyze
+# Usage:
+# $ job-unit-next-run '*-*-* 03:04:00'       # Daily
+# $ job-unit-next-run 'Mon *-*-* 03:04:00'   # Weekly
+# $ job-unit-next-run '*-*-15 03:04:00'      # Monthly
+function job-unit-next-run() {
+  setopt local_options err_return
+
+  local calendar="$1"
+  local time="${calendar[-8,-4]}"
+  local now=$(date +%s)
+
+  # The first match in the future wins
+  local day
+  local candidate
+  if [[ "$calendar" == "*-*-"[0-9]* ]]; then
+    # Months that lack the day are skipped, because date rolls them over to the next month
+    local dayOfMonth="${calendar[5,6]}"
+    local month
+    for offset in {0..13}; do
+      month="$(date --date "$(date +%Y-%m-01) +${offset} months" +%Y-%m)"
+      candidate="${month}-${dayOfMonth} ${time}"
+      [[ "$(date --date "$candidate" +"%Y-%m-%d %H:%M" 2>/dev/null)" != "$candidate" ]] && continue
+      [[ $(date --date "$candidate" +%s) -gt $now ]] && break
+      candidate=""
+    done
+    echo "$candidate"
+    return 0
+  fi
+
+  local weekday="${calendar[1,3]}"
+  for offset in {0..7}; do
+    day="$(date --date "+${offset} days" +%Y-%m-%d)"
+    candidate="${day} ${time}"
+    [[ $(date --date "$candidate" +%s) -le $now ]] && continue
+    [[ "$calendar" == "*-*-* "* ]] && break
+    [[ "$(LC_ALL=C date --date "$day" +%a)" == "$weekday" ]] && break
+  done
+  echo "$candidate"
+}

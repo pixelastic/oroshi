@@ -8,8 +8,11 @@ setup() {
   bats_mock_env XDG_CONFIG_HOME "$BATS_TMP_DIR/config"
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
 
-  # systemctl succeeds for every call, so every timer reads as enabled
-  systemctl() { return 0; }
+  # systemctl enable links the timer in the wants folder, like systemd does
+  systemctl() {
+    [[ "$2" == "enable" ]] && mkdir -p "$BATS_TMP_DIR/config/systemd/user/timers.target.wants" && touch "$BATS_TMP_DIR/config/systemd/user/timers.target.wants/$4"
+    return 0
+  }
 
   # The sandbox script path is longer than the default 80 columns of the table
   terminal-width() {
@@ -72,8 +75,7 @@ setup() {
 
 @test "marks a job whose timer is not enabled as paused" {
   bats_run_zsh "job-add --name scan --date '2099-01-02 03:04' --script $BATS_TMP_DIR/scripts/scan.sh"
-  systemctl() { return 1; }
-  bats_mock systemctl
+  rm "$BATS_TMP_DIR/config/systemd/user/timers.target.wants/oroshi-job-scan.timer"
   bats_run_zsh "job-list scan --json"
   [[ "$(jq --raw-output '.[0].state' <<<"$output")" == "paused" ]]
 }
