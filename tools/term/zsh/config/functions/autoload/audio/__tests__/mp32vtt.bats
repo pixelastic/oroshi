@@ -3,8 +3,8 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
   touch "$BATS_TMP_DIR/talk.mp3"
-  # Stub the secret store: only OPENAI_API_KEY_WHISPER is stored
-  secret-read() { [[ "$1" == OPENAI_API_KEY_WHISPER ]] && printf 'stored-key'; }
+  # Stub the secret store: only OPENAI_API_KEY_STT is stored
+  secret-read() { [[ "$1" == OPENAI_API_KEY_STT ]] && printf 'stored-key'; }
   curl() {
     printf '%s\n' "$@" > "$BATS_TMP_DIR/curl_args.txt"
     echo "WEBVTT"
@@ -18,7 +18,7 @@ setup() {
   [[ "$(cat "$BATS_TMP_DIR/talk.vtt")" == "WEBVTT" ]]
 }
 
-@test "sends the OPENAI_API_KEY_WHISPER secret as bearer key" {
+@test "sends the OPENAI_API_KEY_STT secret as bearer key" {
   bats_run_zsh "mp32vtt '$BATS_TMP_DIR/talk.mp3'"
   [[ "$(cat "$BATS_TMP_DIR/curl_args.txt")" == *"Authorization: Bearer stored-key"* ]]
 }
@@ -32,6 +32,6 @@ setup() {
 
   bats_run_zsh "mp32vtt '$BATS_TMP_DIR/talk.mp3'"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"secret-write OPENAI_API_KEY_WHISPER"* ]]
+  [[ "$output" == *"secret-write OPENAI_API_KEY_STT"* ]]
   [[ ! -f "$BATS_TMP_DIR/curl_args.txt" ]]
 }

@@ -7,8 +7,8 @@ setup() {
 
 # --- transcribeFile ---
 
-@test "transcribeFile sends the OPENAI_API_KEY_WHISPER secret as bearer key" {
-  secret-read() { [[ "$1" == OPENAI_API_KEY_WHISPER ]] && printf 'stored-key'; }
+@test "transcribeFile sends the OPENAI_API_KEY_STT secret as bearer key" {
+  secret-read() { [[ "$1" == OPENAI_API_KEY_STT ]] && printf 'stored-key'; }
   curl() { printf '%s\n' "$@"; }
   bats_mock secret-read curl
 
@@ -29,6 +29,6 @@ setup() {
   touch "$BATS_TMP_DIR/recording.wav"
   bats_run_zsh "$sourcePrefix && transcribeFile '$BATS_TMP_DIR/recording.wav'"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"Unknown secret OPENAI_API_KEY_WHISPER"* ]]
+  [[ "$output" == *"Unknown secret OPENAI_API_KEY_STT"* ]]
   [[ "$output" != *"should not be called"* ]]
 }

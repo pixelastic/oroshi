@@ -23,7 +23,7 @@ fi
 # Split in two lines, so a missing secret stops the script
 # zsh-lint disable=noSplitLocal
 local apiKey
-apiKey="$(secret-read OPENAI_API_KEY_WHISPER)"
+apiKey="$(secret-read OPENAI_API_KEY_STT)"
 
 local outputFile="${inputFile:r}.vtt"
 
