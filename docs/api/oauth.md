@@ -10,7 +10,7 @@ An OAuth API adds a command and a file, and changes two shared modules:
 - A [`login`](reference/commands/login.md) command, which gets the tokens and
   saves them.
 - A tokens file, written by `login`:
-  `$OROSHI_FOLDER_STATE/<service>/tokens.json` (or `tokens-<account>.json` for a
+  `$OROSHI_FOLDER_VAULT/<service>/tokens.json` (or `tokens-<account>.json` for a
   non-default account). The glossary of the service defines the keys of the
   file.
 - A [`getConfig`](#getconfig) that reads the tokens file.
@@ -33,7 +33,7 @@ The wrapper, the bin and the module of `login` follow the template of
 ## `getConfig`
 
 [`getConfig`](reference/lib/getConfig.md) reads the tokens file instead of an
-environment variable: `$OROSHI_FOLDER_STATE/<service>/tokens.json`, the file
+environment variable: `$OROSHI_FOLDER_VAULT/<service>/tokens.json`, the file
 that `login` writes. It returns the tokens of the account, with the client
 credentials and the settings of the service.
 
@@ -41,7 +41,7 @@ When the tokens file is missing, it fails early with a `firostError` coded
 `<SERVICE>_LOGIN_REQUIRED`. The message tells the user what to run:
 `run <service>-login`.
 
-The test points `OROSHI_FOLDER_STATE` to a temporary folder. It checks that a
+The test points `OROSHI_FOLDER_VAULT` to a temporary folder. It checks that a
 missing tokens file throws the typed error.
 
 ## `callApi`

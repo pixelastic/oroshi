@@ -3,18 +3,19 @@
 The `install` script next to this file creates the folders under `~/local`. Each
 folder has one role and one sandbox rule.
 
-| Folder      | Role                                                   | Sandbox access                                        |
-| ----------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| `mount`     | network and cloud drives (`gdrive`, `hylea`, `s3`)     | none                                                  |
-| `bin`       | symlinks to executables                                | read, execute                                         |
-| `opt`       | clones that are executed, downloaded binaries          | read, execute                                         |
-| `clone`     | clones that are only read, never executed              | read, write                                           |
-| `dev`       | `algolia`, `pixelastic.com`, `projects`, `rp`, `talks` | launch folder, plus folders listed in linked projects |
-| `plans`     | PRDs and issues of the worktrees                       | read, write                                           |
-| `state`     | the oroshi state folder: session dumps, backups        | read, write                                           |
-| `worktrees` | sidequest worktrees                                    | read, write, execute                                  |
-| `scratch`   | throw-away agent scripts                               | read, write, execute                                  |
-| `tmp`       | the user's default drop folder                         | read, write; launch folder also executes              |
+| Folder      | Role                                                              | Sandbox access                                        |
+| ----------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| `mount`     | network and cloud drives (`gdrive`, `hylea`, `s3`)                | none                                                  |
+| `bin`       | symlinks to executables                                           | read, execute                                         |
+| `opt`       | clones that are executed, downloaded binaries                     | read, execute                                         |
+| `clone`     | clones that are only read, never executed                         | read, write                                           |
+| `dev`       | `algolia`, `pixelastic.com`, `projects`, `rp`, `talks`            | launch folder, plus folders listed in linked projects |
+| `plans`     | PRDs and issues of the worktrees                                  | read, write                                           |
+| `state`     | the oroshi state folder: session dumps, backups                   | read, write                                           |
+| `vault`     | sensitive data, out of reach of agents; one subfolder per service | none, ever                                            |
+| `worktrees` | sidequest worktrees                                               | read, write, execute                                  |
+| `scratch`   | throw-away agent scripts                                          | read, write, execute                                  |
+| `tmp`       | the user's default drop folder                                    | read, write; launch folder also executes              |
 
 ## `opt` or `clone`
 
@@ -80,6 +81,17 @@ execute from it.
 
 **Never purge `state` as a whole.** It holds data that exists nowhere else.
 Delete specific entries only.
+
+### `vault`
+
+Holds sensitive data that no agent may read: the OAuth tokens and the Google
+client credentials. The `OROSHI_FOLDER_VAULT` variable points here. It has one
+subfolder per service (`google`, `bluesky`). No sandbox concern grants it, and
+it stays outside `state` because Landlock refuses a deny inside an allowed
+folder.
+
+- Goes in: tokens and client credentials, one subfolder per service.
+- Does not go in: data an agent needs (use `state`).
 
 ### `worktrees`
 

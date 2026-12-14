@@ -8,5 +8,5 @@ import { absolute, env } from 'firost';
 export function tokensPath(account) {
   const isDefault = !account || account === 'default';
   const filename = isDefault ? 'tokens.json' : `tokens-${account}.json`;
-  return absolute(env('OROSHI_FOLDER_STATE'), 'google', filename);
+  return absolute(env('OROSHI_FOLDER_VAULT'), 'google', filename);
 }

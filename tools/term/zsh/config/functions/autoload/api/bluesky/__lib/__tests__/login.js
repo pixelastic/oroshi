@@ -6,7 +6,7 @@ describe('login', () => {
   let client;
   beforeEach(() => {
     testDirectory = tmpDirectory('bluesky/login');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
     client = {
       authorize: vi.fn().mockReturnValue(new URL('https://bsky.social/auth')),
       callback: vi.fn(),

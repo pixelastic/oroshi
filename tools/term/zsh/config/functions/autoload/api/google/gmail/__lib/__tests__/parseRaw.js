@@ -5,8 +5,7 @@ import { __ as threadListRaw } from '../thread/threadListRaw.js';
 describe('parseRaw', () => {
   beforeEach(() => {
     vi.spyOn(separatorsInternals, 'readIcons').mockReturnValue({
-      'table-separator': '▮',
-      'table-separator-secondary': '▯',
+      'table-separator': { default: '▮', secondary: '▯' },
     });
   });
 

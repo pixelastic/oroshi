@@ -5,9 +5,7 @@ describe('getConfig', () => {
   let testDirectory;
   beforeEach(async () => {
     testDirectory = tmpDirectory('google/getConfig');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
-    vi.stubEnv('OROSHI_GOOGLE_CLIENT_ID', 'client-id');
-    vi.stubEnv('OROSHI_GOOGLE_CLIENT_SECRET', 'client-secret');
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
     vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID', 'docs-folder');
     vi.stubEnv('OROSHI_GOOGLE_DRIVE_SLIDES_FOLDER_ID', 'slides-folder');
     vi.stubEnv('OROSHI_GOOGLE_DRIVE_DOCS_FOLDER_ID_PERSO', 'docs-folder-perso');
@@ -16,6 +14,10 @@ describe('getConfig', () => {
       'slides-folder-perso',
     );
     vi.stubEnv('OROSHI_MD2GDOC_REFERENCE_DOC', '/config/reference.docx');
+    await writeJson(
+      { client_id: 'client-id', client_secret: 'client-secret' },
+      `${testDirectory}/google/client.json`,
+    );
     await writeJson(
       { refresh_token: 'default-refresh' },
       `${testDirectory}/google/tokens.json`,
@@ -125,11 +127,8 @@ describe('getConfig', () => {
     },
   );
 
-  it.each([
-    { title: 'client id', variable: 'OROSHI_GOOGLE_CLIENT_ID' },
-    { title: 'client secret', variable: 'OROSHI_GOOGLE_CLIENT_SECRET' },
-  ])('throws when the $title is empty', async ({ variable }) => {
-    vi.stubEnv(variable, '');
+  it('throws when client.json is missing', async () => {
+    await remove(`${testDirectory}/google/client.json`);
 
     let actual = null;
     try {
@@ -139,6 +138,5 @@ describe('getConfig', () => {
     }
 
     expect(actual).toHaveProperty('code', 'GOOGLE_CREDENTIALS_MISSING');
-    expect(actual).toHaveProperty('message', `Set ${variable}`);
   });
 });

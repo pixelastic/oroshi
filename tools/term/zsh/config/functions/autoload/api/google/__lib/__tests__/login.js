@@ -7,7 +7,7 @@ describe('login', () => {
   let testDirectory;
   beforeEach(() => {
     testDirectory = tmpDirectory('google/login');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
     vi.spyOn(__, 'getClientCredentials').mockReturnValue({
       clientId: 'client-id',
       clientSecret: 'client-secret',

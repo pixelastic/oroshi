@@ -6,7 +6,7 @@ describe('setAccount', () => {
   let testDirectory;
   beforeEach(async () => {
     testDirectory = tmpDirectory('bluesky/setAccount');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
     await writeJson(
       { session: 'default-session' },
       `${testDirectory}/bluesky/tokens.json`,

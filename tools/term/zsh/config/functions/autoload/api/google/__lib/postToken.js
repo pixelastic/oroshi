@@ -11,7 +11,7 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
  * @returns {Promise<object>} The JSON response of the token endpoint
  */
 export async function postToken(params) {
-  const { clientId, clientSecret } = __.getClientCredentials();
+  const { clientId, clientSecret } = await __.getClientCredentials();
 
   const body = new URLSearchParams({
     ...params,

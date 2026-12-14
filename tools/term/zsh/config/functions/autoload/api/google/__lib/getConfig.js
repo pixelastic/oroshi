@@ -12,9 +12,9 @@ export let __;
 export async function getConfig() {
   const { account } = __;
 
-  // The client comes from the environment, the tokens from the file written by
+  // The client comes from the vault, the tokens from the file written by
   // google-login
-  const { clientId, clientSecret } = getClientCredentials();
+  const { clientId, clientSecret } = await getClientCredentials();
   const path = tokensPath(account);
 
   // Fail early when the user never logged in

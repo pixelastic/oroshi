@@ -9,6 +9,11 @@ skip_global_compinit=1
 # outlive the session (session dumps, caches we want to keep, etc).
 export OROSHI_FOLDER_STATE="$HOME/local/state"
 
+# Sensitive data (OAuth tokens and clients), one subfolder per service. No agent
+# sandbox can reach it. Keep it outside the state folder: Landlock refuses a
+# deny inside an allowed folder.
+export OROSHI_FOLDER_VAULT="$HOME/local/vault"
+
 # Discardable runtime cache: lives under /tmp, lost on reboot or the system's
 # 30-day age cleanup. Use for throw-away runtime files (sockets, beacons, etc).
 export OROSHI_FOLDER_CACHE="/tmp/oroshi"

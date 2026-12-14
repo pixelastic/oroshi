@@ -27,7 +27,7 @@ export async function login(options = {}) {
   const { account } = options;
 
   // Send the user to the consent page, and wait for the code Google sends back
-  const { clientId } = __.getClientCredentials();
+  const { clientId } = await __.getClientCredentials();
   const authorizeUrl = `${AUTHORIZE_URL}?${new URLSearchParams({
     client_id: clientId,
     redirect_uri: REDIRECT_URI,

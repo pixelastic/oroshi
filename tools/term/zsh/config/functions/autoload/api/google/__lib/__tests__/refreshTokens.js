@@ -6,7 +6,7 @@ describe('refreshTokens', () => {
   let testDirectory;
   beforeEach(async () => {
     testDirectory = tmpDirectory('google/refreshTokens');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
     vi.spyOn(__, 'postToken').mockReturnValue({
       access_token: 'new-access',
       expires_in: 3599,

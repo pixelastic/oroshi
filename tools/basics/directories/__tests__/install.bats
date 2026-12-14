@@ -10,7 +10,7 @@ setup() {
 @test "creates every folder of the target layout" {
   run "$INSTALL"
   [[ "$status" -eq 0 ]]
-  for folder in bin opt clone dev state worktrees scratch tmp; do
+  for folder in bin opt clone dev state vault worktrees scratch tmp; do
     [[ -d "$HOME/local/$folder" ]]
   done
 }

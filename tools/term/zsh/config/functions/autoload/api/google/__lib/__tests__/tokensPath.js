@@ -2,7 +2,7 @@ import { tokensPath } from '../tokensPath.js';
 
 describe('tokensPath', () => {
   beforeEach(() => {
-    vi.stubEnv('OROSHI_FOLDER_STATE', '/state');
+    vi.stubEnv('OROSHI_FOLDER_VAULT', '/vault');
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -16,6 +16,6 @@ describe('tokensPath', () => {
   ])('returns the path of $title', ({ input, expected }) => {
     const actual = tokensPath(input);
 
-    expect(actual).toEqual(`/state/google/${expected}`);
+    expect(actual).toEqual(`/vault/google/${expected}`);
   });
 });

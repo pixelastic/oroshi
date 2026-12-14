@@ -105,7 +105,7 @@ export async function login(options = {}) {
   // uses tokens-<account>.json
   const filename = account ? `tokens-${account}.json` : 'tokens.json';
   const tokensPath = absolute(
-    env('OROSHI_FOLDER_STATE'),
+    env('OROSHI_FOLDER_VAULT'),
     '<service>',
     filename,
   );
@@ -127,7 +127,7 @@ The test lives in `<service>/__lib/__tests__/login.js`.
 
 The vitest test covers the module only. It mocks everything that opens a browser
 (and everything that waits for the grant or exchanges it) through `__`. It
-points `OROSHI_FOLDER_STATE` to a temporary folder, and checks at least three
+points `OROSHI_FOLDER_VAULT` to a temporary folder, and checks at least three
 behaviors:
 
 - Given no account, the module writes the tokens to `<service>/tokens.json`.

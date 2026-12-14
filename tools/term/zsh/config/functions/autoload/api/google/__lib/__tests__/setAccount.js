@@ -6,9 +6,11 @@ describe('setAccount', () => {
   let testDirectory;
   beforeEach(async () => {
     testDirectory = tmpDirectory('google/setAccount');
-    vi.stubEnv('OROSHI_FOLDER_STATE', testDirectory);
-    vi.stubEnv('OROSHI_GOOGLE_CLIENT_ID', 'client-id');
-    vi.stubEnv('OROSHI_GOOGLE_CLIENT_SECRET', 'client-secret');
+    vi.stubEnv('OROSHI_FOLDER_VAULT', testDirectory);
+    await writeJson(
+      { client_id: 'client-id', client_secret: 'client-secret' },
+      `${testDirectory}/google/client.json`,
+    );
     await writeJson(
       { refresh_token: 'default-refresh' },
       `${testDirectory}/google/tokens.json`,
