@@ -713,6 +713,7 @@
   "ruff",
   "sandbox",
   "sandbox-build",
+  "sandbox-end",
   "sar",
   "scp",
   "scripts/bin/ai/review/review-diff",
