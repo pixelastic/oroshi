@@ -26,6 +26,8 @@
   "providers": {
     "groq": {
       "service": "groq",
+      "upstream": "https://api.groq.com",
+      "secret": "GROQ_API_KEY",
       "apiPath": "openai/v1",
       "protocol": "openai",
       "knownModels": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],

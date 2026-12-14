@@ -168,3 +168,23 @@ BASH
   [[ "$status" -eq 0 ]]
   [[ "${lines[0],,}" == *"pong"* ]]
 }
+
+# Uses the real network
+# bats test_tags=slow
+@test "answers with the Groq provider outside the sandbox" {
+  bats_run_zsh "llm-prompt --small 'Reply with the word pong'"
+  [[ "$status" -eq 0 ]]
+  [[ "${output,,}" == *"pong"* ]]
+}
+
+# Uses the real network
+# bats test_tags=slow
+@test "answers with the Groq provider inside the sandbox" {
+  sandbox_fail_if_sandboxed
+  sandbox_project_dir 'llm-prompt'
+  build_phantom_profile
+
+  bats_sandbox_run_phantom zsh -c "llm-prompt --small 'Reply with the word pong'"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0],,}" == *"pong"* ]]
+}
