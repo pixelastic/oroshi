@@ -2,6 +2,10 @@ import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
 
 export let __;
 
+const UPSTREAM = 'https://api.airtable.com';
+const CONTENT_UPSTREAM = 'https://content.airtable.com';
+const SECRET = 'AIRTABLE_TOKEN';
+
 /**
  * Read the configuration of Airtable: the base URL and the key come from
  * getApiAccess
@@ -13,13 +17,14 @@ export async function getConfig(options = {}) {
   const { content } = options;
   const { account } = __;
 
-  // The account and the host select the route in the nono profile:
-  // airtable[_<account>][_content]
-  const service = ['airtable', account, content && 'content']
-    .filter(Boolean)
-    .join('_');
+  // The account suffixes the secret: AIRTABLE_TOKEN_<ACCOUNT>. Both hosts
+  // share it
+  const suffix = account ? `_${account.toUpperCase()}` : '';
 
-  const { baseUrl, key } = await __.getApiAccess(service);
+  const { baseUrl, key } = await __.getApiAccess({
+    upstream: content ? CONTENT_UPSTREAM : UPSTREAM,
+    secret: `${SECRET}${suffix}`,
+  });
   return { baseUrl, key };
 }
 

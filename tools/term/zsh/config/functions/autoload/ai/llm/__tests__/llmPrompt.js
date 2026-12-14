@@ -5,13 +5,13 @@ describe('llmPrompt', () => {
   const config = {
     providers: {
       groq: {
-        service: 'groq',
+        upstream: 'https://groq.example.com',
+        secret: 'GROQ_SECRET',
         apiPath: 'openai/v1',
         protocol: 'openai',
         knownModels: ['openai/gpt-oss-120b'],
       },
       anthropic: {
-        service: 'anthropic',
         upstream: 'https://anthropic.example.com',
         secret: 'ANTHROPIC_SECRET',
         apiPath: 'v1',
@@ -19,7 +19,8 @@ describe('llmPrompt', () => {
         knownModels: ['claude-haiku-4-5-20251001'],
       },
       anthropic_second: {
-        service: 'oroshi_anthropic_second',
+        upstream: 'https://anthropic2.example.com',
+        secret: 'ANTHROPIC_SECOND_SECRET',
         apiPath: 'v1',
         protocol: 'anthropic',
       },
@@ -28,15 +29,10 @@ describe('llmPrompt', () => {
 
   beforeEach(() => {
     vi.spyOn(__, 'loadConfig').mockReturnValue(config);
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => {
-      if (access.upstream) {
-        return { baseUrl: access.upstream, key: `${access.secret}-key` };
-      }
-      return {
-        baseUrl: `https://${access}.example.com`,
-        key: `${access}-key`,
-      };
-    });
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
+    }));
     vi.spyOn(__, 'callModel').mockReturnValue({
       choices: [{ message: { content: 'ok' } }],
     });
@@ -51,18 +47,21 @@ describe('llmPrompt', () => {
     expect(actual).toEqual('ok');
   });
 
-  it('sends the OpenAI request for Groq to the base URL of its service', async () => {
+  it('sends the OpenAI request for Groq to the upstream of its provider', async () => {
     await llmPrompt({
       model: 'groq/openai/gpt-oss-120b',
       system: 'Be brief',
       prompt: 'say ok',
     });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith('groq');
+    expect(__.getApiAccess).toHaveBeenCalledWith({
+      upstream: 'https://groq.example.com',
+      secret: 'GROQ_SECRET',
+    });
     expect(__.callModel).toHaveBeenCalledWith({
       url: 'https://groq.example.com/openai/v1/chat/completions',
       headers: {
-        Authorization: 'Bearer groq-key',
+        Authorization: 'Bearer GROQ_SECRET-key',
         'Content-Type': 'application/json',
       },
       body: {
@@ -126,12 +125,15 @@ describe('llmPrompt', () => {
 
     await llmPrompt({ model: 'anthropic_second/claude-haiku', prompt: 'hi' });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith('oroshi_anthropic_second');
+    expect(__.getApiAccess).toHaveBeenCalledWith({
+      upstream: 'https://anthropic2.example.com',
+      secret: 'ANTHROPIC_SECOND_SECRET',
+    });
     expect(__.callModel).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: 'https://oroshi_anthropic_second.example.com/v1/messages',
+        url: 'https://anthropic2.example.com/v1/messages',
         headers: expect.objectContaining({
-          'x-api-key': 'oroshi_anthropic_second-key',
+          'x-api-key': 'ANTHROPIC_SECOND_SECRET-key',
         }),
       }),
     );

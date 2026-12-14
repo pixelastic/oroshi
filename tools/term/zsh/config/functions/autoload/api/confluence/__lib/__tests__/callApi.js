@@ -40,13 +40,13 @@ describe('callApi', () => {
     expect(request).toHaveProperty('headers.Authorization', 'Basic secret-key');
   });
 
-  it('sends the Bearer authorization header in the sandbox', async () => {
+  it('sends the Basic authorization header in the sandbox too', async () => {
     vi.stubEnv('OROSHI_SANDBOX', '1');
 
     await callApi('pages/123');
 
     const actual = __.fetch.mock.calls[0][1].headers.Authorization;
-    expect(actual).toEqual('Bearer secret-key');
+    expect(actual).toEqual('Basic secret-key');
   });
 
   it('uses the API path it is given instead of the default one', async () => {

@@ -11,7 +11,8 @@ describe('loadConfig', () => {
   });
 
   const validProvider = {
-    service: 'example',
+    upstream: 'https://api.example.com',
+    secret: 'EXAMPLE_API_KEY',
     apiPath: 'v1',
     protocol: 'openai',
     knownModels: ['model-a'],
@@ -56,7 +57,8 @@ describe('loadConfig', () => {
     const actual = await loadConfig();
 
     expect(actual).toHaveProperty('providers.groq', {
-      service: 'groq',
+      upstream: 'https://api.groq.com',
+      secret: 'GROQ_API_KEY',
       apiPath: 'openai/v1',
       protocol: 'openai',
       knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
@@ -71,7 +73,8 @@ describe('loadConfig', () => {
     const actual = await loadConfig();
 
     expect(actual).toHaveProperty('providers.anthropic', {
-      service: 'oroshi_anthropic',
+      upstream: 'https://api.anthropic.com',
+      secret: 'ANTHROPIC_API_KEY_PRO',
       apiPath: 'v1',
       protocol: 'anthropic',
       knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
@@ -116,9 +119,14 @@ describe('loadConfig', () => {
       expected: 'providers must be an object',
     },
     {
-      title: 'service missing',
-      input: { service: undefined },
-      expected: 'providers.example.service must be a non-empty string',
+      title: 'upstream missing',
+      input: { upstream: undefined },
+      expected: 'providers.example.upstream must be a non-empty string',
+    },
+    {
+      title: 'secret missing',
+      input: { secret: undefined },
+      expected: 'providers.example.secret must be a non-empty string',
     },
     {
       title: 'apiPath missing',

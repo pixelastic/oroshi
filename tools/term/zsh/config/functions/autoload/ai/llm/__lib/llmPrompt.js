@@ -22,10 +22,10 @@ export async function llmPrompt({ model, system, prompt }) {
   const resolved = resolveModel(config, model);
   const { provider, protocol } = resolved;
 
-  const access = provider.upstream
-    ? { upstream: provider.upstream, secret: provider.secret }
-    : provider.service;
-  const { baseUrl, key } = await __.getApiAccess(access);
+  const { baseUrl, key } = await __.getApiAccess({
+    upstream: provider.upstream,
+    secret: provider.secret,
+  });
 
   const adapter = ADAPTERS[protocol];
   const request = adapter.buildRequest({

@@ -17,11 +17,10 @@ command belongs in the header of its wrapper.
 **Token**:
 
 The single API token (`AIRTABLE_TOKEN`) of this **Key API**, with the read and
-write scopes, read with `getApiAccess('airtable')`, sent as
-`Authorization: Bearer <token>`. The uploads go to another host, so they use the
-route `airtable_content`, with the same secret. Another account chosen with
-`--account` has its own routes, `airtable_<account>` and
-`airtable_<account>_content`, in the nono profile. There is no **Login**.
+write scopes, read with `getApiAccess` and sent as
+`Authorization: Bearer <token>`. The uploads go to another host, with the same
+secret. Another account chosen with `--account` has its own secret,
+`AIRTABLE_TOKEN_<ACCOUNT>`, on the same hosts. There is no **Login**.
 
 _Avoid_: key, read token, write token
 

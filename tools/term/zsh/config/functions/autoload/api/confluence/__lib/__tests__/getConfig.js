@@ -7,9 +7,9 @@ describe('getConfig', () => {
     vi.stubEnv('CONFLUENCE_DOMAIN', 'work.atlassian.net');
     vi.stubEnv('CONFLUENCE_CLOUD_ID_PERSO', 'perso-cloud');
     vi.stubEnv('CONFLUENCE_DOMAIN_PERSO', 'home.atlassian.net');
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
   });
   afterEach(() => {
@@ -22,8 +22,8 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        baseUrl: 'https://confluence.example.com',
-        key: 'confluence-key',
+        baseUrl: 'https://api.atlassian.com',
+        key: 'CONFLUENCE_API_TOKEN-key',
         cloudId: 'default-cloud',
         domain: 'work.atlassian.net',
       },
@@ -32,8 +32,8 @@ describe('getConfig', () => {
       title: 'named account',
       input: 'perso',
       expected: {
-        baseUrl: 'https://confluence_perso.example.com',
-        key: 'confluence_perso-key',
+        baseUrl: 'https://api.atlassian.com',
+        key: 'CONFLUENCE_API_TOKEN_PERSO-key',
         cloudId: 'perso-cloud',
         domain: 'home.atlassian.net',
       },

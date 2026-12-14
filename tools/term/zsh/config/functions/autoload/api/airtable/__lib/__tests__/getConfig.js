@@ -3,9 +3,9 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
   });
   afterEach(() => {
@@ -18,8 +18,8 @@ describe('getConfig', () => {
       account: null,
       options: undefined,
       expected: {
-        baseUrl: 'https://airtable.example.com',
-        key: 'airtable-key',
+        baseUrl: 'https://api.airtable.com',
+        key: 'AIRTABLE_TOKEN-key',
       },
     },
     {
@@ -27,8 +27,8 @@ describe('getConfig', () => {
       account: 'perso',
       options: undefined,
       expected: {
-        baseUrl: 'https://airtable_perso.example.com',
-        key: 'airtable_perso-key',
+        baseUrl: 'https://api.airtable.com',
+        key: 'AIRTABLE_TOKEN_PERSO-key',
       },
     },
     {
@@ -36,8 +36,8 @@ describe('getConfig', () => {
       account: null,
       options: { content: true },
       expected: {
-        baseUrl: 'https://airtable_content.example.com',
-        key: 'airtable_content-key',
+        baseUrl: 'https://content.airtable.com',
+        key: 'AIRTABLE_TOKEN-key',
       },
     },
     {
@@ -45,8 +45,8 @@ describe('getConfig', () => {
       account: 'perso',
       options: { content: true },
       expected: {
-        baseUrl: 'https://airtable_perso_content.example.com',
-        key: 'airtable_perso_content-key',
+        baseUrl: 'https://content.airtable.com',
+        key: 'AIRTABLE_TOKEN_PERSO-key',
       },
     },
   ])(

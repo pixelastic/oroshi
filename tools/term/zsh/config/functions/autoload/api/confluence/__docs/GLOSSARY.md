@@ -18,9 +18,10 @@ its wrapper.
 
 The Atlassian API token of this **Key API**, with the **Email**. The secret
 `CONFLUENCE_API_TOKEN` stores them as the base64 of `email:token`, read with
-`getApiAccess('confluence')` and sent as `Authorization: Basic <secret>`.
-Another account chosen with `--account` has its own route,
-`confluence_<account>`, in the nono profile. There is no **Login**.
+`getApiAccess` and sent as `Authorization: Basic <secret>`. In the sandbox, the
+secret is a phantom that the nono proxy swaps. Another account chosen with
+`--account` has its own secret, `CONFLUENCE_API_TOKEN_<ACCOUNT>`. There is no
+**Login**.
 
 _Avoid_: key, password, OAuth token
 

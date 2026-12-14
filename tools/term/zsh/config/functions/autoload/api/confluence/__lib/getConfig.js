@@ -4,6 +4,9 @@ import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
 
 export let __;
 
+const UPSTREAM = 'https://api.atlassian.com';
+const SECRET = 'CONFLUENCE_API_TOKEN';
+
 /**
  * Read the configuration of Confluence: the base URL and the key come from
  * getApiAccess, the site from the environment
@@ -12,10 +15,8 @@ export let __;
 export async function getConfig() {
   const { account } = __;
 
-  // The account has its own route in the nono profile: confluence_<account>
-  const service = account ? `confluence_${account}` : 'confluence';
-
-  // The account selects the variables: CONFLUENCE_CLOUD_ID_<ACCOUNT>
+  // The account suffixes the secret and selects the variables:
+  // CONFLUENCE_API_TOKEN_<ACCOUNT>, CONFLUENCE_CLOUD_ID_<ACCOUNT>
   const suffix = account ? `_${account.toUpperCase()}` : '';
   const variables = {
     cloudId: `CONFLUENCE_CLOUD_ID${suffix}`,
@@ -30,7 +31,10 @@ export async function getConfig() {
     return process.env[variable];
   });
 
-  const { baseUrl, key } = await __.getApiAccess(service);
+  const { baseUrl, key } = await __.getApiAccess({
+    upstream: UPSTREAM,
+    secret: `${SECRET}${suffix}`,
+  });
   return { baseUrl, key, ...site };
 }
 
