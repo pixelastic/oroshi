@@ -2,27 +2,23 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  # Stub the secret store: only MICROLINK_API_KEY is stored
-  secret-read() { [[ "$1" == MICROLINK_API_KEY ]] && printf 'stored-key'; }
+  # Record any secret read, so a test can assert there is none
+  secret-read() {
+    echo "$1" > "$BATS_TMP_DIR/secret_read.txt"
+    return 1
+  }
   wget() { printf '%s\n' "$@" > "$BATS_TMP_DIR/wget_args.txt"; }
   bats_mock secret-read wget
 }
 
-@test "sends the MICROLINK_API_KEY secret as apiKey parameter" {
+@test "calls the free endpoint without a key" {
   bats_run_zsh "url2img https://example.com '$BATS_TMP_DIR/out.png'"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/wget_args.txt")" == *"apiKey=stored-key"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/wget_args.txt")" == *"https://api.microlink.io/?url="* ]]
+  [[ "$(cat "$BATS_TMP_DIR/wget_args.txt")" != *"apiKey"* ]]
 }
 
-@test "fails with the message of secret-read when the secret is missing" {
-  secret-read() {
-    echo "Unknown secret $1, set it with: secret-write $1" >&2
-    return 1
-  }
-  bats_mock secret-read
-
+@test "does not read any secret" {
   bats_run_zsh "url2img https://example.com '$BATS_TMP_DIR/out.png'"
-  [[ "$status" -ne 0 ]]
-  [[ "$output" == *"secret-write MICROLINK_API_KEY"* ]]
-  [[ ! -f "$BATS_TMP_DIR/wget_args.txt" ]]
+  [[ ! -f "$BATS_TMP_DIR/secret_read.txt" ]]
 }

@@ -17,9 +17,14 @@ setup() {
   [[ "$output" == "UC123" ]]
 }
 
-@test "sends the YOUTUBE_API_KEY secret as key parameter" {
+@test "sends the YOUTUBE_API_KEY secret in the x-goog-api-key header" {
   bats_run_zsh "youtube-channel-id Miscast"
-  [[ "$(cat "$BATS_TMP_DIR/curl_args.txt")" == *"key=stored-key"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/curl_args.txt")" == *$'x-goog-api-key: stored-key'* ]]
+}
+
+@test "does not send the key in the query" {
+  bats_run_zsh "youtube-channel-id Miscast"
+  [[ "$(cat "$BATS_TMP_DIR/curl_args.txt")" != *"key=stored-key"* ]]
 }
 
 @test "fails with the message of secret-read when the secret is missing" {

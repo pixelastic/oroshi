@@ -25,11 +25,6 @@ if [[ "$url" == "" ]]; then
   return 1
 fi
 
-# Split in two lines, so a missing secret stops the script
-# zsh-lint disable=noSplitLocal
-local apiKey
-apiKey="$(secret-read MICROLINK_API_KEY)"
-
 # URL-encode the URL parameter
 local encodedUrl=$(echo "$url" | jq --slurp --raw-input --raw-output @uri)
 
@@ -41,7 +36,6 @@ apiUrl+="&embed=screenshot.url"
 apiUrl+="&viewport.width=1920"
 apiUrl+="&viewport.height=1200"
 apiUrl+="&viewport.deviceScaleFactor=1"
-apiUrl+="&apiKey=${apiKey}"
 
 # Download the screenshot directly
 wget --quiet "$apiUrl" --output-document "$output"

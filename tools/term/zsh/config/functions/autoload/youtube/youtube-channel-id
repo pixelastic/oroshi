@@ -12,8 +12,9 @@ local searchUrl="https://www.googleapis.com/youtube/v3/search"
 searchUrl+="?part=snippet"
 searchUrl+="&type=channel"
 searchUrl+="&q=${channelName}"
-searchUrl+="&key=${apiKey}"
+# The key goes in a header: the sandbox proxy only swaps phantoms in headers
 curl \
   --silent \
+  --header "x-goog-api-key: ${apiKey}" \
   "$searchUrl" \
   | jq --raw-output '.items[0].id.channelId'
