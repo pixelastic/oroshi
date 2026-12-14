@@ -1,4 +1,6 @@
 # Create a Worktree for a branch (new or existing) and cd into it
+# Copies the .envrc of the main worktree (when it exists) and runs `direnv allow`
+# on it, skipped silently if direnv is not installed
 # If the setup fails, removes the Worktree (and the branch, if created here) and
 # prints the cause
 # Usage:
@@ -61,6 +63,18 @@ function worktreeCreateRollback() {
   echoerr "✘ Could not create worktree $branch: $failedStep failed. Worktree removed."
   return 1
 }
+
+# Copy the .envrc of the main worktree (git does not track it), then allow it
+local mainEnvrc="$(git-worktree-main)/.envrc"
+local hasMainEnvrc=0
+[[ -f "$mainEnvrc" ]] && hasMainEnvrc=1
+local hasDirenv=0
+command -v direnv &> /dev/null && hasDirenv=1
+[[ $hasMainEnvrc == 1 ]] && cp "$mainEnvrc" .envrc
+# A failing direnv must not abort the creation
+if [[ $hasMainEnvrc == 1 && $hasDirenv == 1 ]]; then
+  direnv allow || true
+fi
 
 # Sync all dependencies (node, ruby, submodules)
 if ! git-dependencies-update; then

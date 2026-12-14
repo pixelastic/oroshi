@@ -164,3 +164,72 @@ setup() {
   [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_tagged" ]]
   [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/tagged)" == "" ]]
 }
+
+# ─── .ENVRC ───────────────────────────────────────────────────────────────────
+
+@test "copies the .envrc of the main worktree into the new worktree" {
+  echo "export FOO=bar" > "$BATS_GIT_DIR/.envrc"
+  direnv() { :; }
+  bats_mock direnv
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/envrc"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_envrc/.envrc")" == "export FOO=bar" ]]
+}
+
+@test "runs direnv allow in the new worktree after the copy" {
+  echo "export FOO=bar" > "$BATS_GIT_DIR/.envrc"
+  direnv() { echo "$PWD:$*:$(cat .envrc)" >> "$BATS_TMP_DIR/direnv-calls"; }
+  bats_mock direnv
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/envrc"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/direnv-calls")" == "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_envrc:allow:export FOO=bar" ]]
+}
+
+@test "does not fail and does not run direnv allow when the main worktree has no .envrc" {
+  direnv() { echo "called" >> "$BATS_TMP_DIR/direnv-calls"; }
+  bats_mock direnv
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/no-envrc"
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/direnv-calls" ]]
+  [[ ! -e "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_no-envrc/.envrc" ]]
+}
+
+@test "does not fail when direnv allow fails" {
+  echo "export FOO=bar" > "$BATS_GIT_DIR/.envrc"
+  direnv() { return 1; }
+  bats_mock direnv
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/failing-direnv"
+  [[ "$status" -eq 0 ]]
+  [[ -f "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_failing-direnv/.envrc" ]]
+}
+
+@test "does not fail when direnv is not installed" {
+  echo "export FOO=bar" > "$BATS_GIT_DIR/.envrc"
+
+  # PATH holds a copy of /usr/bin (as symlinks) without direnv
+  mkdir --parents "$BATS_TMP_DIR/bin-without-direnv"
+  local binary
+  for binary in /usr/bin/*; do
+    [[ "${binary##*/}" == "direnv" ]] && continue
+    ln --symbolic "$binary" "$BATS_TMP_DIR/bin-without-direnv/"
+  done
+  local otherDirs="$(tr ':' '\n' <<< "$PATH" | grep --invert-match --line-regexp --regexp=/usr/bin --regexp=/bin | paste --serial --delimiters=:)"
+  PATH="$BATS_TMP_DIR/bin-without-direnv:$otherDirs" bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/no-direnv"
+  [[ "$status" -eq 0 ]]
+  [[ -f "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_no-direnv/.envrc" ]]
+}
+
+@test "runs direnv allow once when the worktree already exists" {
+  echo "export FOO=bar" > "$BATS_GIT_DIR/.envrc"
+  direnv() { echo "called" >> "$BATS_TMP_DIR/direnv-calls"; }
+  bats_mock direnv
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/twice"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/twice"
+  [[ "$status" -eq 0 ]]
+  [[ "$(wc --lines < "$BATS_TMP_DIR/direnv-calls")" -eq 1 ]]
+}
