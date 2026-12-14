@@ -31,6 +31,38 @@ describe('getApiAccess', () => {
     vi.unstubAllEnvs();
   });
 
+  describe.each([
+    { title: 'in the sandbox', sandbox: '1' },
+    { title: 'outside the sandbox', sandbox: '' },
+  ])('with an upstream and a secret $title', ({ sandbox }) => {
+    beforeEach(() => {
+      vi.stubEnv('OROSHI_SANDBOX', sandbox);
+    });
+    const options = {
+      upstream: 'https://api.anthropic.com',
+      secret: 'ANTHROPIC_API_KEY_PRO',
+    };
+
+    it('returns the upstream and the secret-read output', async () => {
+      const actual = await getApiAccess(options);
+
+      expect(actual).toEqual({
+        baseUrl: 'https://api.anthropic.com',
+        key: 'real-key',
+      });
+      expect(__.run).toHaveBeenCalledWith(
+        ['secret-read', 'ANTHROPIC_API_KEY_PRO'],
+        { stdout: false },
+      );
+    });
+
+    it('does not read the nono profile', async () => {
+      await getApiAccess(options);
+
+      expect(__.readProfile).not.toHaveBeenCalled();
+    });
+  });
+
   describe('in the sandbox', () => {
     beforeEach(() => {
       vi.stubEnv('OROSHI_SANDBOX', '1');

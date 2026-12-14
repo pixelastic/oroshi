@@ -11,12 +11,24 @@ const PROFILE_RELATIVE_PATH =
 
 /**
  * Get the base URL and the key to call a service, in the sandbox or outside it
- * In the sandbox, the base URL is the local nono proxy and the key a placeholder
- * Outside it, the base URL is the upstream and the key is read with secret-read
- * @param {string} service - Name of the route in the nono profile, such as make
+ * Given an upstream and a secret, the base URL is the upstream and the key is
+ * read with secret-read, in both modes. In the sandbox, secret-read returns a
+ * phantom that the nono proxy redeems
+ * Given a service, in the sandbox the base URL is the local nono proxy and the
+ * key a placeholder. Outside it, the base URL is the upstream and the key is
+ * read with secret-read
+ * @param {string|object} access - Name of the route in the nono profile, such
+ * as make, or { upstream, secret }
  * @returns {Promise<object>} { baseUrl, key }
  */
-export async function getApiAccess(service) {
+export async function getApiAccess(access) {
+  if (_.isPlainObject(access)) {
+    return {
+      baseUrl: access.upstream,
+      key: await __.readSecret(access.secret),
+    };
+  }
+  const service = access;
   if (process.env.OROSHI_SANDBOX === '1') {
     return __.getSandboxAccess(service);
   }

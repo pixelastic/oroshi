@@ -30,6 +30,11 @@ Take a hypothetical provider `acme`, with the API at
 
 - `service` is the name of the route in the nono profile (see step 2).
   `getApiAccess` resolves it to the base URL and the key.
+- `upstream` and `secret` (optional) replace the route lookup. A provider that
+  has them gets the API root and the `secret-read` value of `secret`, in and out
+  of the sandbox, without a route named in `service`. The Anthropic provider
+  works this way: its `anthropic_phantoms` route holds no key, and the sandbox
+  swaps the phantom that `secret-read` returns.
 - `apiPath` is the path of the API after the base URL of the service. The
   `openai` adapter appends `/chat/completions`.
 - `protocol` is `openai` for any provider that speaks the OpenAI chat
@@ -70,13 +75,13 @@ listed in `build.include` of `profile.jsonc`, then run `sandbox-build`:
   runs it outside the sandbox, and refuses a bare name found in a folder the
   sandbox can write to.
 - The secret name in `credential_capture` is the name given to `secret-write`.
-  It can differ from `env_var`: the route `oroshi_anthropic` captures
-  `ANTHROPIC_API_KEY_PRO`.
+  It can differ from `env_var`: the route `auctioneer_anthropic` captures
+  `ANTHROPIC_API_KEY_PERSO`.
 - Never name a route `anthropic` or `openai`. In the sandbox, nono would set
   `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Prefix the
-  name instead, like `oroshi_anthropic`.
+  name instead, like `auctioneer_anthropic`.
 - For a second account of a provider, add a second route and a second provider
-  that points to it, like `oroshi_anthropic_second`.
+  that points to it, like `anthropic_second`.
 
 Then store the key:
 

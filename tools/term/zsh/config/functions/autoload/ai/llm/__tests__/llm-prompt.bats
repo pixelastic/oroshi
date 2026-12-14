@@ -1,7 +1,13 @@
 bats_load_library 'helper'
+bats_load_library 'sandbox-helper'
 
 setup() {
   bats_tmp_dir
+}
+
+teardown() {
+  sandbox_cleanup
+  bats_cleanup
 }
 
 # Mock node, so tests never reach the network. It records the arguments and the
@@ -141,4 +147,25 @@ BASH
   bats_run_zsh "llm-prompt --small --large 'say ok'"
   [[ "$status" -eq 1 ]]
   [[ ! -f "$BATS_TMP_DIR/node.args" ]]
+}
+
+# Uses the real network
+# bats test_tags=slow
+@test "answers with the Anthropic provider outside the sandbox" {
+  bats_run_zsh "llm-prompt --model anthropic/small 'Reply with the word pong'"
+  [[ "$status" -eq 0 ]]
+  [[ "${output,,}" == *"pong"* ]]
+}
+
+# Uses the real network
+# bats test_tags=slow
+@test "answers with the Anthropic provider inside the sandbox" {
+  sandbox_fail_if_sandboxed
+  sandbox_project_dir 'llm-prompt'
+  build_phantom_profile
+  drop_keyed_route auctioneer_anthropic
+
+  bats_sandbox_run_phantom zsh -c "llm-prompt --model anthropic/small 'Reply with the word pong'"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[0],,}" == *"pong"* ]]
 }

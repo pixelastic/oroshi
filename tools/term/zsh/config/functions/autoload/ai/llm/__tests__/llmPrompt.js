@@ -11,7 +11,9 @@ describe('llmPrompt', () => {
         knownModels: ['openai/gpt-oss-120b'],
       },
       anthropic: {
-        service: 'oroshi_anthropic',
+        service: 'anthropic',
+        upstream: 'https://anthropic.example.com',
+        secret: 'ANTHROPIC_SECRET',
         apiPath: 'v1',
         protocol: 'anthropic',
         knownModels: ['claude-haiku-4-5-20251001'],
@@ -26,10 +28,15 @@ describe('llmPrompt', () => {
 
   beforeEach(() => {
     vi.spyOn(__, 'loadConfig').mockReturnValue(config);
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
-    }));
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => {
+      if (access.upstream) {
+        return { baseUrl: access.upstream, key: `${access.secret}-key` };
+      }
+      return {
+        baseUrl: `https://${access}.example.com`,
+        key: `${access}-key`,
+      };
+    });
     vi.spyOn(__, 'callModel').mockReturnValue({
       choices: [{ message: { content: 'ok' } }],
     });
@@ -68,6 +75,20 @@ describe('llmPrompt', () => {
     });
   });
 
+  it('asks for the access with the upstream and the secret of the provider', async () => {
+    __.callModel.mockReturnValue({
+      type: 'message',
+      content: [{ type: 'text', text: 'claude ok' }],
+    });
+
+    await llmPrompt({ model: 'anthropic/claude-haiku', prompt: 'hi' });
+
+    expect(__.getApiAccess).toHaveBeenCalledWith({
+      upstream: 'https://anthropic.example.com',
+      secret: 'ANTHROPIC_SECRET',
+    });
+  });
+
   it('sends the Messages request, key in its header, and reads the reply for Claude', async () => {
     __.callModel.mockReturnValue({
       type: 'message',
@@ -82,9 +103,9 @@ describe('llmPrompt', () => {
 
     expect(actual).toEqual('claude ok');
     expect(__.callModel).toHaveBeenCalledWith({
-      url: 'https://oroshi_anthropic.example.com/v1/messages',
+      url: 'https://anthropic.example.com/v1/messages',
       headers: {
-        'x-api-key': 'oroshi_anthropic-key',
+        'x-api-key': 'ANTHROPIC_SECRET-key',
         'anthropic-version': '2026-10-21',
         'content-type': 'application/json',
       },

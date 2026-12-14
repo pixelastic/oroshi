@@ -3,6 +3,9 @@
 // A provider has:
 // - service: name of the route in the nono profile. getApiAccess resolves it to
 //   the base URL and the key, so no key lives in this file
+// - upstream and secret (optional): the API root and the name of the secret.
+//   They replace the route lookup of service: getApiAccess returns the upstream
+//   and the secret-read value, which is a phantom in the sandbox
 // - apiPath: path of the provider API, after the base URL of the service
 // - protocol: wire format spoken by the provider (openai, anthropic)
 // - knownModels (optional): models listed by llm-model-list. Any other model
@@ -32,7 +35,9 @@
       }
     },
     "anthropic": {
-      "service": "oroshi_anthropic",
+      "service": "anthropic",
+      "upstream": "https://api.anthropic.com",
+      "secret": "ANTHROPIC_API_KEY_PRO",
       "apiPath": "v1",
       "protocol": "anthropic",
       "knownModels": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
