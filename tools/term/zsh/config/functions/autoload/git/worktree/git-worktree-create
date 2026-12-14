@@ -1,4 +1,6 @@
 # Create a Worktree for a branch (new or existing) and cd into it
+# If the setup fails, removes the Worktree (and the branch, if created here) and
+# prints the cause
 # Usage:
 # $ git-worktree-create fix/my-bug   # Creates worktree and cds into it
 source help-check || return 0
@@ -26,19 +28,51 @@ if [[ -d "$worktreeDirectory" ]]; then
   return 0
 fi
 
+# Stop before creating anything if a submodule of the current repo is dirty
+local submoduleList="$(git-submodule-list-raw)"
+for rawLine in ${(f)submoduleList}; do
+  local fields=(${(@ps/▮/)rawLine})
+  local submoduleName=$fields[1]
+  [[ "$(git-directory-dirty-count "$PWD/$submoduleName")" == "0" ]] && continue
+  echoerr "✘ Submodule $submoduleName has uncommitted changes. Commit them first."
+  return 1
+done
+
+local originDirectory="$PWD"
+
 # Create branch from main if it does not exist
-git-branch-exists "$branch" || git branch "$branch" main
+local hasCreatedBranch=0
+if ! git-branch-exists "$branch"; then
+  git branch "$branch" main
+  hasCreatedBranch=1
+fi
 
 # Create
 git worktree add "$worktreeDirectory" "$branch" &> /dev/null
 
 cd "$worktreeDirectory"
 
+# Remove the half-built Worktree (and the branch if we created it) and report the failing step
+function worktreeCreateRollback() {
+  local failedStep="$1"
+  cd "$originDirectory"
+  git worktree remove --force "$worktreeDirectory"
+  (( hasCreatedBranch )) && git-branch-remove "$branch"
+  echoerr "✘ Could not create worktree $branch: $failedStep failed. Worktree removed."
+  return 1
+}
+
 # Sync all dependencies (node, ruby, submodules)
-git-dependencies-update
+if ! git-dependencies-update; then
+  worktreeCreateRollback "git-dependencies-update"
+  return 1
+fi
 
 # Stop here if not an oroshi worktree
 git-worktree-is-oroshi || return 0
 
 # Build prose (Vale packages)
-OROSHI_ROOT="$worktreeDirectory" prose-build
+if ! OROSHI_ROOT="$worktreeDirectory" prose-build; then
+  worktreeCreateRollback "prose-build"
+  return 1
+fi

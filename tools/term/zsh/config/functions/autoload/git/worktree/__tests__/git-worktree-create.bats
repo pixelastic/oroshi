@@ -106,3 +106,53 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/prose-build-calls" ]]
 }
+
+@test "fails before creating anything when a submodule of main is dirty" {
+  git-submodule-list-raw() { echo "private▮abc123"; }
+  git-directory-dirty-count() { echo 3; }
+  bats_mock git-submodule-list-raw git-directory-dirty-count
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/dirty"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"private"* ]]
+  [[ "$output" == *"uncommitted changes"* ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_dirty" ]]
+  [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/dirty)" == "" ]]
+}
+
+@test "removes the worktree and the new branch when dependencies fail" {
+  git-dependencies-update() {
+    echo "submodule update exploded" >&2
+    return 1
+  }
+  bats_mock git-dependencies-update
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/broken"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"submodule update exploded"* ]]
+  [[ "$output" == *"fix/broken"* ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_broken" ]]
+  [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/broken)" == "" ]]
+}
+
+@test "keeps a pre-existing branch when dependencies fail" {
+  bats_git branch fix/kept
+  git-dependencies-update() { return 1; }
+  bats_mock git-dependencies-update
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/kept"
+  [[ "$status" -eq 1 ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_kept" ]]
+  [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/kept)" != "" ]]
+}
+
+@test "removes the worktree when prose-build fails" {
+  git-dependencies-update() { :; }
+  git-worktree-is-oroshi() { return 0; }
+  prose-build() { return 1; }
+  bats_mock git-dependencies-update git-worktree-is-oroshi prose-build
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/prose-broken"
+  [[ "$status" -eq 1 ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_prose-broken" ]]
+}

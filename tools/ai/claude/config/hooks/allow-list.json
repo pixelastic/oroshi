@@ -264,7 +264,7 @@
   "git-comment-read",
   "git-commit-current",
   "git-commit-message",
-  "git-depedencies-update",
+  "git-dependencies-update",
   "git-directory-dirty-count",
   "git-directory-gitdir",
   "git-directory-has-submodules",
