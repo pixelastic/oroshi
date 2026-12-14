@@ -2,7 +2,8 @@
 # shellcheck disable=SC1090
 set -e
 
-local LATEST_NODE_LTS_VERSION="22.18.0"
+# Node fetch honors HTTPS_PROXY (with NODE_USE_ENV_PROXY=1) from 22.21 on
+local LATEST_NODE_LTS_VERSION="22.22.2"
 
 local CONFIG_DIR=$OROSHI_ROOT/tools/_languages/javascript/nvm/config
 local DEST_DIR=~/.nvm
@@ -40,8 +41,13 @@ nvm alias default $LATEST_NODE_LTS_VERSION
 # Create a symlink to the binaries, to add to the path
 # Note: We can't directly link to the directory, because nvm would otherwise
 # overwrite it in folders where nvm is used.
+# Note: --no-dereference replaces the existing link instead of creating a link
+# inside the folder it points to.
 ln \
-  -fs $NVM_DIR/versions/node/v$LATEST_NODE_LTS_VERSION/bin \
+  --force \
+  --no-dereference \
+  --symbolic \
+  $NVM_DIR/versions/node/v$LATEST_NODE_LTS_VERSION/bin \
   $OROSHI_FOLDER_STATE/node/bin
 
 # Enable corepack, needed for Yarn 2+ to work
