@@ -43,7 +43,7 @@ message that names the faulty key.
 ### 2. Add the route and the secret
 
 The key never goes in `llm.jsonc`. Add a route to the nono profile,
-`$OROSHI_ROOT/private/tools/term/nono/config/profiles/src/concerns/api/<name>.jsonc`,
+`$OROSHI_ROOT/private/tools/term/sandbox/config/profiles/src/concerns/api/<name>.jsonc`,
 listed in `build.include` of `profile.jsonc`, then run `sandbox-build`:
 
 ```jsonc
