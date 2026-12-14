@@ -2,6 +2,9 @@ import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
 
 export let __;
 
+const UPSTREAM = 'https://circleci.com';
+const SECRET = 'CIRCLECI_TOKEN';
+
 /**
  * Read the configuration of CircleCI from getApiAccess
  * @returns {Promise<object>} The base URL and the key of the selected account
@@ -9,10 +12,13 @@ export let __;
 export async function getConfig() {
   const { account } = __;
 
-  // The account has its own route in the nono profile: circleci_<account>
-  const service = account ? `circleci_${account}` : 'circleci';
+  // The account suffixes the secret: CIRCLECI_TOKEN_<ACCOUNT>
+  const suffix = account ? `_${account.toUpperCase()}` : '';
 
-  const { baseUrl, key } = await __.getApiAccess(service);
+  const { baseUrl, key } = await __.getApiAccess({
+    upstream: UPSTREAM,
+    secret: `${SECRET}${suffix}`,
+  });
   return { baseUrl, key };
 }
 

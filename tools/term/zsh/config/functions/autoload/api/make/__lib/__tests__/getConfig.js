@@ -2,9 +2,9 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID', '1');
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID_PERSO', '2');
@@ -19,8 +19,8 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        baseUrl: 'https://make.example.com',
-        key: 'make-key',
+        baseUrl: 'https://eu2.make.com',
+        key: 'MAKE_DOT_COM_API_KEY-key',
         teamId: '1',
       },
     },
@@ -28,8 +28,8 @@ describe('getConfig', () => {
       title: 'named account',
       input: 'perso',
       expected: {
-        baseUrl: 'https://make_perso.example.com',
-        key: 'make_perso-key',
+        baseUrl: 'https://eu2.make.com',
+        key: 'MAKE_DOT_COM_API_KEY_PERSO-key',
         teamId: '2',
       },
     },

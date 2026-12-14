@@ -27,11 +27,10 @@ export async function callApi(path, options = {}) {
   const url = `${root}/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included.
-  // Make expects Token, not Bearer. In the sandbox, the nono proxy only accepts
-  // Bearer from the client, and injects the Token header upstream
-  const scheme = process.env.OROSHI_SANDBOX === '1' ? 'Bearer' : 'Token';
+  // Make expects Token, not Bearer. In the sandbox, the key is a phantom that
+  // the nono proxy swaps for the real one in the header value
   const defaultHeaders = {
-    Authorization: `${scheme} ${key}`,
+    Authorization: `Token ${key}`,
     'Content-Type': 'application/json',
   };
 

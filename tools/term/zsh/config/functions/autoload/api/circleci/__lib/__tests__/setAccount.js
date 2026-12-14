@@ -3,9 +3,9 @@ import { setAccount } from '../setAccount.js';
 
 describe('setAccount', () => {
   beforeEach(() => {
-    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((service) => ({
+    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((access) => ({
       baseUrl: 'https://example.com',
-      key: `${service}-key`,
+      key: `${access.secret}-key`,
     }));
   });
   afterEach(() => {
@@ -16,10 +16,10 @@ describe('setAccount', () => {
     {
       title: 'a named account',
       input: 'perso',
-      expected: 'circleci_perso-key',
+      expected: 'CIRCLECI_TOKEN_PERSO-key',
     },
-    { title: 'an empty value', input: '', expected: 'circleci-key' },
-    { title: 'no value', input: undefined, expected: 'circleci-key' },
+    { title: 'an empty value', input: '', expected: 'CIRCLECI_TOKEN-key' },
+    { title: 'no value', input: undefined, expected: 'CIRCLECI_TOKEN-key' },
   ])(
     'selects the right credentials for $title',
     async ({ input, expected }) => {

@@ -16,10 +16,9 @@ command belongs in the header of its wrapper.
 
 **Token**:
 
-The API token of this **Key API**: `NOTION_TOKEN`, read with
-`getApiAccess('notion')`, sent as `Authorization: Bearer <token>`. Another
-account chosen with `--account` has its own route, `notion_<account>`, in the
-nono profile. There is no **Login**.
+The API token of this **Key API**: `NOTION_TOKEN`, read with `getApiAccess`,
+sent as `Authorization: Bearer <token>`. Another account chosen with `--account`
+reads `NOTION_TOKEN_<ACCOUNT>`. There is no **Login**.
 
 _Avoid_: key, secret, integration token
 

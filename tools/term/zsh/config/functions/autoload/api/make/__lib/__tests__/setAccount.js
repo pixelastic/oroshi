@@ -3,9 +3,9 @@ import { setAccount } from '../setAccount.js';
 
 describe('setAccount', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: 'https://eu2.make.com',
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID', '1');
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID_PERSO', '2');
@@ -16,9 +16,21 @@ describe('setAccount', () => {
   });
 
   it.each([
-    { title: 'a named account', input: 'perso', expected: 'make_perso-key' },
-    { title: 'an empty value', input: '', expected: 'make-key' },
-    { title: 'no value', input: undefined, expected: 'make-key' },
+    {
+      title: 'a named account',
+      input: 'perso',
+      expected: 'MAKE_DOT_COM_API_KEY_PERSO-key',
+    },
+    {
+      title: 'an empty value',
+      input: '',
+      expected: 'MAKE_DOT_COM_API_KEY-key',
+    },
+    {
+      title: 'no value',
+      input: undefined,
+      expected: 'MAKE_DOT_COM_API_KEY-key',
+    },
   ])(
     'selects the right credentials for $title',
     async ({ input, expected }) => {

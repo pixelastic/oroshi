@@ -3,9 +3,9 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
   });
   afterEach(() => {
@@ -17,16 +17,16 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        baseUrl: 'https://notion.example.com',
-        key: 'notion-key',
+        baseUrl: 'https://api.notion.com',
+        key: 'NOTION_TOKEN-key',
       },
     },
     {
       title: 'named account',
       input: 'perso',
       expected: {
-        baseUrl: 'https://notion_perso.example.com',
-        key: 'notion_perso-key',
+        baseUrl: 'https://api.notion.com',
+        key: 'NOTION_TOKEN_PERSO-key',
       },
     },
   ])(

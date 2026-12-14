@@ -63,13 +63,13 @@ describe('callApi', () => {
     expect(actual).toEqual(expected);
   });
 
-  it('sends the Bearer authorization header in the sandbox', async () => {
+  it('sends the Token authorization header in the sandbox too', async () => {
     vi.stubEnv('OROSHI_SANDBOX', '1');
 
     await callApi('scenarios');
 
     const actual = __.fetch.mock.calls[0][1].headers.Authorization;
-    expect(actual).toEqual('Bearer secret-key');
+    expect(actual).toEqual('Token secret-key');
   });
 
   it('sends a JSON body', async () => {

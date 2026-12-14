@@ -2,9 +2,9 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((service) => ({
-      baseUrl: `https://${service}.example.com`,
-      key: `${service}-key`,
+    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
+      baseUrl: access.upstream,
+      key: `${access.secret}-key`,
     }));
   });
   afterEach(() => {
@@ -16,16 +16,16 @@ describe('getConfig', () => {
       title: 'default account',
       input: null,
       expected: {
-        baseUrl: 'https://circleci.example.com',
-        key: 'circleci-key',
+        baseUrl: 'https://circleci.com',
+        key: 'CIRCLECI_TOKEN-key',
       },
     },
     {
       title: 'named account',
       input: 'perso',
       expected: {
-        baseUrl: 'https://circleci_perso.example.com',
-        key: 'circleci_perso-key',
+        baseUrl: 'https://circleci.com',
+        key: 'CIRCLECI_TOKEN_PERSO-key',
       },
     },
   ])(
