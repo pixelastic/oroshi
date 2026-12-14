@@ -127,6 +127,14 @@ mockLauncher() {
   [[ "$tabCall" != *"--focus"* ]]
 }
 
+@test "--no-sandbox: passes the flag to claude in the tab command" {
+  mockLauncher
+  bats_run_zsh "sidequest my-slug --project oroshi --no-sandbox <<<'context'"
+  [[ "$status" -eq 0 ]]
+  local tabCall="$(grep '^TAB:' "$BATS_TMP_DIR/calls")"
+  [[ "$tabCall" == *"--cmd kitty-helper-claude-start --no-sandbox @$BATS_TMP_DIR/state/claude/sidequests/my-slug.md"* ]]
+}
+
 @test "opens the tab with the sidequest variable set to project/slug" {
   mockLauncher
   bats_run_zsh "sidequest my-slug --project oroshi <<<'context'"

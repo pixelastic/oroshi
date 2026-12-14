@@ -3,6 +3,7 @@
 # $ sidequest <slug> --project <name> <<'SIDEQUEST_EOF'        # Context is read on stdin
 # $ sidequest <slug> <<'SIDEQUEST_EOF'                         # Project of the CWD
 # $ sidequest <slug> --instructions <file> <<'SIDEQUEST_EOF'   # Replace the default Agent Instructions
+# $ sidequest <slug> --no-sandbox <<'SIDEQUEST_EOF'            # Run the tab's claude outside the sandbox
 # A missing instructions file exits 1 and creates nothing.
 # Unknown project: prints {"status":"unknown","candidates":[...]}, creates
 # nothing and exits 1. Run it again with a name from the candidates.
@@ -27,7 +28,8 @@ function sidequestUnknownProject() {
 
 zparseopts -E -D \
   -project:=flagProject \
-  -instructions:=flagInstructions
+  -instructions:=flagInstructions \
+  -no-sandbox=flagNoSandbox
 
 local slug="$1"
 
@@ -68,6 +70,10 @@ local documentPath="$OROSHI_FOLDER_STATE/claude/sidequests/$slug.md"
 local logPath="$OROSHI_FOLDER_STATE/sidequest/$slug.log"
 mkdir --parents "${documentPath:h}" "${logPath:h}"
 
+# The flag is forwarded to claude, which then runs outside the sandbox
+local claudeFlags=""
+[[ ${#flagNoSandbox} == 1 ]] && claudeFlags="--no-sandbox "
+
 {
   print -r -- "# Sidequest — $slug"
   print
@@ -90,7 +96,7 @@ if ! (
     "$slug" \
     --cwd "$(git-worktree-path "$slug")" \
     --sidequest="$projectName/$slug" \
-    --cmd "kitty-helper-claude-start @$documentPath"
+    --cmd "kitty-helper-claude-start ${claudeFlags}@$documentPath"
   ) &>| "$logPath"; then
   echoerr "sidequest: launch failed, see $logPath"
   return 1
