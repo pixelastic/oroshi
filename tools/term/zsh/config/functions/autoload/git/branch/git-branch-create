@@ -1,9 +1,18 @@
 # Create a new local branch
 # Usage:
-# $ git-branch-create foo      # Create branch foo
+# $ git-branch-create foo                       # Create foo from the current branch and switch to it
+# $ git-branch-create foo --from main           # Create foo from main and switch to it
+# $ git-branch-create foo --no-switch           # Create foo but stay on the current branch
+# $ git-branch-create foo --from main --no-switch
 source help-check || return 0
 setopt local_options err_return
 
+zparseopts -E -D \
+  -from:=flagFrom \
+  -no-switch=flagNoSwitch
+
+local baseBranch=${flagFrom[2]}
+local isNoSwitch=${#flagNoSwitch}
 local branchName="$1"
 
 # Stop if no branch name given
@@ -27,7 +36,22 @@ if git-tag-exists $branchName; then
   return 1
 fi
 
+# Base the branch on the current branch unless told otherwise
+[[ "$baseBranch" == '' ]] && baseBranch="$(git-branch-current)"
+
+# Stop if the base branch does not exist
+if ! git-branch-exists $baseBranch; then
+  local colorizedBaseBranch="$(git-branch-colorize $baseBranch --with-icon)"
+  echo "✘ Base branch $colorizedBaseBranch does not exist"
+  return 1
+fi
+
 # Create local branch, but set it to the same remote as where we were
 local currentRemote="$(git-remote-current)"
-git checkout -b "$branchName"
-git-remote-switch $currentRemote
+git branch "$branchName" "$baseBranch"
+git-config-set "branch.${branchName}.remote" "$currentRemote"
+
+# Stay where we are if asked to
+[[ $isNoSwitch == 1 ]] && return 0
+
+git-branch-switch "$branchName"

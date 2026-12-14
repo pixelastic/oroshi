@@ -156,3 +156,11 @@ setup() {
   [[ "$status" -eq 1 ]]
   [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_prose-broken" ]]
 }
+
+@test "fails without creating anything when a tag has the branch name" {
+  bats_git tag fix/tagged
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/tagged"
+  [[ "$status" -eq 1 ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_tagged" ]]
+  [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/tagged)" == "" ]]
+}

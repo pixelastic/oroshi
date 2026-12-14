@@ -241,6 +241,7 @@
   "git merge-base",
   "git mv",
   "git pull",
+  "git rebase",
   "git reflog",
   "git remote get-url",
   "git remote",
