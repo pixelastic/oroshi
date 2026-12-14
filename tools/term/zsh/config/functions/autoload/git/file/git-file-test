@@ -13,7 +13,7 @@ local tokenSavingArgs=()
 [[ $isTokenSaving == 1 ]] && tokenSavingArgs+=(--token-saving)
 
 local gitRoot="$(git-directory-root)"
-local rawFiles="$(git-file-list-dirty-raw)"
+local rawFiles="$(git-file-list-dirty-raw --include-submodules)"
 
 # Nothing to test if working tree is clean
 [[ "$rawFiles" == "" ]] && return 0

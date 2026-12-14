@@ -8,7 +8,7 @@ setopt local_options err_return
 SUCCESS_MESSAGE="✔ All files are clean"
 
 local gitRoot="$(git-directory-root)"
-local rawFiles="$(git-file-list-dirty-raw)"
+local rawFiles="$(git-file-list-dirty-raw --include-submodules)"
 
 # Nothing to lint if working tree is clean
 if [[ "$rawFiles" == "" ]]; then

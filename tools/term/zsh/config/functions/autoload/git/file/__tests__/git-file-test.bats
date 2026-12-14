@@ -513,3 +513,21 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" = "--token-saving $BATS_GIT_DIR/__tests__/module_spec.lua" ]]
 }
+
+# ─── SUBMODULES ──────────────────────────────────────────────────────────────
+
+@test "passes dirty submodule ZSH files to zsh-test" {
+  bats_git_submodule "$BATS_GIT_DIR" my-sub
+  echo 'content' > "$BATS_GIT_DIR/my-sub/script.zsh"
+  git -C "$BATS_GIT_DIR/my-sub" add script.zsh
+  git -C "$BATS_GIT_DIR/my-sub" commit --quiet -m "add script.zsh"
+  echo 'changed' >> "$BATS_GIT_DIR/my-sub/script.zsh"
+
+  zsh-test-path() { echo "path"; }
+  zsh-test() { echo "$@" > "$BATS_TMP_DIR/zsh-test-calls.txt"; }
+  bats_mock zsh-test-path zsh-test
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-test"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/zsh-test-calls.txt")" = "$BATS_GIT_DIR/my-sub/script.zsh" ]]
+}

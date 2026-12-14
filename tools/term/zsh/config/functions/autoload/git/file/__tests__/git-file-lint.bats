@@ -789,3 +789,21 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" = "✔ All files are clean" ]]
 }
+
+# ─── SUBMODULES ──────────────────────────────────────────────────────────────
+
+@test "lints dirty submodule ZSH files" {
+  bats_git_submodule "$BATS_GIT_DIR" my-sub
+  echo 'content' > "$BATS_GIT_DIR/my-sub/script.zsh"
+  git -C "$BATS_GIT_DIR/my-sub" add script.zsh
+  git -C "$BATS_GIT_DIR/my-sub" commit --quiet -m "add script.zsh"
+  echo 'changed' >> "$BATS_GIT_DIR/my-sub/script.zsh"
+
+  zsh-lint() { echo "$@" > "$BATS_TMP_DIR/zsh-lint-calls.txt"; }
+  bats_mock zsh-lint
+
+  bats_disable_worktree_aware
+  bats_run_zsh "cd $BATS_GIT_DIR && git-file-lint"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/zsh-lint-calls.txt")" = "--fix $BATS_GIT_DIR/my-sub/script.zsh" ]]
+}
