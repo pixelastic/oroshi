@@ -75,11 +75,11 @@ listed in `build.include` of `profile.jsonc`, then run `sandbox-build`:
   runs it outside the sandbox, and refuses a bare name found in a folder the
   sandbox can write to.
 - The secret name in `credential_capture` is the name given to `secret-write`.
-  It can differ from `env_var`: the route `auctioneer_anthropic` captures
-  `ANTHROPIC_API_KEY_PERSO`.
+  It can differ from `env_var`: the route `openai_perso` captures
+  `OPENAI_API_KEY_PERSO`.
 - Never name a route `anthropic` or `openai`. In the sandbox, nono would set
   `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Prefix the
-  name instead, like `auctioneer_anthropic`.
+  name instead, like `openai_perso`.
 - For a second account of a provider, add a second route and a second provider
   that points to it, like `anthropic_second`.
 

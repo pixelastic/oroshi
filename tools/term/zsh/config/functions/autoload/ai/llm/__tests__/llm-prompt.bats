@@ -163,7 +163,6 @@ BASH
   sandbox_fail_if_sandboxed
   sandbox_project_dir 'llm-prompt'
   build_phantom_profile
-  drop_keyed_route auctioneer_anthropic
 
   bats_sandbox_run_phantom zsh -c "llm-prompt --model anthropic/small 'Reply with the word pong'"
   [[ "$status" -eq 0 ]]
