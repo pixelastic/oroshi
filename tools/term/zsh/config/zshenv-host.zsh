@@ -3,6 +3,10 @@
 # So its responsibility is to guess if OROSHI_ROOT should be the main oroshi
 # repo, or one of its worktrees, and then load all other config from there.
 
+# Where do throw-away temp files go? Agents write to $TMPDIR/..., so it must
+# never be empty (it would resolve to the filesystem root).
+export TMPDIR="${TMPDIR:-/tmp}"
+
 # Where are all plans located?
 export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/plans}"
 mkdir --parents "$OROSHI_FOLDER_PLANS"
