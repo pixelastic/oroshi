@@ -35,8 +35,8 @@ SIDEQUEST_EOF
 - **Slug:** derive a kebab-case slug of at most 2 words from the conversation.
 - **Project:** pass the project name the user mentioned. Without `--project`,
   the project of the current directory is used.
-- **No sandbox:** pass `--no-sandbox` only when the user asks for an "elevated",
-  "unsandboxed" or "no-sandbox" sidequest. The default stays sandboxed.
+- **No sandbox:** pass `--no-sandbox` only when the user asks for an "elevated
+  sidequest".,
 - **Instructions:** pass `--instructions <file>` to replace the default Agent
   Instructions block with the content of that file.
 - **Context (stdin):** summarize the conversation so a fresh agent can pick up
