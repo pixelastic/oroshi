@@ -40,8 +40,10 @@ const INDICATORS = [
   {
     name: 'model',
     file: 'mic2txt-model',
-    defaultValue: 'openai',
+    defaultValue: 'deepgram',
     values: {
+      deepgram: { icon: 'model-deepgram.svg', color: 'modes-model-deepgram' },
+      together: { icon: 'model-together.svg', color: 'modes-model-together' },
       openai: { icon: 'model-openai.svg', color: 'modes-model-openai' },
       groq: { icon: 'model-groq.svg', color: 'modes-model-groq' },
       parakeet: { icon: 'model-parakeet.svg', color: 'modes-model-parakeet' },
