@@ -1,0 +1,44 @@
+#!/usr/bin/zsh -f
+# Run one Bluesky helper script with Node, and pass arguments, stdin, stdout and the exit code through
+# Usage:
+# $ bluesky-mediated bluesky-post-list-raw
+# $ bluesky-mediated bluesky-post-create --text "Hello" --account test
+#
+# The Bluesky helpers call it instead of node. Inside the sandbox, nono intercepts it by its
+# bare name and runs it in its own command sandbox, the only place that can read the tokens
+# and the DPoP keys of the vault
+#
+# It runs only the scripts of the bin folder of the Bluesky lib. bluesky-login is not one of
+# them: it is interactive and stays outside the sandbox
+setopt extended_glob
+
+local scriptName="$1"
+local blueskyFolder="${0:A:h:h:h}/tools/term/zsh/config/functions/autoload/api/bluesky"
+
+# Guard: nothing to run
+if [[ "$scriptName" == "" ]]; then
+  print -u2 "Usage: bluesky-mediated SCRIPT [ARGS...]"
+  exit 1
+fi
+
+# Guard: names are lowercase words joined by dashes, so they can never escape the bin folder
+if [[ "$scriptName" != [a-z0-9]##(-[a-z0-9]##)# ]]; then
+  print -u2 "Invalid script name '$scriptName', use lowercase letters, digits and dashes only"
+  exit 1
+fi
+
+# Guard: login opens a browser and writes the tokens
+if [[ "$scriptName" == "bluesky-login" ]]; then
+  print -u2 "bluesky-login is not mediated, run it in your own shell"
+  exit 1
+fi
+
+local scriptPath="$blueskyFolder/__lib/bin/$scriptName.js"
+
+# Guard: the bin folder does not hold this script
+if [[ ! -f "$scriptPath" ]]; then
+  print -u2 "Unknown Bluesky script '$scriptName'"
+  exit 1
+fi
+
+exec node "$scriptPath" "${@:2}"

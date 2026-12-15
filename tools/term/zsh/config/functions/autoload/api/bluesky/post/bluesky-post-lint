@@ -22,8 +22,7 @@ zparseopts -E -D \
 local text="${flagText[2]}"
 local textFile="${flagTextFile[2]}"
 
-local libDirectory="${functions_source[$0]:A:h:h}/__lib"
-local violations="$(node "${libDirectory}/bin/bluesky-post-lint.js" "${binArgs[@]}")"
+local violations="$(bluesky-mediated bluesky-post-lint "${binArgs[@]}")"
 
 # The bin printed an error and no JSON
 [[ "$violations" == "" ]] && return 1
