@@ -14,7 +14,12 @@ local wav2TxtName=${flagWav2Txt[2]}
 # }}}
 
 # Default values {{{
-local wav2TxtBinary="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/mic2txt/__lib/${wav2TxtName}"
+local libFolder="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/mic2txt/__lib"
+# A service folder means the orchestrator transcribes. Otherwise we call the old
+# wav2txt binary directly
+local serviceName=${wav2TxtName#wav2txt-}
+local wav2TxtCommand=("$libFolder/$wav2TxtName")
+[[ -d "$libFolder/$serviceName" ]] && wav2TxtCommand=("$libFolder/wav2txt-orchestrator" --service "$serviceName")
 local tmpFolder=${MOCK_MIC2TXT_TMP_FOLDER:-/dev/shm/oroshi/mic2txt}
 local pidFile=${tmpFolder}/PID
 local startTimeFile=${tmpFolder}/START_TIME
@@ -29,8 +34,8 @@ colors-load-definitions
 function startRecording() {
   # No transcription binary (never built, or a broken symlink): fail loudly now,
   # instead of recording speech that can never be transcribed
-  if [[ ! -x "$wav2TxtBinary" ]]; then
-    echo "Binary not found: $wav2TxtBinary" >$stderrFile
+  if [[ ! -x "$wav2TxtCommand[1]" ]]; then
+    echo "Binary not found: $wav2TxtCommand[1]" >$stderrFile
     audio-play-oroshi slow-failure.mp3
     return 0
   fi
@@ -112,7 +117,7 @@ function stopRecording() {
   [[ "$postprocess" != "none" ]] && sentSound="mic2txt-${postprocess}-sent.mp3"
   audio-play-oroshi "$sentSound"
   # Keep the last stderr next to the recording, to debug empty transcriptions
-  local transcription="$(${wav2TxtBinary} $recordFile 2>$stderrFile)"
+  local transcription="$("${wav2TxtCommand[@]}" $recordFile 2>$stderrFile)"
 
   # Apply autocorrect rules (case-insensitive, whole-word substitution)
   transcription="$(mic2txt-autocorrect <<<"$transcription")"

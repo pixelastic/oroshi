@@ -1,0 +1,44 @@
+#!/usr/bin/env zsh
+# Transcribe a wav file with one service, splitting it when above its size limit
+# Usage:
+# $ wav2txt-orchestrator --service groq ./path/to/file.wav   # Echo the transcript
+source help-check || return 0
+set -e
+
+zparseopts -E -D \
+  -service:=flagService
+
+local service=${flagService[2]}
+local file=$1
+
+# A service and a file are both required
+if [[ "$service" == "" || "$file" == "" ]]; then
+  echoerr "Usage: wav2txt-orchestrator --service <name> <file>"
+  exit 1
+fi
+
+# The service must have its own folder next to this script
+local serviceFolder="${0:A:h}/${service}"
+if [[ ! -d "$serviceFolder" ]]; then
+  echoerr "Unknown service $service, no folder at $serviceFolder"
+  exit 1
+fi
+
+local rawScript="${serviceFolder}/wav2txt-raw"
+local maxFileSize="$(json-get --input "${serviceFolder}/config.json" '.maxFileSize')"
+
+# No size limit, or the file fits: one call
+if [[ "$maxFileSize" == "" ]] || (( $(stat --format=%s "$file") <= $(filesize2bytes "$maxFileSize") )); then
+  "$rawScript" "$file"
+  exit 0
+fi
+
+# Too big: split, transcribe each chunk in order, then remove it
+local chunkPaths="$(audio-split --max-size "$maxFileSize" "$file")"
+local texts=()
+for chunkPath in ${(f)chunkPaths}; do
+  texts+=("$("$rawScript" "$chunkPath")")
+  rm --force "$chunkPath"
+done
+
+echo "${(j: :)texts}"

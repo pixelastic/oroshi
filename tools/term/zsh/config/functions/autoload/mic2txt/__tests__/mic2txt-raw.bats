@@ -545,3 +545,30 @@ mock_failing_postprocess() {
   [[ "$status" -eq 0 ]]
   [[ ! -s "$TMP_FOLDER/stderr.txt" ]]
 }
+
+# --- Orchestrated services ---
+
+# Stop a recording, with a fake orchestrator that prints its own arguments
+stop_with_fake_orchestrator() {
+  echo "12345" > "$TMP_FOLDER/PID"
+  printf '#!/bin/sh\necho "orchestrator $@"\n' > "$LIB_FOLDER/wav2txt-orchestrator"
+  chmod +x "$LIB_FOLDER/wav2txt-orchestrator"
+  printf '#!/bin/sh\necho "old $@"\n' > "$LIB_FOLDER/wav2txt-openai"
+  chmod +x "$LIB_FOLDER/wav2txt-openai"
+
+  bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt $1"
+}
+
+@test "service folder exists: calls the orchestrator with the mode name" {
+  mkdir "$LIB_FOLDER/groq"
+
+  stop_with_fake_orchestrator wav2txt-groq
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "orchestrator --service groq $TMP_FOLDER/record.wav" ]]
+}
+
+@test "service folder does not exist: calls the old wav2txt path" {
+  stop_with_fake_orchestrator wav2txt-openai
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "old $TMP_FOLDER/record.wav" ]]
+}
