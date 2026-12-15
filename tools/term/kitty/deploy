@@ -15,6 +15,11 @@ ln --force --symbolic \
   "$CONFIG_DIR/kitty.conf" \
   "$DEST_DIR"
 
+# Click actions
+ln --force --symbolic \
+  "$CONFIG_DIR/open-actions.conf" \
+  "$DEST_DIR"
+
 # Custom tab bar
 ln --force --symbolic \
   "$CONFIG_DIR/tab_bar.py" \

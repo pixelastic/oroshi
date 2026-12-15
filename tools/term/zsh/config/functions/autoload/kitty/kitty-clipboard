@@ -1,0 +1,13 @@
+# Copy the path of a clipboard:// URL to the clipboard
+# Usage:
+# $ kitty-clipboard "clipboard:///home/tim/my%20file.txt"   # Copies "/home/tim/my file.txt"
+source help-check || return 0
+setopt local_options err_return
+
+local url="$1"
+
+# No URL to copy
+[[ "$url" == "" ]] && return 1
+
+local urlPath="${url#clipboard://}"
+clipboard-write "$(printf '%b' "${urlPath//\%/\\x}")"
