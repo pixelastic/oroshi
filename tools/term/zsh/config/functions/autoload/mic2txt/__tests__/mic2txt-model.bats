@@ -6,10 +6,10 @@ setup() {
   STORE_FILE="$BATS_TMP_DIR/modes/mic2txt-model"
 }
 
-@test "outputs openai when modes/mic2txt-model does not exist" {
+@test "outputs deepgram when modes/mic2txt-model does not exist" {
   bats_run_zsh "mic2txt-model"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == "openai" ]]
+  [[ "$output" == "deepgram" ]]
 }
 
 @test "outputs the file content when modes/mic2txt-model exists" {
