@@ -6,8 +6,8 @@ folder has one role and one sandbox rule.
 | Folder      | Role                                                              | Sandbox access                                        |
 | ----------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
 | `mount`     | network and cloud drives (`gdrive`, `hylea`, `s3`)                | none                                                  |
-| `bin`       | symlinks to executables                                           | read, execute                                         |
-| `opt`       | clones that are executed, downloaded binaries                     | read, execute                                         |
+| `bin`       | symlinks to executables                                           | read, write, execute                                  |
+| `opt`       | clones that are executed, downloaded binaries                     | read, write, execute                                  |
 | `clone`     | clones that are only read, never executed                         | read, write                                           |
 | `dev`       | `algolia`, `pixelastic.com`, `projects`, `rp`, `talks`            | launch folder, plus folders listed in linked projects |
 | `plans`     | PRDs and issues of the worktrees                                  | read, write                                           |
@@ -25,9 +25,11 @@ Ask one question: does anything execute or source this?
   binaries, and sourced plugins.
 - **No** → `clone`. This covers repos that are only read, never executed.
 
-The sandbox cannot write to `opt`, because an agent that writes there can plant
-code that the owner later runs outside the sandbox. It can write to `clone`,
-because nothing in `clone` ever runs.
+The sandbox can write to `opt` and `bin`, because a tool that installs software
+needs it. An agent that writes there can plant code that the owner later runs
+outside the sandbox. That risk is accepted, see the
+[sandbox README](../../../private/tools/term/sandbox/__docs/README.md). Nothing
+in `clone` ever runs, so the same write access carries no such risk there.
 
 ## Folders
 
