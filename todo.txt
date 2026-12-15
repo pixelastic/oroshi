@@ -64,4 +64,3 @@
 2026-12-10 make a hook that removes all API key-like strings before log in claude? domain: size:small id:c9fe9dc4-df79-4917-808d-046766eb6c56
 2026-12-10 I cannot have a worker in oroshi, because it cannot write in it domain:sandbox size:small id:a15baf0c-db01-45fb-a265-f9211647806c
 2026-12-10 I cannot create a sidequest in oroshi, tehre is a perission issue with vale domain:sandbox size:small id:30dd1193-9a76-4c6f-a6ff-303cb3ce9793
-2026-12-14 Allow ssh/rsync to NAS domain: size:small id:6c238d01-588f-4a0c-8107-e2d925465c85
