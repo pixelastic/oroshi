@@ -12,4 +12,4 @@ setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h:h}/__lib"
 local referenceDoc="${libDirectory:h}/__config/reference.docx"
-OROSHI_MD2GDOC_REFERENCE_DOC="$referenceDoc" node "${libDirectory}/bin/gdoc-document-create.js" "$@"
+OROSHI_MD2GDOC_REFERENCE_DOC="$referenceDoc" google-mediated gdoc-document-create "$@"

@@ -13,5 +13,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-local libDirectory="${functions_source[$0]:A:h:h}/__lib"
-node "${libDirectory}/bin/gmail-thread-trash.js" "$@"
+google-mediated gmail-thread-trash "$@"

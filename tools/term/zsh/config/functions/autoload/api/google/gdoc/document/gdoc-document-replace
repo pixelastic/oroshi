@@ -10,5 +10,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-local libDirectory="${functions_source[$0]:A:h:h}/__lib"
-node "${libDirectory}/bin/gdoc-document-replace.js" "$@"
+google-mediated gdoc-document-replace "$@"
