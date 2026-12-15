@@ -241,3 +241,12 @@ _mock_suggestion_unpatched() {
   [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary --resume abc" ]]
   [[ ! -f "$BATS_TMP_DIR/sandbox-calls.txt" ]]
 }
+
+@test "skips the sandbox when already inside a nono sandbox" {
+  _fake_binary_logging_calls
+
+  bats_run_zsh "OROSHI_SANDBOX=1 claude mcp list"
+
+  [[ "$(cat "$BATS_TMP_DIR/calls.txt")" == "binary mcp list" ]]
+  [[ ! -f "$BATS_TMP_DIR/sandbox-calls.txt" ]]
+}

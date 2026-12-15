@@ -32,6 +32,9 @@ zparseopts -E -D -no-sandbox=flagNoSandbox
 
 local isNoSandbox=${#flagNoSandbox}
 
+# Already inside the sandbox, do not nest sandboxes
+[[ "$OROSHI_SANDBOX" == "1" ]] && isNoSandbox=1
+
 local claudeBinary="$OROSHI_ROOT/node_modules/.bin/claude"
 
 # Run claude as a normal process, outside the sandbox
