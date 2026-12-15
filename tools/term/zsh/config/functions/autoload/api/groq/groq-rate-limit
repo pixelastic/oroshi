@@ -1,0 +1,49 @@
+# Show the current daily request limit of a Groq speech-to-text model
+# Sends a request without audio: Groq answers 400 with the rate limit headers,
+# and the request does not count against the quota
+# Usage:
+# $ groq-rate-limit                                # whisper-large-v3
+# $ groq-rate-limit --model whisper-large-v3-turbo # Another model
+source help-check || return 0
+setopt local_options err_return
+
+zparseopts -E -D \
+  -model:=flagModel
+
+local model=${flagModel[2]:-whisper-large-v3}
+
+# Split in two lines, so a missing secret stops the script
+# zsh-lint disable=noSplitLocal
+local apiKey
+apiKey="$(secret-read GROQ_API_KEY_STT)"
+
+local headers="$(curl \
+  --silent \
+  --show-error \
+  --dump-header - \
+  --output /dev/null \
+  --request POST \
+  https://api.groq.com/openai/v1/audio/transcriptions \
+  --header "Authorization: Bearer $apiKey" \
+  --form model="$model")"
+
+local limit
+local remaining
+local reset
+for line in ${(f)headers}; do
+  # Header names are case-insensitive, values end with a carriage return
+  local name="${${line%%:*}:l}"
+  local value="${${line#*: }%$'\r'}"
+  [[ "$name" == "x-ratelimit-limit-requests" ]] && limit=$value
+  [[ "$name" == "x-ratelimit-remaining-requests" ]] && remaining=$value
+  [[ "$name" == "x-ratelimit-reset-requests" ]] && reset=$value
+done
+
+# Bad key or unknown model: Groq sends no rate limit header
+if [[ "$limit" == "" || "$remaining" == "" ]]; then
+  echoerr "No rate limit header in the response for $model"
+  return 1
+fi
+
+echo "$model: $remaining / $limit requests left today ($(( limit - remaining )) used)"
+echo "Reset in $reset"
