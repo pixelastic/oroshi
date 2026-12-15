@@ -1,14 +1,16 @@
 # Toggle a mode to its next value in a cycle
-# First value is the default when the file doesn't exist
+# First value is the default when the file does not exist
 # Usage:
-# $ mode-toggle sound disabled enabled                  # Cycles: disabled -> enabled -> disabled
-# $ mode-toggle mic2txt-model openai parakeet groq      # Cycles: openai -> parakeet -> groq -> openai
+# $ mode-toggle sound --order disabled,enabled                  # Cycles: disabled -> enabled -> disabled
+# $ mode-toggle mic2txt-model --order openai,parakeet,groq      # Cycles: openai -> parakeet -> groq -> openai
 source help-check || return 0
 setopt local_options err_return
 
+zparseopts -E -D \
+  -order:=flagOrder
+
 local modeName=$1
-shift
-local values=("$@")
+local values=(${(s:,:)flagOrder[2]})
 
 local storeDirectory=$OROSHI_FOLDER_STATE/modes
 local storeFile="${storeDirectory}/${modeName}"

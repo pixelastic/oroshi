@@ -1,11 +1,22 @@
-# Read the current value of a mode, with a default fallback
+# Read the current value of a mode, with an optional default fallback
 # Usage:
-# $ mode-read mic2txt-language fr      # Outputs "fr" if file missing
-# $ mode-read mic2txt-model openai     # Outputs "openai" if file missing
+# $ mode-read mic2txt-language --default fr      # Outputs "fr" if file missing
+# $ mode-read mic2txt-model --default openai     # Outputs "openai" if file missing
+# $ mode-read mic2txt-model                      # Outputs nothing if file missing
 source help-check || return 0
 setopt local_options err_return
 
-local modeName=$1
-local defaultValue=$2
+zparseopts -E -D \
+  -default:=flagDefault
 
-cat $OROSHI_FOLDER_STATE/modes/$modeName 2>/dev/null || echo $defaultValue
+local modeName=$1
+local defaultValue=${flagDefault[2]}
+local modeFile="$OROSHI_FOLDER_STATE/modes/$modeName"
+
+# No stored value: fall back to the default
+if [[ ! -f $modeFile ]]; then
+  echo $defaultValue
+  return 0
+fi
+
+cat $modeFile

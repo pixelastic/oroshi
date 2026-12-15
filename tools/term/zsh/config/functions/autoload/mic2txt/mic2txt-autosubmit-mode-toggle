@@ -5,4 +5,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-mode-toggle mic2txt-autosubmit enabled disabled clipboard
+mode-toggle mic2txt-autosubmit --order enabled,disabled,clipboard

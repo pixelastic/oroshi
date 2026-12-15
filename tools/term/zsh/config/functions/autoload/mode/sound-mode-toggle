@@ -6,4 +6,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-mode-toggle sound disabled enabled
+mode-toggle sound --order disabled,enabled

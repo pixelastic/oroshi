@@ -7,7 +7,7 @@ setup() {
 }
 
 @test "outputs default when file does not exist" {
-  bats_run_zsh "mode-read test-mode fallback"
+  bats_run_zsh "mode-read test-mode --default fallback"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "fallback" ]]
 }
@@ -16,7 +16,13 @@ setup() {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "custom" > "$STORE_FILE"
 
-  bats_run_zsh "mode-read test-mode fallback"
+  bats_run_zsh "mode-read test-mode --default fallback"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "custom" ]]
+}
+
+@test "outputs nothing when file does not exist and no default is given" {
+  bats_run_zsh "mode-read test-mode"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
 }

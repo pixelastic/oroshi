@@ -9,7 +9,7 @@ setup() {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "aaa" > "$BATS_TMP_DIR/modes/test-mode"
 
-  bats_run_zsh "mode-toggle test-mode aaa bbb ccc"
+  bats_run_zsh "mode-toggle test-mode --order aaa,bbb,ccc"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "bbb" ]]
 }
@@ -18,7 +18,7 @@ setup() {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "bbb" > "$BATS_TMP_DIR/modes/test-mode"
 
-  bats_run_zsh "mode-toggle test-mode aaa bbb ccc"
+  bats_run_zsh "mode-toggle test-mode --order aaa,bbb,ccc"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "ccc" ]]
 }
@@ -27,19 +27,19 @@ setup() {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "ccc" > "$BATS_TMP_DIR/modes/test-mode"
 
-  bats_run_zsh "mode-toggle test-mode aaa bbb ccc"
+  bats_run_zsh "mode-toggle test-mode --order aaa,bbb,ccc"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "aaa" ]]
 }
 
 @test "writes second value when file does not exist (default is first)" {
-  bats_run_zsh "mode-toggle test-mode aaa bbb ccc"
+  bats_run_zsh "mode-toggle test-mode --order aaa,bbb,ccc"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "bbb" ]]
 }
 
 @test "creates modes/ directory if missing" {
-  bats_run_zsh "mode-toggle test-mode aaa bbb"
+  bats_run_zsh "mode-toggle test-mode --order aaa,bbb"
   [[ "$status" -eq 0 ]]
   [[ -d "$BATS_TMP_DIR/modes" ]]
 }
@@ -48,10 +48,10 @@ setup() {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "disabled" > "$BATS_TMP_DIR/modes/test-mode"
 
-  bats_run_zsh "mode-toggle test-mode disabled enabled"
+  bats_run_zsh "mode-toggle test-mode --order disabled,enabled"
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "enabled" ]]
 
   echo "enabled" > "$BATS_TMP_DIR/modes/test-mode"
-  bats_run_zsh "mode-toggle test-mode disabled enabled"
+  bats_run_zsh "mode-toggle test-mode --order disabled,enabled"
   [[ "$(cat "$BATS_TMP_DIR/modes/test-mode")" == "disabled" ]]
 }

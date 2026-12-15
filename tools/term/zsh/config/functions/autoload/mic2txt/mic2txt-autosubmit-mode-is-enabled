@@ -3,4 +3,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-[[ "$(mode-read mic2txt-autosubmit enabled)" == "enabled" ]]
+[[ "$(mic2txt-autosubmit-mode)" == "enabled" ]]

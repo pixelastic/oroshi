@@ -1,0 +1,5 @@
+# Display the current autosubmit mode of mic2txt
+source help-check || return 0
+setopt local_options err_return
+
+mode-read mic2txt-autosubmit --default enabled

@@ -14,7 +14,7 @@ local -A modeDefaults=(sound disabled mic2txt-autosubmit enabled mic2txt-model d
 local -a booleanModes=(sound mic2txt-autosubmit)
 
 for modeName in $modeNames; do
-  local value="$(mode-read $modeName $modeDefaults[$modeName])"
+  local value="$(mode-read $modeName --default $modeDefaults[$modeName])"
 
   # Toggle modes get color-coded
   if (( $booleanModes[(Ie)$modeName] )); then

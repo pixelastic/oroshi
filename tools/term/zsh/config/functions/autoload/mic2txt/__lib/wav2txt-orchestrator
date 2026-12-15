@@ -26,9 +26,10 @@ fi
 
 local rawScript="${serviceFolder}/wav2txt-raw"
 local maxFileSize="$(json-get --input "${serviceFolder}/config.json" '.maxFileSize')"
+local fileBytes=$(stat --format=%s "$file")
 
 # No size limit, or the file fits: one call
-if [[ "$maxFileSize" == "" ]] || (( $(stat --format=%s "$file") <= $(filesize2bytes "$maxFileSize") )); then
+if [[ "$maxFileSize" == "" ]] || (( fileBytes <= $(filesize2bytes "$maxFileSize") )); then
   "$rawScript" "$file"
   exit 0
 fi
