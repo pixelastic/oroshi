@@ -3,10 +3,9 @@ import { setAccount } from '../setAccount.js';
 
 describe('setAccount', () => {
   beforeEach(() => {
-    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: 'https://example.com',
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(configInternals, 'readSecret').mockImplementation(
+      (secret) => `${secret}-key`,
+    );
   });
   afterEach(() => {
     setAccount();

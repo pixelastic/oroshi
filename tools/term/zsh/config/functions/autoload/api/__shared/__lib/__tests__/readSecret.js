@@ -1,11 +1,6 @@
-import { __, getApiAccess } from '../getApiAccess.js';
+import { __, readSecret } from '../readSecret.js';
 
-describe('getApiAccess', () => {
-  const access = {
-    upstream: 'https://api.anthropic.com',
-    secret: 'ANTHROPIC_API_KEY_PRO',
-  };
-
+describe('readSecret', () => {
   beforeEach(() => {
     vi.spyOn(__, 'run').mockReturnValue({ stdout: 'real-key' });
   });
@@ -21,13 +16,10 @@ describe('getApiAccess', () => {
       vi.stubEnv('OROSHI_SANDBOX', sandbox);
     });
 
-    it('returns the upstream and the secret-read output', async () => {
-      const actual = await getApiAccess(access);
+    it('returns the secret-read output', async () => {
+      const actual = await readSecret('ANTHROPIC_API_KEY_PRO');
 
-      expect(actual).toEqual({
-        baseUrl: 'https://api.anthropic.com',
-        key: 'real-key',
-      });
+      expect(actual).toEqual('real-key');
       expect(__.run).toHaveBeenCalledWith(
         ['secret-read', 'ANTHROPIC_API_KEY_PRO'],
         { stdout: false },
@@ -41,7 +33,7 @@ describe('getApiAccess', () => {
 
       let actual = null;
       try {
-        await getApiAccess(access);
+        await readSecret('ANTHROPIC_API_KEY_PRO');
       } catch (error) {
         actual = error;
       }
@@ -52,9 +44,5 @@ describe('getApiAccess', () => {
         'Unknown secret ANTHROPIC_API_KEY_PRO',
       );
     });
-  });
-
-  it('does not expose the removed profile reading', () => {
-    expect(__).not.toHaveProperty('readProfile');
   });
 });

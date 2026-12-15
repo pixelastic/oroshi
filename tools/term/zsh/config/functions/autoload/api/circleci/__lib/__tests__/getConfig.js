@@ -2,10 +2,7 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: access.upstream,
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(__, 'readSecret').mockImplementation((secret) => `${secret}-key`);
   });
   afterEach(() => {
     __.account = null;
@@ -40,7 +37,7 @@ describe('getConfig', () => {
   );
 
   it('passes on the error of an unreachable key', async () => {
-    __.getApiAccess.mockImplementation(() => {
+    __.readSecret.mockImplementation(() => {
       throw new Error('Unknown secret');
     });
 

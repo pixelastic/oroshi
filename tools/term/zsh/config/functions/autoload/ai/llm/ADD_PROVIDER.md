@@ -30,9 +30,8 @@ Take a hypothetical provider `acme`, with the API at
 ```
 
 - `upstream` is the API root, without `apiPath`. `secret` is the name of the
-  secret that holds the key. `getApiAccess` returns the upstream and the
-  `secret-read` value, which is a phantom in the sandbox that the nono proxy
-  swaps for the key.
+  secret that holds the key. In the sandbox, `secret-read` returns a phantom
+  that the nono proxy swaps for the key.
 - `apiPath` is the path of the API after the base URL of the service. The
   `openai` adapter appends `/chat/completions`.
 - `protocol` is `openai` for any provider that speaks the OpenAI chat
@@ -45,47 +44,10 @@ message that names the faulty key.
 
 ### 2. Add the route and the secret
 
-The key never goes in `llm.jsonc`. Add a concern to the nono profile,
-`$OROSHI_ROOT/private/tools/term/sandbox/config/profiles/src/concerns/api/<name>.jsonc`,
-listed in `build.include` of `profile.jsonc`, then run `sandbox-build`. Copy
-`notion.jsonc`, and replace the names:
-
-```jsonc
-// command_policies.credentials: the secret, decrypted outside the sandbox
-"acme": {
-  "type": "ambient",
-  "source": {
-    "type": "command",
-    "command": "/usr/bin/age",
-    "args": ["--decrypt", "--identity", "${HOME}/.age/oroshi.key", "${HOME}/.oroshi/private/secrets/ACME_API_KEY.age"]
-  }
-},
-// command_policies.commands["secret-read-mediated"].intercept: the phantom
-{ "args": ["ACME_API_KEY"], "action": { "type": "capture_credential", "credential": "acme" } },
-// network.credentials: add "acme_phantoms"
-// network.custom_credentials:
-"acme_phantoms": {
-  "upstream": "https://api.acme.example",
-  "redeem_phantoms": ["acme"]
-}
-```
-
-- `upstream` is the API root, without `apiPath`. It is the same value as in
-  `llm.jsonc`.
-- The secret name in `args` and in the `.age` file is the name given to
-  `secret-write`, and the `secret` of the provider.
-- In the sandbox, `secret-read` returns a phantom. The proxy swaps it for the
-  key in any header of a request to `upstream`, so the provider header
-  (`Authorization`, `x-api-key`) needs no setting.
-- Never add a `credential_key` or a `credential_capture`, and never name a route
-  after a service nono knows (`anthropic`, `openai`). nono would set
-  `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` and redirect other tools. Suffix the
-  name instead, like `openai_phantoms`.
-- For a second account of a provider, add a second secret, a second credential
-  and a second provider, like `anthropic_second`. Both credentials go in the
-  `redeem_phantoms` of the one route of the host.
-
-Then store the key:
+The key never goes in `llm.jsonc`. Follow "Add an API key" in
+[the sandbox documentation](../../../../../../../../private/tools/term/sandbox/__docs/README.md)
+to route the provider through the sandbox and store the key. Use the secret name
+of the provider, `ACME_API_KEY` here, then store the key:
 
 ```zsh
 secret-write ACME_API_KEY

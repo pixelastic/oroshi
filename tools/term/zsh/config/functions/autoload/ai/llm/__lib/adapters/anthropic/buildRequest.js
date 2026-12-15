@@ -8,7 +8,7 @@ const DEFAULT_MAX_TOKENS = 4096;
  * Build a Messages API request for Anthropic
  * @param {object} options - Options
  * @param {object} options.provider - Provider configuration
- * @param {string} options.baseUrl - Base URL of the service, as given by getApiAccess
+ * @param {string} options.baseUrl - Base URL of the service, the upstream of the provider
  * @param {string} options.model - Model identifier, as the provider knows it
  * @param {string} options.apiKey - API key of the provider
  * @param {string} [options.system] - System prompt

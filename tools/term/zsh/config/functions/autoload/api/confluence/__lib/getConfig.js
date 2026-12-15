@@ -1,6 +1,6 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
-import { getApiAccess } from '@oroshi/api-shared/getApiAccess.js';
+import { readSecret } from '@oroshi/api-shared/readSecret.js';
 
 export let __;
 
@@ -9,7 +9,7 @@ const SECRET = 'CONFLUENCE_API_TOKEN';
 
 /**
  * Read the configuration of Confluence: the base URL and the key come from
- * getApiAccess, the site from the environment
+ * the upstream and readSecret, the site from the environment
  * @returns {Promise<object>} The base URL, the key, the cloud id and the domain of the selected account
  */
 export async function getConfig() {
@@ -31,15 +31,13 @@ export async function getConfig() {
     return process.env[variable];
   });
 
-  const { baseUrl, key } = await __.getApiAccess({
-    upstream: UPSTREAM,
-    secret: `${SECRET}${suffix}`,
-  });
+  const baseUrl = UPSTREAM;
+  const key = await __.readSecret(`${SECRET}${suffix}`);
   return { baseUrl, key, ...site };
 }
 
 // The account that setAccount changes. Null is the default account
 __ = {
   account: null,
-  getApiAccess,
+  readSecret,
 };

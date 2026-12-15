@@ -3,10 +3,7 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: access.upstream,
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(__, 'readSecret').mockImplementation((secret) => `${secret}-key`);
   });
   afterEach(() => {
     __.account = null;
@@ -60,8 +57,8 @@ describe('getConfig', () => {
     },
   );
 
-  it('lets the error of getApiAccess through when the secret is missing', async () => {
-    __.getApiAccess.mockImplementation(() => {
+  it('lets the error of readSecret through when the secret is missing', async () => {
+    __.readSecret.mockImplementation(() => {
       throw firostError(
         'API_ACCESS_SECRET_FAILED',
         'Unknown secret AIRTABLE_TOKEN',

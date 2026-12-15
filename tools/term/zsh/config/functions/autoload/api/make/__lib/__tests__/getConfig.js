@@ -2,10 +2,7 @@ import { __, getConfig } from '../getConfig.js';
 
 describe('getConfig', () => {
   beforeEach(() => {
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: access.upstream,
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(__, 'readSecret').mockImplementation((secret) => `${secret}-key`);
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID', '1');
     vi.stubEnv('MAKE_DOT_COM_TEAM_ID_PERSO', '2');
   });

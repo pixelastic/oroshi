@@ -3,16 +3,16 @@
 # Folder roles are documented in ./README.md
 mkdir -p ~/local
 mkdir -p ~/local/bin
-mkdir -p ~/local/opt
 mkdir -p ~/local/clone
 mkdir -p ~/local/dev
-mkdir -p ~/local/state
-mkdir -p ~/local/vault
-mkdir -p ~/local/plans
-mkdir -p ~/local/worktrees
-mkdir -p ~/local/scratch
-mkdir -p ~/local/tmp
 mkdir -p ~/local/mount
+mkdir -p ~/local/opt
+mkdir -p ~/local/plans
+mkdir -p ~/local/scratch
+mkdir -p ~/local/state
+mkdir -p ~/local/tmp
+mkdir -p ~/local/vault
+mkdir -p ~/local/worktrees
 
 mkdir -p ~/.marks
 

@@ -29,10 +29,7 @@ describe('llmPrompt', () => {
 
   beforeEach(() => {
     vi.spyOn(__, 'loadConfig').mockReturnValue(config);
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: access.upstream,
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(__, 'readSecret').mockImplementation((secret) => `${secret}-key`);
     vi.spyOn(__, 'callModel').mockReturnValue({
       choices: [{ message: { content: 'ok' } }],
     });
@@ -54,10 +51,7 @@ describe('llmPrompt', () => {
       prompt: 'say ok',
     });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith({
-      upstream: 'https://groq.example.com',
-      secret: 'GROQ_SECRET',
-    });
+    expect(__.readSecret).toHaveBeenCalledWith('GROQ_SECRET');
     expect(__.callModel).toHaveBeenCalledWith({
       url: 'https://groq.example.com/openai/v1/chat/completions',
       headers: {
@@ -82,10 +76,7 @@ describe('llmPrompt', () => {
 
     await llmPrompt({ model: 'anthropic/claude-haiku', prompt: 'hi' });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith({
-      upstream: 'https://anthropic.example.com',
-      secret: 'ANTHROPIC_SECRET',
-    });
+    expect(__.readSecret).toHaveBeenCalledWith('ANTHROPIC_SECRET');
   });
 
   it('sends the Messages request, key in its header, and reads the reply for Claude', async () => {
@@ -125,10 +116,7 @@ describe('llmPrompt', () => {
 
     await llmPrompt({ model: 'anthropic_second/claude-haiku', prompt: 'hi' });
 
-    expect(__.getApiAccess).toHaveBeenCalledWith({
-      upstream: 'https://anthropic2.example.com',
-      secret: 'ANTHROPIC_SECOND_SECRET',
-    });
+    expect(__.readSecret).toHaveBeenCalledWith('ANTHROPIC_SECOND_SECRET');
     expect(__.callModel).toHaveBeenCalledWith(
       expect.objectContaining({
         url: 'https://anthropic2.example.com/v1/messages',
@@ -159,7 +147,7 @@ describe('llmPrompt', () => {
   });
 
   it('lets the missing secret error through, without calling the model', async () => {
-    __.getApiAccess.mockImplementation(() => {
+    __.readSecret.mockImplementation(() => {
       throw firostError(
         'API_ACCESS_SECRET_FAILED',
         'Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY',

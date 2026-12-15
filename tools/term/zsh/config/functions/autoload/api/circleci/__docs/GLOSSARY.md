@@ -16,7 +16,7 @@ command belongs in the header of its wrapper.
 ### Authentication
 
 CircleCI is a **Key API**. Its token is the secret `CIRCLECI_TOKEN`, read with
-`getApiAccess` and sent as `Circle-Token: <token>`. Another account chosen with
+`readSecret` and sent as `Circle-Token: <token>`. Another account chosen with
 `--account` reads `CIRCLECI_TOKEN_<ACCOUNT>`. There is no **Login**.
 
 ### Entities

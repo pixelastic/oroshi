@@ -7,10 +7,9 @@ describe('setAccount', () => {
     vi.stubEnv('CONFLUENCE_DOMAIN', 'work.atlassian.net');
     vi.stubEnv('CONFLUENCE_CLOUD_ID_PERSO', 'perso-cloud');
     vi.stubEnv('CONFLUENCE_DOMAIN_PERSO', 'home.atlassian.net');
-    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: 'https://example.com',
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(configInternals, 'readSecret').mockImplementation(
+      (secret) => `${secret}-key`,
+    );
   });
   afterEach(() => {
     setAccount();

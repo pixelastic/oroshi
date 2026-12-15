@@ -3,10 +3,9 @@ import { setAccount } from '../setAccount.js';
 
 describe('setAccount', () => {
   beforeEach(() => {
-    vi.spyOn(configInternals, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: 'https://example.com',
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(configInternals, 'readSecret').mockImplementation(
+      (secret) => `${secret}-key`,
+    );
   });
   afterEach(() => {
     setAccount();
@@ -28,7 +27,10 @@ describe('setAccount', () => {
 
       const actual = await getConfig();
 
-      expect(actual).toEqual({ baseUrl: 'https://example.com', key: expected });
+      expect(actual).toEqual({
+        baseUrl: 'https://api.airtable.com',
+        key: expected,
+      });
     },
   );
 });

@@ -16,7 +16,7 @@ command belongs in the header of its wrapper.
 ### Authentication
 
 Make is a **Key API**. Its key is the secret `MAKE_DOT_COM_API_KEY`, read with
-`getApiAccess`, sent as `Authorization: Token <key>`, not `Bearer`. Another
+`readSecret`, sent as `Authorization: Token <key>`, not `Bearer`. Another
 account chosen with `--account` reads `MAKE_DOT_COM_API_KEY_<ACCOUNT>`. There is
 no **Login**.
 

@@ -1,4 +1,4 @@
-import { getApiAccess } from '../../../api/__shared/__lib/getApiAccess.js';
+import { readSecret } from '../../../api/__shared/__lib/readSecret.js';
 import * as anthropic from './adapters/anthropic/index.js';
 import * as openai from './adapters/openai/index.js';
 import { callModel } from './callModel.js';
@@ -22,10 +22,8 @@ export async function llmPrompt({ model, system, prompt }) {
   const resolved = resolveModel(config, model);
   const { provider, protocol } = resolved;
 
-  const { baseUrl, key } = await __.getApiAccess({
-    upstream: provider.upstream,
-    secret: provider.secret,
-  });
+  const baseUrl = provider.upstream;
+  const key = await __.readSecret(provider.secret);
 
   const adapter = ADAPTERS[protocol];
   const request = adapter.buildRequest({
@@ -41,7 +39,7 @@ export async function llmPrompt({ model, system, prompt }) {
 }
 
 __ = {
-  getApiAccess,
+  readSecret,
   loadConfig,
   callModel,
 };

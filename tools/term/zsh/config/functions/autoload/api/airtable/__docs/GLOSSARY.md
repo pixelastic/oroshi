@@ -17,7 +17,7 @@ command belongs in the header of its wrapper.
 **Token**:
 
 The single API token (`AIRTABLE_TOKEN`) of this **Key API**, with the read and
-write scopes, read with `getApiAccess` and sent as
+write scopes, read with `readSecret` and sent as
 `Authorization: Bearer <token>`. The uploads go to another host, with the same
 secret. Another account chosen with `--account` has its own secret,
 `AIRTABLE_TOKEN_<ACCOUNT>`, on the same hosts. There is no **Login**.

@@ -1,14 +1,13 @@
 #!/usr/bin/zsh -f
-# Run one Google helper script with Node, and pass arguments, stdin, stdout and the exit code through
+# Run one Google helper script with Node, and pass arguments, stdin, stdout and
+# the exit code through
 # Usage:
 # $ google-mediated gmail-label-list-raw
 # $ google-mediated gcal-event-read eventId --account perso
 #
-# The Google helpers call it instead of node. Inside the sandbox, nono intercepts it by its
-# bare name and runs it in its own command sandbox, the only place that can read the tokens
-#
-# It runs only the scripts of the bin folders of the Google libs. google-login is not one of
-# them: it is interactive and stays outside the sandbox
+# Mediated: In a sandbox, this will be intercepted and run outside the sandbox
+source help-check || return 0
+set -e
 setopt extended_glob
 
 local scriptName="$1"
@@ -20,7 +19,8 @@ if [[ "$scriptName" == "" ]]; then
   exit 1
 fi
 
-# Guard: names are lowercase words joined by dashes, so they can never escape the bin folders
+# Guard: names are lowercase words joined by dashes, so they can never escape
+# the bin folders
 if [[ "$scriptName" != [a-z0-9]##(-[a-z0-9]##)# ]]; then
   print -u2 "Invalid script name '$scriptName', use lowercase letters, digits and dashes only"
   exit 1
@@ -34,6 +34,7 @@ fi
 
 local libFolders=("$googleFolder/__lib" "$googleFolder"/g(cal|doc|mail|sheet|slide)/__lib)
 local scriptPath=""
+local libFolder
 for libFolder in $libFolders; do
   [[ -f "$libFolder/bin/$scriptName.js" ]] && scriptPath="$libFolder/bin/$scriptName.js"
 done

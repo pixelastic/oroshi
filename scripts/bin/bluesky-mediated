@@ -1,15 +1,13 @@
 #!/usr/bin/zsh -f
-# Run one Bluesky helper script with Node, and pass arguments, stdin, stdout and the exit code through
+# Run one Bluesky helper script with Node, and pass arguments, stdin, stdout and
+# the exit code through
 # Usage:
 # $ bluesky-mediated bluesky-post-list-raw
 # $ bluesky-mediated bluesky-post-create --text "Hello" --account test
 #
-# The Bluesky helpers call it instead of node. Inside the sandbox, nono intercepts it by its
-# bare name and runs it in its own command sandbox, the only place that can read the tokens
-# and the DPoP keys of the vault
-#
-# It runs only the scripts of the bin folder of the Bluesky lib. bluesky-login is not one of
-# them: it is interactive and stays outside the sandbox
+# Mediated: In a sandbox, this will be intercepted and run outside the sandbox
+source help-check || return 0
+set -e
 setopt extended_glob
 
 local scriptName="$1"

@@ -27,8 +27,7 @@ export async function callApi(path, options = {}) {
   const url = `${root}/${path}${search}`;
 
   // A passed header replaces a default header, the authentication included.
-  // Make expects Token, not Bearer. In the sandbox, the key is a phantom that
-  // the nono proxy swaps for the real one in the header value
+  // Make expects Token, not Bearer
   const defaultHeaders = {
     Authorization: `Token ${key}`,
     'Content-Type': 'application/json',

@@ -27,7 +27,7 @@ export async function callApi(path, options = {}) {
 
   // A passed header replaces a default header, the authentication included
   const defaultHeaders = {
-    // The key is the base64 of email:token, or a phantom that the proxy redeems
+    // The key is the base64 of email:token
     Authorization: `Basic ${key}`,
     'Content-Type': 'application/json',
   };

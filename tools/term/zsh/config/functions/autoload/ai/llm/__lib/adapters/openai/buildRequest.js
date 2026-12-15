@@ -4,7 +4,7 @@ import { _ } from 'golgoth';
  * Build a chat completions request for an OpenAI-compatible provider
  * @param {object} options - Options
  * @param {object} options.provider - Provider configuration
- * @param {string} options.baseUrl - Base URL of the service, as given by getApiAccess
+ * @param {string} options.baseUrl - Base URL of the service, the upstream of the provider
  * @param {string} options.model - Model identifier, as the provider knows it
  * @param {string} options.apiKey - API key of the provider
  * @param {string} [options.system] - System prompt

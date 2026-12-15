@@ -2,7 +2,7 @@
 # shellcheck disable=SC1090
 set -e
 
-# Node fetch honors HTTPS_PROXY (with NODE_USE_ENV_PROXY=1) from 22.21 on
+# At least 22.21 to honor HTTPS_PROXY
 local LATEST_NODE_LTS_VERSION="22.22.2"
 
 local CONFIG_DIR=$OROSHI_ROOT/tools/_languages/javascript/nvm/config

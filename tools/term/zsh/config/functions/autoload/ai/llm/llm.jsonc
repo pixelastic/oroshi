@@ -1,9 +1,9 @@
 // Source configuration of the llm commands. See GLOSSARY.md for the terms and
 // ADD_PROVIDER.md to add a provider or a model.
 // A provider has:
-// - upstream and secret: the API root and the name of the secret. getApiAccess
-//   returns the upstream and the secret-read value, which is a phantom in the
-//   sandbox, so no key lives in this file
+// - upstream and secret: the API root and the name of the secret. The
+//   secret-read value of the secret is a phantom in the sandbox, so no key lives
+//   in this file
 // - apiPath: path of the provider API, after the base URL of the service
 // - protocol: wire format spoken by the provider (openai, anthropic)
 // - knownModels (optional): models listed by llm-model-list. Any other model

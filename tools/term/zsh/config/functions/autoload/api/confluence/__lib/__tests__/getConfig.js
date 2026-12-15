@@ -7,10 +7,7 @@ describe('getConfig', () => {
     vi.stubEnv('CONFLUENCE_DOMAIN', 'work.atlassian.net');
     vi.stubEnv('CONFLUENCE_CLOUD_ID_PERSO', 'perso-cloud');
     vi.stubEnv('CONFLUENCE_DOMAIN_PERSO', 'home.atlassian.net');
-    vi.spyOn(__, 'getApiAccess').mockImplementation((access) => ({
-      baseUrl: access.upstream,
-      key: `${access.secret}-key`,
-    }));
+    vi.spyOn(__, 'readSecret').mockImplementation((secret) => `${secret}-key`);
   });
   afterEach(() => {
     __.account = null;
@@ -80,8 +77,8 @@ describe('getConfig', () => {
     expect(actual).toHaveProperty('message', 'Set CONFLUENCE_CLOUD_ID_PERSO');
   });
 
-  it('lets the error of getApiAccess through when the secret is missing', async () => {
-    __.getApiAccess.mockImplementation(() => {
+  it('lets the error of readSecret through when the secret is missing', async () => {
+    __.readSecret.mockImplementation(() => {
       throw firostError(
         'API_ACCESS_SECRET_FAILED',
         'Unknown secret CONFLUENCE_API_TOKEN',
