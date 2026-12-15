@@ -53,6 +53,7 @@
   "bluesky-post-read",
   "bluesky-writer-start",
   "bluesky-writer-tick",
+  "cargo metadata",
   "cat",
   "cd",
   "cfp-writer-start",

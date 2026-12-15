@@ -30,10 +30,14 @@ setup() {
   kitty-window-highlight-reset() { :; }
   bats_mock rec process-kill audio-play-oroshi mic2txt-autosubmit-mode-is-enabled mic2txt-autosubmit-mode-is-clipboard mic2txt-postprocess-mode mic2txt-postprocess-midjourney mic2txt-cancel mic2txt-paste focus-insert better-ydotool sleep kitty-os-window-is-focused kitty-window-active-id kitty-window-highlight kitty-window-highlight-reset
 
-  # A fake `echo` wav2txt binary, so starting a recording finds its binary
+  # A fake orchestrator that runs the raw script of the service it is given, and
+  # an `echo` service whose raw script prints its arguments
   mock_wav2txt_folder
-  printf '#!/bin/sh\necho "$@"\n' > "$LIB_FOLDER/echo"
-  chmod +x "$LIB_FOLDER/echo"
+  printf '#!/bin/sh\nexec "$(dirname "$0")/$2/wav2txt-raw" "$3"\n' > "$LIB_FOLDER/wav2txt-orchestrator"
+  chmod +x "$LIB_FOLDER/wav2txt-orchestrator"
+  mkdir "$LIB_FOLDER/echo"
+  printf '#!/bin/sh\necho "$@"\n' > "$LIB_FOLDER/echo/wav2txt-raw"
+  chmod +x "$LIB_FOLDER/echo/wav2txt-raw"
 }
 
 # Mock OROSHI_ROOT with an empty wav2txt __lib folder (in $LIB_FOLDER)
@@ -48,7 +52,7 @@ mock_wav2txt_folder() {
 # --- Missing wav2txt binary ---
 
 @test "missing binary: plays slow-failure.mp3 when starting a recording" {
-  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo/wav2txt-raw"
   audio-play-oroshi() { echo "play $1" >> "$BATS_TMP_DIR/events"; }
   bats_mock audio-play-oroshi
 
@@ -58,8 +62,8 @@ mock_wav2txt_folder() {
 }
 
 @test "missing binary: treats a broken symlink as missing" {
-  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
-  ln --symbolic ./nowhere "$LIB_FOLDER/echo"
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo/wav2txt-raw"
+  ln --symbolic ./nowhere "$LIB_FOLDER/echo/wav2txt-raw"
   audio-play-oroshi() { echo "play $1" >> "$BATS_TMP_DIR/events"; }
   bats_mock audio-play-oroshi
 
@@ -69,7 +73,7 @@ mock_wav2txt_folder() {
 }
 
 @test "missing binary: does not start a recording" {
-  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo/wav2txt-raw"
   rec() { echo "called" > "$BATS_TMP_DIR/rec-called.txt"; }
   bats_mock rec
 
@@ -81,7 +85,7 @@ mock_wav2txt_folder() {
 }
 
 @test "missing binary: does not highlight the kitty window" {
-  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo/wav2txt-raw"
   kitty-os-window-is-focused() { return 0; }
   kitty-window-highlight() { echo "called" > "$BATS_TMP_DIR/highlight-called"; }
   bats_mock kitty-os-window-is-focused kitty-window-highlight
@@ -93,11 +97,11 @@ mock_wav2txt_folder() {
 }
 
 @test "missing binary: saves the error in stderr.txt" {
-  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo"
+  rm -f "$TMP_FOLDER/PID" "$LIB_FOLDER/echo/wav2txt-raw"
 
   bats_run_zsh "mic2txt-raw --wav2txt echo"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$TMP_FOLDER/stderr.txt")" == "Binary not found: $LIB_FOLDER/echo" ]]
+  [[ "$(cat "$TMP_FOLDER/stderr.txt")" == "Binary not found: $LIB_FOLDER/echo/wav2txt-raw" ]]
 }
 
 @test "missing binary: does not play slow-failure.mp3 when the binary exists" {
@@ -209,11 +213,12 @@ mock_wav2txt_folder() {
 @test "does not call transcription binary when elapsed < 2s" {
   echo "12345" > "$TMP_FOLDER/PID"
 
-  echo '#!/bin/sh' > "$BATS_TMP_DIR/fake-wav2txt"
-  echo "touch $BATS_TMP_DIR/wav2txt-called.txt" >> "$BATS_TMP_DIR/fake-wav2txt"
-  chmod +x "$BATS_TMP_DIR/fake-wav2txt"
+  mkdir "$LIB_FOLDER/fake"
+  echo '#!/bin/sh' > "$LIB_FOLDER/fake/wav2txt-raw"
+  echo "touch $BATS_TMP_DIR/wav2txt-called.txt" >> "$LIB_FOLDER/fake/wav2txt-raw"
+  chmod +x "$LIB_FOLDER/fake/wav2txt-raw"
 
-  bats_run_zsh "zmodload zsh/datetime; echo \$EPOCHREALTIME > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt $BATS_TMP_DIR/fake-wav2txt"
+  bats_run_zsh "zmodload zsh/datetime; echo \$EPOCHREALTIME > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt fake"
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/wav2txt-called.txt" ]]
 }
@@ -352,11 +357,12 @@ mock_wav2txt_folder() {
 stop_with_transcription() {
   # Optional $1: extra shell line run by the fake wav2txt (e.g. to write stderr)
   echo "12345" > "$TMP_FOLDER/PID"
-  echo "#!/bin/sh" > "$LIB_FOLDER/fake-wav2txt"
-  echo "$1" >> "$LIB_FOLDER/fake-wav2txt"
-  echo "echo 'un chat roux'" >> "$LIB_FOLDER/fake-wav2txt"
-  chmod +x "$LIB_FOLDER/fake-wav2txt"
-  bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt fake-wav2txt"
+  mkdir --parents "$LIB_FOLDER/fake"
+  echo "#!/bin/sh" > "$LIB_FOLDER/fake/wav2txt-raw"
+  echo "$1" >> "$LIB_FOLDER/fake/wav2txt-raw"
+  echo "echo 'un chat roux'" >> "$LIB_FOLDER/fake/wav2txt-raw"
+  chmod +x "$LIB_FOLDER/fake/wav2txt-raw"
+  bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt fake"
 }
 
 # Mock the postprocess as midjourney, logging sounds and calls in order
@@ -553,22 +559,21 @@ stop_with_fake_orchestrator() {
   echo "12345" > "$TMP_FOLDER/PID"
   printf '#!/bin/sh\necho "orchestrator $@"\n' > "$LIB_FOLDER/wav2txt-orchestrator"
   chmod +x "$LIB_FOLDER/wav2txt-orchestrator"
-  printf '#!/bin/sh\necho "old $@"\n' > "$LIB_FOLDER/wav2txt-parakeet"
-  chmod +x "$LIB_FOLDER/wav2txt-parakeet"
+  mkdir --parents "$LIB_FOLDER/$1"
+  touch "$LIB_FOLDER/$1/wav2txt-raw"
+  chmod +x "$LIB_FOLDER/$1/wav2txt-raw"
 
-  bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt $1"
+  bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt wav2txt-$1"
 }
 
-@test "service folder exists: calls the orchestrator with the mode name" {
-  mkdir "$LIB_FOLDER/groq"
-
-  stop_with_fake_orchestrator wav2txt-groq
+@test "calls the orchestrator with the mode name" {
+  stop_with_fake_orchestrator groq
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "orchestrator --service groq $TMP_FOLDER/record.wav" ]]
 }
 
-@test "service folder does not exist: calls the old wav2txt path" {
-  stop_with_fake_orchestrator wav2txt-parakeet
+@test "calls the orchestrator for the parakeet mode" {
+  stop_with_fake_orchestrator parakeet
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "old $TMP_FOLDER/record.wav" ]]
+  [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "orchestrator --service parakeet $TMP_FOLDER/record.wav" ]]
 }
