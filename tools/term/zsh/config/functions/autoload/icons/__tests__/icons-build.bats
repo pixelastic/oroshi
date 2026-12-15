@@ -104,13 +104,13 @@ JSONC
   "claude": {
     "default": "A",
     "mcp": {
-      "context7": "B"
+      "algolia-docsearch": "B"
     }
   }
 }
 JSONC
   bats_run_zsh "icons-build"
-  run jq --raw-output '.claude.default, .claude.mcp.context7' "$THEMING_DIR/dist/icons.json"
+  run jq --raw-output '.claude.default, .claude.mcp["algolia-docsearch"]' "$THEMING_DIR/dist/icons.json"
   [[ "${lines[0]}" = "A" ]]
   [[ "${lines[1]}" = "B" ]]
 }
@@ -127,12 +127,12 @@ JSONC
   "claude": {
     "default": "A",
     "mcp": {
-      "context7": "B"
+      "algolia-docsearch": "B"
     }
   }
 }
 JSONC
   bats_run_zsh "icons-build"
-  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \${ICONS[claude-default]} \${ICONS[claude-mcp-context7]}"
+  bats_run_zsh "source '${THEMING_DIR}/dist/icons.zsh' && echo \${ICONS[claude-default]} \${ICONS[claude-mcp-algolia-docsearch]}"
   [[ "${lines[0]}" = "A B" ]]
 }

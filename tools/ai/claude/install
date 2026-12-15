@@ -3,13 +3,13 @@
 # https://www.anthropic.com/claude-code
 set -e
 
-# Context7 {{{
+# DocSearch {{{
 # Check up-to-date documentation
 claude mcp add \
   --scope user \
-  context7 \
+  algolia-docsearch \
   --transport http \
-  https://mcp.context7.com/mcp
+  https://mcp.algolia.com/1/docsearch/mcp
 # }}}
 
 # Make.com {{{

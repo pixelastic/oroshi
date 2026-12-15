@@ -20,7 +20,7 @@
       "TodoWrite",
       "WebFetch",
       "WebSearch",
-      "mcp__context7",
+      "mcp__algolia-docsearch",
       "mcp__claude_ai_Slack__slack_get_reactions",
       "mcp__claude_ai_Slack__slack_list_channel_members",
       "mcp__claude_ai_Slack__slack_read_canvas",

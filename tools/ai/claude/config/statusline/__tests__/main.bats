@@ -34,7 +34,7 @@ setup() {
     ICONS[claude-threshold-cost]="COST"
     ICONS[claude-threshold-messages]="MSG"$'\u2002'
     ICONS[claude-threshold-tokens]="TOK"$'\u2002'
-    ICONS[claude-mcp-context7]="MCP"
+    ICONS[claude-mcp-algolia-docsearch]="MCP"
     ICONS[claude-spinoff-subagent]=$'DOT '
   }
   plan-directory() { echo ""; }
@@ -86,10 +86,10 @@ plain_output() {
   bats_strip_ansi "$output" | sed "s/${NBSP}${NBSP}*/${NBSP}/g"
 }
 
-# Write a transcript that connects context7 (icon "MCP") at $BATS_TMP_DIR/transcript.jsonl
+# Write a transcript that connects algolia-docsearch (icon "MCP") at $BATS_TMP_DIR/transcript.jsonl
 # Usage: write_mcp_transcript
 write_mcp_transcript() {
-  jo type=attachment attachment="$(jo type=deferred_tools_delta addedNames="$(jo -a mcp__context7__query-docs)" removedNames="$(jo -a)")" >"$BATS_TMP_DIR/transcript.jsonl"
+  jo type=attachment attachment="$(jo type=deferred_tools_delta addedNames="$(jo -a mcp__algolia-docsearch__query-docs)" removedNames="$(jo -a)")" >"$BATS_TMP_DIR/transcript.jsonl"
 }
 
 # Write a transcript at $BATS_TMP_DIR/transcript.jsonl: calls before a compaction, then calls after it

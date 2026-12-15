@@ -6,7 +6,7 @@
   (`--version`, `-c 1`, empty heredoc), unless the task itself is Python
 - DO: Use `jq`/`jo` for JSON parsing in shell, never Python
 - DO: Use dedicated `/{lang}-writer` skill if one exists
-- DO: Fetch up-to-date documentation (using Context7 MCP) before writing code
+- DO: Fetch up-to-date documentation (using DocSearch MCP) before writing code
 - DO: When editing code, preserve its comments. When deleting code, delete its
   comments with it.
 

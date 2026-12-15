@@ -15,7 +15,7 @@ setup() {
   icons-load-definitions() {
     typeset -gA ICONS
     ICONS[claude-mcp-claude_ai_Slack]="slack"
-    ICONS[claude-mcp-context7]="c7"
+    ICONS[claude-mcp-algolia-docsearch]="c7"
     ICONS[claude-mcp-claude_ai_Gmail]="gmail"
   }
   bats_mock colors-load-definitions icons-load-definitions
@@ -55,7 +55,7 @@ run_segment() {
 }
 
 @test "joins several connected servers with spaces" {
-  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__context7__query-docs mcp__some_server__some_tool
+  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__algolia-docsearch__query-docs mcp__some_server__some_tool
 
   run_segment "$TRANSCRIPT"
   [[ "$status" -eq 0 ]]
@@ -63,7 +63,7 @@ run_segment() {
 }
 
 @test "shows each server once, in order of first appearance" {
-  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__context7__query-docs
+  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__algolia-docsearch__query-docs
   add_tools mcp__claude_ai_Slack__slack_read_thread
 
   run_segment "$TRANSCRIPT"
@@ -71,7 +71,7 @@ run_segment() {
 }
 
 @test "shows a server that has authentication tools next to a real tool" {
-  add_tools mcp__context7__authenticate mcp__context7__query-docs
+  add_tools mcp__algolia-docsearch__authenticate mcp__algolia-docsearch__query-docs
 
   run_segment "$TRANSCRIPT"
   [[ "$(bats_strip_ansi "$output")" == "c7" ]]
@@ -101,14 +101,14 @@ run_segment() {
 
 @test "shows a server added in a later entry" {
   add_tools mcp__claude_ai_Slack__slack_read_channel
-  add_tools mcp__context7__query-docs
+  add_tools mcp__algolia-docsearch__query-docs
 
   run_segment "$TRANSCRIPT"
   [[ "$(bats_strip_ansi "$output")" == "slack c7" ]]
 }
 
 @test "drops a server whose tools are all removed" {
-  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__context7__query-docs
+  add_tools mcp__claude_ai_Slack__slack_read_channel mcp__algolia-docsearch__query-docs
   remove_tools mcp__claude_ai_Slack__slack_read_channel
 
   run_segment "$TRANSCRIPT"
@@ -150,7 +150,7 @@ run_segment() {
 @test "still shows the valid servers when a line is not valid JSON" {
   add_tools mcp__claude_ai_Slack__slack_read_channel
   echo 'deferred_tools_delta {not json' >>"$TRANSCRIPT"
-  add_tools mcp__context7__query-docs
+  add_tools mcp__algolia-docsearch__query-docs
 
   run_segment "$TRANSCRIPT"
   [[ "$status" -eq 0 ]]
@@ -205,7 +205,7 @@ run_segment() {
 }
 
 @test "never reads ~/.claude.json" {
-  add_tools mcp__context7__query-docs
+  add_tools mcp__algolia-docsearch__query-docs
   jq() {
     [[ "${*[-1]}" == *".claude.json" ]] && echo "$*" >>"$BATS_TMP_DIR/claude-json-reads"
     command jq "$@"

@@ -1,6 +1,6 @@
 # Toggle an MCP server on/off in the user Claude config
 # Usage:
-# $ claude-mcp-toggle context7
+# $ claude-mcp-toggle algolia-docsearch
 source help-check || return 0
 setopt local_options err_return
 

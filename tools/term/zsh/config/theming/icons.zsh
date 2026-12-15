@@ -37,7 +37,7 @@ ICONS[nvim-notification-separator]=""
 
 # Claude
 ICONS[claude-default]="●"
-ICONS[claude-mcp-context7]="c7"
+ICONS[claude-mcp-algolia-docsearch]="ds"
 
 # ----- Tools / Languages
 ICONS[bats]="󰭟"

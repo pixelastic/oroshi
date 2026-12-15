@@ -139,7 +139,7 @@
   "claude": {
     "default": "●",
     "mcp": {
-      "context7": "󰼕\u2002",
+      "algolia-docsearch": "\uf02d\u2002",
       "claude_ai_Claude_Docs": "",
       "claude_ai_Slack": ""
     },
