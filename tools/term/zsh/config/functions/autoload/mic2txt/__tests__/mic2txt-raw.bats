@@ -553,8 +553,8 @@ stop_with_fake_orchestrator() {
   echo "12345" > "$TMP_FOLDER/PID"
   printf '#!/bin/sh\necho "orchestrator $@"\n' > "$LIB_FOLDER/wav2txt-orchestrator"
   chmod +x "$LIB_FOLDER/wav2txt-orchestrator"
-  printf '#!/bin/sh\necho "old $@"\n' > "$LIB_FOLDER/wav2txt-openai"
-  chmod +x "$LIB_FOLDER/wav2txt-openai"
+  printf '#!/bin/sh\necho "old $@"\n' > "$LIB_FOLDER/wav2txt-parakeet"
+  chmod +x "$LIB_FOLDER/wav2txt-parakeet"
 
   bats_run_zsh "zmodload zsh/datetime; echo \$(( EPOCHREALTIME - 5 )) > $TMP_FOLDER/START_TIME && mic2txt-raw --wav2txt $1"
 }
@@ -568,7 +568,7 @@ stop_with_fake_orchestrator() {
 }
 
 @test "service folder does not exist: calls the old wav2txt path" {
-  stop_with_fake_orchestrator wav2txt-openai
+  stop_with_fake_orchestrator wav2txt-parakeet
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$TMP_FOLDER/transcription.txt")" == "old $TMP_FOLDER/record.wav" ]]
 }

@@ -1,7 +1,7 @@
 # Start a microphone, and paste the content as text
 # Usage:
-# $ mic2txt-raw --wav2txt wav2txt-openai   # Starts recording then...
-#   mic2txt-raw --wav2txt wav2txt-openai   # ...stops and transcribes
+# $ mic2txt-raw --wav2txt wav2txt-groq   # Starts recording then...
+#   mic2txt-raw --wav2txt wav2txt-groq   # ...stops and transcribes
 source help-check || return 0
 setopt local_options err_return
 zmodload zsh/datetime
