@@ -94,3 +94,38 @@ setup() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"--service"* ]]
 }
+
+@test "splits a file above 70 MB for the together service" {
+  local togetherFolder="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/mic2txt/__lib/together"
+  cp --recursive "$togetherFolder" "$LIB_FOLDER/together"
+  truncate --size 71M "$RECORDING"
+  secret-read() { printf "stored-key"; }
+  curl() { echo '{"text":"bonjour"}'; }
+  audio-split() {
+    echo "$@" >"$BATS_TMP_DIR/split-args"
+    touch "$BATS_TMP_DIR/part1.wav" "$BATS_TMP_DIR/part2.wav"
+    echo "$BATS_TMP_DIR/part1.wav"
+    echo "$BATS_TMP_DIR/part2.wav"
+  }
+  bats_mock secret-read curl audio-split
+
+  bats_run_zsh "'$LIB_FOLDER/wav2txt-orchestrator' --service together '$RECORDING'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "bonjour bonjour" ]]
+  [[ "$(cat "$BATS_TMP_DIR/split-args")" == "--max-size 70M $RECORDING" ]]
+}
+
+@test "returns the transcript in one call for a file under 70 MB for the together service" {
+  local togetherFolder="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/mic2txt/__lib/together"
+  cp --recursive "$togetherFolder" "$LIB_FOLDER/together"
+  truncate --size 1M "$RECORDING"
+  secret-read() { printf "stored-key"; }
+  curl() { echo '{"text":"bonjour le monde"}'; }
+  audio-split() { echo "called" >"$BATS_TMP_DIR/split-called"; }
+  bats_mock secret-read curl audio-split
+
+  bats_run_zsh "'$LIB_FOLDER/wav2txt-orchestrator' --service together '$RECORDING'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "bonjour le monde" ]]
+  [[ ! -f "$BATS_TMP_DIR/split-called" ]]
+}

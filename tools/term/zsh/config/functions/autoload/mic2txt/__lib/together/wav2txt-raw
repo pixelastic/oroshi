@@ -1,0 +1,25 @@
+#!/usr/bin/env zsh
+# wav2txt-raw: Convert a wav file into text using Together AI, in one HTTP call
+# Usage:
+# $ wav2txt-raw ./path/to/file.wav     # Echo the transcript
+source help-check || return 0
+set -e
+
+local file=$1
+
+# Split in two lines, so a missing secret stops the script
+# zsh-lint disable=noSplitLocal
+local apiKey
+apiKey="$(secret-read TOGETHER_API_KEY_STT)"
+# The model field must come before the file field
+curl \
+  --silent \
+  --show-error \
+  --fail-with-body \
+  --request POST \
+  https://api.together.ai/v1/audio/transcriptions \
+  --header "Authorization: Bearer $apiKey" \
+  --form model="openai/whisper-large-v3" \
+  --form language="fr" \
+  --form file="@${file}" \
+  | jq --raw-output '.text'
