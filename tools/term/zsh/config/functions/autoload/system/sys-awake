@@ -2,7 +2,7 @@
 # Usage:
 # $ sys-awake <cmd...>        # Run cmd in the current shell, block sleep and idle until it ends
 # $ sys-awake sleep 30        # Binary
-# $ sys-awake my-function arg # Function, alias or builtin
+# $ sys-awake my-function arg # Function or builtin (aliases are not expanded)
 source help-check || return 0
 setopt local_options err_return
 
@@ -15,7 +15,8 @@ fi
 local inhibitorPid=""
 local exitCode=0
 {
-  # The lock lives as long as the background sleep. &! keeps job control quiet
+  # The lock lives as long as the background sleep
+  # &! disowns the job, so zsh prints no job messages
   systemd-inhibit \
     --what=sleep:idle \
     --who=sys-awake \
@@ -23,7 +24,7 @@ local exitCode=0
     sleep infinity &!
   inhibitorPid=$!
 
-  # Run in the current shell so functions, aliases and builtins work
+  # Run in the current shell so functions and builtins work
   "$@" || exitCode=$?
   } always {
   # Kill the inhibitor on success, failure and Ctrl-C, or sleep stays blocked

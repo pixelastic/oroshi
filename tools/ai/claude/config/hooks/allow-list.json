@@ -782,7 +782,6 @@
   "systemctl",
   "systemd-analyze",
   "systemd-inhibit --list",
-  "sys-awake",
   "sys-battery",
   "table",
   "tac",
