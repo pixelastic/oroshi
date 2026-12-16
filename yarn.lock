@@ -8653,12 +8653,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:10.2.6, minimatch@npm:^10.2.4, minimatch@npm:^10.2.5":
-  version: 10.2.6
-  resolution: "minimatch@npm:10.2.6"
+"minimatch@npm:11.0.13":
+  version: 11.0.13
+  resolution: "minimatch@npm:11.0.13"
   dependencies:
-    brace-expansion: "npm:^5.0.8"
-  checksum: 10c0/4559a836243b98bd4d17ea9f7edae698717c76399eea7be374f3737f33164e4907f19e9726891ddeb122f750a5a7fa80d2ac43e851d6e5984dc4ff42ec127d3a
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10c0/4f6e8c5f2a0832c24827452e30006566542ee799146badf286fb15981ba2569d215c42cf975514730b93328a13a172c24d1a6362af3ae09244899efc6edfe308
   languageName: node
   linkType: hard
 
@@ -8668,6 +8669,15 @@ __metadata:
   dependencies:
     brace-expansion: "npm:^5.0.5"
   checksum: 10c0/6bb058bd6324104b9ec2f763476a35386d05079c1f5fe4fbf1f324a25237cd4534d6813ecd71f48208f4e635c1221899bef94c3c89f7df55698fe373aaae20fd
+  languageName: node
+  linkType: hard
+
+"minimatch@npm:^10.2.4, minimatch@npm:^10.2.5":
+  version: 10.2.6
+  resolution: "minimatch@npm:10.2.6"
+  dependencies:
+    brace-expansion: "npm:^5.0.8"
+  checksum: 10c0/4559a836243b98bd4d17ea9f7edae698717c76399eea7be374f3737f33164e4907f19e9726891ddeb122f750a5a7fa80d2ac43e851d6e5984dc4ff42ec127d3a
   languageName: node
   linkType: hard
 
@@ -9329,7 +9339,7 @@ __metadata:
     markdownlint-cli2-formatter-json: "npm:0.0.10"
     pietro: "npm:0.6.1"
     prettier: "npm:3.8.1"
-    solkan: "npm:0.14.0"
+    solkan: "npm:0.15.0"
   languageName: unknown
   linkType: soft
 
@@ -10624,18 +10634,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solkan@npm:0.14.0":
-  version: 0.14.0
-  resolution: "solkan@npm:0.14.0"
+"solkan@npm:0.15.0":
+  version: 0.15.0
+  resolution: "solkan@npm:0.15.0"
   dependencies:
-    firost: "npm:5.11.0"
-    golgoth: "npm:3.1.0"
-    minimatch: "npm:10.2.6"
+    firost: "npm:5.12.0"
+    golgoth: "npm:4.1.1"
+    minimatch: "npm:11.0.13"
     minimist: "npm:1.2.8"
-    unbash: "npm:3.0.0"
+    unbash: "npm:6.0.6"
   bin:
     solkan: ./bin/solkan
-  checksum: 10c0/34cac2ae68eab70f1f4c850539e60947988d16e0788534936d6be25645ab849ff409c62e3e4258f2be0025b4286d1532bb90f8d82326caf8017de3c3213c472c
+  checksum: 10c0/24f75afe8a270a42d54bab806081811e2ce32bfab46c56e6f788c751474f008be85dc7e9fab0e8b10f2f0d87c5916bc7d3ac1d58fcc97e352c70bce81cc11652
   languageName: node
   linkType: hard
 
@@ -11379,10 +11389,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unbash@npm:3.0.0":
-  version: 3.0.0
-  resolution: "unbash@npm:3.0.0"
-  checksum: 10c0/8d237237805c8d23a6a7ba9ba1dac612b79431f2458aaa7975c472eba9f429991e46417fd8cdb14c1ad88adffbc0b914d0556ad5978bc42bbd2fa9b0942a4f91
+"unbash@npm:6.0.6":
+  version: 6.0.6
+  resolution: "unbash@npm:6.0.6"
+  checksum: 10c0/bf2d1faf486c6b7050467917059ad6bee5b4cb35b93d2668d9437b374f0802169555bfb79a256422feb61da038054d92647711a9e3882d745a2a45ca3c808841
   languageName: node
   linkType: hard
 
