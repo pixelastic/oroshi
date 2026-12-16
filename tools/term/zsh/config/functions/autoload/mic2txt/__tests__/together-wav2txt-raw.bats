@@ -16,8 +16,8 @@ setup() {
   [[ "$output" == "bonjour le monde" ]]
 }
 
-@test "sends the TOGETHER_API_KEY_STT secret as bearer key" {
-  secret-read() { [[ "$1" == TOGETHER_API_KEY_STT ]] && printf 'stored-key'; }
+@test "sends the TOGETHER_AI_API_KEY_STT secret as bearer key" {
+  secret-read() { [[ "$1" == TOGETHER_AI_API_KEY_STT ]] && printf 'stored-key'; }
   curl() {
     printf "%s\n" "$@" > "$BATS_TMP_DIR/curl-args"
     echo "{}"
@@ -68,6 +68,6 @@ setup() {
 
   bats_run_zsh "'$rawScript' '$BATS_TMP_DIR/recording.wav'"
   [[ "$status" -ne 0 ]]
-  [[ "$output" == *"Unknown secret TOGETHER_API_KEY_STT"* ]]
+  [[ "$output" == *"Unknown secret TOGETHER_AI_API_KEY_STT"* ]]
   [[ "$output" != *"should not be called"* ]]
 }

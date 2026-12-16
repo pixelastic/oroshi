@@ -16,7 +16,7 @@ curl \
   --show-error \
   --fail-with-body \
   --request POST \
-  "https://api.eu.deepgram.com/v1/listen?model=nova-3&language=fr&smart_format=true" \
+  "https://api.eu.deepgram.com/v1/listen?model=nova-3&language=multi&smart_format=true" \
   --header "Authorization: Token $apiKey" \
   --header "Content-Type: audio/wav" \
   --data-binary "@${file}" \

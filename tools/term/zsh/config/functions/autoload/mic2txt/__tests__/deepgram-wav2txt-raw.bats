@@ -41,7 +41,7 @@ setup() {
   bats_run_zsh "'$rawScript' '$BATS_TMP_DIR/recording.wav'"
   [[ "$(cat "$BATS_TMP_DIR/curl-args")" == *"https://api.eu.deepgram.com/v1/listen?"* ]]
   [[ "$(cat "$BATS_TMP_DIR/curl-args")" == *"model=nova-3"* ]]
-  [[ "$(cat "$BATS_TMP_DIR/curl-args")" == *"language=fr"* ]]
+  [[ "$(cat "$BATS_TMP_DIR/curl-args")" == *"language=multi"* ]]
   [[ "$(cat "$BATS_TMP_DIR/curl-args")" == *"smart_format=true"* ]]
 }
 

@@ -10,7 +10,7 @@ local file=$1
 # Split in two lines, so a missing secret stops the script
 # zsh-lint disable=noSplitLocal
 local apiKey
-apiKey="$(secret-read TOGETHER_API_KEY_STT)"
+apiKey="$(secret-read TOGETHER_AI_API_KEY_STT)"
 # The model field must come before the file field
 curl \
   --silent \
