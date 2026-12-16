@@ -29,12 +29,12 @@ def theme_color(name):
 
 
 # Icon of an AI tab: the icon of its kind, or for a sidequest the icon of the
-# project named in its variable value ("project/slug"), empty if unknown
-def ai_tab_icon(kind, value):
+# project named in its identity ("project/slug"), empty if unknown
+def ai_tab_icon(kind, identity):
     iconSource = ai_tabs.icon_source(kind)
     if iconSource != "project":
         return resolve_icon(iconSource)
-    return projects.get(value.partition("/")[0]).get("icon", "")
+    return projects.get(identity.partition("/")[0]).get("icon", "")
 
 
 # Parses raw data about the tab, as returned by kitty, into a flat object
@@ -47,7 +47,7 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     defaultBg = as_rgb(int(draw_data.default_bg))
 
     # Find info from tab as passed by Kitty
-    name = tab.title
+    name, _, _ = ai_tabs.parse_title(tab.title)
     id = tab.tab_id
     isFullscreen = tab.layout_name == "stack"
     isActive = tab.is_active
@@ -60,7 +60,7 @@ def build_tab_data(tab: TabBarData, draw_data: DrawData):
     isNotification = str(id) in tabState["notificationIds"]
 
     # An AI tab (tangent, worker, sidequest) shows the icon of its kind in place
-    # of a project icon. A sidequest shows the icon of the project in its variable
+    # of a project icon. A sidequest shows the icon of the project in its identity
     aiTab = ai_tabs.kind_of(id)
     if aiTab:
         icon = ai_tab_icon(*aiTab)

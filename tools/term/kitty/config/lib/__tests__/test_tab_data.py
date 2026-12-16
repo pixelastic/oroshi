@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 
+import lib.ai_tabs as ai_tabs
 import lib.tab_data as tab_data
 import pytest
 from lib.state import tabState
@@ -304,14 +305,29 @@ _COLORS = {
     "ai-default": {"ansi": 146},
 }
 _PROJECTS = {"oroshi": {"icon": "O "}}
+_TITLES = {
+    "tangent": "my-slug▮tangent:abc/my-slug",
+    "worker": "my-slug▮worker:abc/my-slug",
+    "sidequest": "my-slug▮sidequest:oroshi/my-slug",
+    "ghost": "my-slug▮sidequest:ghost/my-slug",
+}
 
 
-def _build_ai_tab(mocker, kind, isActive=True, title="my-slug"):
+# Kind and identity of the tab, as kind_of reads them from the title
+def _kind_of_title(title):
+    _, kind, identity = ai_tabs.parse_title(title)
+    return (kind, identity) if kind else None
+
+
+def _build_ai_tab(mocker, title, isActive=True):
     mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
     mocker.patch(
         "lib.tab_data.projects.get", side_effect=lambda name: _PROJECTS.get(name, {})
     )
-    mocker.patch("lib.tab_data.ai_tabs.kind_of", return_value=kind)
+    mocker.patch(
+        "lib.tab_data.ai_tabs.kind_of",
+        return_value=_kind_of_title(title),
+    )
     tab_data._icons = _ICONS
     tab_data._colors = _COLORS
     return tab_data.build_tab_data(
@@ -320,82 +336,104 @@ def _build_ai_tab(mocker, kind, isActive=True, title="my-slug"):
 
 
 def test_tangent_title_has_icon_and_slug(mocker):
-    result = _build_ai_tab(mocker, ("tangent", "1"))
+    result = _build_ai_tab(mocker, _TITLES["tangent"])
     assert result["title"] == " T my-slug "
 
 
 def test_active_tangent_uses_badge_colors(mocker):
-    result = _build_ai_tab(mocker, ("tangent", "1"), isActive=True)
+    result = _build_ai_tab(mocker, _TITLES["tangent"], isActive=True)
     assert (result["bg"], result["fg"]) == (0xF6E05E, 0x422006)
 
 
 def test_inactive_tangent_uses_dim_colors(mocker):
-    result = _build_ai_tab(mocker, ("tangent", "1"), isActive=False)
+    result = _build_ai_tab(mocker, _TITLES["tangent"], isActive=False)
     assert (result["bg"], result["fg"]) == (0x1A1A0F, 0xF6E05E)
 
 
 def test_worker_title_has_icon_and_slug(mocker):
-    result = _build_ai_tab(mocker, ("worker", "1"))
+    result = _build_ai_tab(mocker, _TITLES["worker"])
     assert result["title"] == " W my-slug "
 
 
 def test_active_worker_uses_badge_colors(mocker):
-    result = _build_ai_tab(mocker, ("worker", "1"), isActive=True)
+    result = _build_ai_tab(mocker, _TITLES["worker"], isActive=True)
     assert (result["bg"], result["fg"]) == (0x48BB78, 0x052E16)
 
 
 def test_inactive_worker_uses_dim_colors(mocker):
-    result = _build_ai_tab(mocker, ("worker", "1"), isActive=False)
+    result = _build_ai_tab(mocker, _TITLES["worker"], isActive=False)
     assert (result["bg"], result["fg"]) == (0x0F1A0F, 0x48BB78)
 
 
 def test_sidequest_title_has_project_icon_and_slug(mocker):
-    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"))
+    result = _build_ai_tab(mocker, _TITLES["sidequest"])
     assert result["title"] == " O my-slug "
 
 
 def test_active_sidequest_uses_badge_colors(mocker):
-    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"), isActive=True)
+    result = _build_ai_tab(mocker, _TITLES["sidequest"], isActive=True)
     assert (result["bg"], result["fg"]) == (0xF76707, 0xFFF4E6)
 
 
 def test_inactive_sidequest_uses_dark_orange_background(mocker):
-    result = _build_ai_tab(mocker, ("sidequest", "oroshi/my-slug"), isActive=False)
+    result = _build_ai_tab(mocker, _TITLES["sidequest"], isActive=False)
     assert (result["bg"], result["fg"]) == (0x2B1100, 0xF76707)
 
 
 def test_sidequest_of_unknown_project_has_no_icon_but_orange_colors(mocker):
-    result = _build_ai_tab(mocker, ("sidequest", "ghost/my-slug"), isActive=True)
+    result = _build_ai_tab(mocker, _TITLES["ghost"], isActive=True)
     assert result["title"] == " my-slug "
     assert (result["bg"], result["fg"]) == (0xF76707, 0xFFF4E6)
 
 
 def test_tab_without_ai_kind_keeps_its_title(mocker):
-    result = _build_ai_tab(mocker, None)
+    result = _build_ai_tab(mocker, "my-slug")
     assert result["title"] == " my-slug "
+
+
+def test_marked_tab_name_is_the_display_name_without_metadata(mocker):
+    result = _build_ai_tab(mocker, _TITLES["worker"])
+    assert result["name"] == "my-slug"
+    assert "▮" not in result["title"]
+
+
+def test_plain_tab_looks_up_its_project_by_display_name(mocker):
+    result = _build_ai_tab(mocker, "oroshi")
+    assert result["icon"] == "O "
+    assert result["title"] == " O oroshi "
+
+
+def test_marked_tab_does_not_look_up_a_project_by_the_whole_title(mocker):
+    get = mocker.patch("lib.tab_data.projects.get", return_value={})
+    mocker.patch("lib.tab_data.as_rgb", side_effect=lambda x: x)
+    mocker.patch("lib.tab_data.ai_tabs.kind_of", return_value=("worker", "abc/oroshi"))
+    tab_data._icons = _ICONS
+    tab_data._colors = _COLORS
+    tab_data.build_tab_data(_make_tab(title="oroshi▮worker:abc/oroshi"), _make_draw())
+    get.assert_called_with("oroshi")
 
 
 # --- build_tab_data: notification marker color ---
 
 
-def _build_marker_tab(mocker, kind, isActive):
+def _build_marker_tab(mocker, title, isActive):
     mocker.patch("lib.tab_data.ansi_to_kitty", side_effect=lambda n: n * 10)
     tabState["notificationIds"] = {"1"}
-    return _build_ai_tab(mocker, kind, isActive=isActive)
+    return _build_ai_tab(mocker, title, isActive=isActive)
 
 
 def test_marker_fg_is_tab_fg_on_active_sidequest(mocker):
-    result = _build_marker_tab(mocker, ("sidequest", "oroshi/my-slug"), True)
+    result = _build_marker_tab(mocker, _TITLES["sidequest"], True)
     assert result["markerFg"] == 0xFFF4E6
 
 
 def test_marker_fg_is_ai_default_on_inactive_sidequest(mocker):
-    result = _build_marker_tab(mocker, ("sidequest", "oroshi/my-slug"), False)
+    result = _build_marker_tab(mocker, _TITLES["sidequest"], False)
     assert result["markerFg"] == 1460
 
 
 def test_marker_fg_is_ai_default_on_active_non_sidequest(mocker):
-    result = _build_marker_tab(mocker, ("tangent", "1"), True)
+    result = _build_marker_tab(mocker, _TITLES["tangent"], True)
     assert result["markerFg"] == 1460
 
 
