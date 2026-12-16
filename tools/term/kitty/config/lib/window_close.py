@@ -1,6 +1,8 @@
 import subprocess
 
-# User variable that marks a tab, and the script that ends it
+from lib.ai_tabs import parse_title
+
+# Tab kind, and the script that ends it
 _TAB_SCRIPTS = {
     "worker": "worker-on-close-window",
     "tangent": "tangent-on-close-window",
@@ -13,17 +15,17 @@ def window_close_hook(boss, window):
     pass
 
 
-# Called when the last window of a tab closes, with the user variables of that window.
+# Called when the last window of a tab closes, with the title of that tab.
 # The matching *-on-close-window script ends the tangent or the worker in the state,
-# so the main session learns it. Sidequest and unmarked tabs have nothing to end
-def tab_close_hook(user_vars):
-    for name, script in _TAB_SCRIPTS.items():
-        value = user_vars.get(name)
-        # A bare marker has no state folder to end
-        if not value or "/" not in value:
-            continue
-        # bin-zsh loads the autoloaded functions, as kitty-tab-create does
-        subprocess.Popen(["bin-zsh", script, value])
+# so the main session learns it. Sidequest and plain tabs have nothing to end
+def tab_close_hook(title):
+    _, kind, identity = parse_title(title)
+    script = _TAB_SCRIPTS.get(kind)
+    # An identity without a slug has no state folder to end
+    if not script or "/" not in identity:
+        return
+    # bin-zsh loads the autoloaded functions, as kitty-tab-create does
+    subprocess.Popen(["bin-zsh", script, identity])
 
 
 # Called by window_watcher when a window closes
@@ -43,4 +45,4 @@ def on_close(boss, window):
     if len(tab) > 1:
         return
 
-    tab_close_hook(window.user_vars)
+    tab_close_hook(tab.effective_title)
