@@ -2,6 +2,8 @@
 # Usage:
 # $ git-branch-push-status
 # $ git-branch-push-status branch
+# $ git-branch-push-status --repo /path           # Current branch of given repo
+# $ git-branch-push-status branch --repo /path
 #
 # Possible values are:
 # - never_pushed
@@ -24,10 +26,18 @@
 source help-check || return 0
 setopt local_options err_return
 
+zparseopts -E -D \
+  -repo:=flagRepo
+
 local branchName=$1
+local repoPath="${flagRepo[2]}"
 if [[ "$branchName" == '' ]]; then
-  branchName="$(git-branch-current)"
+  branchName="$(git-branch-current $repoPath)"
 fi
+
+# Target a specific repo if --repo was passed
+local repoArgs=()
+[[ "$repoPath" != "" ]] && repoArgs=(-C "$repoPath")
 
 # Not in a branch, in detached mode
 if [[ $branchName == 'HEAD' ]]; then
@@ -35,8 +45,8 @@ if [[ $branchName == 'HEAD' ]]; then
   return
 fi
 
-local localHead=$(git rev-parse "${branchName}@{0}" 2>/dev/null)
-local remoteHead=$(git rev-parse "${branchName}@{upstream}" 2>/dev/null)
+local localHead=$(git "${repoArgs[@]}" rev-parse "${branchName}@{0}" 2>/dev/null)
+local remoteHead=$(git "${repoArgs[@]}" rev-parse "${branchName}@{upstream}" 2>/dev/null)
 
 # Local is same as remote
 if [[ "$remoteHead" == "$localHead" ]]; then
@@ -50,7 +60,7 @@ if [[ "$remoteHead" == '' ]]; then
   return
 fi
 
-local remoteMergeBase=$(git merge-base "${branchName}@{0}" "${branchName}@{upstream}" 2>/dev/null)
+local remoteMergeBase=$(git "${repoArgs[@]}" merge-base "${branchName}@{0}" "${branchName}@{upstream}" 2>/dev/null)
 # Merge base is the same as remote, it means we are ahead
 if [[ "$remoteHead" == "$remoteMergeBase" ]]; then
   echo "ahead"
@@ -64,7 +74,7 @@ if [[ "$localHead" == "$remoteMergeBase" ]]; then
 fi
 
 # Check if the remote is gone
-if git-branch-gone $branchName; then
+if git-branch-gone $branchName --repo "$repoPath"; then
   echo "gone"
   return
 fi

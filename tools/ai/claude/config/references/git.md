@@ -185,6 +185,8 @@ Use these helpers instead of raw `git` commands and pipelines.
 - `git-submodule-list`: Display the list of submodules
 - `git-submodule-list-raw`: Machine-readable list of submodules:
   name▮hash▮branch
+- `git-submodule-oroshi-private-push`: Push the oroshi `private` submodule when
+  it is ahead of its remote
 - `git-submodule-remove`: Remove submodules from a repo
 - `git-submodule-update-all`: Update all submodules and checkout their
   configured branch
@@ -236,8 +238,6 @@ Use these helpers instead of raw `git` commands and pipelines.
 - `git-worktree-name`: Print the branch name of the current linked worktree
 - `git-worktree-path`: Print the filesystem path of a Worktree given its branch
   name
-- `git-worktree-private-push`: Push the oroshi `private` submodule when it is
-  ahead of its remote
 - `git-worktree-pull`: Pull main into current worktree and sync dependencies
 - `git-worktree-push`: Push current worktree into main and sync dependencies
 - `git-worktree-rename`: Rename a linked worktree's branch, directory, and

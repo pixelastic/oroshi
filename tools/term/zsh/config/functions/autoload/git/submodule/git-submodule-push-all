@@ -34,8 +34,7 @@ for rawLine in ${(f)submoduleList}; do
     continue
   fi
 
-  # git-branch-push-status reads the current directory
-  local pushStatus="$(cd "$submodulePath" && git-branch-push-status)"
+  local pushStatus="$(git-branch-push-status --repo "$submodulePath")"
 
   # Nothing to push
   [[ "$pushStatus" == "identical" ]] && continue

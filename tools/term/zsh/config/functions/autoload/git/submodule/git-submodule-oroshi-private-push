@@ -1,0 +1,29 @@
+# Push the private submodule of oroshi when it is ahead of its remote
+# Works from anywhere, always targets the oroshi repo ($OROSHI_ROOT).
+# Usage:
+# $ git-submodule-oroshi-private-push
+source help-check || return 0
+setopt local_options err_return
+
+local submoduleName="private"
+local submodulePath="$OROSHI_ROOT/$submoduleName"
+
+# Nothing to push if the submodule is not checked out
+[[ ! -e "$submodulePath/.git" ]] && return 0
+
+local pushStatus="$(git-branch-push-status --repo "$submodulePath")"
+
+# Nothing to push
+[[ "$pushStatus" == "identical" ]] && return 0
+
+# Only an ahead branch can be pushed without rewriting history
+if [[ "$pushStatus" != "ahead" ]]; then
+  echoerr "✘ $submoduleName could not be pushed (${pushStatus//_/ })"
+  return 1
+fi
+
+local pushOutput
+if ! pushOutput="$(git-branch-push --repo "$submodulePath" --quiet 2>&1)"; then
+  echoerr "✘ $submoduleName could not be pushed (${pushOutput:-push failed})"
+  return 1
+fi
