@@ -319,6 +319,7 @@
   "git-worktree-main",
   "git-worktree-name",
   "git-worktree-path",
+  "git-worktree-private-push",
   "git-worktree-start",
   "git-worktree-submodule-pointer-differs",
   "git-worktree-submodule-preflight",

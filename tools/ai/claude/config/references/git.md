@@ -236,6 +236,8 @@ Use these helpers instead of raw `git` commands and pipelines.
 - `git-worktree-name`: Print the branch name of the current linked worktree
 - `git-worktree-path`: Print the filesystem path of a Worktree given its branch
   name
+- `git-worktree-private-push`: Push the oroshi `private` submodule when it is
+  ahead of its remote
 - `git-worktree-pull`: Pull main into current worktree and sync dependencies
 - `git-worktree-push`: Push current worktree into main and sync dependencies
 - `git-worktree-rename`: Rename a linked worktree's branch, directory, and
