@@ -255,8 +255,8 @@ _Avoid_: last window hook
   tab" is retired, and `kitty-tab-focused` becomes `kitty-tab-is-active`.
 - `kitty-tab-id` and `kitty-window-id` mixed the **Current** and **Active**
   notions — resolved: they split into `kitty-tab-current-id`,
-  `kitty-tab-active-id`, `kitty-tab-id-by-name`, `kitty-window-current-id`,
-  `kitty-window-active-id` and `kitty-window-id-by-name`.
+  `kitty-tab-active-id`, `kitty-window-current-id`, `kitty-window-active-id` and
+  `kitty-window-id-by-name`.
 - "caller tab" and "requester tab" named the **Current Tab** — resolved: only
   **Current Tab** remains.
 - Helpers read `.[0]`, so Oroshi assumes a single **OS Window**. With several,

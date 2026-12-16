@@ -37,11 +37,8 @@ Use these helpers to control Kitty windows, tabs and the terminal.
   create a kitty tab
 - `kitty-tab-current-id`: Print the ID of the Current Tab, the tab that holds
   $KITTY_WINDOW_ID
-- `kitty-tab-exists`: Check if a Kitty tab with the given title exists
-- `kitty-tab-id-by-name`: Print the ID of the tab with the given title
 - `kitty-tab-is-active`: Check if a tab is the Active Tab
 - `kitty-tab-layout`: Get the layout of a specific tab or the current tab
-- `kitty-tab-layout-switch`: Switch the layout of a specific tab
 - `kitty-tab-notification-add`: Add tab to notification list
 - `kitty-tab-notification-remove`: Remove tab from notification list
 - `kitty-tab-switch`: Switch focus to a tab by Tab ID
@@ -54,8 +51,6 @@ Use these helpers to control Kitty windows, tabs and the terminal.
   oroshi_windowName
 - `kitty-window-current-id`: Print the ID of the Current Window, the window
   running this shell
-- `kitty-window-exists`: Check if a Kitty window with the given
-  oroshi_windowName exists
 - `kitty-window-filter-process`: Find the window ID running a given process in a
   tab
 - `kitty-window-focus`: Focus a specific Kitty window by ID
@@ -75,8 +70,6 @@ Use these helpers to control Kitty windows, tabs and the terminal.
 - `kitty-window-set-var`: Set user variables on a specific window
 - `kitty-window-tab-id`: Get the tab ID of a specific window
 - `kitty-window-text`: Print the text currently displayed in a kitty window
-- `kitty-window-toggle-claude`: Toggle between current window and a dedicated
-  Claude Code window
 - `kitty-window-width`: Get the column width of a Kitty window
 
 If unsure about flags, run `<helper> --help`.
