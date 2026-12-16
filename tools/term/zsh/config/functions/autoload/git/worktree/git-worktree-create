@@ -1,4 +1,5 @@
 # Create a Worktree for a branch (new or existing) and cd into it
+# Pushes the private submodule of oroshi first, and creates nothing if that fails
 # Copies the .envrc of the main worktree (when it exists) and runs `direnv allow`
 # on it, skipped silently if direnv is not installed
 # If the setup fails, removes the Worktree (and the branch, if created here) and
@@ -39,6 +40,9 @@ for rawLine in ${(f)submoduleList}; do
   echoerr "✘ Submodule $submoduleName has uncommitted changes. Commit them first."
   return 1
 done
+
+# Stop before creating anything if the private submodule cannot be pushed
+git-worktree-private-push || return 1
 
 local originDirectory="$PWD"
 

@@ -120,6 +120,44 @@ setup() {
   [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/dirty)" == "" ]]
 }
 
+@test "fails when private cannot be pushed" {
+  git-worktree-private-push() {
+    echo "✘ private could not be pushed" >&2
+    return 1
+  }
+  bats_mock git-worktree-private-push
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"private could not be pushed"* ]]
+}
+
+@test "leaves no branch behind when private cannot be pushed" {
+  git-worktree-private-push() { return 1; }
+  bats_mock git-worktree-private-push
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
+  [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/unpushed)" == "" ]]
+}
+
+@test "leaves no worktree directory behind when private cannot be pushed" {
+  git-worktree-private-push() { return 1; }
+  bats_mock git-worktree-private-push
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_unpushed" ]]
+}
+
+@test "creates the worktree when the private push succeeds" {
+  git-worktree-private-push() { echo "called" >> "$BATS_TMP_DIR/private-push-calls"; }
+  bats_mock git-worktree-private-push
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/pushed"
+  [[ "$status" -eq 0 ]]
+  [[ -f "$BATS_TMP_DIR/private-push-calls" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_pushed" ]]
+}
+
 @test "removes the worktree and the new branch when dependencies fail" {
   git-dependencies-update() {
     echo "submodule update exploded" >&2
