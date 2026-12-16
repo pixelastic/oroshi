@@ -241,6 +241,7 @@
   "git lfs",
   "git log",
   "git ls-files",
+  "git ls-remote",
   "git ls-tree",
   "git merge-base",
   "git mv",
