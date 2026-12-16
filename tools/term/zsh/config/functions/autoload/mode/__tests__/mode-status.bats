@@ -20,7 +20,7 @@ setup() {
   local stripped="$(bats_strip_ansi "$output")"
   [[ "$stripped" == *"sound"*"disabled"* ]]
   [[ "$stripped" == *"mic2txt-autosubmit"*"enabled"* ]]
-  [[ "$stripped" == *"mic2txt-model"*"deepgram"* ]]
+  [[ "$stripped" == *"mic2txt-model"*"together"* ]]
   [[ "$stripped" == *"mic2txt-postprocess"*"none"* ]]
 }
 

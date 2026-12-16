@@ -2,4 +2,4 @@
 source help-check || return 0
 setopt local_options err_return
 
-mode-toggle mic2txt-model --order deepgram,together,groq,openai,parakeet
+mode-toggle mic2txt-model --order together,groq,deepgram,parakeet

@@ -6,15 +6,6 @@ setup() {
   STORE_FILE="$BATS_TMP_DIR/modes/mic2txt-model"
 }
 
-@test "deepgram toggles to together" {
-  mkdir -p "$BATS_TMP_DIR/modes"
-  echo "deepgram" > "$STORE_FILE"
-
-  bats_run_zsh "mic2txt-model-toggle"
-  [[ "$status" -eq 0 ]]
-  [[ "$(cat "$STORE_FILE")" == "together" ]]
-}
-
 @test "together toggles to groq" {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "together" > "$STORE_FILE"
@@ -24,35 +15,35 @@ setup() {
   [[ "$(cat "$STORE_FILE")" == "groq" ]]
 }
 
-@test "groq toggles to openai" {
+@test "groq toggles to deepgram" {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "groq" > "$STORE_FILE"
-
-  bats_run_zsh "mic2txt-model-toggle"
-  [[ "$status" -eq 0 ]]
-  [[ "$(cat "$STORE_FILE")" == "openai" ]]
-}
-
-@test "openai toggles to parakeet" {
-  mkdir -p "$BATS_TMP_DIR/modes"
-  echo "openai" > "$STORE_FILE"
-
-  bats_run_zsh "mic2txt-model-toggle"
-  [[ "$status" -eq 0 ]]
-  [[ "$(cat "$STORE_FILE")" == "parakeet" ]]
-}
-
-@test "parakeet toggles back to deepgram" {
-  mkdir -p "$BATS_TMP_DIR/modes"
-  echo "parakeet" > "$STORE_FILE"
 
   bats_run_zsh "mic2txt-model-toggle"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$STORE_FILE")" == "deepgram" ]]
 }
 
-@test "writes together when file does not exist (default deepgram toggles to together)" {
+@test "deepgram toggles to parakeet" {
+  mkdir -p "$BATS_TMP_DIR/modes"
+  echo "deepgram" > "$STORE_FILE"
+
+  bats_run_zsh "mic2txt-model-toggle"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$STORE_FILE")" == "parakeet" ]]
+}
+
+@test "parakeet toggles back to together" {
+  mkdir -p "$BATS_TMP_DIR/modes"
+  echo "parakeet" > "$STORE_FILE"
+
   bats_run_zsh "mic2txt-model-toggle"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$STORE_FILE")" == "together" ]]
+}
+
+@test "writes groq when file does not exist (default together toggles to groq)" {
+  bats_run_zsh "mic2txt-model-toggle"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$STORE_FILE")" == "groq" ]]
 }

@@ -1160,24 +1160,20 @@
     "hex": "#38a169"
   },
   "modes-model-deepgram": {
-    "ansi": 154,
-    "hex": "#10b981"
+    "ansi": 105,
+    "hex": "#ea580c"
   },
   "modes-model-groq": {
     "ansi": 105,
     "hex": "#ea580c"
-  },
-  "modes-model-openai": {
-    "ansi": 146,
-    "hex": "#b45309"
   },
   "modes-model-parakeet": {
     "ansi": 205,
     "hex": "#6b7280"
   },
   "modes-model-together": {
-    "ansi": 125,
-    "hex": "#c026d3"
+    "ansi": 105,
+    "hex": "#ea580c"
   },
   "modes-postprocess-midjourney": {
     "ansi": 65,
