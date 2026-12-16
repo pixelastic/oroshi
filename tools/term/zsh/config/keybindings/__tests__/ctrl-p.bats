@@ -61,13 +61,13 @@ setup() {
   [[ "$output" = "src/a.ts 'my file.pdf' " ]]
 }
 
-@test "widget: dispatches to fzf-skills-allowlist-add when first word is skala" {
-  fzf-skills-allowlist-add() { echo "jq"; }
-  bats_mock fzf-skills-allowlist-add
+@test "widget: dispatches to fzf-allowlist-add when first word is allowlist-add" {
+  fzf-allowlist-add() { echo "jq"; }
+  bats_mock fzf-allowlist-add
 
-  bats_run_zsh "${sourcePrefix}; LBUFFER='skala '; oroshi-ctrl-p-widget; echo \$LBUFFER"
+  bats_run_zsh "${sourcePrefix}; LBUFFER='allowlist-add '; oroshi-ctrl-p-widget; echo \$LBUFFER"
   [[ "$status" -eq 0 ]]
-  [[ "$output" = "skala jq " ]]
+  [[ "$output" = "allowlist-add jq " ]]
 }
 
 @test "widget: dispatches to fzf-helpers when first word is helper-documentation" {
@@ -97,13 +97,13 @@ setup() {
   [[ "$output" = "helper-path json-lint " ]]
 }
 
-@test "widget: keeps skala picker after an argument is already typed" {
-  fzf-skills-allowlist-add() { echo "rg"; }
-  bats_mock fzf-skills-allowlist-add
+@test "widget: keeps allowlist-add picker after an argument is already typed" {
+  fzf-allowlist-add() { echo "rg"; }
+  bats_mock fzf-allowlist-add
 
-  bats_run_zsh "${sourcePrefix}; LBUFFER='skala jq '; oroshi-ctrl-p-widget; echo \$LBUFFER"
+  bats_run_zsh "${sourcePrefix}; LBUFFER='allowlist-add jq '; oroshi-ctrl-p-widget; echo \$LBUFFER"
   [[ "$status" -eq 0 ]]
-  [[ "$output" = "skala jq rg " ]]
+  [[ "$output" = "allowlist-add jq rg " ]]
 }
 
 @test "widget: keeps js-test picker after an argument is already typed" {

@@ -16,40 +16,40 @@ setup() {
 }
 
 @test "leaves the allowlist under HOME untouched" {
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add tree"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add tree"
   [[ "$(jq --compact-output . "$DECOY_FILE")" == '["decoy"]' ]]
 }
 
 @test "adds one command to the allowlist" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add tree"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add tree"
   [[ "$status" -eq 0 ]]
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["git status","tree"]' ]]
 }
 
 @test "keeps the file sorted" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add awk"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add awk"
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["awk","git status"]' ]]
 }
 
 @test "adds every argument in one call" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add c a b"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add c a b"
   [[ "$status" -eq 0 ]]
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["a","b","c","git status"]' ]]
 }
 
 @test "ignores an argument already in the allowlist" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add 'git status' a"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add 'git status' a"
   [[ "$status" -eq 0 ]]
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["a","git status"]' ]]
 }
 
 @test "ignores duplicate arguments within the same call" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add a a b a"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add a a b a"
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["a","b","git status"]' ]]
 }
 
 @test "adds a quoted multi-word argument as one entry" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add 'apt list' tree"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add 'apt list' tree"
   [[ "$(jq --compact-output . "$ALLOWLIST_FILE")" == '["apt list","git status","tree"]' ]]
 }
 
@@ -60,18 +60,18 @@ setup() {
   }
   bats_mock json-array-sort
 
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add a b c"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add a b c"
   [[ "$(wc --lines <"$BATS_TMP_DIR/sort-calls")" -eq 1 ]]
   [[ "$(jq 'length' "$ALLOWLIST_FILE")" -eq 4 ]]
 }
 
 @test "fails with a usage message when no argument is given" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add"
   [[ "$status" -eq 1 ]]
-  [[ "$output" == *"Usage: skills-allowlist-add"* ]]
+  [[ "$output" == *"Usage: allowlist-add"* ]]
 }
 
 @test "leaves the file untouched when no argument is given" {
-  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' skills-allowlist-add"
+  bats_run_zsh "OROSHI_ROOT='$BATS_TMP_DIR' allowlist-add"
   [[ "$(cat "$ALLOWLIST_FILE")" == '["git status"]' ]]
 }

@@ -21,13 +21,13 @@ setup() {
 }
 
 @test "ignores the allowlist under HOME" {
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "$output" == $'apt\ncurl\ngit\njq' ]]
 }
 
 @test "prints every candidate when the allowlist is empty" {
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "$output" == $'apt\ncurl\ngit\njq' ]]
 }
@@ -35,7 +35,7 @@ setup() {
 @test "prints every candidate when the allowlist is missing" {
   rm "$ALLOWLIST_FILE"
 
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "$output" == $'apt\ncurl\ngit\njq' ]]
 }
@@ -43,7 +43,7 @@ setup() {
 @test "omits candidates already in the allowlist" {
   echo '["curl","jq"]' >"$ALLOWLIST_FILE"
 
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "$output" == $'apt\ngit' ]]
 }
@@ -51,20 +51,20 @@ setup() {
 @test "keeps apt when only apt list is in the allowlist" {
   echo '["apt list"]' >"$ALLOWLIST_FILE"
 
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "${lines[0]}" == "apt" ]]
 }
 
 @test "prints one candidate per line" {
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "${#lines[@]}" -eq 4 ]]
 }
 
 @test "prints nothing when every candidate is allowlisted" {
   echo '["apt","curl","git","jq"]' >"$ALLOWLIST_FILE"
 
-  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-skills-allowlist-add"
+  bats_run_zsh "HOME='$DECOY_HOME' OROSHI_ROOT='$BATS_TMP_DIR' complete-allowlist-add"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }

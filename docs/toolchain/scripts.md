@@ -300,8 +300,8 @@ See [Language categories](README.md#language-categories) for which steps apply.
 All languages:
 
 1. Add the commands to the [Claude allow-list](agents.md#claude-allow-list). Run
-   `skills-allowlist-add is-{lang} {lang}-lint {lang}-fix`. For a programming
-   language, add `{lang}-test` and `{lang}-test-path`.
+   `allowlist-add is-{lang} {lang}-lint {lang}-fix`. For a programming language,
+   add `{lang}-test` and `{lang}-test-path`.
 2. Install external tools — see
    [External tool installation](#external-tool-installation)
 3. Create [`is-{lang}`](#is-lang) — file detection function

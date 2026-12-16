@@ -1,7 +1,7 @@
-# Add one or more commands to the Claude Code skills allowlist
+# Add one or more commands to the Claude Code allowlist
 # Usage:
-# $ skills-allowlist-add "tree"
-# $ skills-allowlist-add tree "apt list" jq
+# $ allowlist-add "tree"
+# $ allowlist-add tree "apt list" jq
 source help-check || return 0
 setopt local_options err_return
 local allowlistFile="$OROSHI_ROOT/tools/ai/claude/config/hooks/allow-list.json"
@@ -9,7 +9,7 @@ local allowlistFile="$OROSHI_ROOT/tools/ai/claude/config/hooks/allow-list.json"
 # At least one command is required
 if [[ $# -eq 0 ]]; then
   echoerr "Error: Command required"
-  echoerr "Usage: skills-allowlist-add <command>..."
+  echoerr "Usage: allowlist-add <command>..."
   return 1
 fi
 

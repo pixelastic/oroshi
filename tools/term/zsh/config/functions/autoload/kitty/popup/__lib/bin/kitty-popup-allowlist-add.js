@@ -3,5 +3,5 @@
 const { popupScreenHelper } = await import('../popupScreenHelper.js');
 const helper = popupScreenHelper();
 
-const { popupSkala } = await import('../popupSkala.js');
-await popupSkala({ helper });
+const { popupAllowlistAdd } = await import('../popupAllowlistAdd.js');
+await popupAllowlistAdd({ helper });

@@ -1,16 +1,16 @@
-# Fuzzy pick commands to add to the skills allowlist
+# Fuzzy pick commands to add to the allowlist
 # Usage:
-# $ fzf-skills-allowlist-add                  # Interactive multi-select
-# $ fzf-skills-allowlist-add --source         # Print non-allowlisted commands
-# $ fzf-skills-allowlist-add --options        # Print FZF options (one per line)
-# $ fzf-skills-allowlist-add --postprocess    # Read selection from stdin, print command names
+# $ fzf-allowlist-add                  # Interactive multi-select
+# $ fzf-allowlist-add --source         # Print non-allowlisted commands
+# $ fzf-allowlist-add --options        # Print FZF options (one per line)
+# $ fzf-allowlist-add --postprocess    # Read selection from stdin, print command names
 source help-check || return 0
 setopt local_options err_return
 source "${functions_source[$0]:A:h}/__lib/init.zsh"
 source "${functions_source[$0]:A:h}/__lib/fzf-options-prompt-label.zsh"
 
 function fzf-source() {
-  complete-skills-allowlist-add
+  complete-allowlist-add
 }
 
 function fzf-options() {

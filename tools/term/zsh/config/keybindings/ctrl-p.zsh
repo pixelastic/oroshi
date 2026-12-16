@@ -42,7 +42,7 @@ function oroshi-ctrl-p-widget() {
     zsh-lint fzf-zsh-files
     zsh-fix fzf-zsh-files
     zsh-test fzf-zsh-tests
-    skala fzf-skills-allowlist-add
+    allowlist-add fzf-allowlist-add
     helper-documentation fzf-helpers
     helper-description fzf-helpers
     helper-path fzf-helpers

@@ -72,7 +72,7 @@ its `callApi.js`.
 **Exit criterion:** Each command of step 3 is in
 `tools/ai/claude/config/hooks/allow-list.json`.
 
-Add every command of step 3 with `skills-allowlist-add <name>...`. Do not edit
+Add every command of step 3 with `allowlist-add <name>...`. Do not edit
 `allow-list.json` by hand: the helper keeps it sorted.
 
 ## Step 7 — Implement the commands

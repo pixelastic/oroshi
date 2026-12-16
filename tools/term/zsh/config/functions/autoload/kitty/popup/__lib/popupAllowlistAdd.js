@@ -8,7 +8,7 @@ import { popupScreenHelper } from './popupScreenHelper.js';
 export let __;
 
 /**
- * Ask once per helper Claude Code asks to confirm, prefilled with it, and add each answer to the Claude Code skills allowlist
+ * Ask once per helper Claude Code asks to confirm, prefilled with it, and add each answer to the Claude Code allowlist
  * A command is skipped if the user cancels, leaves the answer empty or the add fails
  * With no helper found, one empty prompt is shown
  * Once every helper found on screen was added, Enter confirms the Claude Code dialog
@@ -16,7 +16,7 @@ export let __;
  * @param {Promise<string[]>} [options.helper] - Helpers lookup already started by the caller, so it runs while this module loads
  * @returns {Promise<boolean>} True if every command was added
  */
-export async function popupSkala(options = {}) {
+export async function popupAllowlistAdd(options = {}) {
   const helpers = await (options.helper ?? __.popupScreenHelper());
   const initials = _.isEmpty(helpers) ? [''] : helpers;
 
@@ -50,7 +50,7 @@ __ = {
     }
 
     try {
-      await __.run(['bin-zsh', 'skills-allowlist-add', command]);
+      await __.run(['bin-zsh', 'allowlist-add', command]);
       return true;
     } catch {
       await __.popupError(`Could not add to allowlist: ${command}`);

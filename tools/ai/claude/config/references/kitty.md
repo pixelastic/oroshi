@@ -19,10 +19,8 @@ Use these helpers to control Kitty windows, tabs and the terminal.
   window
 - `kitty-popup-autocorrect`: Prompt for a misheard word and its replacement, and
   add them to the mic2txt autocorrect rules
-- `kitty-popup-sidequest`: Prompt for a request and start a detached sidequest
-  from it
-- `kitty-popup-skala`: Prompt for one command and add it to the Claude Code
-  skills allowlist
+- `kitty-popup-allowlist-add`: Prompt for one command and add it to the Claude
+  Code allowlist
 - `kitty-pwd`: Print the cwd of the focused window in the focused tab
 - `kitty-redraw`: Force immediate Tab Bar Redraw via kitty set-tab-color hack
 - `kitty-reload`: Reload Kitty tab bar modules and redraw with worktree-aware

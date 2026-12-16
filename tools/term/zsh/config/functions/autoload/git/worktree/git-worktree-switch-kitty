@@ -1,4 +1,5 @@
 # Open a Worktree (or Git Repo Main) in a new focused Kitty tab
+# A Worktree tab is marked as a sidequest tab
 # Usage:
 # $ git-worktree-switch-kitty fix/bug   # → Kitty tab at Worktree path
 # $ git-worktree-switch-kitty main      # → Kitty tab at Git Repo Main
@@ -23,4 +24,13 @@ local worktreePath="$(git-worktree-path "$branch")"
 [[ "$worktreePath" == "" ]] && return 1
 
 local tabTitle="$(git-branch-slug "$branch")"
-kitty-tab-create "$tabTitle" --focus --cwd "$worktreePath"
+
+# Mark the tab as a sidequest, like the sidequest script does
+# Fall back to the repo name when the project is not registered
+local projectName="$(project-name)"
+[[ "$projectName" == "" ]] && projectName="$(git-github-project-name)"
+kitty-tab-create \
+  "$tabTitle" \
+  --focus \
+  --cwd "$worktreePath" \
+  --sidequest="$projectName/$tabTitle"

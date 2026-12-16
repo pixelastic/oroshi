@@ -126,8 +126,8 @@ compdef _make-targets \
 # 🤖 AI {{{
 compdef _plans \
   ralph
-compdef _skills-allowlist-add \
-  skills-allowlist-add
+compdef _allowlist-add \
+  allowlist-add
 # }}}
 # 🧰 Helpers {{{
 compdef _helpers \

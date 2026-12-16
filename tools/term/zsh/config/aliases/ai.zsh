@@ -22,4 +22,3 @@ alias raR="ralph-clear"
 
 # Skills
 alias skl="skills-list"
-alias skala="skills-allowlist-add"
