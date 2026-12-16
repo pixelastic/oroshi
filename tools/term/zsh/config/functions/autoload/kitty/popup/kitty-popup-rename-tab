@@ -1,0 +1,8 @@
+# Prompt for a new display name of the active tab and set it, keeping its metadata
+# Meant to run inside a Kitty popup (see alt+m in keybindings.conf)
+# Usage:
+# $ kitty-popup-rename-tab    # Edit the name, Enter; an empty name or Ctrl-C cancels
+source help-check || return 0
+setopt local_options err_return
+
+node "${functions_source[$0]:A:h}/__lib/bin/kitty-popup-rename-tab.js"
