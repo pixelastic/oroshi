@@ -4,9 +4,9 @@
 # $ kitty-tab-create "Tab Name" --focus                      # Create and switch to new tab
 # $ kitty-tab-create "Tab Name" --cwd /some/path             # Create in specific directory
 # $ kitty-tab-create "Tab Name" --cmd "kitty-helper-claude-start @/tmp/file.md"  # Custom command
-# $ kitty-tab-create "Tab Name" --sidequest=project/slug     # Mark the tab as a sidequest (sets the sidequest variable)
-# $ kitty-tab-create "Tab Name" --tangent=session/slug       # Mark the tab as a tangent (sets the tangent variable)
-# $ kitty-tab-create "Tab Name" --worker=session/slug        # Mark the tab as a worker (sets the worker variable)
+# $ kitty-tab-create "Tab Name" --sidequest=project/slug     # Mark the tab as a sidequest (title "Tab Name▮sidequest:project/slug")
+# $ kitty-tab-create "Tab Name" --tangent=session/slug       # Mark the tab as a tangent (title "Tab Name▮tangent:session/slug")
+# $ kitty-tab-create "Tab Name" --worker=session/slug        # Mark the tab as a worker (title "Tab Name▮worker:session/slug")
 source help-check || return 0
 setopt local_options err_return
 
@@ -44,17 +44,12 @@ fi
 local focusFlag="--keep-focus"
 [[ "$flagFocus" != "" ]] && focusFlag=""
 
-# Set the sidequest user variable when --sidequest is given
-local sidequestVar=()
-[[ "$sidequest" != "" ]] && sidequestVar=(--var "sidequest=$sidequest")
-
-# Set the tangent user variable when --tangent is given
-local tangentVar=()
-[[ "$tangent" != "" ]] && tangentVar=(--var "tangent=$tangent")
-
-# Set the worker user variable when --worker is given
-local workerVar=()
-[[ "$worker" != "" ]] && workerVar=(--var "worker=$worker")
+# Append the kind metadata to the title when a marker option is given
+# The title format is <displayName>▮<kind>:<value>, read by ai_tabs.py
+local tabTitle="$tabName"
+[[ "$sidequest" != "" ]] && tabTitle="${tabName}▮sidequest:${sidequest}"
+[[ "$tangent" != "" ]] && tabTitle="${tabName}▮tangent:${tangent}"
+[[ "$worker" != "" ]] && tabTitle="${tabName}▮worker:${worker}"
 
 # Kitty places a new tab after the active tab only, so activate the current tab
 # first, then re-activate the previous active tab once the tab exists
@@ -72,13 +67,10 @@ fi
 
 kitty-remote launch \
   --type tab \
-  --tab-title "$tabName" \
+  --tab-title "$tabTitle" \
   --location=after \
   $focusFlag \
   --cwd "$cwd" \
-  "${sidequestVar[@]}" \
-  "${tangentVar[@]}" \
-  "${workerVar[@]}" \
   "${launchCmd[@]}" \
   1>/dev/null
 

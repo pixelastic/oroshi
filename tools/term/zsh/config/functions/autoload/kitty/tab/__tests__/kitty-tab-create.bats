@@ -74,67 +74,54 @@ setup() {
   run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
 }
 
-@test "--sidequest: passes a sidequest user variable to kitty-remote launch" {
-  kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
-  bats_mock kitty-remote
-
-  bats_run_zsh "kitty-tab-create 'My Tab' --sidequest=a/b"
-
-  [[ "$status" -eq 0 ]]
-  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "sidequest=a/b" "$BATS_TMP_DIR/kitty-args"
-}
-
-@test "no --sidequest: passes no sidequest user variable" {
+@test "no marker option: the tab title is the plain name" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
   bats_run_zsh "kitty-tab-create 'My Tab'"
 
   [[ "$status" -eq 0 ]]
-  run ! grep -q "sidequest=" "$BATS_TMP_DIR/kitty-args"
+  grep -A1 -x -- "--tab-title" "$BATS_TMP_DIR/kitty-args" | grep -qx "My Tab"
 }
 
-@test "--tangent: passes a tangent user variable to kitty-remote launch" {
+@test "--sidequest: the tab title carries the sidequest metadata" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
-  bats_run_zsh "kitty-tab-create 'My Tab' --tangent=x"
+  bats_run_zsh "kitty-tab-create 'My Tab' --sidequest=project/slug"
 
   [[ "$status" -eq 0 ]]
-  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "tangent=x" "$BATS_TMP_DIR/kitty-args"
+  grep -A1 -x -- "--tab-title" "$BATS_TMP_DIR/kitty-args" | grep -qx "My Tab▮sidequest:project/slug"
 }
 
-@test "no --tangent: passes no tangent user variable" {
+@test "--tangent: the tab title carries the tangent metadata" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
-  bats_run_zsh "kitty-tab-create 'My Tab'"
+  bats_run_zsh "kitty-tab-create 'My Tab' --tangent=session/slug"
 
   [[ "$status" -eq 0 ]]
-  run ! grep -q "tangent=" "$BATS_TMP_DIR/kitty-args"
+  grep -A1 -x -- "--tab-title" "$BATS_TMP_DIR/kitty-args" | grep -qx "My Tab▮tangent:session/slug"
 }
 
-@test "--worker: passes a worker user variable to kitty-remote launch" {
+@test "--worker: the tab title carries the worker metadata" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
-  bats_run_zsh "kitty-tab-create 'My Tab' --worker=x"
+  bats_run_zsh "kitty-tab-create 'My Tab' --worker=session/slug"
 
   [[ "$status" -eq 0 ]]
-  grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
-  grep -qx "worker=x" "$BATS_TMP_DIR/kitty-args"
+  grep -A1 -x -- "--tab-title" "$BATS_TMP_DIR/kitty-args" | grep -qx "My Tab▮worker:session/slug"
 }
 
-@test "no --worker: passes no worker user variable" {
+@test "marker options: no user variable reaches kitty-remote launch" {
   kitty-remote() { printf "%s\n" "$@" >"$BATS_TMP_DIR/kitty-args"; }
   bats_mock kitty-remote
 
-  bats_run_zsh "kitty-tab-create 'My Tab'"
+  bats_run_zsh "kitty-tab-create 'My Tab' --sidequest=a/b --tangent=c/d --worker=e/f"
 
   [[ "$status" -eq 0 ]]
-  run ! grep -q "worker=" "$BATS_TMP_DIR/kitty-args"
+  run ! grep -qx -- "--var" "$BATS_TMP_DIR/kitty-args"
 }
 
 # Mocks a current tab (id given) and an active tab (id 1). The current tab is
