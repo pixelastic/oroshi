@@ -1159,10 +1159,6 @@
     "ansi": 35,
     "hex": "#38a169"
   },
-  "modes-model-deepgram": {
-    "ansi": 105,
-    "hex": "#ea580c"
-  },
   "modes-model-groq": {
     "ansi": 105,
     "hex": "#ea580c"

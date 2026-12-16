@@ -42,7 +42,6 @@ const INDICATORS = [
     file: 'mic2txt-model',
     defaultValue: 'together',
     values: {
-      deepgram: { icon: 'model-deepgram.svg', color: 'modes-model-deepgram' },
       together: { icon: 'model-together.svg', color: 'modes-model-together' },
       groq: { icon: 'model-groq.svg', color: 'modes-model-groq' },
       parakeet: { icon: 'model-parakeet.svg', color: 'modes-model-parakeet' },

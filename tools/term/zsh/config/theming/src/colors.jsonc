@@ -350,7 +350,6 @@
     "autosubmit-enabled":     "green",
     "autosubmit-disabled":    "gray",
     "autosubmit-clipboard":   "blue",
-    "model-deepgram":         "orange",
     "model-together":         "orange",
     "model-groq":             "orange",
     "model-parakeet":         "gray",

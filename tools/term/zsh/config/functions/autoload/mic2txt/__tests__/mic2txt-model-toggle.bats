@@ -15,18 +15,9 @@ setup() {
   [[ "$(cat "$STORE_FILE")" == "groq" ]]
 }
 
-@test "groq toggles to deepgram" {
+@test "groq toggles to parakeet" {
   mkdir -p "$BATS_TMP_DIR/modes"
   echo "groq" > "$STORE_FILE"
-
-  bats_run_zsh "mic2txt-model-toggle"
-  [[ "$status" -eq 0 ]]
-  [[ "$(cat "$STORE_FILE")" == "deepgram" ]]
-}
-
-@test "deepgram toggles to parakeet" {
-  mkdir -p "$BATS_TMP_DIR/modes"
-  echo "deepgram" > "$STORE_FILE"
 
   bats_run_zsh "mic2txt-model-toggle"
   [[ "$status" -eq 0 ]]
