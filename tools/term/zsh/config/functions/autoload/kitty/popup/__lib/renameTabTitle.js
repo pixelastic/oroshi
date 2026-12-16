@@ -1,6 +1,15 @@
 const MARKER = '▮';
 
 /**
+ * Read the display name of a tab title: the part before the first marker
+ * @param {string} title - Full title of the tab
+ * @returns {string} The display name
+ */
+export function displayName(title) {
+  return title.split(MARKER)[0];
+}
+
+/**
  * Compute the full tab title after the user typed a new display name
  * Only the part before the first marker changes, the metadata stays untouched
  * @param {string} current - Current full title of the tab

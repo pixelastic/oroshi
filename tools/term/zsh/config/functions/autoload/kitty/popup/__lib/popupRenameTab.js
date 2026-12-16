@@ -1,10 +1,8 @@
 import { run } from 'firost';
 import { popupPrompt } from './popupPrompt.js';
-import { renameTabTitle } from './renameTabTitle.js';
+import { displayName, renameTabTitle } from './renameTabTitle.js';
 
 export let __;
-
-const MARKER = '▮';
 
 /**
  * Ask for a new display name for the active tab, and set it through Kitty remote control
@@ -14,7 +12,7 @@ const MARKER = '▮';
  */
 export async function popupRenameTab() {
   const current = await __.getTabTitle();
-  const initial = current.split(MARKER)[0];
+  const initial = displayName(current);
 
   const answer = await __.popupPrompt('Rename tab:', { initial });
 
