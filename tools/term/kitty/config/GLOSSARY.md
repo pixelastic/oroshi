@@ -193,11 +193,35 @@ nothing by default.
 
 _Avoid_: window callback
 
+**Tab Title**:
+
+The full title of a **Tab**: a **Display Name**, optionally followed by `▮` and
+the **Tab Metadata**, as in `<displayName>▮<kind>:<id>/<slug>`. Kitty keeps it
+with the tab, so it is still readable when the tab closes.
+
+_Avoid_: tab name, tab label, window title
+
+**Display Name**:
+
+The part of the **Tab Title** before the first `▮`. The **Tab Bar** shows it. It
+is mandatory.
+
+_Avoid_: tab name, visible title, label
+
+**Tab Metadata**:
+
+The part of the **Tab Title** after the first `▮`. It holds the kind of the tab
+(sidequest, tangent or worker) and its identity, as `<kind>:<identity>`. It is
+optional: a tab without it is a plain tab. The **Tab Bar** does not show it.
+
+_Avoid_: tab variables, user variables, tab tags, hidden title
+
 **Tab Close Hook**:
 
-An extension point of **Window Close**, called with the user variables of the
-last window of a closed tab. Ends a tangent or a worker; does nothing for
-sidequest and plain tabs.
+An extension point of **Window Close**, called with the **Tab Title** of the
+last window of a closed tab. Reads the kind and the identity from the **Tab
+Metadata**. Ends a tangent or a worker; does nothing for sidequest and plain
+tabs.
 
 _Avoid_: last window hook
 
@@ -237,6 +261,13 @@ _Avoid_: last window hook
   Marker**, or **Status Marker**
 - A tab can have at most one **Status Marker** at a time; setting a new one
   replaces the previous
+- A **Tab** has exactly one **Tab Title**, made of one **Display Name** and
+  zero-or-one **Tab Metadata**
+- The **Tab Title** splits on its first `▮`: the **Display Name** comes before
+  it, the **Tab Metadata** after it
+- The **Tab Bar** shows the **Display Name** and never the **Tab Metadata**
+- The **Tab Close Hook** reads the **Tab Metadata** of the closed tab's **Tab
+  Title**; a tab without **Tab Metadata** is a plain tab and ends nothing
 
 ## Flagged ambiguities
 
