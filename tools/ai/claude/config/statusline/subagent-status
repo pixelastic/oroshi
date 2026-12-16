@@ -1,48 +1,14 @@
 #!/usr/bin/env zsh
-# Hide the native Claude Code sub-agent rows, and save the pending and running ones into the session statusline/state.json
+# Hide the native Claude Code sub-agent rows
 # Claude Code pipes the subagentStatusLine JSON on stdin at each refresh tick.
 # The script prints one {"id","content":""} line per task.
 # An empty content hides the native sub-agent row.
 # No native row ever shows.
+# It saves nothing: the Stop hook writes the background sub-agents into the session statusline/state.json.
+# Claude Code stops ticking once the last task ends, so a tick-written state would stay stale.
 # Usage:
 # $ subagent-status < subagent-status.json
 set -e
 
-source "$OROSHI_ROOT/tools/ai/claude/config/__lib/sessionDirectory.zsh"
-
-local stdinData="$(cat)"
-
 # Hide every native row, whatever its status
-jq --compact-output '.tasks // [] | .[] | {id, content: ""}' <<<"$stdinData"
-
-local sessionId="$(jq --raw-output '.session_id // ""' <<<"$stdinData")"
-local sessionDirectory="$(sessionDirectory "$sessionId")"
-
-# No session id: no session directory to write into
-[[ "$sessionDirectory" == "" ]] && exit 0
-
-# Keep only pending and running tasks, whatever their type
-# Save their description. The badge uses it to spot the review sub-agents.
-local subagents="$(jq --compact-output '
-  [
-    .tasks // [] | .[]
-    | select(.status == "pending" or .status == "running")
-    | {id, status, description: (.description // "")}
-  ]
-' <<<"$stdinData")"
-
-# Start from the existing state to keep its other keys
-# A missing or invalid state file starts from an empty object
-local stateFile="${sessionDirectory}/statusline/state.json"
-local currentState="{}"
-json-is-valid --input "$stateFile" 2>/dev/null && currentState="$(cat -- "$stateFile")"
-
-# Write to a temporary file, then rename it
-# The statusline then never reads a half-written file
-mkdir --parents "${stateFile:h}"
-local temporaryFile="$(mktemp "${stateFile}.XXXXXX")"
-jq --compact-output \
-  --argjson subagents "$subagents" \
-  '.subagents = $subagents' \
-  <<<"$currentState" >"$temporaryFile"
-mv "$temporaryFile" "$stateFile"
+jq --compact-output '.tasks // [] | .[] | {id, content: ""}'

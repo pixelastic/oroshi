@@ -27,64 +27,19 @@ subagent_run() {
   subagent_exec
 }
 
-@test "writes one entry per running task with its id and status" {
-  subagent_run "a1:local_agent:running" "a2:local_agent:running"
+@test "writes no state file, the Stop hook owns the subagents" {
+  subagent_run "a1:local_agent:running" "b1:local_bash:pending"
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[{"id":"a1","status":"running","description":""},{"id":"a2","status":"running","description":""}]' ]]
-}
-
-@test "ignores completed, killed, and failed tasks" {
-  subagent_run "a1:local_agent:completed" "a2:local_agent:running" "a3:local_agent:killed" "a4:local_agent:failed"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[{"id":"a2","status":"running","description":""}]' ]]
-}
-
-@test "writes pending tasks with status pending" {
-  subagent_run "b1:local_bash:pending"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[{"id":"b1","status":"pending","description":""}]' ]]
-}
-
-@test "writes pending and running tasks in their input order" {
-  subagent_run "a1:local_agent:running" "b1:local_bash:pending" "a2:local_agent:completed" "a3:local_agent:running"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[{"id":"a1","status":"running","description":""},{"id":"b1","status":"pending","description":""},{"id":"a3","status":"running","description":""}]' ]]
-}
-
-@test "writes an empty subagents list when no task is pending or running" {
-  subagent_run "a1:local_agent:completed" "a2:local_agent:killed"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[]' ]]
-}
-
-@test "saves the description of each task" {
-  jo session_id=abc-123 tasks="$(jo -a "$(jo id=a1 type=local_agent status=running description="Code review")")" >"${BATS_TMP_DIR}/input.json"
-  subagent_exec
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" == '[{"id":"a1","status":"running","description":"Code review"}]' ]]
-}
-
-@test "keeps running tasks of any type" {
-  subagent_run "a1:local_agent:running" "b1:local_bash:running" "w1:local_workflow:running"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '[.subagents[].id]' "$STATE_FILE")" == '["a1","b1","w1"]' ]]
-}
-
-@test "creates the session directory when it does not exist" {
   [[ ! -e "$BATS_TMP_DIR/cache" ]]
-  subagent_run "a1:local_agent:running"
-  [[ "$status" -eq 0 ]]
-  [[ -f "$STATE_FILE" ]]
 }
 
-@test "preserves other top-level keys of an existing statusline/state.json" {
+@test "leaves an existing statusline/state.json untouched" {
   mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline"
   echo '{"other":{"key":"value"},"subagents":[{"id":"old","status":"running"}]}' >"$STATE_FILE"
 
   subagent_run "a1:local_agent:running"
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.other' "$STATE_FILE")" == '{"key":"value"}' ]]
-  [[ "$(jq --compact-output '[.subagents[].id]' "$STATE_FILE")" == '["a1"]' ]]
+  [[ "$(jq --compact-output '.' "$STATE_FILE")" == '{"other":{"key":"value"},"subagents":[{"id":"old","status":"running"}]}' ]]
 }
 
 @test "prints one hiding line per task with its id and an empty content" {
@@ -122,12 +77,4 @@ subagent_run() {
   subagent_exec
   [[ "$status" -eq 0 ]]
   [[ "$output" == '{"id":"a1","content":""}' ]]
-}
-
-@test "creates the statusline folder when the session directory exists without it" {
-  mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123"
-  subagent_run "a1:local_agent:running"
-  [[ "$status" -eq 0 ]]
-  [[ -d "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline" ]]
-  [[ -f "$STATE_FILE" ]]
 }
