@@ -67,7 +67,7 @@ fi
 if git-file-has-changed \
   tools/ai/claude/config/claude.json \
   tools/ai/claude/config/skills/ \
-  private/config/ai/claude/skills/ \
+  private/tools/ai/claude/config/skills/ \
   --from "$previousCommit" \
   --repo "$mainPath";
 then

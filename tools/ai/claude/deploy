@@ -17,7 +17,7 @@ mv --force /tmp/claude.tmp.json ~/.claude.json
 
 # Skills {{{
 mkdir --parents ~/.claude/skills
-PRIVATE_SKILLS_DIRECTORY="${OROSHI_ROOT}/private/config/ai/claude/skills"
+PRIVATE_SKILLS_DIRECTORY="${OROSHI_ROOT}/private/tools/ai/claude/config/skills"
 
 # Symlink skills to ~/.claude/skills/ (public first, then private to override on conflict)
 SKILL_DIRECTORIES=($CONFIG_DIR/skills)

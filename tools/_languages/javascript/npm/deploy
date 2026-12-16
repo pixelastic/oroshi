@@ -2,7 +2,7 @@
 # Link npm main config file to ~/.npmrc
 
 # Paths
-configFile=~/.oroshi/private/config/_languages/javascript/npmrc.conf
+configFile=~/.oroshi/private/tools/_languages/javascript/config/npmrc.conf
 destFile=~/.npmrc
 
 # Create link

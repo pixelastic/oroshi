@@ -3,7 +3,7 @@
 set -e
 
 CONFIG_DIR=${0:h}/config
-local LOCAL_DIR=~/.oroshi/private/config/basics/hosts/local/$HOST
+local LOCAL_DIR=~/.oroshi/private/tools/basics/hosts/config/local/$HOST
 
 # Default
 local defaultContent="$(cat $CONFIG_DIR/default)"

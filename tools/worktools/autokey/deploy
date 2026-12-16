@@ -2,7 +2,7 @@
 # Add Autokey config
 set -e
 
-CONFIG_DIR=~/.oroshi/private/config/worktools/autokey
+CONFIG_DIR=~/.oroshi/private/tools/worktools/autokey/config
 DEST_DIR=~/.config/autokey
 
 mkdir --parents $DEST_DIR

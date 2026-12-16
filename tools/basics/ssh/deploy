@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 # Generates a ~/.ssh/config file by concatenating :
-# - files in ./private/config/ssh/local/{hostname}
+# - files in ./private/tools/basics/ssh/config/local/{hostname}
 # - default values
 set -e
 
 CONFIG_DIR=${0:h}/config
-local LOCAL_FILES="$HOME/.oroshi/private/config/basics/ssh/local/${HOST}/*"
+local LOCAL_FILES="$HOME/.oroshi/private/tools/basics/ssh/config/local/${HOST}/*"
 local DEST_DIR=~/.ssh
 local DEST_FILE=$DEST_DIR/config
 
