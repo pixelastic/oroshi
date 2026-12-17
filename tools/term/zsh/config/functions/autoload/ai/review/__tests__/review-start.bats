@@ -54,3 +54,47 @@ setup() {
   [[ "$(echo "$output" | wc --lines)" -eq 1 ]]
   [[ "$output" == "$BATS_TMP_DIR/state/claude/review/"* ]]
 }
+
+# --- Real review-diff ---
+
+# private is a submodule with a commit not recorded in my-repo and an untracked scratch.txt
+# my-repo has an untracked main-note.txt
+# Runs review-start with the real review-diff
+review_start_with_submodule() {
+  export GIT_AUTHOR_NAME="Test"
+  export GIT_AUTHOR_EMAIL="test@test.com"
+  export GIT_COMMITTER_NAME="Test"
+  export GIT_COMMITTER_EMAIL="test@test.com"
+  bats_unmock review-diff
+  bats_git_submodule "$BATS_GIT_DIR" 'private'
+
+  echo "secret" > "$BATS_GIT_DIR/private/secret.txt"
+  git -C "$BATS_GIT_DIR/private" add secret.txt
+  git -C "$BATS_GIT_DIR/private" commit --quiet --message "sub: add secret"
+  echo "scratch" > "$BATS_GIT_DIR/private/scratch.txt"
+  echo "note" > "$BATS_GIT_DIR/main-note.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-start dirty $BATS_TMP_DIR/PRD.md"
+}
+
+@test "diff.txt contains the submodule bucket with its header" {
+  review_start_with_submodule
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$output/diff.txt")" == *"## my-repo"*"## private (submodule)"*"sub: add secret"* ]]
+}
+
+@test "diff.txt contains the untracked file of the submodule" {
+  review_start_with_submodule
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$output/diff.txt")" == *"scratch.txt |"*"+scratch"* ]]
+}
+
+@test "diff.txt of a repo without submodules has only the main bucket" {
+  bats_unmock review-diff
+  echo "tracked content" > "$BATS_GIT_DIR/tracked.txt"
+  bats_git add tracked.txt
+  bats_git commit --quiet --message "add tracked"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-start HEAD~1..HEAD $BATS_TMP_DIR/PRD.md"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$output/diff.txt")" == "## my-repo"$'\n'*"add tracked"*"tracked.txt |"* ]]
+  [[ "$(cat "$output/diff.txt")" != *"(submodule)"* ]]
+}
