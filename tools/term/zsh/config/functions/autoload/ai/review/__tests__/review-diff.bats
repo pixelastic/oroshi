@@ -186,3 +186,169 @@ setup() {
   [[ "$output" == *"diff --git"* ]]
   [[ "$output" != *"main: main-only commit"* ]]
 }
+
+# --- Buckets and submodules ---
+
+# Adds a submodule `private` to the repo, then moves it by one commit:
+#   SUB_FIRST   recorded when the submodule is added
+#   SUB_SECOND  recorded by the later commit "move submodule"
+# BASE_COMMIT is the main commit before the submodule existed,
+# ADDED_COMMIT the main commit that added it.
+add_moved_submodule() {
+  export GIT_AUTHOR_NAME="Test"
+  export GIT_AUTHOR_EMAIL="test@test.com"
+  export GIT_COMMITTER_NAME="Test"
+  export GIT_COMMITTER_EMAIL="test@test.com"
+  BASE_COMMIT="$(bats_git rev-parse HEAD)"
+  bats_git_submodule "$BATS_GIT_DIR" 'private'
+  ADDED_COMMIT="$(bats_git rev-parse HEAD)"
+  SUB_FIRST="$(git -C "$BATS_GIT_DIR/private" rev-parse HEAD)"
+
+  echo "secret" > "$BATS_GIT_DIR/private/secret.txt"
+  git -C "$BATS_GIT_DIR/private" add secret.txt
+  git -C "$BATS_GIT_DIR/private" commit --quiet --message "sub: add secret"
+  SUB_SECOND="$(git -C "$BATS_GIT_DIR/private" rev-parse HEAD)"
+  bats_git add private
+  bats_git commit --quiet --message "move submodule"
+}
+
+@test "range: main bucket header is the plain repo name" {
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff HEAD^..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "## my-repo"$'\n'* ]]
+  [[ "$output" != *"(submodule)"* ]]
+}
+
+@test "range: repo without submodules gets commit list, diffstat and diff" {
+  bats_git commit --quiet --allow-empty --message "noop"
+  echo "more" >> "$BATS_GIT_DIR/tracked.txt"
+  bats_git commit --quiet --all --message "feat: more"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff HEAD~2..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"feat: more"* ]]
+  [[ "$output" == *"tracked.txt |"* ]]
+  [[ "$output" == *"+more"* ]]
+}
+
+@test "range: submodule change appears in its own bucket with commits, diffstat and diff" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${ADDED_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"sub: add secret"* ]]
+  [[ "$output" == *"secret.txt |"* ]]
+  [[ "$output" == *"+secret"* ]]
+}
+
+@test "range: main output has no Subproject commit lines" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${ADDED_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"Subproject commit"* ]]
+}
+
+@test "range: submodule bucket lists only commits inside the range" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${ADDED_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"$(git -C "$BATS_GIT_DIR/private" log --format=%h --max-count=1 "$SUB_FIRST")"* ]]
+}
+
+@test "range: submodule that did not move prints no bucket" {
+  add_moved_submodule
+  echo "unrelated" > "$BATS_GIT_DIR/other.txt"
+  bats_git add other.txt
+  bats_git commit --quiet --message "unrelated commit"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff HEAD~1..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"unrelated commit"* ]]
+  [[ "$output" != *"(submodule)"* ]]
+}
+
+@test "range: submodule new in the range prints its history up to the recorded commit" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${BASE_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"init"* ]]
+  [[ "$output" == *"sub: add secret"* ]]
+  [[ "$output" == *"+secret"* ]]
+}
+
+@test "range: main bucket comes before submodule buckets" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${BASE_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "## my-repo"$'\n'*$'\n'"## private (submodule)"$'\n'* ]]
+}
+
+@test "range: nested submodule appears in its own bucket" {
+  add_moved_submodule
+  bats_git_submodule "$BATS_GIT_DIR/private" 'deep'
+  git -C "$BATS_GIT_DIR/private" submodule --quiet update --init
+  bats_git add private
+  bats_git commit --quiet --message "move private to include deep"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff HEAD~1..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"## private/deep (submodule)"* ]]
+}
+
+@test "range: uninitialized submodule is ignored" {
+  add_moved_submodule
+  git -C "$BATS_GIT_DIR" submodule deinit --force private > /dev/null 2>&1
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${ADDED_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"(submodule)"* ]]
+}
+
+@test "SHA: includes submodule changes" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff $(bats_git rev-parse HEAD)"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"+secret"* ]]
+}
+
+@test "branch: includes submodule changes" {
+  bats_git checkout --quiet -b feature-branch
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff feature-branch"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"+secret"* ]]
+}
+
+@test "worktree: includes submodule changes" {
+  bats_git_worktree 'fix/bug'
+  local worktree="${BATS_GIT_WORKTREES}my-repo--fix-bug"
+  git -C "$worktree" config user.email "test@test.com"
+  git -C "$worktree" config user.name "Test"
+  bats_git_submodule "$worktree" 'private'
+  echo "secret" > "$worktree/private/secret.txt"
+  git -C "$worktree/private" add secret.txt
+  git -C "$worktree/private" commit --quiet --message "sub: add secret"
+  git -C "$worktree" add private
+  git -C "$worktree" commit --quiet --message "move submodule"
+
+  bats_run_zsh "cd $worktree && review-diff worktree"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"+secret"* ]]
+}
+
+@test "range: nested submodule of a submodule new in the range appears in its own bucket" {
+  add_moved_submodule
+  bats_git_submodule "$BATS_GIT_DIR/private" 'deep'
+  git -C "$BATS_GIT_DIR/private" submodule --quiet update --init
+  bats_git add private
+  bats_git commit --quiet --message "move private to include deep"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff ${BASE_COMMIT}..HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"## private/deep (submodule)"* ]]
+}

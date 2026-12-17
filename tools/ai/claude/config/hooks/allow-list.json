@@ -315,6 +315,7 @@
   "git-pullrequest-search",
   "git-pullrequest-update",
   "git-status-raw",
+  "git-submodule-list-raw",
   "git-submodule-oroshi-private-push",
   "git-submodule-range",
   "git-worktree-archive",

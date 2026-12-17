@@ -88,3 +88,19 @@ setup() {
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"Ref not found: nonexistent"* ]]
 }
+
+# --- Submodules ---
+
+@test "--ignore-submodules leaves out the submodule pointer lines" {
+  bats_git_submodule "$BATS_GIT_DIR" 'private'
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_THREE --no-color --ignore-submodules"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *" private "* ]]
+}
+
+@test "shows the submodule pointer lines without --ignore-submodules" {
+  bats_git_submodule "$BATS_GIT_DIR" 'private'
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_THREE --no-color"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *" private "* ]]
+}

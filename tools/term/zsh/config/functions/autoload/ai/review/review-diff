@@ -1,4 +1,6 @@
 # Generate a full diff for review: working-tree, branch, or commit comparison
+# Committed ranges print one bucket per repo: the main repo, then each submodule.
+# A bucket is a header, the commit list, the diffstat and the net diff.
 # Usage:
 # $ review-diff                  # Working-tree diff (staged + unstaged + untracked)
 # $ review-diff dirty            # Same as 0-arg (explicit keyword)
@@ -9,10 +11,99 @@
 source help-check || return 0
 setopt local_options err_return
 
-# Display diff between two points
+# Git id of the empty tree, the start of a submodule new in the range
+local EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+# Display the commit list, diffstat and net diff of a repo between two points
+# An empty $2 means the full history up to $3
+function display_blocks() {
+  local repo="$1"
+  local from="$2"
+  local to="$3"
+
+  # Submodule new in the range: no start commit to list or diff from
+  if [[ "$from" == "" ]]; then
+    git \
+      -C "$repo" \
+      log \
+      --format='%h %s' \
+      "$to"
+    echo
+    git \
+      -C "$repo" \
+      diff \
+      --no-color \
+      --ignore-submodules=all \
+      --stat \
+      "$EMPTY_TREE" \
+      "$to"
+    echo
+    git \
+      -C "$repo" \
+      diff \
+      --no-color \
+      --ignore-submodules=all \
+      "$EMPTY_TREE" \
+      "$to"
+    return 0
+  fi
+
+  git-commit-list "$from" --to "$to" --repo "$repo" --no-color
+  echo
+  git-commit-diffstat "$from" --to "$to" --repo "$repo" --no-color --ignore-submodules
+  echo
+  git-commit-diff "$from" --to "$to" --repo "$repo" --no-color --ignore-submodules
+}
+
+# Display the bucket of a repo, then the buckets of its submodules that moved
+function display_buckets() {
+  local repo="$1"
+  local name="$2"
+  local label="$3"
+  local from="$4"
+  local to="$5"
+
+  echo "## $label"
+  display_blocks "$repo" "$from" "$to"
+
+  local rawLine
+  for rawLine in ${(f)"$(git-submodule-list-raw "$repo")"}; do
+    local fields=(${(@ps/▮/)rawLine})
+    local submodulePath="${fields[1]}"
+
+    # Uninitialized submodules have no checkout to read
+    [[ ! -e "$repo/$submodulePath/.git" ]] && continue
+
+    # Repo new in the range: every submodule is new too, read its id at the end ref
+    local ids=" $(git -C "$repo" rev-parse "$to:$submodulePath" 2>/dev/null)"
+
+    # Otherwise translate the range, nothing if removed from the end ref
+    local rangeArgs=("$submodulePath" "$from" --to "$to" --repo "$repo")
+    [[ "$from" != "" ]] && ids="$(git-submodule-range "${rangeArgs[@]}" 2>/dev/null)"
+    [[ "$ids" == "" || "$ids" == " " ]] && continue
+    local fromId="${ids%% *}"
+    local toId="${ids##* }"
+
+    # Submodule did not move
+    [[ "$fromId" == "$toId" ]] && continue
+
+    # Recorded commit is not available locally
+    (cd "$repo/$submodulePath" && git-commit-exists "$toId") || continue
+
+    echo
+    display_buckets \
+      "$repo/$submodulePath" \
+      "$name$submodulePath/" \
+      "$name$submodulePath (submodule)" \
+      "$fromId" \
+      "$toId"
+  done
+}
+
+# Display the main repo bucket, then its submodule buckets, for a range
 function display_diff_range() {
-  git log "$1..$2"
-  git diff --stat --patch "$1..$2"
+  local repoRoot="$(git-directory-root)"
+  display_buckets "$repoRoot" "" "${repoRoot:t}" "$1" "$2"
 }
 
 # Display working-tree diff (staged + unstaged + untracked)
@@ -70,8 +161,7 @@ fi
 
 # Not a branch: SHA review
 if ! git-branch-exists "$ref"; then
-  git log --max-count=1 "$ref"
-  git diff --stat --patch "$ref^" "$ref"
+  display_diff_range "$ref^" "$ref"
   return 0
 fi
 

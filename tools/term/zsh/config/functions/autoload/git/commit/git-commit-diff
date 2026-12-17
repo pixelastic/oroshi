@@ -1,22 +1,25 @@
 # Display the full net diff of a range
 # Usage:
-# $ git-commit-diff abc123                        # From abc123 to HEAD
-# $ git-commit-diff abc123 --to def456            # From abc123 to def456
-# $ git-commit-diff abc123 --repo /path/to/repo   # In a specific repo
-# $ git-commit-diff abc123 --no-color             # Plain text, no escape codes
+# $ git-commit-diff abc123                                  # From abc123 to HEAD
+# $ git-commit-diff abc123 --to def456                      # From abc123 to def456
+# $ git-commit-diff abc123 --repo /path/to/repo             # In a specific repo
+# $ git-commit-diff abc123 --no-color                       # Plain text, no escape codes
+# $ git-commit-diff abc123 --ignore-submodules              # Leave out the submodule pointer lines
 source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \
   -to:=flagTo \
   -repo:=flagRepo \
-  -no-color=flagNoColor
+  -no-color=flagNoColor \
+  -ignore-submodules=flagIgnoreSubmodules
 
 local from="$1"
 
 # Missing positional argument
 if [[ "$from" == "" ]]; then
-  echoerr "Usage: git-commit-diff <from> [--to <ref>] [--repo <path>] [--no-color]"
+  echoerr "Usage: git-commit-diff <from> [--to <ref>] [--repo <path>]" \
+    "[--no-color] [--ignore-submodules]"
   return 1
 fi
 
@@ -35,6 +38,10 @@ if ! (cd "$repo" && git-commit-exists "$to"); then
   return 1
 fi
 
+# Submodule pointer lines carry no content
+local ignoreArgs=()
+[[ ${#flagIgnoreSubmodules} == 1 ]] && ignoreArgs=(--ignore-submodules=all)
+
 # Colors only make sense in a terminal
 local colorMode=always
 [[ ${#flagNoColor} == 1 || ! -t 1 ]] && colorMode=never
@@ -43,5 +50,6 @@ git \
   -C "$repo" \
   diff \
   --color="$colorMode" \
+  "${ignoreArgs[@]}" \
   "$from" \
   "$to"
