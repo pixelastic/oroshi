@@ -109,6 +109,23 @@ quality of a commit message plays no part.
 
 _Avoid_: dominated, worst
 
+**Problem**:
+
+A task that the benchmark gives to a **Model**: a folder in `__data/problems/`
+that holds the English statement, the deterministic tests and the runtime that
+runs them. A **Model** answers each **Problem** 3 times, and each answer is a
+run.
+
+_Avoid_: task, exercise, challenge
+
+**Benchmark**:
+
+The run of all **Problems** on one **Model**, with `llm-model-benchmark`. It
+writes the measured price, speed and quality of a prompt in the **Catalog**,
+then recomputes `hidden` for the whole **Catalog**.
+
+_Avoid_: eval, test run
+
 ## Relationships
 
 - A **Prompt**, an **Agent** and a **Chat** differ by the number of user inputs

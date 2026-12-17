@@ -1,0 +1,147 @@
+bats_load_library 'helper'
+
+# The fake llm-prompt never reaches a Model. It logs when each call starts and
+# ends, and what it received. Its answer is a valid document of the JSON
+# problem. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
+setup() {
+  bats_tmp_dir
+
+  # A Catalog of its own, so the real one is never written
+  cat >"$BATS_TMP_DIR/models.jsonc" <<'JSON'
+// Catalog of the tests
+{
+  "groq": {
+    "test-model": {
+      "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": null },
+      "speed": { "prompt": null },
+      "quality": { "prompt": null, "commit": 12 },
+      "hidden": false
+    },
+    "good-model": {
+      "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 },
+      "speed": { "prompt": 30 },
+      "quality": { "prompt": 50, "commit": null },
+      "hidden": false
+    },
+    "bad-model": {
+      "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
+      "speed": { "prompt": 10 },
+      "quality": { "prompt": 20, "commit": null },
+      "hidden": false
+    }
+  }
+}
+JSON
+  export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
+  export LLM_BENCHMARK_TIMEOUT_MS=60000
+  eval "$(_mock_llm_prompt)"
+  bats_mock llm-prompt
+}
+
+_mock_llm_prompt() {
+  cat <<'BASH'
+  llm-prompt() {
+    local count=$(( $(cat "$BATS_TMP_DIR/calls" 2>/dev/null || echo 0) + 1 ))
+    echo $count > "$BATS_TMP_DIR/calls"
+    echo "start $count" >> "$BATS_TMP_DIR/events"
+    printf '%s\n' "$@" > "$BATS_TMP_DIR/args.$count"
+    cat > "$BATS_TMP_DIR/stdin.$count"
+    sleep 0.2
+    [[ "$count" == "$FAKE_SLOW_CALL" ]] && sleep 30
+    if [[ "$count" == "$FAKE_FAIL_CALL" ]]; then
+      echo "Unknown secret GROQ_API_KEY, set it with: secret-write GROQ_API_KEY" >&2
+      return 1
+    fi
+    echo "end $count" >> "$BATS_TMP_DIR/events"
+    local document='{"_name":"3f2b8c1e-5a4d-4e7b-9c6a-1d2e3f4a5b6c","data":[{"title":"Apple Pie","slug":"applePie","tags":["apple"]},{"title":"Cherry Tart","slug":"cherryTart","tags":["cherry"]},{"title":"Pear Salad","slug":"pearSalad","tags":["pear"]}]}'
+    jq --null-input --compact-output --arg response "$document" \
+      '{response: $response, stats: {model: "groq/test-model", durationMs: 10000, inputTokens: 1000, outputTokens: 500, tokensPerSecond: 50, cost: 0.003}}'
+  }
+BASH
+}
+
+# Read a value of the test Catalog, once its comment lines are gone
+_catalog() {
+  sed '/^ *\/\//d' "$LLM_BENCHMARK_CATALOG" | jq --raw-output "$1"
+}
+
+@test "makes 3 calls for the problem, one after the other" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 3 ]]
+  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 " ]]
+}
+
+@test "sends the statement of the problem to llm-prompt, as JSON with stats" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$(cat "$BATS_TMP_DIR/args.1")" == $'--model\ngroq/test-model\n--json\n--stats' ]]
+  [[ "$(cat "$BATS_TMP_DIR/stdin.1")" == *'`_name`'* ]]
+}
+
+@test "writes the three measures in the Catalog entry" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "100" ]]
+  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
+  [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.003" ]]
+}
+
+@test "leaves the static price and the commit quality alone" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$(_catalog '.groq["test-model"].price.perMillionTokens | tojson')" == '{"input":1,"output":4,"cachedInput":null}' ]]
+  [[ "$(_catalog '.groq["test-model"].quality.commit')" == "12" ]]
+  [[ "$(grep --count 'Catalog of the tests' "$LLM_BENCHMARK_CATALOG")" -eq 1 ]]
+}
+
+@test "recomputes hidden for the whole Catalog" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$(_catalog '.groq["bad-model"].hidden')" == "true" ]]
+  [[ "$(_catalog '.groq["good-model"].hidden')" == "false" ]]
+  [[ "$(_catalog '.groq["test-model"].hidden')" == "false" ]]
+}
+
+@test "counts a call that times out as a failed run, and goes on" {
+  export FAKE_SLOW_CALL=2
+  export LLM_BENCHMARK_TIMEOUT_MS=1500
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 3 ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "66.7" ]]
+  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
+}
+
+@test "prints a progress line per call and a summary line" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$output" == *"[ 1/3 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
+  [[ "$output" == *"[ 3/3 ] groq/test-model · problem 1 · attempt 3 · "* ]]
+  [[ "$output" == *"[ 3/3 ] groq/test-model · scoring the answers · "* ]]
+  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 50 tok/s · \$0.0030" ]]
+}
+
+@test "fails with a clear message on a Model that is not in the Catalog" {
+  bats_run_zsh "llm-model-benchmark groq/unknown-model"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"groq/unknown-model"*"not in the Catalog"* ]]
+  [[ ! -f "$BATS_TMP_DIR/calls" ]]
+}
+
+@test "fails with the usage when no Model is given" {
+  bats_run_zsh "llm-model-benchmark"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Usage"* ]]
+  [[ ! -f "$BATS_TMP_DIR/calls" ]]
+}
+
+@test "stops with the message of llm-prompt, and leaves the Catalog as is" {
+  export FAKE_FAIL_CALL=2
+  local before="$(cat "$LLM_BENCHMARK_CATALOG")"
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Unknown secret GROQ_API_KEY"* ]]
+  [[ "$(cat "$LLM_BENCHMARK_CATALOG")" == "$before" ]]
+}
+
+@test "prints its usage on --help" {
+  bats_run_zsh "llm-model-benchmark --help"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"llm-model-benchmark <provider/model>"* ]]
+}

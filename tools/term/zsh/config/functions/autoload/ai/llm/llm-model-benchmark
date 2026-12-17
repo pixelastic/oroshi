@@ -1,0 +1,24 @@
+# Benchmark a Model on the prompt problems, and write its measures in the Catalog
+# Each problem runs 3 times, one call after the other. The scoring runs after
+# the last call. The Model gets its price, speed and quality of a prompt, then
+# hidden is recomputed for the whole Catalog. A call that times out counts as a
+# failed run. The progress goes to stderr, the summary line to stdout.
+# The tests set LLM_BENCHMARK_CATALOG (Catalog file to write) and
+# LLM_BENCHMARK_TIMEOUT_MS (timeout of a call)
+# Usage:
+# $ llm-model-benchmark <provider/model>
+# $ llm-model-benchmark together/openai/gpt-oss-120b
+# $ llm-model-benchmark anthropic/claude-haiku-5-5
+source help-check || return 0
+setopt local_options err_return
+
+local modelPath="$1"
+
+# Guard: nothing to benchmark
+if [[ "$modelPath" == "" ]]; then
+  echoerr "Usage: llm-model-benchmark <provider/model>"
+  return 1
+fi
+
+local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-benchmark.js
+node "$binFile" "$modelPath"
