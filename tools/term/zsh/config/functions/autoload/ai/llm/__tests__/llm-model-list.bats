@@ -24,17 +24,27 @@ setup() {
   bats_mock llm-model-list-raw
 }
 
-@test "shows one row per alias, with the icon, the alias and the model" {
+@test "shows one row per model, sorted by name regardless of case" {
   bats_run_zsh "llm-model-list | text-ansi-remove"
   [[ "$status" -eq 0 ]]
-  [[ "${lines[0]}" == "$(icon llm-provider-global)  large"*"claude-sonnet-5-5"* ]]
-  [[ "${lines[1]}" == "$(icon llm-provider-groq)  groq/gpt-oss-120b"*"gpt-oss-120b"* ]]
+  [[ "${#lines[@]}" -eq 4 ]]
+  [[ "${lines[0]}" == *"claude-sonnet-5-5"* ]]
+  [[ "${lines[1]}" == *"gemma-3-27b"* ]]
+  [[ "${lines[2]}" == *"gpt-oss-120b"* ]]
+  [[ "${lines[3]}" == *"mystery-1"* ]]
 }
 
-@test "shows price, quality and speed after the model" {
+@test "shows the provider icon, then the vendor icon and the model name" {
   bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${lines[0]}" =~ claude-sonnet-5-5\ +3\ /\ 15\ +4\ +60$ ]]
-  [[ "${lines[1]}" =~ gpt-oss-120b\ +0\.15\ /\ 0\.6\ +4\ +500$ ]]
+  [[ "${lines[0]}" == "$(icon llm-provider-anthropic)  $(icon llm-vendor-anthropic) claude-sonnet-5-5"* ]]
+  [[ "${lines[2]}" == "$(icon llm-provider-groq)  $(icon llm-vendor-openai) gpt-oss-120b"* ]]
+  [[ "${lines[2]}" != *"openai/"* ]]
+}
+
+@test "shows the input price, output price, quality and speed with their icons" {
+  bats_run_zsh "llm-model-list | text-ansi-remove"
+  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ 3\ +$(icon llm-metric-price-output)\ 15\ +$(icon llm-metric-quality)\ 4\ +$(icon llm-metric-speed)\ 60 ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ 0\.15\ +$(icon llm-metric-price-output)\ 0\.6\ +$(icon llm-metric-quality)\ 4\ +$(icon llm-metric-speed)\ 500 ]]
 }
 
 @test "prints n/a for a null value" {
@@ -44,83 +54,78 @@ setup() {
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${lines[0]}" =~ free-1\ +n/a\ +3\ +100$ ]]
-  [[ "${lines[1]}" =~ unscored-1\ +1\ /\ 2\ +n/a\ +n/a$ ]]
+  [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*0\.5\ +.*3\ +.*100 ]]
+  [[ "${lines[1]}" =~ unscored-1\ +.*1\ +.*2\ +.*n\/a\ +.*n\/a ]]
 }
 
-@test "sorts a group by quality, best first, with n/a last" {
+@test "lists the aliases of a model in the last column" {
   llm-model-list-raw() {
-    echo "large▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮3▮15▮1▮60"
-    echo "groq/none▮groq▮openai▮none-1▮acme▮▮▮▮"
-    echo "groq/tie-first▮groq▮openai▮tie-first-1▮acme▮1▮1▮2▮10"
-    echo "groq/best▮groq▮openai▮best-1▮acme▮1▮1▮10▮10"
-    echo "groq/tie-second▮groq▮openai▮tie-second-1▮acme▮1▮1▮2▮10"
-    echo "groq/low▮groq▮openai▮low-1▮acme▮1▮1▮1▮10"
+    echo "large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮4▮20▮59▮113"
+    echo "anthropic/large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮4▮20▮59▮113"
+    echo "anthropic/claude-sonnet-5-5▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮55▮147"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "COLUMNS=200 llm-model-list | text-ansi-remove"
+  [[ "${#lines[@]}" -eq 2 ]]
+  [[ "${lines[0]}" == *"claude-opus-5-5"*"large, anthropic/large" ]]
+  [[ "${lines[1]}" == *"claude-sonnet-5-5"* ]]
+  [[ "${lines[1]}" != *"anthropic/claude-sonnet-5-5"* ]]
+}
+
+@test "shows a model hosted by two providers on two rows, sorted by provider" {
+  llm-model-list-raw() {
+    echo "together/openai/gpt-oss-20b▮together▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.2▮▮100"
+    echo "groq/small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮176"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "$output" == *"claude-sonnet-5-5"* ]]
-  [[ "${lines[1]}" == *"best-1"* ]]
-  [[ "${lines[2]}" == *"tie-first-1"* ]]
-  [[ "${lines[3]}" == *"tie-second-1"* ]]
-  [[ "${lines[4]}" == *"low-1"* ]]
-  [[ "${lines[5]}" == *"none-1"* ]]
+  [[ "${lines[0]}" == "$(icon llm-provider-groq)"*"gpt-oss-20b"* ]]
+  [[ "${lines[1]}" == "$(icon llm-provider-together)"*"gpt-oss-20b"* ]]
 }
 
-@test "separates the groups with a blank line" {
-  llm-model-list-raw() {
-    echo "small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮3▮176"
-    echo "anthropic/haiku▮anthropic▮anthropic▮claude-haiku-5-5▮anthropic▮1▮5▮3▮100"
-    echo "anthropic/sonnet▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮3▮15▮2▮60"
-    echo "groq/gemma▮groq▮openai▮gemma-3-27b▮google▮0.1▮0.2▮2▮300"
-  }
-  bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  # bats drops blank lines from $lines, so check $output
-  [[ "$output" == *"small"*$'\n\n'*"anthropic/haiku"*$'\n'*"anthropic/sonnet"*$'\n\n'*"groq/gemma"* ]]
-}
-
-@test "does not show the name of the provider" {
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${lines[0]}" != *"anthropic"* ]]
-}
-
-@test "colors the icon by its provider" {
+@test "colors the provider icon by its provider" {
   bats_run_zsh "llm-model-list"
-  [[ "${lines[1]}" == "$(color_sequence llm-provider-groq)$(icon llm-provider-groq)"* ]]
-}
-
-@test "gives a global alias the global icon and color, not its provider's" {
-  bats_run_zsh "llm-model-list"
-  [[ "${lines[0]}" == "$(color_sequence llm-provider-global)$(icon llm-provider-global)"* ]]
-}
-
-@test "leads the model with the icon of its vendor, without the vendor prefix" {
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${lines[0]}" == *"large"*"$(icon llm-vendor-anthropic) claude-sonnet-5-5"* ]]
-  [[ "${lines[1]}" == *"$(icon llm-vendor-openai) gpt-oss-120b"* ]]
-  [[ "${lines[1]}" != *"openai/"* ]]
-}
-
-@test "shows a model of a vendor without icon by its bare name" {
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${lines[2]}" == *"groq/gemma"*"  gemma-3-27b"* ]]
-}
-
-@test "colors the alias with the alias color" {
-  bats_run_zsh "llm-model-list"
-  [[ "${lines[0]}" == *"$(color_sequence llm-alias)large"* ]]
+  [[ "${lines[2]}" == "$(color_sequence llm-provider-groq)$(icon llm-provider-groq)"* ]]
 }
 
 @test "colors the model by its vendor, whichever provider hosts it" {
   bats_run_zsh "llm-model-list"
-  [[ "${lines[1]}" == *"$(color_sequence llm-vendor-openai)$(icon llm-vendor-openai) gpt-oss-120b"* ]]
-  [[ "${lines[2]}" == *"$(color_sequence llm-vendor-google)gemma-3-27b"* ]]
+  [[ "${lines[2]}" == *"$(color_sequence llm-vendor-openai)$(icon llm-vendor-openai) gpt-oss-120b"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-vendor-google)$(icon llm-vendor-google) gemma-3-27b"* ]]
 }
 
-@test "keeps the default color for an unknown vendor" {
+@test "gives an unknown vendor the default color and icon" {
   bats_run_zsh "llm-model-list"
-  [[ "${lines[3]}" == *"$(color_sequence ai-default)mystery-1"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence ai-default)$(icon llm-vendor-default) mystery-1"* ]]
+}
+
+@test "colors the prices, quality and speed with their own colors" {
+  bats_run_zsh "llm-model-list"
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input) 3"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-output) 15"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 60"* ]]
+}
+
+@test "colors the quality from red to green" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮29▮1"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮30▮1"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮49▮1"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮1▮1▮50▮1"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list"
+  [[ "${lines[0]}" == *"$(color_sequence llm-quality-bad)$(icon llm-metric-quality) 29"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 30"* ]]
+  [[ "${lines[2]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 49"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 50"* ]]
+}
+
+@test "grays out a missing price, quality and speed" {
+  bats_run_zsh "llm-model-list"
+  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) n/a"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) n/a"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) n/a"* ]]
 }
 
 @test "fails when no model is configured" {

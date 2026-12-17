@@ -21,13 +21,40 @@
       // Global aliases (small, medium, large) belong to no provider
       "global":    "blue",
       "anthropic": "orange",
-      "groq":      "yellow"
+      "groq":      "yellow",
+      "together":  "violet"
     },
     // Who trained the model, whichever provider hosts it
     "vendor": {
-      "anthropic": "orange",
-      "google":    "green",
-      "openai":    "teal"
+      "anthropic":        "orange",
+      "alibaba":          "fuchsia",
+      "deepseek":         "blue-6",
+      "google":           "green",
+      "meta":             "indigo",
+      "minimax":          "red",
+      "moonshot":         "cyan",
+      "nvidia":           "emerald",
+      "openai":           "teal",
+      "stepfun":          "sky",
+      "tencent":          "cyan-3",
+      "thinkingmachines": "amber",
+      "zai":              "lime",
+      "reflection":       "orange-3",
+      "prism-ml":         "violet-3",
+      "elorian-labs":     "lime-3",
+      "ricursive-ai":     "red-3"
+    },
+    // The quality, from worst to best. Cut-offs are in llm-model-list
+    "quality": {
+      "bad":    "red",
+      "medium": "orange",
+      "good":   "green"
+    },
+    // The columns of the price, quality and speed
+    "metric": {
+      "price":   "yellow",
+      "speed":   "sky-4",
+      "unknown": "gray"
     }
   },
   "boolean":      "amber-4",

@@ -1,9 +1,10 @@
-# List the Models as a colored table, one row per Model
-# Each row shows the icon of the Provider, the Alias and the Model it points to,
-# then its price ($in / $out per million tokens), quality and speed (tokens per
-# second). A missing value shows as n/a.
+# List the Models as a colored table, one row per Model and Provider
+# Each row shows the icon of the Provider, the Model led by the icon of its
+# vendor, then its input price, output price (dollars per million tokens),
+# quality and speed (tokens per second), and the Aliases that point to it. A
+# missing value shows as n/a, in gray. The quality is colored from red to green.
 # The Model is colored by its vendor, whichever Provider hosts it.
-# Within each group, the rows are sorted by quality, best first, n/a last.
+# The rows are sorted by Model name, then by Provider.
 # For machine consumption, use llm-model-list-raw
 # Usage:
 # $ llm-model-list
@@ -21,13 +22,27 @@ local rawAliases="$($rawCommand)"
 # Nothing to display if no Model is configured
 [[ "$rawAliases" == "" ]] && return 1
 
-local entries=()
-local previousGroup=""
-local groupIndex=0
-local tab=$'\t'
+# A Model hosted by a Provider is one row, however many Aliases point to it
+local -A aliasesByModel=()
+local -A fieldsByModel=()
+local modelKeys=()
 for rawAlias in ${(f)rawAliases}; do
   local fields=("${(@ps/▮/)rawAlias}")
   local aliasName="${fields[1]}"
+  local modelKey="${fields[2]}/${fields[4]}"
+
+  [[ "${fieldsByModel[$modelKey]}" == "" ]] && modelKeys+=("$modelKey")
+  fieldsByModel[$modelKey]="$rawAlias"
+
+  # A model without Alias is named by its provider/model path, not an Alias
+  [[ "$aliasName" == "$modelKey" ]] && continue
+  aliasesByModel[$modelKey]+="${aliasesByModel[$modelKey]:+, }$aliasName"
+done
+
+local entries=()
+local tab=$'\t'
+for modelKey in $modelKeys; do
+  local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
   local providerName="${fields[2]}"
   local model="${fields[4]}"
   local vendor="${fields[5]}"
@@ -36,65 +51,57 @@ for rawAlias in ${(f)rawAliases}; do
   local quality="${fields[8]}"
   local speed="${fields[9]}"
 
-  # A global Alias has no Provider prefix, it gets its own icon
-  local iconName=$providerName
-  [[ "$aliasName" != */* ]] && iconName=global
-
-  # The groups are the global Aliases, then each Provider
-  [[ "$previousGroup" != "$iconName" ]] && groupIndex=$((groupIndex + 1))
-  previousGroup=$iconName
-
-  # An unknown Provider or vendor keeps the default color
-  local providerColor=${COLORS[llm-provider-$iconName]:-ai-default}
+  # An unknown Provider or vendor keeps the default color and icon
+  local providerColor=${COLORS[llm-provider-$providerName]:-ai-default}
   local vendorColor=${COLORS[llm-vendor-$vendor]:-ai-default}
+  local vendorIcon=${ICONS[llm-vendor-$vendor]:-${ICONS[llm-vendor-default]}}
 
-  # The Model leads with the icon of its vendor and drops the vendor prefix
-  local modelName=${model#"$vendor"/}
-  local vendorIcon=${ICONS[llm-vendor-$vendor]}
-  [[ "$vendorIcon" != "" ]] && modelName="$vendorIcon $modelName"
+  # The Model drops its organization prefix, and leads with its vendor icon
+  local modelName=${model##*/}
 
-  # A missing value shows as n/a, never as a zero
-  local priceText="n/a"
-  [[ "$priceIn" != "" && "$priceOut" != "" ]] && priceText="$priceIn / $priceOut"
+  # A missing value shows as n/a, never as a zero, and in the unknown color
+  local priceInColor=llm-metric-price
+  local priceOutColor=llm-metric-price
+  local qualityColor=""
+  local speedColor=llm-metric-speed
+  [[ "$priceIn" == "" ]] && priceInColor=llm-metric-unknown
+  [[ "$priceOut" == "" ]] && priceOutColor=llm-metric-unknown
+  [[ "$speed" == "" ]] && speedColor=llm-metric-unknown
+  local priceInText=${priceIn:-n/a}
+  local priceOutText=${priceOut:-n/a}
   local qualityText=${quality:-n/a}
   local speedText=${speed:-n/a}
 
+  # The quality is an Artificial Analysis index, the best Models scoring near 60
+  qualityColor=llm-quality-good
+  (( quality < 50 )) && qualityColor=llm-quality-medium
+  (( quality < 30 )) && qualityColor=llm-quality-bad
+  [[ "$quality" == "" ]] && qualityColor=llm-metric-unknown
+
   local columns=(
-    "$(colorize "${ICONS[llm-provider-$iconName]}" $providerColor)"
-    "$(colorize "$aliasName" llm-alias)"
-    "$(colorize "$modelName" $vendorColor)"
-    "$priceText"
-    "$qualityText"
-    "$speedText"
+    "$(colorize "${ICONS[llm-provider-$providerName]}" $providerColor)"
+    "$(colorize "$vendorIcon $modelName" $vendorColor)"
+    "$(colorize "${ICONS[llm-metric-price-input]} $priceInText" $priceInColor)"
+    "$(colorize "${ICONS[llm-metric-price-output]} $priceOutText" $priceOutColor)"
+    "$(colorize "${ICONS[llm-metric-quality]} $qualityText" $qualityColor)"
+    "$(colorize "${ICONS[llm-metric-speed]} $speedText" $speedColor)"
+    "$(colorize "${aliasesByModel[$modelKey]}" llm-alias)"
   )
-  # An unscored Model sorts after any score
-  entries+=("${groupIndex}${tab}${quality:--1}${tab}${(j:▮:)columns}")
+  entries+=("${modelName}${tab}${providerName}${tab}${(j:▮:)columns}")
 done
 
-# Sort each group by quality, best first. The stable sort keeps the original
-# order for ties
+# Sort by Model name regardless of case, then by Provider
 local sortedEntries="$(print -r -- "${(F)entries}" | sort \
-  --stable \
+  --ignore-case \
   --field-separator="$tab" \
-  --key=1,1n \
-  --key=2,2nr)"
+  --key=1,1 \
+  --key=2,2)"
 
 local rows=()
-local previousIndex=""
-# `table` drops blank lines, so a one-character row stands for the break. It
-# keeps the first column narrow, and is blanked once the table is aligned
-local groupBreak="▯"
 for entry in ${(f)sortedEntries}; do
   local entryFields=("${(@ps/$tab/)entry}")
-
-  # A blank row separates the groups
-  [[ "$previousIndex" != "" && "$previousIndex" != "${entryFields[1]}" ]] && rows+=("$groupBreak")
-  previousIndex="${entryFields[1]}"
-
   rows+=("${entryFields[3]}")
 done
 
-# One row per line, separated by real newlines. `table` splits the columns on ▮
-local output="$(table "${(F)rows}")"
-local newline=$'\n'
-print -r -- "${output//${newline}${groupBreak}${newline}/${newline}${newline}}"
+# `table` splits the columns on ▮
+table "${(F)rows}"

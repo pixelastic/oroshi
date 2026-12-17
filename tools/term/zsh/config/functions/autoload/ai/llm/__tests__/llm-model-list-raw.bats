@@ -27,5 +27,5 @@ bats_load_library 'helper'
 
 @test "lists the unaliased catalog models of a provider" {
   bats_run_zsh "llm-model-list-raw"
-  [[ "$output" == *"together/moonshotai/Kimi-K3▮together▮openai▮moonshotai/Kimi-K3▮moonshotai▮"* ]]
+  [[ "$output" == *"together/moonshotai/Kimi-K3▮together▮openai▮moonshotai/Kimi-K3▮moonshot▮"* ]]
 }

@@ -126,12 +126,38 @@
       // Global aliases (small, medium, large) belong to no provider
       "global": "󰇧",
       "anthropic": "󰜡",
-      "groq": "󱐌"
+      "groq": "󱐌",
+      "together": ""
     },
     // Who trained the model, whichever provider hosts it
     "vendor": {
+      "default": "󰧑",
+      "alibaba": "󰼙",
+      "deepseek": "󰈺",
+      "google": "",
+      "meta": "",
+      "minimax": "󰥛",
+      "moonshot": "",
+      "nvidia": "󰘚",
+      "stepfun": "󰓍",
+      "tencent": "󰬛",
+      "thinkingmachines": "󰝤",
+      "zai": "󰬡",
+      "reflection": "󱞠",
+      "prism-ml": "󰴈",
+      "elorian-labs": "󰖙",
+      "ricursive-ai": "",
       "anthropic": "󰜡",
       "openai": "󱜙"
+    },
+    // The columns of the price, quality and speed
+    "metric": {
+      "price": {
+        "input": "󰶣",
+        "output": "󰶡"
+      },
+      "quality": "󰓎",
+      "speed": "󰓅"
     }
   },
 

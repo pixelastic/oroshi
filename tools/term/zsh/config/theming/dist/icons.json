@@ -181,14 +181,39 @@
     "tab-separator": ""
   },
   "llm": {
+    "metric": {
+      "price": {
+        "input": "󰶣",
+        "output": "󰶡"
+      },
+      "quality": "󰓎",
+      "speed": "󰓅"
+    },
     "provider": {
       "anthropic": "󰜡",
       "global": "󰇧",
-      "groq": "󱐌"
+      "groq": "󱐌",
+      "together": ""
     },
     "vendor": {
+      "alibaba": "󰼙",
       "anthropic": "󰜡",
-      "openai": "󱜙"
+      "deepseek": "󰈺",
+      "default": "󰧑",
+      "elorian-labs": "󰖙",
+      "google": "",
+      "meta": "",
+      "minimax": "󰥛",
+      "moonshot": "",
+      "nvidia": "󰘚",
+      "openai": "󱜙",
+      "prism-ml": "󰴈",
+      "reflection": "󱞠",
+      "ricursive-ai": "",
+      "stepfun": "󰓍",
+      "tencent": "󰬛",
+      "thinkingmachines": "󰝤",
+      "zai": "󰬡"
     }
   },
   "make": "",

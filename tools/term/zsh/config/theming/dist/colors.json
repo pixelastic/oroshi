@@ -1095,6 +1095,18 @@
     "ansi": 55,
     "hex": "#3182ce"
   },
+  "llm-metric-price": {
+    "ansi": 45,
+    "hex": "#d69e2e"
+  },
+  "llm-metric-speed": {
+    "ansi": 164,
+    "hex": "#0ea5e9"
+  },
+  "llm-metric-unknown": {
+    "ansi": 205,
+    "hex": "#6b7280"
+  },
   "llm-provider-anthropic": {
     "ansi": 105,
     "hex": "#ea580c"
@@ -1107,17 +1119,89 @@
     "ansi": 45,
     "hex": "#d69e2e"
   },
+  "llm-provider-together": {
+    "ansi": 175,
+    "hex": "#7c3aed"
+  },
+  "llm-quality-bad": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "llm-quality-good": {
+    "ansi": 35,
+    "hex": "#38a169"
+  },
+  "llm-quality-medium": {
+    "ansi": 105,
+    "hex": "#ea580c"
+  },
+  "llm-vendor-alibaba": {
+    "ansi": 125,
+    "hex": "#c026d3"
+  },
   "llm-vendor-anthropic": {
     "ansi": 105,
     "hex": "#ea580c"
+  },
+  "llm-vendor-deepseek": {
+    "ansi": 56,
+    "hex": "#2b6cb0"
+  },
+  "llm-vendor-elorian-labs": {
+    "ansi": 93,
+    "hex": "#a3e635"
   },
   "llm-vendor-google": {
     "ansi": 35,
     "hex": "#38a169"
   },
+  "llm-vendor-meta": {
+    "ansi": 115,
+    "hex": "#818cf8"
+  },
+  "llm-vendor-minimax": {
+    "ansi": 25,
+    "hex": "#dc2626"
+  },
+  "llm-vendor-moonshot": {
+    "ansi": 75,
+    "hex": "#0891b2"
+  },
+  "llm-vendor-nvidia": {
+    "ansi": 155,
+    "hex": "#059669"
+  },
   "llm-vendor-openai": {
     "ansi": 135,
     "hex": "#0d9488"
+  },
+  "llm-vendor-prism-ml": {
+    "ansi": 173,
+    "hex": "#a78bfa"
+  },
+  "llm-vendor-reflection": {
+    "ansi": 103,
+    "hex": "#fb923c"
+  },
+  "llm-vendor-ricursive-ai": {
+    "ansi": 23,
+    "hex": "#f87171"
+  },
+  "llm-vendor-stepfun": {
+    "ansi": 165,
+    "hex": "#0284c7"
+  },
+  "llm-vendor-tencent": {
+    "ansi": 73,
+    "hex": "#22d3ee"
+  },
+  "llm-vendor-thinkingmachines": {
+    "ansi": 145,
+    "hex": "#d97706"
+  },
+  "llm-vendor-zai": {
+    "ansi": 95,
+    "hex": "#65a30d"
   },
   "local-dependency": {
     "ansi": 45,

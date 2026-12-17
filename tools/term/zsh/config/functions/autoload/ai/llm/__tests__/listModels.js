@@ -154,6 +154,9 @@ describe('listModels', () => {
   it.each([
     { input: 'gemma-3-27b', vendor: 'google' },
     { input: 'mystery-1', vendor: 'acme' },
+    { input: 'Qwen/Qwen3.5-9B', vendor: 'alibaba' },
+    { input: 'zai-org/GLM-5.3', vendor: 'zai' },
+    { input: 'Prism-ML/Ternary-Bonsai-27B', vendor: 'prism-ml' },
   ])('finds $vendor as the vendor of $input', ({ input, vendor }) => {
     const actual = listModels({ providers: { acme: { protocol: 'openai' } } }, [
       { providerName: 'acme', model: input, price: null },

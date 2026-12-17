@@ -3,6 +3,17 @@ import { resolveModel } from './resolveModel.js';
 
 export let __;
 
+// Company behind the organization that prefixes a model name, when they differ
+const VENDORS_BY_ORGANIZATION = {
+  qwen: 'alibaba',
+  'deepseek-ai': 'deepseek',
+  minimaxai: 'minimax',
+  'meta-models': 'meta',
+  moonshotai: 'moonshot',
+  'stepfun-ai': 'stepfun',
+  'zai-org': 'zai',
+};
+
 // Vendor of the models that have no vendor prefix, from the start of their name
 const VENDORS_BY_FAMILY = {
   claude: 'anthropic',
@@ -67,11 +78,12 @@ __ = {
    * Find who trained a model, whichever provider hosts it
    * @param {string} providerName - Provider hosting the model
    * @param {string} model - Model identifier
-   * @returns {string} The vendor, or the provider when the model gives no hint
+   * @returns {string} The company that trained it, or the provider when the model gives no hint
    */
   findVendor(providerName, model) {
     if (_.includes(model, '/')) {
-      return _.chain(model).split('/').head().value();
+      const organization = _.chain(model).split('/').head().toLower().value();
+      return VENDORS_BY_ORGANIZATION[organization] ?? organization;
     }
     const family = _.chain(model).split('-').head().value();
     return VENDORS_BY_FAMILY[family] ?? providerName;
