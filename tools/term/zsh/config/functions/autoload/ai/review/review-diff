@@ -1,5 +1,5 @@
 # Generate a full diff for review: working-tree, branch, or commit comparison
-# Committed ranges print one bucket per repo: the main repo, then each submodule.
+# Every mode prints one bucket per repo that has changes: the main repo, then each submodule.
 # A bucket is a header, the commit list, the diffstat and the net diff.
 # Usage:
 # $ review-diff                  # Working-tree diff (staged + unstaged + untracked)
@@ -14,12 +14,17 @@ setopt local_options err_return
 # Git id of the empty tree, the start of a submodule new in the range
 local EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
+# Whether a bucket has been printed, to separate buckets with a blank line
+local hasPrinted=0
+
 # Display the commit list, diffstat and net diff of a repo between two points
 # An empty $2 means the full history up to $3
+# A truthy $4 ends the diff at the working tree instead of $3
 function display_blocks() {
   local repo="$1"
   local from="$2"
   local to="$3"
+  local isDirty="$4"
 
   # Submodule new in the range: no start commit to list or diff from
   if [[ "$from" == "" ]]; then
@@ -48,23 +53,33 @@ function display_blocks() {
     return 0
   fi
 
+  local diffArgs=(--to "$to")
+  [[ "$isDirty" == 1 ]] && diffArgs=(--include-dirty)
+
   git-commit-list "$from" --to "$to" --repo "$repo" --no-color
   echo
-  git-commit-diffstat "$from" --to "$to" --repo "$repo" --no-color --ignore-submodules
+  git-commit-diffstat "$from" "${diffArgs[@]}" --repo "$repo" --no-color --ignore-submodules
   echo
-  git-commit-diff "$from" --to "$to" --repo "$repo" --no-color --ignore-submodules
+  git-commit-diff "$from" "${diffArgs[@]}" --repo "$repo" --no-color --ignore-submodules
 }
 
-# Display the bucket of a repo, then the buckets of its submodules that moved
+# Display the bucket of a repo, then the buckets of its submodules
+# A truthy $6 ends every diff at the working tree, and skips buckets with nothing in them
 function display_buckets() {
   local repo="$1"
   local name="$2"
   local label="$3"
   local from="$4"
   local to="$5"
+  local isDirty="$6"
 
-  echo "## $label"
-  display_blocks "$repo" "$from" "$to"
+  local blocks="$(display_blocks "$repo" "$from" "$to" "$isDirty")"
+  if [[ "$isDirty" != 1 || "${blocks//[[:space:]]/}" != "" ]]; then
+    [[ $hasPrinted == 1 ]] && echo
+    echo "## $label"
+    print -r -- "$blocks"
+    hasPrinted=1
+  fi
 
   local rawLine
   for rawLine in ${(f)"$(git-submodule-list-raw "$repo")"}; do
@@ -79,24 +94,25 @@ function display_buckets() {
 
     # Otherwise translate the range, nothing if removed from the end ref
     local rangeArgs=("$submodulePath" "$from" --to "$to" --repo "$repo")
+    [[ "$isDirty" == 1 ]] && rangeArgs=("$submodulePath" "$from" --include-dirty --repo "$repo")
     [[ "$from" != "" ]] && ids="$(git-submodule-range "${rangeArgs[@]}" 2>/dev/null)"
     [[ "$ids" == "" || "$ids" == " " ]] && continue
     local fromId="${ids%% *}"
     local toId="${ids##* }"
 
-    # Submodule did not move
-    [[ "$fromId" == "$toId" ]] && continue
+    # Submodule did not move, but it can still hold uncommitted changes
+    [[ "$fromId" == "$toId" && "$isDirty" != 1 ]] && continue
 
     # Recorded commit is not available locally
     (cd "$repo/$submodulePath" && git-commit-exists "$toId") || continue
 
-    echo
     display_buckets \
       "$repo/$submodulePath" \
       "$name$submodulePath/" \
       "$name$submodulePath (submodule)" \
       "$fromId" \
-      "$toId"
+      "$toId" \
+      "$isDirty"
   done
 }
 
@@ -106,34 +122,10 @@ function display_diff_range() {
   display_buckets "$repoRoot" "" "${repoRoot:t}" "$1" "$2"
 }
 
-# Display working-tree diff (staged + unstaged + untracked)
+# Display the main repo bucket, then its submodule buckets, for what is dirty on top of HEAD
 function display_dirty_diff() {
-  local statusRaw="$(git status --porcelain)"
-  local trackedDiff="$(git diff --stat -p HEAD)"
-
-  # Clean tree: nothing to show
-  if [[ "$trackedDiff" == "" ]] && [[ "$statusRaw" == "" ]]; then
-    return 0
-  fi
-
-  # Output tracked changes (staged + unstaged)
-  [[ "$trackedDiff" != "" ]] && echo "$trackedDiff"
-
-  # Output untracked files as new-file diffs
   local repoRoot="$(git-directory-root)"
-  local rawLine
-  for rawLine in ${(f)statusRaw}; do
-    [[ "$rawLine" != '?? '* ]] && continue
-    local rawFile="${rawLine:3}"
-
-    # diff filepaths are displayed as relative to the repoRoot
-    git \
-      -C "$repoRoot" \
-      diff \
-      --no-index \
-      /dev/null \
-      "$rawFile" || true
-  done
+  display_buckets "$repoRoot" "" "${repoRoot:t}" HEAD HEAD 1
 }
 
 local ref="${1:-dirty}"

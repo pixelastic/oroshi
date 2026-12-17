@@ -5,6 +5,7 @@
 # $ git-submodule-range private abc123                       # abc123 to HEAD
 # $ git-submodule-range private abc123 --to def456           # abc123 to def456
 # $ git-submodule-range private abc123 --repo /path/to/repo  # In a specific repo
+# $ git-submodule-range private abc123 --include-dirty       # abc123 to the checked-out commit
 # Example: if abc123 records `1111` and HEAD records `2222` for `private`,
 # it prints `1111 2222`, so `git -C private log 1111..2222` lists the
 # submodule commits of the parent range.
@@ -13,18 +14,28 @@ setopt local_options err_return
 
 zparseopts -E -D \
   -to:=flagTo \
-  -repo:=flagRepo
+  -repo:=flagRepo \
+  -include-dirty=flagIncludeDirty
 
 local submodule="$1"
 local from="$2"
 
 # Missing positional arguments
 if [[ "$submodule" == "" || "$from" == "" ]]; then
-  echoerr "Usage: git-submodule-range <submodule> <from> [--to <ref>] [--repo <path>]"
+  echoerr "Usage: git-submodule-range <submodule> <from> [--to <ref>] [--repo <path>]" \
+    "[--include-dirty]"
   return 1
 fi
 
 local repo=${flagRepo[2]:-$PWD}
+local isDirty=${#flagIncludeDirty}
+
+# The checked-out commit is the end of the range
+if [[ $isDirty == 1 && ${#flagTo} != 0 ]]; then
+  echoerr "--include-dirty cannot be combined with --to"
+  return 1
+fi
+
 local to=${flagTo[2]:-$(cd "$repo" && git-commit-current)}
 
 # Validate from ref exists
@@ -42,6 +53,13 @@ fi
 # A submodule is a tree entry of type commit
 local fromEntry="$(git -C "$repo" ls-tree --format='%(objecttype) %(objectname)' "$from" -- "$submodule")"
 local toEntry="$(git -C "$repo" ls-tree --format='%(objecttype) %(objectname)' "$to" -- "$submodule")"
+
+# The end is whatever the submodule has checked out
+if [[ $isDirty == 1 && ! -e "$repo/$submodule/.git" ]]; then
+  echoerr "Submodule not checked out: $submodule"
+  return 1
+fi
+[[ $isDirty == 1 ]] && toEntry="commit $(git -C "$repo/$submodule" rev-parse HEAD)"
 
 # Submodule must exist at the end ref
 if [[ "$toEntry" != commit\ * ]]; then

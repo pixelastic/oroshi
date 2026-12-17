@@ -5,6 +5,7 @@
 # $ git-commit-diff abc123 --repo /path/to/repo             # In a specific repo
 # $ git-commit-diff abc123 --no-color                       # Plain text, no escape codes
 # $ git-commit-diff abc123 --ignore-submodules              # Leave out the submodule pointer lines
+# $ git-commit-diff abc123 --include-dirty                  # Up to the working tree, untracked files included
 source help-check || return 0
 setopt local_options err_return
 
@@ -12,18 +13,27 @@ zparseopts -E -D \
   -to:=flagTo \
   -repo:=flagRepo \
   -no-color=flagNoColor \
-  -ignore-submodules=flagIgnoreSubmodules
+  -ignore-submodules=flagIgnoreSubmodules \
+  -include-dirty=flagIncludeDirty
 
 local from="$1"
 
 # Missing positional argument
 if [[ "$from" == "" ]]; then
   echoerr "Usage: git-commit-diff <from> [--to <ref>] [--repo <path>]" \
-    "[--no-color] [--ignore-submodules]"
+    "[--no-color] [--ignore-submodules] [--include-dirty]"
   return 1
 fi
 
 local repo=${flagRepo[2]:-$PWD}
+local isDirty=${#flagIncludeDirty}
+
+# The working tree is the end of the range
+if [[ $isDirty == 1 && ${#flagTo} != 0 ]]; then
+  echoerr "--include-dirty cannot be combined with --to"
+  return 1
+fi
+
 local to=${flagTo[2]:-$(cd "$repo" && git-commit-current)}
 
 # Validate from ref exists
@@ -46,10 +56,46 @@ local ignoreArgs=()
 local colorMode=always
 [[ ${#flagNoColor} == 1 || ! -t 1 ]] && colorMode=never
 
+# Compare against the working tree, or against the end ref
+local rangeArgs=("$from" "$to")
+[[ $isDirty == 1 ]] && rangeArgs=("$from")
+
+# Untracked files only show in a diff once recorded as intent-to-add, undone afterwards
+local untracked=()
+if [[ $isDirty == 1 ]]; then
+  untracked=(${(0)"$(
+    git \
+      -C "$repo" \
+      ls-files \
+      --others \
+      --exclude-standard \
+      -z
+  )"})
+fi
+if [[ ${#untracked} -gt 0 ]]; then
+  git \
+    -C "$repo" \
+    add \
+    --intent-to-add \
+    -- \
+    "${untracked[@]}"
+fi
+
+local diffStatus=0
 git \
   -C "$repo" \
   diff \
   --color="$colorMode" \
   "${ignoreArgs[@]}" \
-  "$from" \
-  "$to"
+  "${rangeArgs[@]}" || diffStatus=$?
+
+if [[ ${#untracked} -gt 0 ]]; then
+  git \
+    -C "$repo" \
+    reset \
+    --quiet \
+    -- \
+    "${untracked[@]}"
+fi
+
+return $diffStatus

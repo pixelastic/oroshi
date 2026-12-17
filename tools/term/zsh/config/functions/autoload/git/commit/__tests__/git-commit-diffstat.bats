@@ -104,3 +104,37 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == *" private "* ]]
 }
+
+# --- Include dirty ---
+
+@test "--include-dirty counts staged, unstaged and untracked files" {
+  echo "staged" > "$BATS_GIT_DIR/staged.txt"
+  bats_git add staged.txt
+  echo "unstaged" >> "$BATS_GIT_DIR/three.txt"
+  echo "brand new" > "$BATS_GIT_DIR/untracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_TWO --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"three.txt"* ]]
+  [[ "$output" == *"staged.txt"* ]]
+  [[ "$output" == *"untracked.txt"* ]]
+  [[ "$output" == *"3 files changed"* ]]
+}
+
+@test "--include-dirty leaves the index untouched" {
+  echo "brand new" > "$BATS_GIT_DIR/untracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_TWO --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_git status --porcelain)" == "?? untracked.txt" ]]
+}
+
+@test "--include-dirty prints nothing on a clean tree at the start ref" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_THREE --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "--include-dirty fails when combined with --to" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diffstat $COMMIT_ONE --to $COMMIT_TWO --include-dirty"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"--include-dirty cannot be combined with --to"* ]]
+}

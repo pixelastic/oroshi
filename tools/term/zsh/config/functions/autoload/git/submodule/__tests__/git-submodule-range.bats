@@ -81,3 +81,26 @@ setup() {
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Usage"* ]]
 }
+
+# --- Include dirty ---
+
+@test "--include-dirty ends the range at the checked-out commit of the submodule" {
+  git -C "$BATS_GIT_DIR/private" commit --quiet --allow-empty --message "sub third"
+  local subThird="$(git -C "$BATS_GIT_DIR/private" rev-parse HEAD)"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-submodule-range private $COMMIT_ADDED --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "$SUB_FIRST $subThird" ]]
+}
+
+@test "--include-dirty fails when combined with --to" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-submodule-range private $COMMIT_ADDED --to $COMMIT_MOVED --include-dirty"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"--include-dirty cannot be combined with --to"* ]]
+}
+
+@test "--include-dirty fails when the submodule is not checked out" {
+  git -C "$BATS_GIT_DIR" submodule deinit --force private > /dev/null 2>&1
+  bats_run_zsh "cd $BATS_GIT_DIR && git-submodule-range private $COMMIT_ADDED --include-dirty"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"Submodule not checked out: private"* ]]
+}

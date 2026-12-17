@@ -109,3 +109,47 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"Subproject commit"* ]]
 }
+
+# --- Include dirty ---
+
+@test "--include-dirty adds staged, unstaged and untracked changes to the range" {
+  echo "staged" > "$BATS_GIT_DIR/extra.txt"
+  bats_git add extra.txt
+  echo "unstaged" >> "$BATS_GIT_DIR/file.txt"
+  echo "brand new" > "$BATS_GIT_DIR/untracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diff $COMMIT_MIDDLE --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"+final"* ]]
+  [[ "$output" == *"+staged"* ]]
+  [[ "$output" == *"+unstaged"* ]]
+  [[ "$output" == *"new file mode"* ]]
+  [[ "$output" == *"+brand new"* ]]
+}
+
+@test "--include-dirty leaves the index untouched" {
+  echo "brand new" > "$BATS_GIT_DIR/untracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diff $COMMIT_MIDDLE --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$(bats_git status --porcelain)" == "?? untracked.txt" ]]
+}
+
+@test "--include-dirty prints nothing on a clean tree at the start ref" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diff $COMMIT_LAST --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "--include-dirty fails when combined with --to" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diff $COMMIT_BASE --to $COMMIT_MIDDLE --include-dirty"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"--include-dirty cannot be combined with --to"* ]]
+}
+
+@test "--include-dirty shows untracked files with spaces and accents in their name" {
+  echo "brand new" > "$BATS_GIT_DIR/été notes.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-diff $COMMIT_LAST --no-color --include-dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"+brand new"* ]]
+  [[ "$(bats_git status --porcelain)" == *"notes.txt"* ]]
+  [[ "$(bats_git status --porcelain)" == "??"* ]]
+}

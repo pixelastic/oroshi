@@ -352,3 +352,93 @@ add_moved_submodule() {
   [[ "$output" == *"## private (submodule)"* ]]
   [[ "$output" == *"## private/deep (submodule)"* ]]
 }
+
+# --- Dirty mode and submodules ---
+
+@test "dirty: main bucket has a header and an empty commit list" {
+  echo "modified content" >> "$BATS_GIT_DIR/tracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "## my-repo"$'\n'* ]]
+  [[ "$output" != *"add tracked"* ]]
+  [[ "$output" == *"tracked.txt |"* ]]
+}
+
+@test "dirty: untracked file inside a submodule appears in the submodule bucket" {
+  add_moved_submodule
+  echo "scratch" > "$BATS_GIT_DIR/private/scratch.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"scratch.txt |"* ]]
+  [[ "$output" == *"+scratch"* ]]
+}
+
+@test "dirty: uncommitted modification inside a submodule appears" {
+  add_moved_submodule
+  echo "changed" >> "$BATS_GIT_DIR/private/secret.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff dirty"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"+changed"* ]]
+}
+
+@test "dirty: commit made in a submodule but not recorded in the parent appears in its commit list" {
+  add_moved_submodule
+  echo "unrecorded" > "$BATS_GIT_DIR/private/unrecorded.txt"
+  git -C "$BATS_GIT_DIR/private" add unrecorded.txt
+  git -C "$BATS_GIT_DIR/private" commit --quiet --message "sub: unrecorded commit"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"sub: unrecorded commit"* ]]
+  [[ "$output" == *"+unrecorded"* ]]
+  [[ "$output" != *"sub: add secret"* ]]
+}
+
+@test "dirty: clean submodule prints no bucket" {
+  add_moved_submodule
+  echo "modified content" >> "$BATS_GIT_DIR/tracked.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"(submodule)"* ]]
+}
+
+@test "dirty: clean tree with a clean submodule prints nothing" {
+  add_moved_submodule
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}
+
+@test "dirty: main output has no Subproject commit lines" {
+  add_moved_submodule
+  echo "scratch" > "$BATS_GIT_DIR/private/scratch.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" != *"Subproject commit"* ]]
+}
+
+@test "dirty: nested submodule change appears in its own bucket" {
+  add_moved_submodule
+  bats_git_submodule "$BATS_GIT_DIR/private" 'deep'
+  git -C "$BATS_GIT_DIR/private" submodule --quiet update --init
+  bats_git add private
+  bats_git commit --quiet --message "move private to include deep"
+  echo "scratch" > "$BATS_GIT_DIR/private/deep/scratch.txt"
+
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private/deep (submodule)"* ]]
+  [[ "$output" == *"+scratch"* ]]
+}
+
+@test "dirty: main bucket comes before submodule buckets" {
+  add_moved_submodule
+  echo "modified content" >> "$BATS_GIT_DIR/tracked.txt"
+  echo "scratch" > "$BATS_GIT_DIR/private/scratch.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "## my-repo"$'\n'*$'\n'"## private (submodule)"$'\n'* ]]
+}
