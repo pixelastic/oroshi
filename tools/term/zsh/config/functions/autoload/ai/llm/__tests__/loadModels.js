@@ -11,10 +11,13 @@ describe('loadModels', () => {
   });
 
   const validModel = {
-    price: { input: 1, output: 2, cachedInput: 0.5 },
-    quality: 40,
-    speed: 100,
-    variant: 'Model A (Max)',
+    price: {
+      perMillionTokens: { input: 1, output: 2, cachedInput: 0.5 },
+      prompt: 0.002,
+    },
+    speed: { prompt: 100 },
+    quality: { prompt: 40, commit: 0.8 },
+    hidden: false,
   };
 
   /**
@@ -29,6 +32,15 @@ describe('loadModels', () => {
       filepath,
     );
     return filepath;
+  }
+
+  /**
+   * Build a model of the catalog, with some fields overridden
+   * @param {object} overrides - Top level fields to replace
+   * @returns {object} Model entry
+   */
+  function modelWith(overrides) {
+    return { ...validModel, ...overrides };
   }
 
   it('returns one entry per model, with its provider name', async () => {
@@ -50,28 +62,41 @@ describe('loadModels', () => {
     ]);
   });
 
-  it('keeps null quality and speed as null', async () => {
-    const filepath = await writeCatalog({
-      alpha: { 'model-a': { ...validModel, quality: null, speed: null } },
+  it('reads the static prices from price.perMillionTokens', async () => {
+    const filepath = await writeCatalog({ alpha: { 'model-a': validModel } });
+
+    const actual = await loadModels(filepath);
+
+    expect(actual).toHaveProperty('0.price.perMillionTokens', {
+      input: 1,
+      output: 2,
+      cachedInput: 0.5,
     });
+  });
+
+  it('keeps a null measure as null', async () => {
+    const nullModel = {
+      price: { ...validModel.price, prompt: null },
+      speed: { prompt: null },
+      quality: { prompt: null, commit: null },
+      hidden: false,
+    };
+    const filepath = await writeCatalog({ alpha: { 'model-a': nullModel } });
 
     const actual = await loadModels(filepath);
 
     expect(actual).toEqual([
-      {
-        providerName: 'alpha',
-        model: 'model-a',
-        ...validModel,
-        quality: null,
-        speed: null,
-      },
+      { providerName: 'alpha', model: 'model-a', ...nullModel },
     ]);
   });
 
   it('accepts a model whose cachedInput is null', async () => {
-    const price = { input: 1, output: 2, cachedInput: null };
+    const price = {
+      perMillionTokens: { input: 1, output: 2, cachedInput: null },
+      prompt: null,
+    };
     const filepath = await writeCatalog({
-      alpha: { 'model-a': { ...validModel, price } },
+      alpha: { 'model-a': modelWith({ price }) },
     });
 
     const actual = await loadModels(filepath);
@@ -102,59 +127,124 @@ describe('loadModels', () => {
     },
     {
       title: 'price missing',
-      input: { alpha: { 'model-a': { ...validModel, price: undefined } } },
+      input: { alpha: { 'model-a': modelWith({ price: undefined }) } },
       expected: 'alpha.model-a.price must be an object',
+    },
+    {
+      title: 'perMillionTokens missing',
+      input: {
+        alpha: {
+          'model-a': modelWith({
+            price: { ...validModel.price, perMillionTokens: undefined },
+          }),
+        },
+      },
+      expected: 'alpha.model-a.price.perMillionTokens must be an object',
     },
     {
       title: 'input price not a number',
       input: {
         alpha: {
-          'model-a': {
-            ...validModel,
-            price: { ...validModel.price, input: '1' },
-          },
+          'model-a': modelWith({
+            price: {
+              ...validModel.price,
+              perMillionTokens: {
+                ...validModel.price.perMillionTokens,
+                input: '1',
+              },
+            },
+          }),
         },
       },
-      expected: 'alpha.model-a.price.input must be a number',
+      expected: 'alpha.model-a.price.perMillionTokens.input must be a number',
     },
     {
       title: 'output price missing',
       input: {
         alpha: {
-          'model-a': {
-            ...validModel,
-            price: { ...validModel.price, output: undefined },
-          },
+          'model-a': modelWith({
+            price: {
+              ...validModel.price,
+              perMillionTokens: {
+                ...validModel.price.perMillionTokens,
+                output: undefined,
+              },
+            },
+          }),
         },
       },
-      expected: 'alpha.model-a.price.output must be a number',
+      expected: 'alpha.model-a.price.perMillionTokens.output must be a number',
     },
     {
       title: 'cachedInput not a number or null',
       input: {
         alpha: {
-          'model-a': {
-            ...validModel,
-            price: { ...validModel.price, cachedInput: 'free' },
-          },
+          'model-a': modelWith({
+            price: {
+              ...validModel.price,
+              perMillionTokens: {
+                ...validModel.price.perMillionTokens,
+                cachedInput: 'free',
+              },
+            },
+          }),
         },
       },
-      expected: 'alpha.model-a.price.cachedInput must be a number or null',
+      expected:
+        'alpha.model-a.price.perMillionTokens.cachedInput must be a number or null',
     },
     {
-      title: 'quality a string',
-      input: { alpha: { 'model-a': { ...validModel, quality: 'high' } } },
-      expected: 'alpha.model-a.quality must be a number or null',
+      title: 'price.prompt a string',
+      input: {
+        alpha: {
+          'model-a': modelWith({
+            price: { ...validModel.price, prompt: 'cheap' },
+          }),
+        },
+      },
+      expected: 'alpha.model-a.price.prompt must be a number or null',
     },
     {
-      title: 'speed a string',
-      input: { alpha: { 'model-a': { ...validModel, speed: 'fast' } } },
-      expected: 'alpha.model-a.speed must be a number or null',
+      title: 'speed missing',
+      input: { alpha: { 'model-a': modelWith({ speed: undefined }) } },
+      expected: 'alpha.model-a.speed must be an object',
     },
     {
-      title: 'variant a number',
-      input: { alpha: { 'model-a': { ...validModel, variant: 3 } } },
-      expected: 'alpha.model-a.variant must be a string or null',
+      title: 'speed.prompt a string',
+      input: { alpha: { 'model-a': modelWith({ speed: { prompt: 'fast' } }) } },
+      expected: 'alpha.model-a.speed.prompt must be a number or null',
+    },
+    {
+      title: 'quality missing',
+      input: { alpha: { 'model-a': modelWith({ quality: undefined }) } },
+      expected: 'alpha.model-a.quality must be an object',
+    },
+    {
+      title: 'quality.prompt a string',
+      input: {
+        alpha: {
+          'model-a': modelWith({
+            quality: { ...validModel.quality, prompt: 'high' },
+          }),
+        },
+      },
+      expected: 'alpha.model-a.quality.prompt must be a number or null',
+    },
+    {
+      title: 'quality.commit a string',
+      input: {
+        alpha: {
+          'model-a': modelWith({
+            quality: { ...validModel.quality, commit: 'high' },
+          }),
+        },
+      },
+      expected: 'alpha.model-a.quality.commit must be a number or null',
+    },
+    {
+      title: 'hidden not a boolean',
+      input: { alpha: { 'model-a': modelWith({ hidden: 'no' }) } },
+      expected: 'alpha.model-a.hidden must be a boolean',
     },
   ])('throws on $title, naming the problem', async ({ input, expected }) => {
     const filepath = await writeCatalog(input);
@@ -172,9 +262,9 @@ describe('loadModels', () => {
     );
   });
 
-  it('loads the shipped catalog, with 25 models', async () => {
+  it('loads the shipped catalog, with 23 models', async () => {
     const actual = await loadModels();
 
-    expect(actual).toHaveLength(25);
+    expect(actual).toHaveLength(23);
   });
 });

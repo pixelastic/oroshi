@@ -41,18 +41,12 @@ _Avoid_: engine, LLM
 **Catalog**:
 
 The `__data/models.jsonc` file, the only list of **Models**. Each **Model** has
-a price, a quality score and a speed, and `null` means not available. Someone
-builds it by hand from public sources, and its header names them.
+a static price, and measured values for the price, speed and quality of a prompt
+and the quality of a commit message. `null` means not measured yet. A **Model**
+flagged `hidden` stays out of the default listing. Someone builds the static
+prices by hand, and the benchmark commands fill the measured values.
 
 _Avoid_: model list, registry
-
-**Variant**:
-
-The Artificial Analysis entry that the quality and the speed of a **Model** come
-from, like `Claude Sonnet 5.5 (Max, Default Fallback)`. The **Catalog** records
-it for each **Model**, so that someone can audit a score.
-
-_Avoid_: version, setting, mode
 
 **Alias**:
 
@@ -100,8 +94,6 @@ _Avoid_: settings, registry, models file
 - A **Provider** speaks exactly one **Protocol**
 - A **Provider** has one or more **Models**, and zero or more **Aliases**
 - A **Catalog** lists **Models** of one or more **Providers**
-- A **Catalog** entry has exactly one **Variant**, or none when the score is
-  `null`
 - A **Protocol** maps to exactly one **Adapter**, and one **Adapter** serves
   many **Providers**
 - A **Size** is exactly one global **Alias**, and a **Provider** may define the

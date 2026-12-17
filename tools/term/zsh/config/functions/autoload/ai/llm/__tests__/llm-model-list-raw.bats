@@ -19,10 +19,10 @@ bats_load_library 'helper'
   [[ "$output" == "0" ]]
 }
 
-@test "appends the price, quality and speed of the catalog entry" {
+@test "appends the price of the catalog entry, and leaves a null measure empty" {
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮176"* ]]
-  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮55▮147"* ]]
+  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮"* ]]
+  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮▮"* ]]
 }
 
 @test "lists the unaliased catalog models of a provider" {
@@ -30,9 +30,9 @@ bats_load_library 'helper'
   [[ "$output" == *"together/moonshotai/Kimi-K3▮together▮openai▮moonshotai/Kimi-K3▮moonshot▮"* ]]
 }
 
-@test "keeps only the top models without --all" {
+@test "lists the same models with and without --all when none is hidden" {
   bats_run_zsh "llm-model-list-raw --all | wc -l"
   local all=$output
   bats_run_zsh "llm-model-list-raw | wc -l"
-  [[ "$output" -le "$all" ]]
+  [[ "$output" -eq "$all" ]]
 }

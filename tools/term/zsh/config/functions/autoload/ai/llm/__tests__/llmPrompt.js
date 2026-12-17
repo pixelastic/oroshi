@@ -214,7 +214,10 @@ describe('llmPromptWithStats', () => {
       choices: [{ message: { content: 'ok' } }],
       usage: { prompt_tokens: 1000000, completion_tokens: 500000 },
     });
-    vi.spyOn(__, 'findPrice').mockReturnValue({ input: 1, output: 2 });
+    vi.spyOn(__, 'findPrice').mockReturnValue({
+      perMillionTokens: { input: 1, output: 2, cachedInput: null },
+      prompt: null,
+    });
   });
 
   it('returns the text, the tokens and the cost', async () => {

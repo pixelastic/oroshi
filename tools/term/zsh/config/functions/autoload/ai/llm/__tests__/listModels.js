@@ -1,3 +1,4 @@
+import { _ } from 'golgoth';
 import { listModels } from '../__lib/listModels.js';
 
 describe('listModels', () => {
@@ -18,42 +19,56 @@ describe('listModels', () => {
       },
     },
   };
+  /**
+   * Build a catalog entry in the new schema
+   * @param {string} providerName - Provider name
+   * @param {string} model - Model identifier
+   * @param {object} [overrides] - Fields to replace
+   * @returns {object} Catalog entry
+   */
+  function entry(providerName, model, overrides = {}) {
+    return {
+      providerName,
+      model,
+      price: {
+        perMillionTokens: { input: 1, output: 1, cachedInput: null },
+        prompt: null,
+      },
+      speed: { prompt: null },
+      quality: { prompt: null, commit: null },
+      hidden: false,
+      ...overrides,
+    };
+  }
   const catalog = [
-    {
-      providerName: 'anthropic',
-      model: 'claude-haiku-5-5',
-      price: { input: 0.1, output: 0.5, cachedInput: 0.01 },
-      quality: 37,
-      speed: 257,
-    },
-    {
-      providerName: 'anthropic',
-      model: 'claude-sonnet-5-5',
-      price: { input: 2, output: 10, cachedInput: 0.1 },
-      quality: 55,
-      speed: 147,
-    },
-    {
-      providerName: 'groq',
-      model: 'openai/gpt-oss-20b',
-      price: { input: 0.05, output: 0.22, cachedInput: 0.05 },
-      quality: null,
-      speed: 176,
-    },
-    {
-      providerName: 'groq',
-      model: 'openai/gpt-oss-120b',
-      price: { input: 0.15, output: 0.6, cachedInput: null },
-      quality: 4,
-      speed: 256,
-    },
-    {
-      providerName: 'unconfigured',
-      model: 'ghost-1',
-      price: { input: 1, output: 1, cachedInput: null },
-      quality: 1,
-      speed: 1,
-    },
+    entry('anthropic', 'claude-haiku-5-5', {
+      price: {
+        perMillionTokens: { input: 0.1, output: 0.5, cachedInput: 0.01 },
+        prompt: null,
+      },
+      speed: { prompt: 257 },
+      quality: { prompt: 37, commit: null },
+    }),
+    entry('anthropic', 'claude-sonnet-5-5', {
+      price: {
+        perMillionTokens: { input: 2, output: 10, cachedInput: 0.1 },
+        prompt: 0.002,
+      },
+      speed: { prompt: 147 },
+      quality: { prompt: 55, commit: 0.9 },
+    }),
+    entry('groq', 'openai/gpt-oss-20b', {
+      speed: { prompt: 176 },
+    }),
+    entry('groq', 'openai/gpt-oss-120b', {
+      price: {
+        perMillionTokens: { input: 0.15, output: 0.6, cachedInput: null },
+        prompt: null,
+      },
+      speed: { prompt: 256 },
+      quality: { prompt: 4, commit: null },
+    }),
+    entry('unconfigured', 'ghost-1'),
   ];
 
   it('lists the global aliases, then the aliases of each provider sorted by name, then the unaliased catalog models', () => {
@@ -88,7 +103,7 @@ describe('listModels', () => {
     expect(actual.map((row) => row.model)).not.toContain('ghost-1');
   });
 
-  it('gives an alias the provider and the model it resolves to, with the price, quality and speed of its catalog entry', () => {
+  it('gives an alias the provider and the model it resolves to, with the price, speed and quality of its catalog entry', () => {
     const actual = listModels(config, catalog);
 
     expect(actual).toHaveProperty('1', {
@@ -97,9 +112,13 @@ describe('listModels', () => {
       protocol: 'anthropic',
       model: 'claude-sonnet-5-5',
       vendor: 'anthropic',
-      price: { input: 2, output: 10, cachedInput: 0.1 },
-      quality: 55,
-      speed: 147,
+      price: {
+        perMillionTokens: { input: 2, output: 10, cachedInput: 0.1 },
+        prompt: 0.002,
+      },
+      speed: { prompt: 147 },
+      quality: { prompt: 55, commit: 0.9 },
+      hidden: false,
     });
   });
 
@@ -108,16 +127,21 @@ describe('listModels', () => {
 
     expect(actual[5]).toMatchObject({
       model: 'openai/gpt-oss-120b',
-      price: { input: 0.15, output: 0.6, cachedInput: null },
-      quality: 4,
-      speed: 256,
+      price: {
+        perMillionTokens: { input: 0.15, output: 0.6, cachedInput: null },
+      },
+      speed: { prompt: 256 },
+      quality: { prompt: 4, commit: null },
     });
   });
 
-  it('gives a null quality to a catalog entry without quality', () => {
+  it('keeps a null measure as null', () => {
     const actual = listModels(config, catalog);
 
-    expect(actual[4]).toMatchObject({ quality: null, speed: 176 });
+    expect(actual[4]).toMatchObject({
+      speed: { prompt: 176 },
+      quality: { prompt: null, commit: null },
+    });
   });
 
   it('gives nulls to an alias whose model is missing from the catalog', () => {
@@ -128,6 +152,29 @@ describe('listModels', () => {
       price: null,
       quality: null,
       speed: null,
+      hidden: false,
+    });
+  });
+
+  describe('hidden models', () => {
+    const hiddenCatalog = _.map(catalog, (item) =>
+      item.model === 'claude-haiku-5-5' ? { ...item, hidden: true } : item,
+    );
+
+    it('hides a model with hidden: true by default, with all its aliases', () => {
+      const actual = listModels(config, hiddenCatalog);
+
+      expect(_.map(actual, 'model')).not.toContain('claude-haiku-5-5');
+      expect(_.map(actual, 'alias')).not.toContain('anthropic/haiku');
+    });
+
+    it('shows a hidden model with all: true', () => {
+      const actual = listModels(config, hiddenCatalog, { all: true });
+
+      expect(_.map(actual, 'alias')).toContain('anthropic/haiku');
+      expect(
+        actual.find((row) => row.alias === 'anthropic/haiku'),
+      ).toHaveProperty('hidden', true);
     });
   });
 
@@ -159,7 +206,7 @@ describe('listModels', () => {
     { input: 'Prism-ML/Ternary-Bonsai-27B', vendor: 'prism-ml' },
   ])('finds $vendor as the vendor of $input', ({ input, vendor }) => {
     const actual = listModels({ providers: { acme: { protocol: 'openai' } } }, [
-      { providerName: 'acme', model: input, price: null },
+      entry('acme', input),
     ]);
 
     expect(actual[0]).toHaveProperty('vendor', vendor);

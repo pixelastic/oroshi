@@ -183,7 +183,7 @@ setup() {
   [[ "${lines[2]}" == *"a-1"* ]]
 }
 
-@test "asks the raw list for the top models only, unless --all" {
+@test "asks the raw list for the visible models only, unless --all" {
   llm-model-list-raw() {
     echo "args=$#" >&2
     echo "groq/m1▮groq▮openai▮m1-model▮acme▮1▮1▮1▮1"

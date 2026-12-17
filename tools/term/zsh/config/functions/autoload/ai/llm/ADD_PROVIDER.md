@@ -8,8 +8,8 @@ source configuration, `llm.jsonc`, unless it says otherwise.
 1. Nothing is required. Any model identifier of the provider works as
    `provider/model`, for example `huggingface/org/name`.
 2. Optional: add the model to the catalog, `__data/models.jsonc`, under its
-   provider, so that `llm-model-list` shows it with its price, quality and
-   speed. See "Rebuild the Catalog" below for the fields.
+   provider, so that `llm-model-list` shows it with its price, speed and
+   quality. See "Rebuild the Catalog" below for the fields.
 3. Optional: point a provider alias, a global alias or the default to it.
 4. Run the real call of step 5 below.
 
@@ -65,18 +65,25 @@ those with an alias:
 ```jsonc
 "acme": {
   "acme-chat-1": {
-    "price": { "input": 0.2, "output": 0.6, "cachedInput": null },
-    "quality": 32,
-    "speed": 120,
-    "variant": "Acme Chat 1 (Non-reasoning)"
+    "price": {
+      "perMillionTokens": { "input": 0.2, "output": 0.6, "cachedInput": null },
+      "prompt": null
+    },
+    "speed": { "prompt": null },
+    "quality": { "prompt": null, "commit": null },
+    "hidden": false
   }
 }
 ```
 
-- `price` is in dollars per million tokens. `input` and `output` are numbers.
-  `cachedInput` is a number, or `null` when the provider has none.
-- `quality`, `speed` and `variant` come from Artificial Analysis. Use `null` for
-  each value that is not available, never a guess.
+- `price.perMillionTokens` is the static price in dollars per million tokens.
+  `input` and `output` are numbers. `cachedInput` is a number, or `null` when
+  the provider has none.
+- `price.prompt`, `speed.prompt`, `quality.prompt` and `quality.commit` are
+  measured by `llm-model-benchmark` and `llm-model-benchmark-commit`. Start them
+  at `null`, never a guess.
+- `hidden` is `true` to keep the model out of `llm-model-list` unless `--all` is
+  passed.
 - Every key is required, even when its value is `null`.
 
 The catalog loader fails with the faulty key when an entry is malformed.
@@ -142,27 +149,9 @@ section summarizes them.
 - Serverless chat models of Together: <https://www.together.ai/models> (category
   Chat, tag Serverless). A one-token call confirms that a model answers. Leave
   out the models that need third-party data sharing.
-- Quality, speed, and the price of Groq and Anthropic models: the Artificial
-  Analysis free API,
-  `GET https://artificialanalysis.ai/api/v2/language/models/free` (5 pages).
+- Groq and Anthropic prices: the pricing page of each provider.
 
-The sandbox concern `artificial_analysis` lets the sandbox reach the Artificial
-Analysis API.
+### Measured values
 
-### Variant rule
-
-- A reasoning model takes its `Max` variant, or its default variant when there
-  is no `Max`.
-- A non-reasoning model takes its `Non-reasoning` variant.
-- Without a match, `quality` stays `null`. Never guess a score.
-
-Write the name of the chosen entry in `variant`, so that someone can audit it.
-
-### Attribution
-
-Artificial Analysis requires a credit for its data. Keep this line in the header
-of `models.jsonc`, and update the date of the build in its first line:
-
-```text
-Quality and speed data provided by Artificial Analysis, https://artificialanalysis.ai/
-```
+`llm-model-benchmark` and `llm-model-benchmark-commit` fill `price.prompt`,
+`speed.prompt`, `quality.prompt` and `quality.commit`. Never edit them by hand.

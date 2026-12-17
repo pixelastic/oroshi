@@ -8,9 +8,8 @@
 # By default the rows are sorted by Model name, then by Provider. With --sort,
 # they are sorted by quality or speed (highest first), or by input or output
 # price (cheapest first). A missing value comes last.
-# By default, a Model shows only if it ranks in the top 5 of at least one of the
-# input price, output price, quality and speed. A tie with the 5th value ranks
-# too, and a missing value never does. With --all, every Model shows.
+# By default, a Model flagged hidden in the Catalog does not show. With --all,
+# every Model shows.
 # For machine consumption, use llm-model-list-raw
 # Usage:
 # $ llm-model-list
@@ -92,7 +91,7 @@ for modelKey in $modelKeys; do
   local qualityText=${quality:-n/a}
   local speedText=${speed:-n/a}
 
-  # The quality is an Artificial Analysis index, the best Models scoring near 60
+  # The quality is the measured score of the prompt benchmark
   qualityColor=llm-quality-good
   (( quality < 50 )) && qualityColor=llm-quality-medium
   (( quality < 30 )) && qualityColor=llm-quality-bad

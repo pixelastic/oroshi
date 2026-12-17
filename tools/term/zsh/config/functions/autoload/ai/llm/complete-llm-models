@@ -1,4 +1,4 @@
-# List the top models for completion, sorted by name
+# List the visible models for completion, sorted by name
 # Each line is provider/model:description, the description giving the input
 # price, output price, quality and speed
 # Usage:

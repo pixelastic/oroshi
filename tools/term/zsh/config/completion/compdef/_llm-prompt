@@ -10,5 +10,6 @@ function _llm-prompt() {
     '--medium[Use the medium model]' \
     '--large[Use the large model]' \
     '--stats[Print time, tokens and cost after the reply]' \
+    '--json[Print the reply as a JSON object, with the stats if --stats]' \
     '*:prompt:_message prompt'
 }

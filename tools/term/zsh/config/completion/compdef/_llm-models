@@ -1,6 +1,6 @@
 #compdef
 
-# Suggest the top models, as provider/model, with their price, quality and speed
+# Suggest the visible models, as provider/model, with their price, quality and speed
 function _llm-models() {
   colors-load-definitions
   icons-load-definitions

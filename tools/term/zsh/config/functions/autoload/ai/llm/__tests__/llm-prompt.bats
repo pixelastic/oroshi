@@ -188,3 +188,35 @@ BASH
   [[ "$status" -eq 0 ]]
   [[ "${lines[0],,}" == *"pong"* ]]
 }
+
+@test "--json is passed to the JavaScript bin, with --stats when given" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --json 'say ok'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(sed --quiet 4p "$BATS_TMP_DIR/node.args")" == "0" ]]
+  [[ "$(sed --quiet 5p "$BATS_TMP_DIR/node.args")" == "1" ]]
+
+  bats_run_zsh "llm-prompt --json --stats 'say ok'"
+  [[ "$(sed --quiet 4p "$BATS_TMP_DIR/node.args")" == "1" ]]
+  [[ "$(sed --quiet 5p "$BATS_TMP_DIR/node.args")" == "1" ]]
+}
+
+@test "passes no --json to the JavaScript bin by default" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt 'say ok'"
+  [[ "$(sed --quiet 5p "$BATS_TMP_DIR/node.args")" == "0" ]]
+}
+
+@test "--json fails with a message on stderr and nothing on stdout" {
+  bats_run_zsh "llm-prompt --json --stats --model nope/model 'say ok' 2>/dev/null"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == "" ]]
+
+  bats_run_zsh "llm-prompt --json --model nope/model 'say ok'"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" != "" ]]
+}

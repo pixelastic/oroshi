@@ -3,11 +3,10 @@
 # One line per alias: the global aliases first, then the aliases of each provider.
 # A model without alias is named by its provider/model path. The vendor is who
 # trained the model, whichever provider hosts it. The prices (dollars per million
-# tokens), the quality and the speed come from the catalog, and are empty when
-# the catalog has no value
-# By default, a model shows only if it ranks in the top 5 of at least one of the
-# input price, output price, quality and speed. A tie with the 5th value ranks
-# too, and a missing value never does. With --all, every model shows.
+# tokens), the prompt quality and the prompt speed come from the catalog, and
+# are empty when the catalog has no value
+# By default, a model flagged hidden in the catalog does not show. With --all,
+# every model shows.
 # Usage:
 # $ llm-model-list-raw
 # $ llm-model-list-raw --all

@@ -1,9 +1,12 @@
 import { computeCost } from '../__lib/computeCost.js';
 
 describe('computeCost', () => {
-  const price = { input: 1, output: 4, cachedInput: null };
+  const price = {
+    perMillionTokens: { input: 1, output: 4, cachedInput: null },
+    prompt: null,
+  };
 
-  it('prices the tokens per million', () => {
+  it('prices the tokens from price.perMillionTokens', () => {
     const actual = computeCost({
       inputTokens: 500000,
       outputTokens: 250000,

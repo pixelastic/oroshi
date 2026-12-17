@@ -12,7 +12,7 @@ const DEFAULT_CATALOG_PATH = fileURLToPath(
 /**
  * Read and validate the JSONC catalog of the models, as a flat list
  * @param {string} [filepath] - Path of the catalog file
- * @returns {Promise<object[]>} One entry per model: providerName, model, price, quality, speed, variant
+ * @returns {Promise<object[]>} One entry per model: providerName, model, price, speed, quality, hidden
  */
 export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
   const content = await read(filepath);
@@ -31,9 +31,9 @@ export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
       providerName,
       model: name,
       price: model.price,
-      quality: model.quality,
       speed: model.speed,
-      variant: model.variant,
+      quality: model.quality,
+      hidden: model.hidden,
     })),
   );
 }
@@ -86,27 +86,57 @@ __ = {
     if (!_.isPlainObject(model)) {
       return `${path} must be an object`;
     }
-    if (!_.isPlainObject(model.price)) {
-      return `${path}.price must be an object`;
+    const objects = [
+      ['price', model.price],
+      ['price.perMillionTokens', model.price?.perMillionTokens],
+      ['speed', model.speed],
+      ['quality', model.quality],
+    ];
+    const notObject = _.find(objects, ([, value]) => !_.isPlainObject(value));
+    if (notObject) {
+      return `${path}.${notObject[0]} must be an object`;
     }
 
     const isNumber = (value) => _.isFinite(value);
     const isNumberOrNull = (value) => _.isNull(value) || _.isFinite(value);
-    const isStringOrNull = (value) => _.isNull(value) || _.isString(value);
+    const isBoolean = (value) => _.isBoolean(value);
+    const { perMillionTokens } = model.price;
     const checks = [
-      [`${path}.price.input`, model.price.input, isNumber, 'a number'],
-      [`${path}.price.output`, model.price.output, isNumber, 'a number'],
       [
-        `${path}.price.cachedInput`,
-        model.price.cachedInput,
+        'price.perMillionTokens.input',
+        perMillionTokens.input,
+        isNumber,
+        'a number',
+      ],
+      [
+        'price.perMillionTokens.output',
+        perMillionTokens.output,
+        isNumber,
+        'a number',
+      ],
+      [
+        'price.perMillionTokens.cachedInput',
+        perMillionTokens.cachedInput,
         isNumberOrNull,
         'a number or null',
       ],
-      [`${path}.quality`, model.quality, isNumberOrNull, 'a number or null'],
-      [`${path}.speed`, model.speed, isNumberOrNull, 'a number or null'],
-      [`${path}.variant`, model.variant, isStringOrNull, 'a string or null'],
+      ['price.prompt', model.price.prompt, isNumberOrNull, 'a number or null'],
+      ['speed.prompt', model.speed.prompt, isNumberOrNull, 'a number or null'],
+      [
+        'quality.prompt',
+        model.quality.prompt,
+        isNumberOrNull,
+        'a number or null',
+      ],
+      [
+        'quality.commit',
+        model.quality.commit,
+        isNumberOrNull,
+        'a number or null',
+      ],
+      ['hidden', model.hidden, isBoolean, 'a boolean'],
     ];
     const failed = _.find(checks, ([, value, isValid]) => !isValid(value));
-    return failed ? `${failed[0]} must be ${failed[3]}` : undefined;
+    return failed ? `${path}.${failed[0]} must be ${failed[3]}` : undefined;
   },
 };

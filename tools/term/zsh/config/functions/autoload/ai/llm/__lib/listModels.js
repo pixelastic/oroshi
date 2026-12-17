@@ -25,9 +25,11 @@ const VENDORS_BY_FAMILY = {
  * List every name that points to a model, with the model it resolves to
  * @param {object} config - Configuration, as read by loadConfig
  * @param {object[]} catalog - Catalog entries, as read by loadModels
- * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string, price: object|null, quality: number|null, speed: number|null}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path. A model absent from the catalog gets null price, quality and speed
+ * @param {object} [options] - Options
+ * @param {boolean} [options.all] - Also list the models flagged hidden in the catalog
+ * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string, price: object|null, speed: object|null, quality: object|null, hidden: boolean}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path. A model absent from the catalog gets null price, speed and quality, and is not hidden
  */
-export function listModels(config, catalog) {
+export function listModels(config, catalog, { all = false } = {}) {
   const globalNames = _.keys(config.aliases);
   const providerNames = _.chain(config.providers)
     .toPairs()
@@ -37,7 +39,7 @@ export function listModels(config, catalog) {
     )
     .value();
 
-  return _.map([...globalNames, ...providerNames], (name) => {
+  const rows = _.map([...globalNames, ...providerNames], (name) => {
     const { providerName, protocol, model } = resolveModel(config, name);
     const vendor = __.findVendor(providerName, model);
     const entry = _.find(catalog, { providerName, model });
@@ -48,10 +50,12 @@ export function listModels(config, catalog) {
       model,
       vendor,
       price: entry?.price ?? null,
-      quality: entry?.quality ?? null,
       speed: entry?.speed ?? null,
+      quality: entry?.quality ?? null,
+      hidden: entry?.hidden ?? false,
     };
   });
+  return all ? rows : _.reject(rows, 'hidden');
 }
 
 __ = {
