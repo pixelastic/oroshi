@@ -31,6 +31,11 @@ file path: `<command> <filepath>`.
 | xml      |               | `xml-lint`      |
 | yml      |               | `yml-lint`      |
 
+## Web
+
+- DO: Use `WebFetch` and `WebSearch` first. If they fail, are blocked, or the
+  task needs interaction, read `~/.claude/references/real-web.md`.
+
 ## Plan
 
 - Run `plan-directory` to find the PRD and issues for a given worktree
