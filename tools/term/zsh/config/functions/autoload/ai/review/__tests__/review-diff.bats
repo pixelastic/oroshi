@@ -374,6 +374,17 @@ add_moved_submodule() {
   [[ "$output" == *"+scratch"* ]]
 }
 
+@test "dirty: untracked file inside a submodule new in the parent appears" {
+  add_moved_submodule
+  bats_git reset --quiet --soft "$BASE_COMMIT"
+  echo "scratch" > "$BATS_GIT_DIR/private/scratch.txt"
+  bats_run_zsh "cd $BATS_GIT_DIR && review-diff"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"## private (submodule)"* ]]
+  [[ "$output" == *"+secret"* ]]
+  [[ "$output" == *"+scratch"* ]]
+}
+
 @test "dirty: uncommitted modification inside a submodule appears" {
   add_moved_submodule
   echo "changed" >> "$BATS_GIT_DIR/private/secret.txt"

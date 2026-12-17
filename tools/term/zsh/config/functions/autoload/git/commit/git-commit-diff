@@ -6,6 +6,7 @@
 # $ git-commit-diff abc123 --no-color                       # Plain text, no escape codes
 # $ git-commit-diff abc123 --ignore-submodules              # Leave out the submodule pointer lines
 # $ git-commit-diff abc123 --include-dirty                  # Up to the working tree, untracked files included
+# $ git-commit-diff abc123 --stat                           # Files changed only, as a diffstat
 source help-check || return 0
 setopt local_options err_return
 
@@ -14,14 +15,15 @@ zparseopts -E -D \
   -repo:=flagRepo \
   -no-color=flagNoColor \
   -ignore-submodules=flagIgnoreSubmodules \
-  -include-dirty=flagIncludeDirty
+  -include-dirty=flagIncludeDirty \
+  -stat=flagStat
 
 local from="$1"
 
 # Missing positional argument
 if [[ "$from" == "" ]]; then
   echoerr "Usage: git-commit-diff <from> [--to <ref>] [--repo <path>]" \
-    "[--no-color] [--ignore-submodules] [--include-dirty]"
+    "[--no-color] [--ignore-submodules] [--include-dirty] [--stat]"
   return 1
 fi
 
@@ -81,10 +83,15 @@ if [[ ${#untracked} -gt 0 ]]; then
     "${untracked[@]}"
 fi
 
+# Files changed only, or the full diff
+local statArgs=()
+[[ ${#flagStat} == 1 ]] && statArgs=(--stat)
+
 local diffStatus=0
 git \
   -C "$repo" \
   diff \
+  "${statArgs[@]}" \
   --color="$colorMode" \
   "${ignoreArgs[@]}" \
   "${rangeArgs[@]}" || diffStatus=$?

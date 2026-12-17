@@ -50,6 +50,13 @@ function display_blocks() {
       --ignore-submodules=all \
       "$EMPTY_TREE" \
       "$to"
+
+    # Dirty mode: what sits on top of the checked-out commit
+    if [[ "$isDirty" == 1 ]]; then
+      local dirtyDiffstat="$(git-commit-diffstat "$to" --include-dirty --repo "$repo" --no-color --ignore-submodules)"
+      local dirtyDiff="$(git-commit-diff "$to" --include-dirty --repo "$repo" --no-color --ignore-submodules)"
+      [[ "$dirtyDiff" != "" ]] && printf '\n%s\n\n%s\n' "$dirtyDiffstat" "$dirtyDiff"
+    fi
     return 0
   fi
 
