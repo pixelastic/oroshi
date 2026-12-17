@@ -4,3 +4,6 @@
 set -e
 
 node-module-install dev-browser
+
+# The sandbox grants this folder only if it exists when it starts
+mkdir --parents ~/.dev-browser/v1

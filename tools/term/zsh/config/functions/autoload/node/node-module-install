@@ -46,6 +46,11 @@ if [[ ! -f package.json ]]; then
   yarn init --yes &>/dev/null
 fi
 
+# Yarn 4 defaults to Plug'n'Play, which creates no node_modules directory
+if [[ ! -f .yarnrc.yml ]]; then
+  echo 'nodeLinker: node-modules' >.yarnrc.yml
+fi
+
 # Add the module with exact version pinning
 yarn add --exact $fullModuleName
 
@@ -76,5 +81,5 @@ for binary in ${(f)allBinaries}; do
   # Find its binary
   local binPath=$(yarn bin $binary)
   # Make a symlink from the nvm binaries to it
-  ln --symbolic --force $binPath $nvmDirectory/bin
+  ln --symbolic --force $binPath $nvmDirectory/bin/$binary
 done

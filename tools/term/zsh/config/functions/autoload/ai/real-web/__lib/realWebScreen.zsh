@@ -14,6 +14,7 @@ function realWebStartScreen() {
 
   local directory="$OROSHI_FOLDER_STATE/real-web"
   local displayFile="$directory/display.txt"
+  local logFile="$directory/xvfb.log"
   mkdir --parents "$directory"
   : >|"$displayFile"
 
@@ -25,7 +26,8 @@ function realWebStartScreen() {
     -displayfd 3 \
     -screen 0 "$REAL_WEB_SCREEN_SIZE" \
     -nolisten tcp \
-    3>"$displayFile" >/dev/null 2>&1 &!
+    -nolisten local \
+    3>"$displayFile" >"$logFile" 2>&1 &!
   print -r -- "$!" >|"$directory/xvfb.pid"
 
   # Wait for Xvfb to report its display
@@ -37,6 +39,7 @@ function realWebStartScreen() {
 
   if [[ ! -s "$displayFile" ]]; then
     echoerr "real-web: Xvfb did not report its display"
+    [[ -s "$logFile" ]] && echoerr "$(<"$logFile")"
     realWebStopScreen
     return 1
   fi

@@ -720,6 +720,7 @@
   "readlink",
   "read",
   "realpath",
+  "real-web-start",
   "refactor-start",
   "renice",
   "review",
