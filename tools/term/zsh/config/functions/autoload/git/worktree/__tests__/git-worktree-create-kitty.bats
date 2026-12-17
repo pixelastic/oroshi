@@ -4,7 +4,9 @@ setup() {
   bats_git_dir 'myrepo'
   git-branch-slug() { echo "${1//\//_}"; }
   kitty-tab-create() { echo "TAB:$*"; }
-  bats_mock git-branch-slug kitty-tab-create
+  project-name() { echo "myproject"; }
+  git-github-project-name() { echo "myrepo"; }
+  bats_mock git-branch-slug kitty-tab-create project-name git-github-project-name
   bats_disable_worktree_aware
 }
 
@@ -49,4 +51,18 @@ setup() {
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create-kitty fix/bug >/dev/null && pwd"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "$BATS_GIT_DIR" ]]
+}
+
+@test "valid branch: marks the tab as a sidequest of the project" {
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create-kitty fix/bug"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"--sidequest=myproject/fix_bug"* ]]
+}
+
+@test "unregistered project: sidequest falls back to the repo name" {
+  project-name() { echo ""; }
+  bats_mock project-name
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create-kitty fix/bug"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"--sidequest=myrepo/fix_bug"* ]]
 }

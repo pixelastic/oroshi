@@ -1,4 +1,5 @@
 # Create a Worktree for a branch in a new focused Kitty tab
+# The tab is marked as a sidequest tab
 # The calling shell never changes directory
 # Usage:
 # $ git-worktree-create-kitty fix/bug   # → Kitty tab running git-worktree-create fix/bug
@@ -18,7 +19,13 @@ local tabTitle="$(git-branch-slug "$branch")"
 # Run zsh interactively so it loads .zshrc; otherwise the tab lacks env vars and autoloaded functions
 # Finish with exec zsh so the tab stays open once git-worktree-create ends; otherwise Kitty closes it
 local tabCommand="git-worktree-create ${(q)branch}; exec zsh"
+
+# Mark the tab as a sidequest, like git-worktree-switch-kitty does
+# Fall back to the repo name when the project is not registered
+local projectName="$(project-name)"
+[[ "$projectName" == "" ]] && projectName="$(git-github-project-name)"
 kitty-tab-create \
   "$tabTitle" \
   --focus \
-  --cmd "zsh -ic ${(qq)tabCommand}"
+  --cmd "zsh -ic ${(qq)tabCommand}" \
+  --sidequest="$projectName/$tabTitle"
