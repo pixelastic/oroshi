@@ -1,0 +1,5 @@
+{
+  "runtime": "node test.mjs",
+  "answerFile": "answer.go",
+  "testCount": 10
+}

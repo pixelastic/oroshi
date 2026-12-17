@@ -3,7 +3,9 @@ bats_load_library 'helper'
 # The fake llm-prompt never reaches a Model. It logs when each call starts and
 # ends, and what it received. Its answer is a valid document of the JSON
 # problem for the calls 1 to 3, a valid module of the JavaScript problem for the
-# calls 4 to 6, and a valid script of the ZSH problem for the calls 7 to 9. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
+# calls 4 to 6, a valid script of the ZSH problem for the calls 7 to 9, and a
+# valid program of the Go problem for the calls 10 to 12. The call numbered
+# $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
 setup() {
   bats_tmp_dir
 
@@ -55,7 +57,40 @@ _mock_llm_prompt() {
     fi
     echo "end $count" >> "$BATS_TMP_DIR/events"
     local document
-    if (( count > 6 )); then
+    if (( count > 9 )); then
+      document='package slots
+
+import "sort"
+
+type Slot struct {
+	Start int
+	End   int
+	Label string
+}
+
+func Merge(slots []Slot) []Slot {
+	sorted := append([]Slot(nil), slots...)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		if sorted[i].Start != sorted[j].Start {
+			return sorted[i].Start < sorted[j].Start
+		}
+		return sorted[i].Label < sorted[j].Label
+	})
+	merged := []Slot{}
+	for _, slot := range sorted {
+		last := len(merged) - 1
+		for last >= 0 && merged[last].Label != slot.Label {
+			last--
+		}
+		if last >= 0 && slot.Start <= merged[last].End {
+			merged[last].End = max(merged[last].End, slot.End)
+			continue
+		}
+		merged = append(merged, slot)
+	}
+	return merged
+}'
+    elif (( count > 6 )); then
       document='zparseopts -D -E -- a=flagA b=flagB c=flagC z=flagZ t+:=flagT
 if (( $#flagA + $#flagB + $#flagC == 0 )); then
   print -u2 "missing option"
@@ -102,8 +137,8 @@ _catalog() {
 @test "makes 3 calls per problem, one after the other" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 9 ]]
-  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 start 4 end 4 start 5 end 5 start 6 end 6 start 7 end 7 start 8 end 8 start 9 end 9 " ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 12 ]]
+  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 start 4 end 4 start 5 end 5 start 6 end 6 start 7 end 7 start 8 end 8 start 9 end 9 start 10 end 10 start 11 end 11 start 12 end 12 " ]]
 }
 
 @test "sends the statement of the problem to llm-prompt, as JSON with stats" {
@@ -138,16 +173,16 @@ _catalog() {
   export LLM_BENCHMARK_TIMEOUT_MS=1500
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 9 ]]
-  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "92.5" ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 12 ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "94.3" ]]
   [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
 }
 
 @test "prints a progress line per call and a summary line" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
-  [[ "$output" == *"[ 1/9 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
-  [[ "$output" == *"[ 9/9 ] groq/test-model · problem 3 · attempt 3 · "* ]]
-  [[ "$output" == *"[ 9/9 ] groq/test-model · scoring the answers · "* ]]
+  [[ "$output" == *"[ 1/12 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
+  [[ "$output" == *"[ 12/12 ] groq/test-model · problem 4 · attempt 3 · "* ]]
+  [[ "$output" == *"[ 12/12 ] groq/test-model · scoring the answers · "* ]]
   [[ "${lines[-1]}" == "groq/test-model · 100% passed · 50 tok/s · \$0.0030" ]]
 }
 

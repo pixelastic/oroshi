@@ -325,4 +325,124 @@ describe('scoreAnswer', () => {
       expect(actual).toEqual({ passed: 0, total });
     });
   });
+
+  describe('Go problem', () => {
+    let problem;
+    beforeAll(async () => {
+      const problems = await loadProblems();
+      problem = problems.find(({ name }) => name === 'go');
+    });
+
+    // Hand-written programs, never code of a Model. Each option breaks one rule
+    // of the statement. The program sorts the slots, then merges each slot into
+    // the latest merged slot of the same label
+    const merge = ({
+      copy = 'append([]Slot(nil), slots...)',
+      less = `sorted[i].Start < sorted[j].Start ||
+          (sorted[i].Start == sorted[j].Start && sorted[i].Label < sorted[j].Label)`,
+      differentLabel = 'merged[last].Label != slot.Label',
+      overlaps = 'slot.Start <= merged[last].End',
+    } = {}) => `
+      package slots
+
+      import "sort"
+
+      type Slot struct {
+        Start int
+        End   int
+        Label string
+      }
+
+      func Merge(slots []Slot) []Slot {
+        sorted := ${copy}
+        sort.SliceStable(sorted, func(i, j int) bool {
+          return ${less}
+        })
+        merged := []Slot{}
+        for _, slot := range sorted {
+          last := len(merged) - 1
+          for last >= 0 && ${differentLabel} {
+            last--
+          }
+          if last >= 0 && ${overlaps} {
+            if slot.End > merged[last].End {
+              merged[last].End = slot.End
+            }
+            continue
+          }
+          merged = append(merged, slot)
+        }
+        return merged
+      }
+    `;
+    const reference = merge();
+    const noTouching = merge({ overlaps: 'slot.Start < merged[last].End' });
+    const ignoresLabels = merge({ differentLabel: 'false' });
+    const startOnly = merge({ less: 'sorted[i].Start < sorted[j].Start' });
+    const modifiesInput = merge({ copy: 'slots' });
+    const doesNotCompile = `
+      package slots
+
+      type Slot struct {
+        Start int
+        End   int
+        Label string
+      }
+
+      func Merge(slots []Slot) []Slot {
+        return missing
+      }
+    `;
+    const total = 10;
+
+    it('passes every test on a correct implementation', async () => {
+      const actual = await scoreAnswer(problem, reference);
+
+      expect(actual).toEqual({ passed: total, total });
+    });
+
+    it.each([
+      {
+        title: 'the touching test when slots that touch are not merged',
+        input: noTouching,
+        expected: total - 1,
+      },
+      {
+        title: 'the label tests when slots of different labels are merged',
+        input: ignoresLabels,
+        expected: total - 2,
+      },
+      {
+        title: 'the order test when the result is not sorted by Label',
+        input: startOnly,
+        expected: total - 1,
+      },
+      {
+        title: 'the input test when the input slice is modified',
+        input: modifiesInput,
+        expected: total - 1,
+      },
+    ])('fails $title', async ({ input, expected }) => {
+      const actual = await scoreAnswer(problem, input);
+
+      expect(actual).toEqual({ passed: expected, total });
+    });
+
+    it('strips a Markdown code fence', async () => {
+      const answer = `Here is the code:\n\n\`\`\`go\n${reference}\n\`\`\`\n`;
+
+      const actual = await scoreAnswer(problem, answer);
+
+      expect(actual).toEqual({ passed: total, total });
+    });
+
+    it.each([
+      { title: 'code that does not compile', answer: doesNotCompile },
+      { title: 'prose', answer: 'I cannot write this function.' },
+    ])('passes zero tests on $title', async ({ answer }) => {
+      const actual = await scoreAnswer(problem, answer);
+
+      expect(actual).toEqual({ passed: 0, total });
+    });
+  });
 });

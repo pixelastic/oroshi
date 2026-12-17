@@ -1,0 +1,101 @@
+// Tests of the Go problem, run in the sandbox next to answer.go. Each rule is
+// its own test, and test.mjs counts the ones that pass
+package slots
+
+import (
+	"reflect"
+	"testing"
+)
+
+// merge calls Merge and turns a panic into a failed test, so one broken case
+// does not stop the other tests
+func merge(t *testing.T, input []Slot) []Slot {
+	t.Helper()
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			t.Fatalf("Merge panicked: %v", recovered)
+		}
+	}()
+	return Merge(input)
+}
+
+func expectSlots(t *testing.T, input []Slot, expected []Slot) {
+	t.Helper()
+	actual := merge(t, input)
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("Merge(%v) = %v, expected %v", input, actual, expected)
+	}
+}
+
+func TestMergesOverlappingSlots(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 10, "A"}, {5, 15, "A"}},
+		[]Slot{{0, 15, "A"}},
+	)
+}
+
+func TestMergesTouchingSlots(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 10, "A"}, {10, 20, "A"}},
+		[]Slot{{0, 20, "A"}},
+	)
+}
+
+func TestKeepsSlotsWithAGapApart(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 10, "A"}, {11, 20, "A"}},
+		[]Slot{{0, 10, "A"}, {11, 20, "A"}},
+	)
+}
+
+func TestKeepsOverlappingLabelsApart(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 10, "A"}, {5, 15, "B"}},
+		[]Slot{{0, 10, "A"}, {5, 15, "B"}},
+	)
+}
+
+func TestKeepsTheLatestEndOfASlotInsideAnother(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 20, "A"}, {5, 10, "A"}},
+		[]Slot{{0, 20, "A"}},
+	)
+}
+
+func TestMergesAChainOfSlotsGivenInAnyOrder(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{15, 30, "A"}, {0, 10, "A"}, {5, 20, "A"}},
+		[]Slot{{0, 30, "A"}},
+	)
+}
+
+func TestSortsByStart(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{40, 50, "A"}, {20, 30, "C"}, {0, 10, "B"}},
+		[]Slot{{0, 10, "B"}, {20, 30, "C"}, {40, 50, "A"}},
+	)
+}
+
+func TestSortsByLabelWhenStartsAreEqual(t *testing.T) {
+	expectSlots(t,
+		[]Slot{{0, 10, "B"}, {0, 5, "A"}},
+		[]Slot{{0, 5, "A"}, {0, 10, "B"}},
+	)
+}
+
+func TestDoesNotModifyItsInput(t *testing.T) {
+	input := []Slot{{15, 30, "B"}, {0, 10, "A"}, {5, 20, "A"}, {0, 10, "B"}}
+	expected := append([]Slot(nil), input...)
+	merge(t, input)
+	if !reflect.DeepEqual(input, expected) {
+		t.Errorf("Merge changed its input to %v, expected %v", input, expected)
+	}
+}
+
+func TestReturnsNoSlotsForNoSlots(t *testing.T) {
+	for _, input := range [][]Slot{nil, {}} {
+		if actual := merge(t, input); len(actual) != 0 {
+			t.Errorf("Merge(%v) = %v, expected no slots", input, actual)
+		}
+	}
+}
