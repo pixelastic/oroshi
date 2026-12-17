@@ -1,0 +1,34 @@
+// nono profile of `runSandboxed`, for the code that Models generate.
+// Run it from the temp directory of the run, with `nono wrap --allow-cwd`
+{
+  "meta": {
+    "name": "llm-benchmark",
+    "description": "Run generated code with no network and only its temp directory"
+  },
+  // Deny rules and the read-only system paths (/usr, /lib, /bin, /etc...) that
+  // a runtime needs to start. The groups also keep the home directory, the
+  // credentials and the shell history out of reach
+  "groups": {
+    "include": ["deny_credentials", "deny_shell_history", "system_read_linux_core"]
+  },
+  "filesystem": {
+    // Read-only. The `node` binary lives in the nvm install, under the home
+    // directory, which is otherwise not readable
+    "read": ["$HOME/.nvm/versions/node"],
+    // Read and write. The Go build cache. Without it `go run` and `go test`
+    // fail with "package fmt is not in std". It is the only path outside the
+    // temp directory with write access
+    "allow": ["$XDG_CACHE_HOME/go-build"]
+  },
+  // Read and write the temp directory of the run (the current directory, that
+  // `--allow-cwd` grants). Programs write their output and build files there
+  "workdir": { "access": "readwrite" },
+  "environment": {
+    // The Go toolchain needs a scratch directory it can write to. The
+    // directory is inside the workdir, because Go ignores a go.mod found in
+    // the root of the system temp directory. `runSandboxed` creates it
+    "set_vars": { "TMPDIR": "$WORKDIR/.tmp" }
+  },
+  // Block every outbound connection, including localhost
+  "network": { "block": true }
+}
