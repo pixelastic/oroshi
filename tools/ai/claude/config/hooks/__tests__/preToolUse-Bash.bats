@@ -72,6 +72,12 @@ run_hook() {
   expect_json '.hookSpecificOutput.updatedInput.command' 'true'
 }
 
+@test "integration: allows dev-browser with arguments without asking" {
+  run_hook <<<'{"tool_name":"Bash","tool_input":{"command":"dev-browser --headed --help"}}'
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.permissionDecision' 'allow'
+}
+
 @test "integration: allows every job helper without asking" {
   local helper
   for helper in job-add job-update job-remove job-pause job-resume job-trigger job-list job-run-list job-run-read; do

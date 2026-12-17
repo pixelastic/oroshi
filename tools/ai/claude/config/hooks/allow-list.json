@@ -129,6 +129,7 @@
   "declare",
   "deprecate-end",
   "deprecate-prepare",
+  "dev-browser",
   "df",
   "diff",
   "direnv",

@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+# Dev Browser: browser automation CLI for coding agents
+# https://github.com/SawyerHood/dev-browser
+set -e
+
+node-module-install dev-browser
