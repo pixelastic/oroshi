@@ -3,7 +3,7 @@ import { read, run } from 'firost';
 export let __;
 
 // Changing the Model is a one-line edit of this constant
-export const MODEL_ID = 'medium';
+export const MODEL_ID = 'anthropic/medium';
 
 /**
  * Ask the Model for a commit message, from a text file
