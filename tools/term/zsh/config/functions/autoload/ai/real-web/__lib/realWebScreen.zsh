@@ -4,6 +4,7 @@
 # $ source realWebScreen.zsh
 # $ realWebStartScreen   # Starts Xvfb on a free display, writes it to $REPLY (such as :99)
 # $ realWebStopScreen    # Stops the Xvfb that realWebStartScreen recorded
+# $ realWebEnsureScreen  # Writes the display of the running screen to $REPLY, or starts one
 # The process ID of Xvfb lives in $OROSHI_FOLDER_STATE/real-web/xvfb.pid.
 REAL_WEB_SCREEN_SIZE="1280x900x24"
 REAL_WEB_SCREEN_ATTEMPTS=50
@@ -54,7 +55,35 @@ function realWebStopScreen() {
   rm --force "$pidFile"
 
   # The recorded ID may belong to another process by now, so only stop an Xvfb
-  [[ "$(process-name "$pid" 2>/dev/null)" != "Xvfb" ]] && return 0
+  realWebIsXvfb "$pid" || return 0
 
   process-kill "$pid"
+}
+
+# Succeed when the given process ID belongs to an Xvfb
+function realWebIsXvfb() {
+  [[ "$(process-name "$1" 2>/dev/null)" == "Xvfb" ]]
+}
+
+# Write the display of the virtual screen to $REPLY, and start the screen when none runs
+function realWebEnsureScreen() {
+  setopt local_options err_return
+
+  local directory="$OROSHI_FOLDER_STATE/real-web"
+  local pidFile="$directory/xvfb.pid"
+  local displayFile="$directory/display.txt"
+
+  # Without a recorded screen, start one
+  if [[ ! -f "$pidFile" || ! -s "$displayFile" ]]; then
+    realWebStartScreen
+    return
+  fi
+
+  # A recorded Xvfb that no longer runs is replaced
+  if ! realWebIsXvfb "$(<"$pidFile")"; then
+    realWebStartScreen
+    return
+  fi
+
+  REPLY=":$(<"$displayFile")"
 }

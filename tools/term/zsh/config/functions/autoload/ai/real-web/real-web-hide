@@ -1,0 +1,19 @@
+# Take the browser back from the user, on the same page
+# Usage:
+# $ real-web-hide   # Prints the URL it carried over
+# Closes the visible Chrome, restarts the daemon on the virtual screen, and reopens the page.
+# Starts the virtual screen when none runs.
+source help-check || return 0
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/realWebRequireTools.zsh"
+source "${functions_source[$0]:A:h}/__lib/realWebScreen.zsh"
+source "${functions_source[$0]:A:h}/__lib/realWebRestartDaemon.zsh"
+
+realWebRequireTools real-web-hide
+
+# Without a page there is nothing to carry over, so do not start a screen for it
+realWebCurrentUrl
+
+realWebEnsureScreen
+realWebSwitchDisplay "$REPLY"
