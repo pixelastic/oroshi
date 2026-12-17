@@ -87,6 +87,28 @@ The `llm.jsonc` file, which declares every **Provider**, **Alias** and the
 
 _Avoid_: settings, registry, models file
 
+**Champion**:
+
+A **Model** at least twice as good as the next best **Model** below it on one
+axis. The axes are `quality.prompt` and `speed.prompt` (higher is better), and
+`price.prompt` (lower is better). The ratio is the value of the **Champion**
+over the next one on the axis, inverted for the price. A tie gives a ratio of 1.
+A runner-up of `0` gives an infinite ratio, except for two zeros, which tie. A
+**Model** with no **Model** below it has no runner-up, so it is no **Champion**
+on that axis. A **Champion** is never a **Loser**.
+
+_Avoid_: winner, leader
+
+**Loser**:
+
+A **Model** with `hidden: true` in the **Catalog**: another **Model** beats it
+and it is no **Champion**. A **Model** A beats a **Model** B when A is at least
+10% better than B (a ratio of at least 1.1) on all three axes. A **Model** with
+a `null` axis is never a **Loser** and never beats another **Model**. The
+quality of a commit message plays no part.
+
+_Avoid_: dominated, worst
+
 ## Relationships
 
 - A **Prompt**, an **Agent** and a **Chat** differ by the number of user inputs
