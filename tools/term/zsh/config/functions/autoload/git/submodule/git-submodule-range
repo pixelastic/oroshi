@@ -1,0 +1,56 @@
+# Give a range inside a submodule from a range in the parent repo
+# Prints the commit ids recorded for the submodule at the start and end refs.
+# The first id is empty when the submodule did not exist at the start ref.
+# Usage:
+# $ git-submodule-range private abc123                       # abc123 to HEAD
+# $ git-submodule-range private abc123 --to def456           # abc123 to def456
+# $ git-submodule-range private abc123 --repo /path/to/repo  # In a specific repo
+# Example: if abc123 records `1111` and HEAD records `2222` for `private`,
+# it prints `1111 2222`, so `git -C private log 1111..2222` lists the
+# submodule commits of the parent range.
+source help-check || return 0
+setopt local_options err_return
+
+zparseopts -E -D \
+  -to:=flagTo \
+  -repo:=flagRepo
+
+local submodule="$1"
+local from="$2"
+
+# Missing positional arguments
+if [[ "$submodule" == "" || "$from" == "" ]]; then
+  echoerr "Usage: git-submodule-range <submodule> <from> [--to <ref>] [--repo <path>]"
+  return 1
+fi
+
+local repo=${flagRepo[2]:-$PWD}
+local to=${flagTo[2]:-$(cd "$repo" && git-commit-current)}
+
+# Validate from ref exists
+if ! (cd "$repo" && git-commit-exists "$from"); then
+  echoerr "Ref not found: $from"
+  return 1
+fi
+
+# Validate to ref exists
+if ! (cd "$repo" && git-commit-exists "$to"); then
+  echoerr "Ref not found: $to"
+  return 1
+fi
+
+# A submodule is a tree entry of type commit
+local fromEntry="$(git -C "$repo" ls-tree --format='%(objecttype) %(objectname)' "$from" -- "$submodule")"
+local toEntry="$(git -C "$repo" ls-tree --format='%(objecttype) %(objectname)' "$to" -- "$submodule")"
+
+# Submodule must exist at the end ref
+if [[ "$toEntry" != commit\ * ]]; then
+  echoerr "Submodule not found at $to: $submodule"
+  return 1
+fi
+
+# Submodule may be new in the range, leave the first id empty
+local fromId=""
+[[ "$fromEntry" == commit\ * ]] && fromId="${fromEntry#commit }"
+
+echo "$fromId ${toEntry#commit }"

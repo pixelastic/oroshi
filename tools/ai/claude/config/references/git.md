@@ -191,6 +191,8 @@ Use these helpers instead of raw `git` commands and pipelines.
   name▮hash▮branch
 - `git-submodule-oroshi-private-push`: Push the oroshi `private` submodule when
   it is ahead of its remote
+- `git-submodule-range`: Give a range inside a submodule from a range in the
+  parent repo: prints the ids recorded at the start and end refs
 - `git-submodule-remove`: Remove submodules from a repo
 - `git-submodule-update-all`: Update all submodules and checkout their
   configured branch
