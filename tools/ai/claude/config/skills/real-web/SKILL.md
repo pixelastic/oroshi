@@ -1,6 +1,6 @@
 ---
 name: real-web
-description: Use when the user says "real web", or asks to buy something, log in to a site or fill a web form with a real Chrome.
+description: Use when the user says "real web" or explicitly asks for a real Chrome to do a web task.
 ---
 
 # Real Web
