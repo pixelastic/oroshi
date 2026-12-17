@@ -36,7 +36,7 @@ icons-load-definitions
 # The raw command is named like this wrapper, with a -raw suffix
 local rawCommand="${0}-raw"
 
-local rawAliases="$($rawCommand)"
+local rawAliases="$($rawCommand ${flagAll})"
 
 # Nothing to display if no Model is configured
 [[ "$rawAliases" == "" ]] && return 1
@@ -58,47 +58,10 @@ for rawAlias in ${(f)rawAliases}; do
   aliasesByModel[$modelKey]+="${aliasesByModel[$modelKey]:+, }$aliasName"
 done
 
-# Without --all, only the Models in the top of a dimension stay. The fields to
-# rank are the input price and output price (cheapest first), then the quality
-# and speed (highest first)
-local topCount=5
-local -A topModels=()
-local dimensions=("6 asc" "7 asc" "8 desc" "9 desc")
-for dimension in $dimensions; do
-  [[ ${#flagAll} == 1 ]] && break
-  local fieldIndex=${dimension% *}
-  local direction=${dimension#* }
-
-  local values=()
-  for modelKey in $modelKeys; do
-    local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
-    [[ "${fields[$fieldIndex]}" != "" ]] && values+=("${fields[$fieldIndex]}")
-  done
-  (( ${#values} == 0 )) && continue
-
-  # The best value comes first. With fewer Models than the top, all of them rank
-  local ranked=(${(on)values})
-  [[ "$direction" == "desc" ]] && ranked=(${(On)values})
-  local threshold=${ranked[$topCount]:-${ranked[-1]}}
-
-  for modelKey in $modelKeys; do
-    local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
-    local value="${fields[$fieldIndex]}"
-    [[ "$value" == "" ]] && continue
-    if [[ "$direction" == "asc" ]] && (( value <= threshold )); then
-      topModels[$modelKey]=1
-    fi
-    if [[ "$direction" == "desc" ]] && (( value >= threshold )); then
-      topModels[$modelKey]=1
-    fi
-  done
-done
-
 local entries=()
 local tab=$'\t'
 local missingValue=1000000
 for modelKey in $modelKeys; do
-  [[ ${#flagAll} == 0 && "${topModels[$modelKey]}" == "" ]] && continue
   local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
   local providerName="${fields[2]}"
   local model="${fields[4]}"

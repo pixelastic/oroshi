@@ -1,13 +1,18 @@
 import { _ } from 'golgoth';
+import { filterTopModels } from '../filterTopModels.js';
 import { listModels } from '../listModels.js';
 import { loadConfig } from '../loadConfig.js';
 import { loadModels } from '../loadModels.js';
 
 // Called by the llm-model-list-raw wrapper. One line per alias, with the fields
 // alias▮provider▮protocol▮model▮vendor▮priceIn▮priceOut▮quality▮speed
-// An empty field stands for null
+// An empty field stands for null. Without --all, only the models in the top 5 of a
+// dimension stay
 try {
-  const rows = listModels(await loadConfig(), await loadModels());
+  const allRows = listModels(await loadConfig(), await loadModels());
+  const rows = process.argv.includes('--all')
+    ? allRows
+    : filterTopModels(allRows);
   _.each(rows, (row) => {
     const { alias, providerName, protocol, model, vendor } = row;
     const fields = [

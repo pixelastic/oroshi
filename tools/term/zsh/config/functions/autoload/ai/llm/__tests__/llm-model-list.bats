@@ -183,61 +183,16 @@ setup() {
   [[ "${lines[2]}" == *"a-1"* ]]
 }
 
-@test "keeps only the models in the top 5 of a dimension" {
+@test "asks the raw list for the top models only, unless --all" {
   llm-model-list-raw() {
-    for n in {1..10}; do
-      echo "groq/m$n▮groq▮openai▮m$n-model▮acme▮$((11 - n))▮$((11 - n))▮$n▮$n"
-    done
+    echo "args=$#" >&2
+    echo "groq/m1▮groq▮openai▮m1-model▮acme▮1▮1▮1▮1"
   }
   bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${#lines[@]}" -eq 5 ]]
-  [[ "$output" == *"m6-model"*"m10-model"* || "$output" == *"m10-model"*"m6-model"* ]]
-  [[ "$output" != *"m5-model"* ]]
-}
-
-@test "keeps the models of the top 5 of any dimension, once" {
-  llm-model-list-raw() {
-    for n in {1..6}; do
-      echo "groq/x$n▮groq▮openai▮x$n-model▮acme▮$((100 + n))▮$((100 + n))▮$((n * 10))▮$n"
-    done
-    for n in {1..5}; do
-      echo "groq/c$n▮groq▮openai▮c$n-model▮acme▮0.$n▮$((50 + n))▮1▮1"
-    done
-  }
-  bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${#lines[@]}" -eq 10 ]]
-  [[ "$output" == *"x2-model"* ]]
-  [[ "$output" == *"c3-model"* ]]
-  [[ "$output" != *"x1-model"* ]]
-}
-
-@test "keeps the models that tie with the 5th value" {
-  llm-model-list-raw() {
-    for n in {1..7}; do
-      echo "groq/t$n▮groq▮openai▮t$n-model▮acme▮▮▮10▮"
-    done
-  }
-  bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "${#lines[@]}" -eq 7 ]]
-}
-
-@test "never ranks a missing value" {
-  bats_run_zsh "llm-model-list | text-ansi-remove"
-  [[ "$output" != *"mystery-1"* ]]
-}
-
-@test "shows every model with --all" {
-  llm-model-list-raw() {
-    for n in {1..11}; do
-      echo "groq/m$n▮groq▮openai▮m$n-model▮acme▮$((11 - n))▮$((11 - n))▮$n▮$n"
-    done
-  }
-  bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${#lines[@]}" -eq 11 ]]
+  bats_run_zsh "llm-model-list 2>&1 >/dev/null"
+  [[ "$output" == "args=0" ]]
+  bats_run_zsh "llm-model-list --all 2>&1 >/dev/null"
+  [[ "$output" == "args=1" ]]
 }
 
 @test "fails on an unknown sort" {

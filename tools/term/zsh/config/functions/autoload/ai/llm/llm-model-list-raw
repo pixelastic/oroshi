@@ -5,10 +5,14 @@
 # trained the model, whichever provider hosts it. The prices (dollars per million
 # tokens), the quality and the speed come from the catalog, and are empty when
 # the catalog has no value
+# By default, a model shows only if it ranks in the top 5 of at least one of the
+# input price, output price, quality and speed. A tie with the 5th value ranks
+# too, and a missing value never does. With --all, every model shows.
 # Usage:
 # $ llm-model-list-raw
+# $ llm-model-list-raw --all
 source help-check || return 0
 setopt local_options err_return
 
 local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-list-raw.js
-node "$binFile"
+node "$binFile" "$@"

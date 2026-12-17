@@ -122,6 +122,9 @@
 
   // LLM
   "llm": {
+    "models": {
+      "default": "󰧑"
+    },
     "provider": {
       // Global aliases (small, medium, large) belong to no provider
       "global": "󰇧",

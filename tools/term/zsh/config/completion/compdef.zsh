@@ -126,6 +126,8 @@ compdef _make-targets \
 # 🤖 AI {{{
 compdef _plans \
   ralph
+compdef _llm-prompt \
+  llm-prompt
 compdef _allowlist-add \
   allowlist-add
 # }}}

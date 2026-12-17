@@ -1,0 +1,13 @@
+#compdef
+
+# Suggest the flags of llm-prompt, with the models after --model
+# The prompt is a positional word, so the flags still complete after it
+function _llm-prompt() {
+  _arguments \
+    '--model=[Model to prompt]:model:_llm-models' \
+    '--system=[System prompt]:system prompt:' \
+    '--small[Use the small model]' \
+    '--medium[Use the medium model]' \
+    '--large[Use the large model]' \
+    '*:prompt:_message prompt'
+}
