@@ -38,6 +38,13 @@ hookInit
 
 # Remove the no-op python3 calls, then parse the command with solkan
 local inputCommand="$(hacksRemovePythonNoOp "$(inputKeyRead '.tool_input.command')")"
+
+# Nothing left to run (empty, blank or only no-op calls): approve
+if [[ "${inputCommand//[[:space:]]/}" == "" ]]; then
+  inputKeyWrite '.tool_input.command' "true"
+  autoApprove "$(inputKeyRead '.tool_input')"
+fi
+
 solkanEvaluate "$inputCommand"
 
 # If running in a subagent, update the command
@@ -76,5 +83,11 @@ done
 
 # Ask the use for permission to run the command
 local reason="$(rejectedCommandsFormat "${rejectedWithCount[@]}")"
+
+# Solkan rejected without naming any command: say why instead of an empty ❌  ❌
+if [[ ${#rejectedWithCount} == 0 ]]; then
+  reason="❌ solkan failed with exit code ${SOLKAN_EXIT_CODE} ❌"
+  [[ "$SOLKAN_EXIT_CODE" == "1" ]] && reason="❌ blank command ❌"
+fi
 local updatedToolInput="$(inputKeyRead '.tool_input')"
 askWithReason "$reason" "$updatedToolInput"

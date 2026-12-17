@@ -56,6 +56,22 @@ run_hook() {
   expect_json '.hookSpecificOutput.updatedInput.command' 'python3 script.py'
 }
 
+@test "integration: allows a command made only of a no-op python3, and writes back a harmless command" {
+  local input="$(jq --null-input --compact-output --arg command $'python3 --version >/dev/null 2>&1' '{tool_name:"Bash",tool_input:{command:$command}}')"
+  run_hook <<<"$input"
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.permissionDecision' 'allow'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'true'
+}
+
+@test "integration: allows a blank command, and writes back a harmless command" {
+  local input="$(jq --null-input --compact-output --arg command $' \n ' '{tool_name:"Bash",tool_input:{command:$command}}')"
+  run_hook <<<"$input"
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.permissionDecision' 'allow'
+  expect_json '.hookSpecificOutput.updatedInput.command' 'true'
+}
+
 @test "integration: allows every job helper without asking" {
   local helper
   for helper in job-add job-update job-remove job-pause job-resume job-trigger job-list job-run-list job-run-read; do

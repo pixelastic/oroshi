@@ -101,7 +101,7 @@ function runSolkan() {
   shift
 
   SOLKAN_EXIT_CODE=0
-  SOLKAN_JSON="$(solkan "$@" "$command")" || SOLKAN_EXIT_CODE=$?
+  SOLKAN_JSON="$(solkan "$@" "$command" 2>/dev/null)" || SOLKAN_EXIT_CODE=$?
 }
 
 # Succeed when the last Solkan report covers exactly one command
