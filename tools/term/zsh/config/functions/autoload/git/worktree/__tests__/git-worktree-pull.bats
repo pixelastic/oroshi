@@ -29,8 +29,8 @@ setup() {
 
 @test "prints no diff tree" {
   git-dependencies-update() { :; }
-  git-commit-diffstat() { echo "called" >> "$BATS_TMP_DIR/diffstat-calls"; }
-  bats_mock git-dependencies-update git-commit-diffstat
+  git-commit-diffstat-pretty() { echo "called" >> "$BATS_TMP_DIR/diffstat-calls"; }
+  bats_mock git-dependencies-update git-commit-diffstat-pretty
   bats_disable_worktree_aware
 
   git -C "$BATS_GIT_DIR" commit --allow-empty --quiet -m "main work"

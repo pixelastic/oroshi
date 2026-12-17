@@ -13,32 +13,32 @@ setup() {
 # --- Argument parsing ---
 
 @test "accepts positional old-ref as first argument" {
-  bats_run_zsh "git-commit-diffstat def5678"
+  bats_run_zsh "git-commit-diffstat-pretty def5678"
   [[ "$status" -eq 0 ]]
 }
 
 @test "accepts --to flag with a value" {
-  bats_run_zsh "git-commit-diffstat def5678 --to xyz9999"
+  bats_run_zsh "git-commit-diffstat-pretty def5678 --to xyz9999"
   [[ "$status" -eq 0 ]]
   local args="$(cat "$BATS_TMP_DIR/go-run-args.txt")"
   [[ "$args" == *"xyz9999"* ]]
 }
 
 @test "accepts --repo flag with a value" {
-  bats_run_zsh "git-commit-diffstat def5678 --repo $BATS_TMP_DIR"
+  bats_run_zsh "git-commit-diffstat-pretty def5678 --repo $BATS_TMP_DIR"
   [[ "$status" -eq 0 ]]
   local args="$(cat "$BATS_TMP_DIR/go-run-args.txt")"
   [[ "$args" == *"$BATS_TMP_DIR"* ]]
 }
 
 @test "defaults --to to HEAD when omitted" {
-  bats_run_zsh "git-commit-diffstat def5678"
+  bats_run_zsh "git-commit-diffstat-pretty def5678"
   local args="$(cat "$BATS_TMP_DIR/go-run-args.txt")"
   [[ "$args" == *"abc1234"* ]]
 }
 
 @test "defaults --repo to PWD when omitted" {
-  bats_run_zsh "cd /tmp && git-commit-diffstat def5678"
+  bats_run_zsh "cd /tmp && git-commit-diffstat-pretty def5678"
   local args="$(cat "$BATS_TMP_DIR/go-run-args.txt")"
   [[ "$args" == *"/tmp"* ]]
 }
@@ -46,7 +46,7 @@ setup() {
 # --- Validation ---
 
 @test "exits 1 with error message when no positional arg provided" {
-  bats_run_zsh "git-commit-diffstat"
+  bats_run_zsh "git-commit-diffstat-pretty"
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"Usage"* ]]
 }
@@ -55,7 +55,7 @@ setup() {
   git-commit-exists() { [[ "$1" != "bad-ref" ]] && return 0 || return 1; }
   bats_mock git-commit-exists
 
-  bats_run_zsh "git-commit-diffstat bad-ref"
+  bats_run_zsh "git-commit-diffstat-pretty bad-ref"
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"bad-ref"* ]]
 }
@@ -64,7 +64,7 @@ setup() {
   git-commit-exists() { [[ "$1" != "bad-to" ]] && return 0 || return 1; }
   bats_mock git-commit-exists
 
-  bats_run_zsh "git-commit-diffstat good-from --to bad-to"
+  bats_run_zsh "git-commit-diffstat-pretty good-from --to bad-to"
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"bad-to"* ]]
 }
@@ -72,7 +72,7 @@ setup() {
 # --- Delegation ---
 
 @test "calls go-run-oroshi with from, to, and repo as positional args" {
-  bats_run_zsh "git-commit-diffstat def5678 --to xyz9999 --repo $BATS_TMP_DIR"
+  bats_run_zsh "git-commit-diffstat-pretty def5678 --to xyz9999 --repo $BATS_TMP_DIR"
   [[ "$status" -eq 0 ]]
   local args="$(cat "$BATS_TMP_DIR/go-run-args.txt")"
   [[ "$args" == "git-commit-diffstat def5678 xyz9999 $BATS_TMP_DIR" ]]

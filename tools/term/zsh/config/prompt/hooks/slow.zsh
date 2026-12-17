@@ -13,7 +13,7 @@ function oroshi-slow-command-preexec() {
     git-commit-create
     git-commit-create-all
     git-commit-create-all-auto
-    git-commit-list
+    git-commit-list-pretty
     git-file-diff
     git-file-edit
     git-file-watch

@@ -8,4 +8,4 @@ local previousCommit="$(git rev-parse HEAD)"
 
 git-worktree-pull "$@"
 
-git-commit-diffstat "$previousCommit"
+git-commit-diffstat-pretty "$previousCommit"

@@ -55,13 +55,13 @@ Use these helpers instead of raw `git` commands and pipelines.
   commit
 - `git-commit-current`: Display the current commit hash
 - `git-commit-dependency`: Ease committing updated dependency
-- `git-commit-diffstat`: Show a pretty diff stat between two commits
+- `git-commit-diffstat-pretty`: Show a pretty diff stat between two commits
 - `git-commit-edit`: Edit last commit
 - `git-commit-exists`: Check if the given local commit exists
 - `git-commit-has-file`: Check if a file exists in a commit
 - `git-commit-has-files`: Check if all given files exist in a commit
 - `git-commit-is-before`: Check if one commit is a strict ancestor of another
-- `git-commit-list`: Display the list of commits, as a graph
+- `git-commit-list-pretty`: Display the list of commits, as a graph
 - `git-commit-list-raw`: Machine-readable list of commits:
   shortHash▮relativeDate▮authorName▮subject
 - `git-commit-message`: Node wrapper around bin/git-commit-message.js to ensure

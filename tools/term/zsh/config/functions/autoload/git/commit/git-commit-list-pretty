@@ -1,8 +1,8 @@
 # Display the list of commits, as a graph
 # Usage:
-# $ git-commit-list
-# $ git-commit-list --more
-# $ git-commit-list --all
+# $ git-commit-list-pretty
+# $ git-commit-list-pretty --more
+# $ git-commit-list-pretty --all
 source help-check || return 0
 setopt local_options err_return
 

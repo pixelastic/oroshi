@@ -16,12 +16,12 @@ setup() {
 }
 
 @test "exits 0 when displaying commit log" {
-	bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list"
+	bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list-pretty"
 	[[ "$status" -eq 0 ]]
 }
 
 @test "output contains initial commit message" {
-	bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list"
+	bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list-pretty"
 	[[ "$status" -eq 0 ]]
 	[[ "$output" == *"init"* ]]
 }

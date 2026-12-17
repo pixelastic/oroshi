@@ -76,7 +76,7 @@ func main() {
 		SwitchedTo:    switchedTo,
 	}
 	if switchedTo == "" && endCommit != startCommit {
-		input.Diffstat = strings.TrimRight(zshOutput(zshRunner, "git-commit-diffstat", startCommit), "\n")
+		input.Diffstat = strings.TrimRight(zshOutput(zshRunner, "git-commit-diffstat-pretty", startCommit), "\n")
 	}
 	fmt.Println(strings.Join(recap.Lines(input, themeStyler{theme: th}), "\n"))
 

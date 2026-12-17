@@ -1,8 +1,8 @@
 # Show a pretty diff stat between two commits
 # Usage:
-# $ git-commit-diffstat abc123                        # From abc123 to HEAD
-# $ git-commit-diffstat abc123 --to def456            # From abc123 to def456
-# $ git-commit-diffstat abc123 --repo /path/to/repo   # In a specific repo
+# $ git-commit-diffstat-pretty abc123                        # From abc123 to HEAD
+# $ git-commit-diffstat-pretty abc123 --to def456            # From abc123 to def456
+# $ git-commit-diffstat-pretty abc123 --repo /path/to/repo   # In a specific repo
 source help-check || return 0
 setopt local_options err_return
 
@@ -14,7 +14,7 @@ local from="$1"
 
 # Missing positional argument
 if [[ "$from" == "" ]]; then
-  echoerr "Usage: git-commit-diffstat <old-ref> [--to <new-ref>] [--repo <path>]"
+  echoerr "Usage: git-commit-diffstat-pretty <old-ref> [--to <new-ref>] [--repo <path>]"
   return 1
 fi
 

@@ -9,4 +9,4 @@ local previousCommit="$(git -C "$mainPath" rev-parse HEAD)"
 
 git-worktree-push "$@"
 
-git-commit-diffstat "$previousCommit" --repo "$mainPath"
+git-commit-diffstat-pretty "$previousCommit" --repo "$mainPath"
