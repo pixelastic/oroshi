@@ -33,10 +33,26 @@ _Avoid_: vendor, backend, service
 **Model**:
 
 An identifier that a **Provider** accepts, like `openai/gpt-oss-120b`. The
-**Source configuration** lists some as `knownModels`, for display. A
-**Provider** accepts any other identifier too.
+**Catalog** lists the known ones, for display. A **Provider** accepts any other
+identifier too.
 
 _Avoid_: engine, LLM
+
+**Catalog**:
+
+The `__data/models.jsonc` file, the only list of **Models**. Each **Model** has
+a price, a quality score and a speed, and `null` means not available. Someone
+builds it by hand from public sources, and its header names them.
+
+_Avoid_: model list, registry
+
+**Variant**:
+
+The Artificial Analysis entry that the quality and the speed of a **Model** come
+from, like `Claude Sonnet 5.5 (Max, Default Fallback)`. The **Catalog** records
+it for each **Model**, so that someone can audit a score.
+
+_Avoid_: version, setting, mode
 
 **Alias**:
 
@@ -72,8 +88,8 @@ _Avoid_: fallback, preferred model
 
 **Source configuration**:
 
-The `llm.jsonc` file, which declares every **Provider**, **Model**, **Alias**
-and the **Default**.
+The `llm.jsonc` file, which declares every **Provider**, **Alias** and the
+**Default**.
 
 _Avoid_: settings, registry, models file
 
@@ -83,6 +99,9 @@ _Avoid_: settings, registry, models file
   and by side effects, not by the **Model**
 - A **Provider** speaks exactly one **Protocol**
 - A **Provider** has one or more **Models**, and zero or more **Aliases**
+- A **Catalog** lists **Models** of one or more **Providers**
+- A **Catalog** entry has exactly one **Variant**, or none when the score is
+  `null`
 - A **Protocol** maps to exactly one **Adapter**, and one **Adapter** serves
   many **Providers**
 - A **Size** is exactly one global **Alias**, and a **Provider** may define the

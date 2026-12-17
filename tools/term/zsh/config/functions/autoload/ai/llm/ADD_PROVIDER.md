@@ -7,10 +7,11 @@ source configuration, `llm.jsonc`, unless it says otherwise.
 
 1. Nothing is required. Any model identifier of the provider works as
    `provider/model`, for example `huggingface/org/name`.
-2. Optional: add the identifier to the `knownModels` list of the provider, so
-   that `llm-model-list` shows it.
+2. Optional: add the model to the catalog, `__data/models.jsonc`, under its
+   provider, so that `llm-model-list` shows it with its price, quality and
+   speed. See "Rebuild the Catalog" below for the fields.
 3. Optional: point a provider alias, a global alias or the default to it.
-4. Run the real call of step 4 below.
+4. Run the real call of step 5 below.
 
 ## Add an OpenAI-compatible provider
 
@@ -24,8 +25,7 @@ Take a hypothetical provider `acme`, with the API at
   "upstream": "https://api.acme.example",
   "secret": "ACME_API_KEY",
   "apiPath": "v1",
-  "protocol": "openai",
-  "knownModels": ["acme-chat-1"]
+  "protocol": "openai"
 }
 ```
 
@@ -36,8 +36,8 @@ Take a hypothetical provider `acme`, with the API at
   `openai` adapter appends `/chat/completions`.
 - `protocol` is `openai` for any provider that speaks the OpenAI chat
   completions format. No new code is needed.
-- `knownModels` (optional) lists the models that `llm-model-list` shows. The
-  command accepts any other identifier too, and sends it to the provider as is.
+- The command accepts any model identifier, and sends it to the provider as is.
+  The catalog only decides which models `llm-model-list` shows.
 
 `llm.jsonc` has a syntax check. An invalid provider fails on each call with a
 message that names the faulty key.
@@ -56,7 +56,32 @@ secret-write ACME_API_KEY
 A missing key fails with
 `Unknown secret ACME_API_KEY, set it with: secret-write ACME_API_KEY`.
 
-### 3. Optional: add aliases
+### 3. Add the models to the catalog
+
+Add the models of the provider to `__data/models.jsonc`, under the provider
+name. Without an entry, `llm-model-list` shows no model of this provider, except
+those with an alias:
+
+```jsonc
+"acme": {
+  "acme-chat-1": {
+    "price": { "input": 0.2, "output": 0.6, "cachedInput": null },
+    "quality": 32,
+    "speed": 120,
+    "variant": "Acme Chat 1 (Non-reasoning)"
+  }
+}
+```
+
+- `price` is in dollars per million tokens. `input` and `output` are numbers.
+  `cachedInput` is a number, or `null` when the provider has none.
+- `quality`, `speed` and `variant` come from Artificial Analysis. Use `null` for
+  each value that is not available, never a guess.
+- Every key is required, even when its value is `null`.
+
+The catalog loader fails with the faulty key when an entry is malformed.
+
+### 4. Optional: add aliases
 
 Add the provider models to the global `aliases` to give them a short name, or
 add `aliases` to the provider for `acme/small`:
@@ -68,7 +93,7 @@ add `aliases` to the provider for `acme/small`:
 Set `default` to an alias or a `provider/model` path to make it the model used
 when no model is given.
 
-### 4. Check with one real call
+### 5. Check with one real call
 
 Run a real call. Tests never call a model, so this is the only proof that the
 URL, the key and the model name work:
@@ -103,4 +128,41 @@ When the provider does not speak the `openai` protocol, write an adapter. Use
 4. Write the adapter tests in `__lib/adapters/<protocol>/__tests__/`, with
    mocked responses.
 5. Add the provider to `llm.jsonc` with the new `protocol`, then run the final
-   call of step 4 above.
+   call of step 5 above.
+
+## Rebuild the Catalog
+
+There is no refresh script. Someone edits `__data/models.jsonc` by hand. The
+header of the file is the source of truth for the steps and the sources. This
+section summarizes them.
+
+### Sources
+
+- Together price and context: `GET https://api.together.ai/v1/models`.
+- Serverless chat models of Together: <https://www.together.ai/models> (category
+  Chat, tag Serverless). A one-token call confirms that a model answers. Leave
+  out the models that need third-party data sharing.
+- Quality, speed, and the price of Groq and Anthropic models: the Artificial
+  Analysis free API,
+  `GET https://artificialanalysis.ai/api/v2/language/models/free` (5 pages).
+
+The sandbox concern `artificial_analysis` lets the sandbox reach the Artificial
+Analysis API.
+
+### Variant rule
+
+- A reasoning model takes its `Max` variant, or its default variant when there
+  is no `Max`.
+- A non-reasoning model takes its `Non-reasoning` variant.
+- Without a match, `quality` stays `null`. Never guess a score.
+
+Write the name of the chosen entry in `variant`, so that someone can audit it.
+
+### Attribution
+
+Artificial Analysis requires a credit for its data. Keep this line in the header
+of `models.jsonc`, and update the date of the build in its first line:
+
+```text
+Quality and speed data provided by Artificial Analysis, https://artificialanalysis.ai/
+```
