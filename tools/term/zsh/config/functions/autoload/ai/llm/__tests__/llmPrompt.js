@@ -1,5 +1,5 @@
 import { firostError } from 'firost';
-import { __, llmPrompt } from '../__lib/llmPrompt.js';
+import { __, llmPrompt, llmPromptWithStats } from '../__lib/llmPrompt.js';
 
 describe('llmPrompt', () => {
   const config = {
@@ -194,5 +194,45 @@ describe('llmPrompt', () => {
       'Invalid configuration (llm.jsonc): bad',
     );
     expect(__.callModel).not.toHaveBeenCalled();
+  });
+});
+
+describe('llmPromptWithStats', () => {
+  beforeEach(() => {
+    vi.spyOn(__, 'loadConfig').mockReturnValue({
+      providers: {
+        groq: {
+          upstream: 'https://groq.example.com',
+          secret: 'GROQ_SECRET',
+          apiPath: 'openai/v1',
+          protocol: 'openai',
+        },
+      },
+    });
+    vi.spyOn(__, 'readSecret').mockReturnValue('key');
+    vi.spyOn(__, 'callModel').mockReturnValue({
+      choices: [{ message: { content: 'ok' } }],
+      usage: { prompt_tokens: 1000000, completion_tokens: 500000 },
+    });
+    vi.spyOn(__, 'findPrice').mockReturnValue({ input: 1, output: 2 });
+  });
+
+  it('returns the text, the tokens and the cost', async () => {
+    const actual = await llmPromptWithStats({
+      model: 'groq/openai/gpt-oss-120b',
+      prompt: 'say ok',
+    });
+
+    expect(actual).toHaveProperty('text', 'ok');
+    expect(actual).toHaveProperty(
+      'stats',
+      expect.objectContaining({
+        model: 'groq/openai/gpt-oss-120b',
+        inputTokens: 1000000,
+        outputTokens: 500000,
+        cost: 2,
+      }),
+    );
+    expect(actual.stats.durationMs).toBeGreaterThanOrEqual(0);
   });
 });

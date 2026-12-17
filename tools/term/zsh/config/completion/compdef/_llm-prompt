@@ -9,5 +9,6 @@ function _llm-prompt() {
     '--small[Use the small model]' \
     '--medium[Use the medium model]' \
     '--large[Use the large model]' \
+    '--stats[Print time, tokens and cost after the reply]' \
     '*:prompt:_message prompt'
 }

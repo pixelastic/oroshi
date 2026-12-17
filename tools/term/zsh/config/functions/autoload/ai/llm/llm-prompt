@@ -6,6 +6,7 @@
 # $ llm-prompt --model groq/medium "What is 2+2?"
 # $ llm-prompt --model anthropic/claude-haiku-5-5 "What is 2+2?"
 # $ llm-prompt --model groq/small --system "Be concise" "Explain gravity"
+# $ llm-prompt --stats "What is 2+2?"           # Also print time, tokens and cost
 # $ echo "long content" | llm-prompt --model groq/medium --system "Summarize this"
 source help-check || return 0
 setopt local_options err_return
@@ -15,7 +16,8 @@ zparseopts -E -D \
   -system:=flagSystem \
   -small=flagSmall \
   -medium=flagMedium \
-  -large=flagLarge
+  -large=flagLarge \
+  -stats=flagStats
 
 local model=${flagModel[2]}
 local systemPrompt=${flagSystem[2]}
@@ -43,11 +45,12 @@ fi
 
 # Guard: nothing to send
 if [[ "$prompt" == "" ]]; then
-  echoerr "Usage: llm-prompt [--model name | --small | --medium | --large] [--system text] [prompt]"
+  echoerr "Usage: llm-prompt [--model name | --small | --medium | --large]" \
+    "[--system text] [--stats] [prompt]"
   return 1
 fi
 
 # The prompt goes through stdin, as large prompts (like big diffs) would exceed
 # the max argument length if passed as CLI args
 local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-prompt.js
-print -rn -- "$prompt" | node "$binFile" "$model" "$systemPrompt"
+print -rn -- "$prompt" | node "$binFile" "$model" "$systemPrompt" "${#flagStats}"
