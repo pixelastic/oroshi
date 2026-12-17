@@ -81,16 +81,6 @@
       "speed": 132,
       "variant": "MiniMax-M3.1-Flash"
     },
-    "Prism-ML/Ternary-Bonsai-27B": {
-      "price": {
-        "input": 0,
-        "output": 0,
-        "cachedInput": null
-      },
-      "quality": null,
-      "speed": null,
-      "variant": null
-    },
     "Qwen/Qwen3.5-9B": {
       "price": {
         "input": 0.17,
@@ -220,16 +210,6 @@
       "quality": 40,
       "speed": 127,
       "variant": "Step 5"
-    },
-    "tencent/Hy4": {
-      "price": {
-        "input": 0.834,
-        "output": 2.501,
-        "cachedInput": 0.042
-      },
-      "quality": 35,
-      "speed": 94,
-      "variant": "Tencent Hy4"
     },
     "thinkingmachines/Inkling-2-Small": {
       "price": {

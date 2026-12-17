@@ -126,7 +126,7 @@
       // Global aliases (small, medium, large) belong to no provider
       "global": "󰇧",
       "anthropic": "󰜡",
-      "groq": "󱐌",
+      "groq": "󱐋",
       "together": ""
     },
     // Who trained the model, whichever provider hosts it
