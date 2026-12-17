@@ -1,0 +1,275 @@
+// Catalog of the models of the llm commands, built by hand on 2026-12-17.
+// There is no refresh script. To update it, redo the steps below.
+// Fields of a model (null means not available):
+// - price: dollars per million tokens (input, output and cachedInput)
+// - quality: Artificial Analysis intelligence index, higher is better
+// - speed: mean output tokens per second
+// - variant: name of the Artificial Analysis entry that quality and speed come from
+// Sources:
+// - Together price and context: GET https://api.together.ai/v1/models
+// - Which Together models are serverless chat models: https://www.together.ai/models
+//   (category Chat, tag Serverless). A one-token call confirms that a model answers.
+//   The models that need third-party data sharing are left out
+// - Quality, speed, and the price of Groq and Anthropic models: Artificial Analysis
+//   free API, GET https://artificialanalysis.ai/api/v2/language/models/free (5 pages)
+// Variant rule: a reasoning model takes its Max (or default) variant, a
+// non-reasoning model its Non-reasoning variant. Without match, quality stays null.
+// Quality and speed data provided by Artificial Analysis, https://artificialanalysis.ai/
+{
+  "anthropic": {
+    "claude-haiku-5-5": {
+      "price": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01
+      },
+      "quality": 37,
+      "speed": 257,
+      "variant": "Claude Haiku 5.5 (Max)"
+    },
+    "claude-sonnet-5-5": {
+      "price": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1
+      },
+      "quality": 55,
+      "speed": 147,
+      "variant": "Claude Sonnet 5.5 (Max, Default Fallback)"
+    },
+    "claude-opus-5-5": {
+      "price": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2
+      },
+      "quality": 59,
+      "speed": 113,
+      "variant": "Claude Opus 5.5 (Max, Default Fallback)"
+    }
+  },
+  "groq": {
+    "openai/gpt-oss-120b": {
+      "price": {
+        "input": 0.15,
+        "output": 0.6,
+        "cachedInput": 0.15
+      },
+      "quality": 4,
+      "speed": 256,
+      "variant": "gpt-oss-120b (High)"
+    },
+    "openai/gpt-oss-20b": {
+      "price": {
+        "input": 0.05,
+        "output": 0.22,
+        "cachedInput": 0.05
+      },
+      "quality": null,
+      "speed": 176,
+      "variant": "gpt-oss-20b (High)"
+    }
+  },
+  "together": {
+    "MiniMaxAI/MiniMax-M3.1-Flash": {
+      "price": {
+        "input": 0.15,
+        "output": 0.6,
+        "cachedInput": 0.015
+      },
+      "quality": 29,
+      "speed": 132,
+      "variant": "MiniMax-M3.1-Flash"
+    },
+    "Prism-ML/Ternary-Bonsai-27B": {
+      "price": {
+        "input": 0,
+        "output": 0,
+        "cachedInput": null
+      },
+      "quality": null,
+      "speed": null,
+      "variant": null
+    },
+    "Qwen/Qwen3.5-9B": {
+      "price": {
+        "input": 0.17,
+        "output": 0.25,
+        "cachedInput": null
+      },
+      "quality": null,
+      "speed": 79,
+      "variant": "Qwen3.5 9B (Reasoning)"
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "price": {
+        "input": 0.3,
+        "output": 1.2,
+        "cachedInput": 0.006
+      },
+      "quality": null,
+      "speed": 261,
+      "variant": "DeepSeek V4.1 Flash (Max)"
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "price": {
+        "input": 0.3,
+        "output": 1.2,
+        "cachedInput": 0.006
+      },
+      "quality": 32,
+      "speed": 245,
+      "variant": "DeepSeek V4.1 Flash 1017 (Max)"
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+      "price": {
+        "input": 0.24,
+        "output": 0.96,
+        "cachedInput": 0.0048
+      },
+      "quality": 41,
+      "speed": 232,
+      "variant": "DeepSeek V4.1 Flash 1214 (Max)"
+    },
+    "elorian-labs/glimpse-1.0": {
+      "price": {
+        "input": 0.6,
+        "output": 3,
+        "cachedInput": 0.06
+      },
+      "quality": null,
+      "speed": null,
+      "variant": null
+    },
+    "meta-models/Muse-Glimmer-30B": {
+      "price": {
+        "input": 0.35,
+        "output": 1.5,
+        "cachedInput": 0.04
+      },
+      "quality": 6,
+      "speed": 93,
+      "variant": "Muse Glimmer (High)"
+    },
+    "meta-models/Muse-Spark-Open-816B-A42B": {
+      "price": {
+        "input": 1.25,
+        "output": 4.25,
+        "cachedInput": 0.15
+      },
+      "quality": 25,
+      "speed": 173,
+      "variant": "Muse Spark Open (Xhigh)"
+    },
+    "moonshotai/Kimi-K3": {
+      "price": {
+        "input": 3,
+        "output": 15,
+        "cachedInput": 0.3
+      },
+      "quality": null,
+      "speed": 54,
+      "variant": "Kimi K3 (Max)"
+    },
+    "moonshotai/Kimi-K3.1-Pro": {
+      "price": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.2
+      },
+      "quality": 47,
+      "speed": 33,
+      "variant": "Kimi K3.1 Pro"
+    },
+    "nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
+      "price": {
+        "input": 0.15,
+        "output": 0.5,
+        "cachedInput": 0.02
+      },
+      "quality": 14,
+      "speed": 341,
+      "variant": "Nemotron 3.5 Super VL"
+    },
+    "reflection/Beam-1.0-501B-A23B": {
+      "price": {
+        "input": 0.4,
+        "output": 1.2,
+        "cachedInput": 0.04
+      },
+      "quality": 18,
+      "speed": 362,
+      "variant": "Beam 1.0"
+    },
+    "ricursive-ai/Ripple-65B-Preview": {
+      "price": {
+        "input": 0.2,
+        "output": 0.6,
+        "cachedInput": 0.02
+      },
+      "quality": null,
+      "speed": null,
+      "variant": null
+    },
+    "stepfun-ai/Step-5": {
+      "price": {
+        "input": 1,
+        "output": 2.7,
+        "cachedInput": 0.1
+      },
+      "quality": 40,
+      "speed": 127,
+      "variant": "Step 5"
+    },
+    "tencent/Hy4": {
+      "price": {
+        "input": 0.834,
+        "output": 2.501,
+        "cachedInput": 0.042
+      },
+      "quality": 35,
+      "speed": 94,
+      "variant": "Tencent Hy4"
+    },
+    "thinkingmachines/Inkling-2-Small": {
+      "price": {
+        "input": 0.3,
+        "output": 1,
+        "cachedInput": 0.03
+      },
+      "quality": 31,
+      "speed": 134,
+      "variant": "Inkling 2 Small"
+    },
+    "zai-org/GLM-5.2": {
+      "price": {
+        "input": 1.4,
+        "output": 4.4,
+        "cachedInput": 0.26
+      },
+      "quality": null,
+      "speed": 93,
+      "variant": "GLM-5.2 (Max)"
+    },
+    "zai-org/GLM-5.3": {
+      "price": {
+        "input": 1.26,
+        "output": 3.96,
+        "cachedInput": 0.234
+      },
+      "quality": 32,
+      "speed": 93,
+      "variant": "GLM-5.3 (Max)"
+    },
+    "zai-org/GLM-5.3-Flash": {
+      "price": {
+        "input": 0.15,
+        "output": 0.5,
+        "cachedInput": 0.03
+      },
+      "quality": 28,
+      "speed": 62,
+      "variant": "GLM-5.3-Flash (Max)"
+    }
+  }
+}
