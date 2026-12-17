@@ -44,6 +44,12 @@
         "medium": "claude-sonnet-5-5",
         "large": "claude-opus-5-5"
       }
+    },
+    "together": {
+      "upstream": "https://api.together.ai",
+      "secret": "TOGETHER_AI_API_KEY",
+      "apiPath": "v1",
+      "protocol": "openai"
     }
   }
 }

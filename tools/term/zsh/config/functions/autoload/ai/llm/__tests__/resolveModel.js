@@ -1,3 +1,4 @@
+import { loadConfig } from '../__lib/loadConfig.js';
 import { resolveModel } from '../__lib/resolveModel.js';
 
 describe('resolveModel', () => {
@@ -91,6 +92,29 @@ describe('resolveModel', () => {
 
     expect(actual).toHaveProperty('providerName', expected.providerName);
     expect(actual).toHaveProperty('model', expected.model);
+  });
+
+  describe('with the shipped configuration', () => {
+    it.each([
+      {
+        title: 'a Together model',
+        input: 'together/zai-org/GLM-5.3-Flash',
+        expected: 'zai-org/GLM-5.3-Flash',
+      },
+      {
+        title: 'a Together model that no list names',
+        input: 'together/some-org/unlisted-model',
+        expected: 'some-org/unlisted-model',
+      },
+    ])('resolves $title', async ({ input, expected }) => {
+      const shippedConfig = await loadConfig();
+
+      const actual = resolveModel(shippedConfig, input);
+
+      expect(actual).toHaveProperty('providerName', 'together');
+      expect(actual).toHaveProperty('protocol', 'openai');
+      expect(actual).toHaveProperty('model', expected);
+    });
   });
 
   it.each([

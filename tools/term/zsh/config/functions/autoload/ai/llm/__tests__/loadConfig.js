@@ -86,6 +86,17 @@ describe('loadConfig', () => {
     });
   });
 
+  it('reads the shipped Together provider, with no known models and no aliases', async () => {
+    const actual = await loadConfig();
+
+    expect(actual).toHaveProperty('providers.together', {
+      upstream: 'https://api.together.ai',
+      secret: 'TOGETHER_AI_API_KEY',
+      apiPath: 'v1',
+      protocol: 'openai',
+    });
+  });
+
   it('reads the shipped default and global aliases', async () => {
     const actual = await loadConfig();
 
