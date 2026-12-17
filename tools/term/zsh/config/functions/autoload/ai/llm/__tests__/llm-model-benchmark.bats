@@ -2,7 +2,8 @@ bats_load_library 'helper'
 
 # The fake llm-prompt never reaches a Model. It logs when each call starts and
 # ends, and what it received. Its answer is a valid document of the JSON
-# problem. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
+# problem for the calls 1 to 3, and a valid module of the JavaScript problem for
+# the calls 4 to 6. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
 setup() {
   bats_tmp_dir
 
@@ -53,7 +54,25 @@ _mock_llm_prompt() {
       return 1
     fi
     echo "end $count" >> "$BATS_TMP_DIR/events"
-    local document='{"_name":"3f2b8c1e-5a4d-4e7b-9c6a-1d2e3f4a5b6c","data":[{"title":"Apple Pie","slug":"applePie","tags":["apple"]},{"title":"Cherry Tart","slug":"cherryTart","tags":["cherry"]},{"title":"Pear Salad","slug":"pearSalad","tags":["pear"]}]}'
+    local document
+    if (( count > 3 )); then
+      document='export async function runAll(tasks, maxRetries) {
+  const attempt = async (task) => {
+    let error;
+    for (let index = 0; index <= maxRetries; index++) {
+      try {
+        return { status: "ok", value: await task() };
+      } catch (caught) {
+        error = caught;
+      }
+    }
+    return { status: "failed", error };
+  };
+  return Promise.all(tasks.map(attempt));
+}'
+    else
+      document='{"_name":"3f2b8c1e-5a4d-4e7b-9c6a-1d2e3f4a5b6c","data":[{"title":"Apple Pie","slug":"applePie","tags":["apple"]},{"title":"Cherry Tart","slug":"cherryTart","tags":["cherry"]},{"title":"Pear Salad","slug":"pearSalad","tags":["pear"]}]}'
+    fi
     jq --null-input --compact-output --arg response "$document" \
       '{response: $response, stats: {model: "groq/test-model", durationMs: 10000, inputTokens: 1000, outputTokens: 500, tokensPerSecond: 50, cost: 0.003}}'
   }
@@ -65,11 +84,11 @@ _catalog() {
   sed '/^ *\/\//d' "$LLM_BENCHMARK_CATALOG" | jq --raw-output "$1"
 }
 
-@test "makes 3 calls for the problem, one after the other" {
+@test "makes 3 calls per problem, one after the other" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 3 ]]
-  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 " ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 6 ]]
+  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 start 4 end 4 start 5 end 5 start 6 end 6 " ]]
 }
 
 @test "sends the statement of the problem to llm-prompt, as JSON with stats" {
@@ -104,16 +123,16 @@ _catalog() {
   export LLM_BENCHMARK_TIMEOUT_MS=1500
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 3 ]]
-  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "66.7" ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 6 ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "86.3" ]]
   [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
 }
 
 @test "prints a progress line per call and a summary line" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
-  [[ "$output" == *"[ 1/3 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
-  [[ "$output" == *"[ 3/3 ] groq/test-model · problem 1 · attempt 3 · "* ]]
-  [[ "$output" == *"[ 3/3 ] groq/test-model · scoring the answers · "* ]]
+  [[ "$output" == *"[ 1/6 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
+  [[ "$output" == *"[ 6/6 ] groq/test-model · problem 2 · attempt 3 · "* ]]
+  [[ "$output" == *"[ 6/6 ] groq/test-model · scoring the answers · "* ]]
   [[ "${lines[-1]}" == "groq/test-model · 100% passed · 50 tok/s · \$0.0030" ]]
 }
 
