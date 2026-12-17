@@ -8,7 +8,7 @@ import { loadModels } from '../loadModels.js';
 // An empty field stands for null
 try {
   const rows = listModels(await loadConfig(), await loadModels());
-  for (const row of rows) {
+  _.each(rows, (row) => {
     const { alias, providerName, protocol, model, vendor } = row;
     const fields = [
       alias,
@@ -27,7 +27,7 @@ try {
         .join('▮')
         .value(),
     );
-  }
+  });
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

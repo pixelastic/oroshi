@@ -3,7 +3,7 @@
 // Fields of a model (null means not available):
 // - price: dollars per million tokens (input, output and cachedInput)
 // - quality: Artificial Analysis intelligence index, higher is better
-// - speed: mean output tokens per second
+// - speed: median output tokens per second
 // - variant: name of the Artificial Analysis entry that quality and speed come from
 // Sources:
 // - Together price and context: GET https://api.together.ai/v1/models
