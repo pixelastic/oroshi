@@ -55,6 +55,9 @@ Use these helpers instead of raw `git` commands and pipelines.
   commit
 - `git-commit-current`: Display the current commit hash
 - `git-commit-dependency`: Ease committing updated dependency
+- `git-commit-diff`: Display the full net diff of a range
+- `git-commit-diffstat`: Display the files changed within a range, as a plain
+  git diffstat
 - `git-commit-diffstat-pretty`: Show a pretty diff stat between two commits
 - `git-commit-edit`: Edit last commit
 - `git-commit-exists`: Check if the given local commit exists
