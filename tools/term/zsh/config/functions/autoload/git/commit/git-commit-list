@@ -1,0 +1,56 @@
+# Display the commits of a range, as hash and subject
+# Usage:
+# $ git-commit-list abc123                        # Commits after abc123, up to HEAD
+# $ git-commit-list abc123 --to def456            # Commits after abc123, up to def456
+# $ git-commit-list abc123 --repo /path/to/repo   # In a specific repo
+# $ git-commit-list abc123 --no-color             # Plain text, no escape codes
+source help-check || return 0
+setopt local_options err_return
+
+zparseopts -E -D \
+  -to:=flagTo \
+  -repo:=flagRepo \
+  -no-color=flagNoColor
+
+local from="$1"
+
+# Missing positional argument
+if [[ "$from" == "" ]]; then
+  echoerr "Usage: git-commit-list <from> [--to <ref>] [--repo <path>] [--no-color]"
+  return 1
+fi
+
+local rawArgs=(--from "$from")
+[[ "${flagTo[2]}" != "" ]] && rawArgs+=(--to "${flagTo[2]}")
+[[ "${flagRepo[2]}" != "" ]] && rawArgs+=(--repo "${flagRepo[2]}")
+
+local rawList="$(git-commit-list-raw "${rawArgs[@]}")"
+
+# Empty range
+[[ "$rawList" == "" ]] && return 0
+
+# Colors only make sense in a terminal
+local isColor=1
+[[ ${#flagNoColor} == 1 || ! -t 1 ]] && isColor=0
+
+local output=""
+local rawLine
+for rawLine in ${(f)rawList}; do
+  local fields=(${(@ps/▮/)rawLine})
+  local hash=$fields[1]
+  local subject=$fields[4]
+
+  if [[ $isColor == 1 ]]; then
+    hash="$(git-commit-colorize "$hash")"
+    subject="$(git-message-colorize "$subject")"
+  fi
+
+  output+="$hash▮$subject"$'\n'
+done
+
+# Aligned columns in a terminal, plain lines otherwise
+if [[ $isColor == 1 ]]; then
+  table $output
+  return
+fi
+print -r -- "${${output//▮/ }%$'\n'}"

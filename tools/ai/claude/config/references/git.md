@@ -61,6 +61,7 @@ Use these helpers instead of raw `git` commands and pipelines.
 - `git-commit-has-file`: Check if a file exists in a commit
 - `git-commit-has-files`: Check if all given files exist in a commit
 - `git-commit-is-before`: Check if one commit is a strict ancestor of another
+- `git-commit-list`: Display the commits of a range, as hash and subject
 - `git-commit-list-pretty`: Display the list of commits, as a graph
 - `git-commit-list-raw`: Machine-readable list of commits:
   shortHash▮relativeDate▮authorName▮subject

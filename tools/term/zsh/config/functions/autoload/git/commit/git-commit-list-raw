@@ -1,13 +1,33 @@
 # Machine-readable list of commits: shortHash▮relativeDate▮authorName▮subject
 # Usage:
 # $ git-commit-list-raw
+# $ git-commit-list-raw --from abc123                  # Commits after abc123
+# $ git-commit-list-raw --from abc123 --to def456      # Commits after abc123, up to def456
+# $ git-commit-list-raw --repo /path/to/repo           # In a specific repo
 source help-check || return 0
 setopt local_options err_return
 
-# No commits in repo
-git rev-parse --quiet --verify HEAD >/dev/null 2>&1 || return 0
+zparseopts -E -D \
+  -from:=flagFrom \
+  -to:=flagTo \
+  -repo:=flagRepo
 
-local rawList="$(git log --format='%h▮%cr▮%an▮%s')"
+local from=${flagFrom[2]}
+local to=${flagTo[2]}
+local repoPath=${flagRepo[2]}
+
+local repoArgs=()
+[[ "$repoPath" != "" ]] && repoArgs=(-C "$repoPath")
+
+# No commits in repo
+git "${repoArgs[@]}" rev-parse --quiet --verify HEAD >/dev/null 2>&1 || return 0
+
+# A start ref lists the commits after it, up to the end ref
+local logArgs=()
+[[ "$to" != "" ]] && logArgs=("$to")
+[[ "$from" != "" ]] && logArgs=("$from..${to:-HEAD}")
+
+local rawList="$(git "${repoArgs[@]}" log --format='%h▮%cr▮%an▮%s' "${logArgs[@]}")"
 
 # No commits
 [[ "$rawList" == "" ]] && return 0

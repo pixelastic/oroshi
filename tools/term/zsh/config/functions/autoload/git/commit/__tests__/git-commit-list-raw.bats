@@ -42,3 +42,48 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
+
+# --- Range ---
+
+# Creates three commits on top of init, exposes their hashes
+add_commits() {
+  local name
+  for name in one two three; do
+    echo "$name" > "$BATS_GIT_DIR/$name.txt"
+    bats_git add "$name.txt"
+    bats_git commit --quiet -m "$name commit"
+  done
+  COMMIT_ONE="$(git -C "$BATS_GIT_DIR" rev-parse --short HEAD~2)"
+  COMMIT_TWO="$(git -C "$BATS_GIT_DIR" rev-parse --short HEAD~1)"
+}
+
+@test "--from lists only the commits after the start ref" {
+  add_commits
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list-raw --from $COMMIT_ONE"
+  [[ "$status" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 2 ]]
+  [[ "${lines[0]}" == *"three commit" ]]
+  [[ "${lines[1]}" == *"two commit" ]]
+}
+
+@test "--to stops the range at the end ref" {
+  add_commits
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list-raw --from $COMMIT_ONE --to $COMMIT_TWO"
+  [[ "$status" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${lines[0]}" == *"two commit" ]]
+}
+
+@test "--repo lists the commits of another repo" {
+  add_commits
+  bats_run_zsh "cd /tmp && git-commit-list-raw --repo $BATS_GIT_DIR --from $COMMIT_ONE"
+  [[ "$status" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 2 ]]
+}
+
+@test "returns empty output for an empty range" {
+  add_commits
+  bats_run_zsh "cd $BATS_GIT_DIR && git-commit-list-raw --from HEAD"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}

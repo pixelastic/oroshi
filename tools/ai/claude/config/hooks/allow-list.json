@@ -272,6 +272,8 @@
   "git-branch-slug",
   "git-comment-read",
   "git-commit-current",
+  "git-commit-list",
+  "git-commit-list-raw",
   "git-commit-message",
   "git-dependencies-update",
   "git-directory-dirty-count",
