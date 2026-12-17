@@ -2,8 +2,8 @@ bats_load_library 'helper'
 
 # The fake llm-prompt never reaches a Model. It logs when each call starts and
 # ends, and what it received. Its answer is a valid document of the JSON
-# problem for the calls 1 to 3, and a valid module of the JavaScript problem for
-# the calls 4 to 6. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
+# problem for the calls 1 to 3, a valid module of the JavaScript problem for the
+# calls 4 to 6, and a valid script of the ZSH problem for the calls 7 to 9. The call numbered $FAKE_SLOW_CALL hangs, and $FAKE_FAIL_CALL fails
 setup() {
   bats_tmp_dir
 
@@ -55,7 +55,22 @@ _mock_llm_prompt() {
     fi
     echo "end $count" >> "$BATS_TMP_DIR/events"
     local document
-    if (( count > 3 )); then
+    if (( count > 6 )); then
+      document='zparseopts -D -E -- a=flagA b=flagB c=flagC z=flagZ t+:=flagT
+if (( $#flagA + $#flagB + $#flagC == 0 )); then
+  print -u2 "missing option"
+  exit 2
+fi
+if (( $#flagB && $#flagZ )); then
+  print -u2 "z is forbidden with b"
+  exit 2
+fi
+local count=1
+for ((index = 2; index <= $#flagT; index += 2)); do
+  print "$count: ${(U)flagT[index]}"
+  (( count++ ))
+done'
+    elif (( count > 3 )); then
       document='export async function runAll(tasks, maxRetries) {
   const attempt = async (task) => {
     let error;
@@ -87,8 +102,8 @@ _catalog() {
 @test "makes 3 calls per problem, one after the other" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 6 ]]
-  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 start 4 end 4 start 5 end 5 start 6 end 6 " ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 9 ]]
+  [[ "$(tr '\n' ' ' <"$BATS_TMP_DIR/events")" == "start 1 end 1 start 2 end 2 start 3 end 3 start 4 end 4 start 5 end 5 start 6 end 6 start 7 end 7 start 8 end 8 start 9 end 9 " ]]
 }
 
 @test "sends the statement of the problem to llm-prompt, as JSON with stats" {
@@ -123,16 +138,16 @@ _catalog() {
   export LLM_BENCHMARK_TIMEOUT_MS=1500
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 6 ]]
-  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "86.3" ]]
+  [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 9 ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "92.5" ]]
   [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
 }
 
 @test "prints a progress line per call and a summary line" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
-  [[ "$output" == *"[ 1/6 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
-  [[ "$output" == *"[ 6/6 ] groq/test-model · problem 2 · attempt 3 · "* ]]
-  [[ "$output" == *"[ 6/6 ] groq/test-model · scoring the answers · "* ]]
+  [[ "$output" == *"[ 1/9 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
+  [[ "$output" == *"[ 9/9 ] groq/test-model · problem 3 · attempt 3 · "* ]]
+  [[ "$output" == *"[ 9/9 ] groq/test-model · scoring the answers · "* ]]
   [[ "${lines[-1]}" == "groq/test-model · 100% passed · 50 tok/s · \$0.0030" ]]
 }
 

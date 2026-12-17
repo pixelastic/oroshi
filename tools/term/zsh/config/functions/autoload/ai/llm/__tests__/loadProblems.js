@@ -17,6 +17,6 @@ describe('loadProblems', () => {
     const problems = await loadProblems();
 
     const actual = problems.map(({ name }) => name);
-    expect(actual).toHaveProperty('0', 'json');
+    expect(actual).toEqual(['json', 'javascript', 'zsh']);
   });
 });

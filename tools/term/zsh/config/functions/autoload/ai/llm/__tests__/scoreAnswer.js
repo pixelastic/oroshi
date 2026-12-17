@@ -210,4 +210,119 @@ describe('scoreAnswer', () => {
       expect(actual).toEqual({ passed: 0, total });
     });
   });
+
+  describe('ZSH problem', () => {
+    let problem;
+    beforeAll(async () => {
+      const problems = await loadProblems();
+      problem = problems.find(({ name }) => name === 'zsh');
+    });
+
+    // Hand-written scripts, never code of a Model
+    const parse =
+      'zparseopts -D -E -- a=flagA b=flagB c=flagC z=flagZ t+:=flagT';
+    const requireOption = `
+      if (( $#flagA + $#flagB + $#flagC == 0 )); then
+        print -u2 'missing option'
+        exit 2
+      fi
+    `;
+    const forbidZ = `
+      if (( $#flagB && $#flagZ )); then
+        print -u2 'z is forbidden with b'
+        exit 2
+      fi
+    `;
+    // The -t values are the even items of flagT, after each "-t" item
+    const printValues = ({
+      counterStart = 1,
+      value = '${(U)flagT[index]}',
+      indexes = 'index = 2; index <= $#flagT; index += 2',
+    } = {}) => `
+      local count=${counterStart}
+      for ((${indexes})); do
+        print "$count: ${value}"
+        (( count++ ))
+      done
+    `;
+    const script = ({
+      checks = [requireOption, forbidZ],
+      values = printValues(),
+    } = {}) => [parse, ...checks, values].join('\n');
+    const reference = script();
+    const noRequirement = script({ checks: [forbidZ] });
+    const noForbidding = script({ checks: [requireOption] });
+    const zeroCounter = script({ values: printValues({ counterStart: 0 }) });
+    const lowerCase = script({
+      values: printValues({ value: '${flagT[index]}' }),
+    });
+    const reversed = script({
+      values: printValues({
+        indexes: 'index = $#flagT; index >= 2; index -= 2',
+      }),
+    });
+    const stdoutError = reference.replaceAll('print -u2', 'print');
+    const total = 14;
+
+    it('passes every test on a correct script', async () => {
+      const actual = await scoreAnswer(problem, reference);
+
+      expect(actual).toEqual({ passed: total, total });
+    });
+
+    it.each([
+      {
+        title:
+          'the tests of a missing option when none of -a, -b, -c is checked',
+        input: noRequirement,
+        expected: total - 3,
+      },
+      {
+        title: 'the tests of -z when -b and -z are accepted together',
+        input: noForbidding,
+        expected: total - 3,
+      },
+      {
+        title: 'the counter tests when the counter starts at 0',
+        input: zeroCounter,
+        expected: total - 4,
+      },
+      {
+        title: 'the order tests when the values are printed in reverse',
+        input: reversed,
+        expected: total - 3,
+      },
+      {
+        title: 'the case test when the values are not in upper case',
+        input: lowerCase,
+        expected: total - 1,
+      },
+      {
+        title: 'the error tests when the error goes to stdout',
+        input: stdoutError,
+        expected: total - 5,
+      },
+    ])('fails $title', async ({ input, expected }) => {
+      const actual = await scoreAnswer(problem, input);
+
+      expect(actual).toEqual({ passed: expected, total });
+    });
+
+    it('strips a Markdown code fence', async () => {
+      const answer = `Here is the script:\n\n\`\`\`zsh\n${reference}\n\`\`\`\n`;
+
+      const actual = await scoreAnswer(problem, answer);
+
+      expect(actual).toEqual({ passed: total, total });
+    });
+
+    it.each([
+      { title: 'a syntax error', answer: 'if (( 1 ; then' },
+      { title: 'prose', answer: 'I cannot write this script.' },
+    ])('passes zero tests on $title', async ({ answer }) => {
+      const actual = await scoreAnswer(problem, answer);
+
+      expect(actual).toEqual({ passed: 0, total });
+    });
+  });
 });
