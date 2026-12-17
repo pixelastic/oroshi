@@ -15,7 +15,6 @@ describe('loadConfig', () => {
     secret: 'EXAMPLE_API_KEY',
     apiPath: 'v1',
     protocol: 'openai',
-    knownModels: ['model-a'],
   };
 
   /**
@@ -42,17 +41,6 @@ describe('loadConfig', () => {
     expect(actual).toEqual({ providers: { example: validProvider } });
   });
 
-  it('accepts a provider without known models', async () => {
-    const { knownModels: _knownModels, ...provider } = validProvider;
-    const filepath = await writeConfig(
-      JSON.stringify({ providers: { example: provider } }),
-    );
-
-    const actual = await loadConfig(filepath);
-
-    expect(actual).toEqual({ providers: { example: provider } });
-  });
-
   it('reads the shipped configuration by default', async () => {
     const actual = await loadConfig();
 
@@ -61,7 +49,6 @@ describe('loadConfig', () => {
       secret: 'GROQ_API_KEY',
       apiPath: 'openai/v1',
       protocol: 'openai',
-      knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
       aliases: {
         small: 'openai/gpt-oss-20b',
         medium: 'openai/gpt-oss-120b',
@@ -77,7 +64,6 @@ describe('loadConfig', () => {
       secret: 'ANTHROPIC_API_KEY_PRO',
       apiPath: 'v1',
       protocol: 'anthropic',
-      knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
       aliases: {
         small: 'claude-haiku-5-5',
         medium: 'claude-sonnet-5-5',
@@ -148,11 +134,6 @@ describe('loadConfig', () => {
       title: 'unknown protocol',
       input: { protocol: 'carrier-pigeon' },
       expected: 'providers.example.protocol must be one of: openai, anthropic',
-    },
-    {
-      title: 'models not strings',
-      input: { knownModels: [42] },
-      expected: 'providers.example.knownModels must be a list of strings',
     },
   ])('throws on $title, naming the problem', async ({ input, expected }) => {
     const content =

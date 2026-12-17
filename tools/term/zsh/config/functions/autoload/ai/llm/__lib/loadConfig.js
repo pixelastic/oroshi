@@ -69,13 +69,6 @@ __ = {
     if (!_.includes(PROTOCOLS, provider.protocol)) {
       return `${path}.protocol must be one of: ${PROTOCOLS.join(', ')}`;
     }
-    const hasValidKnownModels =
-      provider.knownModels === undefined ||
-      (_.isArray(provider.knownModels) &&
-        _.every(provider.knownModels, _.isString));
-    if (!hasValidKnownModels) {
-      return `${path}.knownModels must be a list of strings`;
-    }
     return undefined;
   },
 };

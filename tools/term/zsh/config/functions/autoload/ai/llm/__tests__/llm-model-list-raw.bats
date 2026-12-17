@@ -1,6 +1,6 @@
 bats_load_library 'helper'
 
-@test "prints one line per alias with the five raw fields" {
+@test "prints one line per alias, starting with the five raw fields" {
   bats_run_zsh "llm-model-list-raw"
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai"* ]]
@@ -11,4 +11,21 @@ bats_load_library 'helper'
   bats_run_zsh "llm-model-list-raw"
   [[ "${lines[0]}" == "small▮"* ]]
   [[ "${lines[3]}" == "anthropic/"* ]]
+}
+
+@test "prints nine fields per line" {
+  bats_run_zsh "llm-model-list-raw | awk -F'▮' 'NF != 9' | wc -l"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "0" ]]
+}
+
+@test "appends the price, quality and speed of the catalog entry" {
+  bats_run_zsh "llm-model-list-raw"
+  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮176"* ]]
+  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮55▮147"* ]]
+}
+
+@test "lists the unaliased catalog models of a provider" {
+  bats_run_zsh "llm-model-list-raw"
+  [[ "$output" == *"together/moonshotai/Kimi-K3▮together▮openai▮moonshotai/Kimi-K3▮moonshotai▮"* ]]
 }

@@ -13,35 +13,51 @@ const VENDORS_BY_FAMILY = {
 /**
  * List every name that points to a model, with the model it resolves to
  * @param {object} config - Configuration, as read by loadConfig
- * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path
+ * @param {object[]} catalog - Catalog entries, as read by loadModels
+ * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string, price: object|null, quality: number|null, speed: number|null}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path. A model absent from the catalog gets null price, quality and speed
  */
-export function listModels(config) {
+export function listModels(config, catalog) {
   const globalNames = _.keys(config.aliases);
   const providerNames = _.chain(config.providers)
     .toPairs()
     .sortBy(0)
     .flatMap(([providerName, provider]) =>
-      __.listProviderNames(provider, providerName),
+      __.listProviderNames(provider, providerName, catalog),
     )
     .value();
 
   return _.map([...globalNames, ...providerNames], (name) => {
     const { providerName, protocol, model } = resolveModel(config, name);
     const vendor = __.findVendor(providerName, model);
-    return { alias: name, providerName, protocol, model, vendor };
+    const entry = _.find(catalog, { providerName, model });
+    return {
+      alias: name,
+      providerName,
+      protocol,
+      model,
+      vendor,
+      price: entry?.price ?? null,
+      quality: entry?.quality ?? null,
+      speed: entry?.speed ?? null,
+    };
   });
 }
 
 __ = {
   /**
-   * List the names of a provider: its aliases, then its models without alias
+   * List the names of a provider: its aliases, then its catalog models without alias
    * @param {object} provider - Provider configuration
    * @param {string} providerName - Provider name
+   * @param {object[]} catalog - Catalog entries, as read by loadModels
    * @returns {string[]} Names, as provider/alias or provider/model
    */
-  listProviderNames(provider, providerName) {
+  listProviderNames(provider, providerName, catalog) {
     const aliased = _.values(provider.aliases);
-    const unaliased = _.difference(provider.knownModels ?? [], aliased);
+    const unaliased = _.chain(catalog)
+      .filter({ providerName })
+      .map('model')
+      .difference(aliased)
+      .value();
     return _.map(
       [..._.keys(provider.aliases), ...unaliased],
       (name) => `${providerName}/${name}`,

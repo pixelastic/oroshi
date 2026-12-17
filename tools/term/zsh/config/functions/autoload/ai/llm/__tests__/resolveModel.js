@@ -7,14 +7,12 @@ describe('resolveModel', () => {
     secret: 'GROQ_API_KEY',
     apiPath: 'openai/v1',
     protocol: 'openai',
-    knownModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   };
   const anthropic = {
     upstream: 'https://api.anthropic.com',
     secret: 'ANTHROPIC_API_KEY_PRO',
     apiPath: 'v1',
     protocol: 'anthropic',
-    knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
     aliases: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5' },
   };
   const config = {

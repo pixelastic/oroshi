@@ -9,14 +9,12 @@ describe('llmPrompt', () => {
         secret: 'GROQ_SECRET',
         apiPath: 'openai/v1',
         protocol: 'openai',
-        knownModels: ['openai/gpt-oss-120b'],
       },
       anthropic: {
         upstream: 'https://anthropic.example.com',
         secret: 'ANTHROPIC_SECRET',
         apiPath: 'v1',
         protocol: 'anthropic',
-        knownModels: ['claude-haiku-4-5-20251001'],
       },
       anthropic_second: {
         upstream: 'https://anthropic2.example.com',
@@ -169,7 +167,7 @@ describe('llmPrompt', () => {
     expect(__.callModel).not.toHaveBeenCalled();
   });
 
-  it('sends a model that is not in the known models as is', async () => {
+  it('sends a model that has no alias as is', async () => {
     await llmPrompt({ model: 'groq/some-org/some-model', prompt: 'say ok' });
 
     expect(__.callModel).toHaveBeenCalledWith(

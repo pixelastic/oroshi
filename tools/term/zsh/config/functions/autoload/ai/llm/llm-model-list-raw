@@ -1,8 +1,10 @@
 # List the configured Models, one per line, for machine consumption
-# Fields: alias▮provider▮protocol▮model▮vendor
+# Fields: alias▮provider▮protocol▮model▮vendor▮priceIn▮priceOut▮quality▮speed
 # One line per alias: the global aliases first, then the aliases of each provider.
 # A model without alias is named by its provider/model path. The vendor is who
-# trained the model, whichever provider hosts it
+# trained the model, whichever provider hosts it. The prices (dollars per million
+# tokens), the quality and the speed come from the catalog, and are empty when
+# the catalog has no value
 # Usage:
 # $ llm-model-list-raw
 source help-check || return 0

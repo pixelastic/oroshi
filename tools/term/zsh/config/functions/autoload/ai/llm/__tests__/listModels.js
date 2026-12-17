@@ -10,19 +10,54 @@ describe('listModels', () => {
     providers: {
       groq: {
         protocol: 'openai',
-        knownModels: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
         aliases: { 'gpt-oss-20b': 'openai/gpt-oss-20b' },
       },
       anthropic: {
         protocol: 'anthropic',
-        knownModels: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
         aliases: { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5' },
       },
     },
   };
+  const catalog = [
+    {
+      providerName: 'anthropic',
+      model: 'claude-haiku-5-5',
+      price: { input: 0.1, output: 0.5, cachedInput: 0.01 },
+      quality: 37,
+      speed: 257,
+    },
+    {
+      providerName: 'anthropic',
+      model: 'claude-sonnet-5-5',
+      price: { input: 2, output: 10, cachedInput: 0.1 },
+      quality: 55,
+      speed: 147,
+    },
+    {
+      providerName: 'groq',
+      model: 'openai/gpt-oss-20b',
+      price: { input: 0.05, output: 0.22, cachedInput: 0.05 },
+      quality: null,
+      speed: 176,
+    },
+    {
+      providerName: 'groq',
+      model: 'openai/gpt-oss-120b',
+      price: { input: 0.15, output: 0.6, cachedInput: null },
+      quality: 4,
+      speed: 256,
+    },
+    {
+      providerName: 'unconfigured',
+      model: 'ghost-1',
+      price: { input: 1, output: 1, cachedInput: null },
+      quality: 1,
+      speed: 1,
+    },
+  ];
 
-  it('lists the global aliases, then the aliases of each provider sorted by name', () => {
-    const actual = listModels(config);
+  it('lists the global aliases, then the aliases of each provider sorted by name, then the unaliased catalog models', () => {
+    const actual = listModels(config, catalog);
 
     expect(actual.map((row) => row.alias)).toEqual([
       'small',
@@ -34,8 +69,27 @@ describe('listModels', () => {
     ]);
   });
 
-  it('gives an alias the provider and the model it resolves to', () => {
-    const actual = listModels(config);
+  it('does not list a catalog model twice when an alias points to it', () => {
+    const actual = listModels(config, catalog);
+
+    const models = actual
+      .filter((row) => row.providerName === 'groq')
+      .map((row) => row.model);
+    expect(models).toEqual([
+      'openai/gpt-oss-20b',
+      'openai/gpt-oss-20b',
+      'openai/gpt-oss-120b',
+    ]);
+  });
+
+  it('does not list the models of a provider missing from the configuration', () => {
+    const actual = listModels(config, catalog);
+
+    expect(actual.map((row) => row.model)).not.toContain('ghost-1');
+  });
+
+  it('gives an alias the provider and the model it resolves to, with the price, quality and speed of its catalog entry', () => {
+    const actual = listModels(config, catalog);
 
     expect(actual).toHaveProperty('1', {
       alias: 'large',
@@ -43,13 +97,38 @@ describe('listModels', () => {
       protocol: 'anthropic',
       model: 'claude-sonnet-5-5',
       vendor: 'anthropic',
+      price: { input: 2, output: 10, cachedInput: 0.1 },
+      quality: 55,
+      speed: 147,
     });
   });
 
-  it('names a model without alias by its provider/model path', () => {
-    const actual = listModels(config);
+  it('gives the catalog values of a model without alias', () => {
+    const actual = listModels(config, catalog);
 
-    expect(actual[5]).toHaveProperty('model', 'openai/gpt-oss-120b');
+    expect(actual[5]).toMatchObject({
+      model: 'openai/gpt-oss-120b',
+      price: { input: 0.15, output: 0.6, cachedInput: null },
+      quality: 4,
+      speed: 256,
+    });
+  });
+
+  it('gives a null quality to a catalog entry without quality', () => {
+    const actual = listModels(config, catalog);
+
+    expect(actual[4]).toMatchObject({ quality: null, speed: 176 });
+  });
+
+  it('gives nulls to an alias whose model is missing from the catalog', () => {
+    const actual = listModels(config, []);
+
+    expect(actual[0]).toMatchObject({
+      alias: 'small',
+      price: null,
+      quality: null,
+      speed: null,
+    });
   });
 
   it.each([
@@ -64,7 +143,7 @@ describe('listModels', () => {
       vendor: 'anthropic',
     },
   ])('finds the vendor from $title', ({ input, vendor }) => {
-    const actual = listModels(config);
+    const actual = listModels(config, catalog);
 
     expect(actual.find((row) => row.alias === input)).toHaveProperty(
       'vendor',
@@ -76,11 +155,9 @@ describe('listModels', () => {
     { input: 'gemma-3-27b', vendor: 'google' },
     { input: 'mystery-1', vendor: 'acme' },
   ])('finds $vendor as the vendor of $input', ({ input, vendor }) => {
-    const actual = listModels({
-      providers: {
-        acme: { protocol: 'openai', knownModels: [input] },
-      },
-    });
+    const actual = listModels({ providers: { acme: { protocol: 'openai' } } }, [
+      { providerName: 'acme', model: input, price: null },
+    ]);
 
     expect(actual[0]).toHaveProperty('vendor', vendor);
   });
