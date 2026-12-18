@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -ex
 
-CONFIG_DIR="$(dirname "$0")/config"
+CONFIG_DIR="$(dirname "$(realpath "$0")")/config"
 DEST_DIR=~/.config/hunk
 
 # Generate the final config from a template
 $CONFIG_DIR/generate-config
 
-SCRIPT_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
 
 mkdir -p $DEST_DIR
 ln -fs \

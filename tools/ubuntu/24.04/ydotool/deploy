@@ -6,7 +6,7 @@ set -e
 sudo ln \
   --force \
   --symbolic \
-  "${0:h}/config/ydotoold.service" \
+  "${0:A:h}/config/ydotoold.service" \
   /etc/systemd/system
 
 # Create the socket directory

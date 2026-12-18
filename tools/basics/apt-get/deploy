@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-CONFIG_DIR=$(dirname "$0")/config
+CONFIG_DIR=$(dirname "$(realpath "$0")")/config
 
 sudo ln -fs \
 	$CONFIG_DIR/aptget.conf \

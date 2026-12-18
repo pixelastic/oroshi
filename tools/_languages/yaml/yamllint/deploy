@@ -3,4 +3,4 @@
 set -e
 mkdir --parents ~/.config/yamllint
 
-ln --force --symbolic "${0:h}/config/config.yml" ~/.config/yamllint/config
+ln --force --symbolic "${0:A:h}/config/config.yml" ~/.config/yamllint/config

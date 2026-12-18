@@ -6,7 +6,7 @@
 # $ ./deploy
 set -e
 
-CONFIG_DIRECTORY="${0:h}/config"
+CONFIG_DIRECTORY="${0:A:h}/config"
 DESTINATION_DIRECTORY=~/.config/systemd/user
 
 local timers=($CONFIG_DIRECTORY/*.timer(N))

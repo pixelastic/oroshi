@@ -4,7 +4,7 @@
 # $ tools/ai/claude/deploy
 set -e
 
-CONFIG_DIR="${0:h}/config"
+CONFIG_DIR="${0:A:h}/config"
 
 ln --force --symbolic $CONFIG_DIR/CLAUDE.md ~/CLAUDE.md
 ln --force --symbolic $CONFIG_DIR/settings.json ~/.claude/settings.json

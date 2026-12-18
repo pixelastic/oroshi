@@ -1,6 +1,8 @@
 #!/usr/bin/env zsh
+# Run each keybinding group script
+set -e
 
-"${0:h}/basic"
-"${0:h}/custom"
-"${0:h}/windows"
-"${0:h}/workspaces"
+"${0:A:h}/basic"
+"${0:A:h}/custom"
+"${0:A:h}/windows"
+"${0:A:h}/workspaces"

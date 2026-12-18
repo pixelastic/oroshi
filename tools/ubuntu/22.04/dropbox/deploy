@@ -10,7 +10,7 @@ if [[ ! -v commands[fd] ]]; then
 fi
 
 iconPath="/usr/share/icons/Yaru"
-overwritePath="${0:h}/config"
+overwritePath="${0:A:h}/config"
 
 for newIcon in $overwritePath/*.png; do
   iconBasename="${newIcon:t}"

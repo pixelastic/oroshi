@@ -5,7 +5,7 @@ set -e
 # - a global configuration file
 # - a custom tab_bar.py script
 
-CONFIG_DIR=${0:h}/config
+CONFIG_DIR=${0:A:h}/config
 DEST_DIR=~/.config/kitty
 
 mkdir --parents "$DEST_DIR"

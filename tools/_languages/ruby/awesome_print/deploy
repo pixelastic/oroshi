@@ -2,4 +2,4 @@
 # Link the awesome_print config into ~
 set -e
 
-ln --force --symbolic "${0:h}/config/awesome_print_config.rb" ~/.aprc
+ln --force --symbolic "${0:A:h}/config/awesome_print_config.rb" ~/.aprc

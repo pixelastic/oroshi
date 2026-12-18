@@ -2,7 +2,7 @@
 # Link the editorconfig into ~
 set -ex
 
-CONFIG_DIR=${0:h}/config
+CONFIG_DIR=${0:A:h}/config
 
 ln --force --symbolic \
   $CONFIG_DIR/editorconfig.conf \

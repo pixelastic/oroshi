@@ -1,10 +1,12 @@
 #!/usr/bin/env zsh
-
+# Run each keybinding group script
 # The name of the files follow the headers in Settings > Keyboard Shortcuts
-"${0:h}/launchers"
-"${0:h}/navigation"
-"${0:h}/screenshots"
-"${0:h}/sound-and-media"
-"${0:h}/system"
-"${0:h}/windows"
-"${0:h}/custom"
+set -e
+
+"${0:A:h}/launchers"
+"${0:A:h}/navigation"
+"${0:A:h}/screenshots"
+"${0:A:h}/sound-and-media"
+"${0:A:h}/system"
+"${0:A:h}/windows"
+"${0:A:h}/custom"

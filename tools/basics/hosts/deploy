@@ -2,7 +2,7 @@
 # Generate a custom /etc/hosts file
 set -e
 
-CONFIG_DIR=${0:h}/config
+CONFIG_DIR=${0:A:h}/config
 local LOCAL_DIR=~/.oroshi/private/tools/basics/hosts/config/local/$HOST
 
 # Default

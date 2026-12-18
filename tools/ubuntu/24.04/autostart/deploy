@@ -2,7 +2,7 @@
 # Configure scripts and apps to load at startup
 set -e
 
-CONFIG_DIR="${0:h}/config"
+CONFIG_DIR="${0:A:h}/config"
 DEST_DIR=~/.config/autostart
 
 rm --recursive --force $DEST_DIR

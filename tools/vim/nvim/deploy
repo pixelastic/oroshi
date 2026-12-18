@@ -2,7 +2,7 @@
 # Link the nvim config into ~/.config
 set -e
 
-CONFIG_DIR="${0:h}/config"
+CONFIG_DIR="${0:A:h}/config"
 DEST_DIR=~/.config/nvim
 
 # Create config file

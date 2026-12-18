@@ -3,7 +3,7 @@
 # Usage: ./deploy
 set -e
 
-CONFIG_DIR="${0:h}/config"
+CONFIG_DIR="${0:A:h}/config"
 DEST_DIR=~/.config/jrnl
 
 mkdir --parents "$DEST_DIR"
