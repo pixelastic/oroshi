@@ -12,10 +12,11 @@ setup() {
   export PID_FILE="$BATS_TMP_DIR/state/real-web/xvfb.pid"
   mkdir --parents "$(dirname "$LOCK_FILE")"
 
-  # Xvfb takes display :99, reports it on file descriptor 3, then stays up.
+  # Xvfb takes the display it is given, reports its number on file descriptor 3, then stays up.
+  export REAL_WEB_DISPLAY=":102"
   Xvfb() {
     print -r -- "Xvfb $*" >>"$CALLS"
-    print 99 >&3
+    print -r -- "${1#:}" >&3
     exec sleep 30
   }
   process-name() { echo Xvfb; }
@@ -59,7 +60,7 @@ teardown() {
   bats_run_zsh "DISPLAY=:0 real-web-hide"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$URL_FILE")" == "https://www.decathlon.fr/cart" ]]
-  [[ "$(tail --lines 2 "$CALLS" | head --lines 1)" == *"DISPLAY=:99 start" ]]
+  [[ "$(tail --lines 2 "$CALLS" | head --lines 1)" == *"DISPLAY=127.0.0.1:102 start" ]]
   [[ "$(tail --lines 1 "$CALLS")" == *"goto" ]]
 }
 
@@ -71,7 +72,7 @@ teardown() {
 @test "starts the virtual screen when none runs" {
   bats_run_zsh "DISPLAY=:0 real-web-hide"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$CALLS")" == *"Xvfb -displayfd 3"* ]]
+  [[ "$(cat "$CALLS")" == *"Xvfb :102 -displayfd 3"* ]]
 }
 
 @test "reuses the virtual screen that runs" {
@@ -82,7 +83,7 @@ teardown() {
   bats_run_zsh "DISPLAY=:0 real-web-hide"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" != *"Xvfb"* ]]
-  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=:99 start"* ]]
+  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=127.0.0.1:102 start"* ]]
 }
 
 @test "closes Chrome before it restarts the daemon" {
@@ -92,7 +93,7 @@ teardown() {
 
 @test "restarts the daemon with the virtual DISPLAY" {
   bats_run_zsh "DISPLAY=:0 real-web-hide"
-  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=:99 start"* ]]
+  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=127.0.0.1:102 start"* ]]
   [[ "$(cat "$CALLS")" != *"DISPLAY=:0 start"* ]]
 }
 
@@ -114,5 +115,5 @@ teardown() {
   [[ "$(cat "$URL_FILE")" == "https://www.decathlon.fr/cart" ]]
   [[ "$(grep --count 'start' "$CALLS")" -eq 2 ]]
   [[ "$(grep 'start' "$CALLS" | head --lines 1)" == *"DISPLAY=:0 "* ]]
-  [[ "$(grep 'start' "$CALLS" | tail --lines 1)" == *"DISPLAY=:99 "* ]]
+  [[ "$(grep 'start' "$CALLS" | tail --lines 1)" == *"DISPLAY=127.0.0.1:102 "* ]]
 }

@@ -5,6 +5,8 @@ setup() {
   sourcePrefix="source '${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/ai/real-web/__lib/realWebRestartDaemon.zsh'"
 
   export CALLS="$BATS_TMP_DIR/calls"
+  # A Chrome of the real profile root must not hold the test back
+  export REAL_WEB_PROFILE_ROOT="$BATS_TMP_DIR/profile"
   dev-browser() { print -r -- "DISPLAY=$DISPLAY $*" >>"$CALLS"; }
   bats_mock dev-browser
 }
@@ -39,4 +41,28 @@ setup() {
   bats_run_zsh "${sourcePrefix}; realWebRestartDaemon"
   [[ "$status" -ne 0 ]]
   [[ ! -f "$CALLS" ]]
+}
+
+@test "starts Chrome through the script that fixes the debugging port" {
+  dev-browser() { print -r -- "CHROME=$DEV_BROWSER_CHROME" >>"$CALLS"; }
+  bats_mock dev-browser
+
+  bats_run_zsh "${sourcePrefix}; realWebRestartDaemon :42"
+  [[ "$(tail -n 1 "$CALLS")" == "CHROME=$OROSHI_ROOT/tools/ai/dev-browser/chrome" ]]
+}
+
+@test "gives the daemon the cookie file of the display" {
+  dev-browser() { print -r -- "XAUTHORITY=$XAUTHORITY" >>"$CALLS"; }
+  bats_mock dev-browser
+
+  bats_run_zsh "${sourcePrefix}; XAUTHORITY=/caller/xauth realWebRestartDaemon 127.0.0.1:42 /real-web/xauth"
+  [[ "$(tail -n 1 "$CALLS")" == "XAUTHORITY=/real-web/xauth" ]]
+}
+
+@test "keeps the cookie file of the caller without one for the display" {
+  dev-browser() { print -r -- "XAUTHORITY=$XAUTHORITY" >>"$CALLS"; }
+  bats_mock dev-browser
+
+  bats_run_zsh "${sourcePrefix}; XAUTHORITY=/caller/xauth realWebRestartDaemon :42"
+  [[ "$(tail -n 1 "$CALLS")" == "XAUTHORITY=/caller/xauth" ]]
 }

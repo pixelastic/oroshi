@@ -16,4 +16,4 @@ realWebRequireTools real-web-hide
 realWebCurrentUrl
 
 realWebEnsureScreen
-realWebSwitchDisplay "$REPLY"
+realWebSwitchDisplay "$REPLY" "$REAL_WEB_AUTH_FILE"

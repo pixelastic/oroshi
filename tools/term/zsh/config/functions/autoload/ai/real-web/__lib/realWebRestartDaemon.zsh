@@ -3,7 +3,9 @@
 # Usage:
 # $ source realWebRestartDaemon.zsh
 # $ realWebRestartDaemon :99   # Stops the daemon, waits for the profile to be free, then starts it headed on :99
+# $ realWebRestartDaemon 127.0.0.1:101 ~/xauth   # Same, with the cookie file the display asks for
 # $ realWebSwitchDisplay :0    # Same, and reopens the current page. Prints its URL
+# Without a cookie file, the daemon keeps the XAUTHORITY of the caller.
 # The daemon keeps the DISPLAY it started with, so a daemon that runs on another display must stop first.
 # Chrome only unlocks its profile once it has flushed it, so a start waits for the lock to clear.
 REAL_WEB_PAGE_NAME="main"
@@ -14,6 +16,7 @@ function realWebRestartDaemon() {
   setopt local_options err_return
 
   local display="$1"
+  local authFile="$2"
 
   # Require a display, otherwise the daemon would inherit the wrong one
   if [[ "$display" == "" ]]; then
@@ -31,8 +34,12 @@ function realWebRestartDaemon() {
   local tempFolder="$REAL_WEB_PROFILE_ROOT/v1/tmp"
   mkdir --parents "$tempFolder"
 
+  [[ "$authFile" != "" ]] && local -x XAUTHORITY="$authFile"
+
   # Running a script starts the daemon, which launches a headed Chrome on its DISPLAY
-  DISPLAY="$display" TMPDIR="$tempFolder" dev-browser <<<'await browser.listPages()'
+  # The sandbox can only grant a known debugging port, so Chrome starts through a script that fixes it
+  DISPLAY="$display" TMPDIR="$tempFolder" DEV_BROWSER_CHROME="$OROSHI_ROOT/tools/ai/dev-browser/chrome" \
+    dev-browser <<<'await browser.listPages()'
 }
 
 # Wait until no Chrome holds the profile, so the next Chrome never meets a lock
@@ -72,11 +79,12 @@ function realWebSwitchDisplay() {
   setopt local_options err_return
 
   local display="$1"
+  local authFile="$2"
 
   realWebCurrentUrl
   local url="$REPLY"
 
-  realWebRestartDaemon "$display"
+  realWebRestartDaemon "$display" "$authFile"
 
   # jq quotes the URL as a JavaScript string
   local literal="$(jq \

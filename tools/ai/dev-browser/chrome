@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+# Chrome with a fixed remote debugging port, for dev-browser
+# Usage:
+# $ DEV_BROWSER_CHROME=chrome dev-browser # dev-browser starts Chrome through this script
+# Takes no help flag: it passes every arg on to Chrome.
+set -e
+
+# dev-browser asks for a random port, and a sandbox can only grant a known one.
+# The later flag wins, so this one replaces the random port.
+# The port is granted in the dev-browser concern of the sandbox profile.
+# Chrome picks Wayland over DISPLAY when a Wayland session runs, which opens its window on the
+# real screen. X11 makes it follow DISPLAY, which real-web points at a virtual screen.
+exec /usr/bin/google-chrome \
+  "$@" \
+  --remote-debugging-port=39222 \
+  --ozone-platform=x11

@@ -1,7 +1,7 @@
 # Start a headed Chrome in a hidden virtual screen
 # Usage:
-# $ real-web-start   # Prints the display it used, such as :99
-# Starts Xvfb on a free display, then the dev-browser daemon on that display. A daemon that already runs is restarted.
+# $ real-web-start   # Prints the display it used, such as 127.0.0.1:101
+# Starts Xvfb on its fixed display, then the dev-browser daemon on that display. A daemon that already runs is restarted.
 source help-check || return 0
 setopt local_options err_return
 
@@ -14,6 +14,6 @@ realWebRequireTools real-web-start
 realWebStartScreen
 local display="$REPLY"
 
-realWebRestartDaemon "$display"
+realWebRestartDaemon "$display" "$REAL_WEB_AUTH_FILE"
 
 echo "$display"

@@ -2,12 +2,17 @@
 # Sourced by real-web scripts, never called from the shell.
 # Usage:
 # $ source realWebScreen.zsh
-# $ realWebStartScreen   # Starts Xvfb on a free display, writes it to $REPLY (such as :99)
+# $ realWebStartScreen   # Starts Xvfb on the fixed display, writes it to $REPLY (127.0.0.1:101 by default)
 # $ realWebStopScreen    # Stops the Xvfb that realWebStartScreen recorded
 # $ realWebEnsureScreen  # Writes the display of the running screen to $REPLY, or starts one
 # The process ID of Xvfb lives in $OROSHI_FOLDER_STATE/real-web/xvfb.pid.
+# Clients of the screen need the cookie in $REAL_WEB_AUTH_FILE, as XAUTHORITY.
 REAL_WEB_SCREEN_SIZE="1280x900x24"
 REAL_WEB_SCREEN_ATTEMPTS=50
+# A fixed display, away from :0 which the Wayland session serves with Xwayland. Tests override it.
+# The sandbox grants the TCP port of each display (6000 + its number) in the dev-browser concern.
+REAL_WEB_DISPLAY="${REAL_WEB_DISPLAY:-:101}"
+REAL_WEB_AUTH_FILE="$OROSHI_FOLDER_STATE/real-web/xauth"
 
 function realWebStartScreen() {
   setopt local_options err_return no_monitor
@@ -21,11 +26,29 @@ function realWebStartScreen() {
   # A screen from a previous start would leak, so stop it first
   realWebStopScreen
 
-  # Xvfb picks a free display and writes its number on file descriptor 3
+  # An empty file drops the cookie of a previous start, where a missing file would make xauth warn
+  # Only the user may read the cookie
+  (umask 077 && : >|"$REAL_WEB_AUTH_FILE")
+
+  # xauth has no long flags
+  # zsh-lint disable=noShortFlags
+  xauth \
+    -q \
+    -f "$REAL_WEB_AUTH_FILE" \
+    add "$REAL_WEB_DISPLAY" MIT-MAGIC-COOKIE-1 "$(mcookie)"
+
+  # A sandbox refuses the abstract X11 socket, and X clients then give up without trying the socket file.
+  # So Xvfb listens on TCP only, and refuses any client without the cookie of this start.
+  # Xvfb must not pick the display itself: with -nolisten local it takes :0,
+  # which a Wayland session already serves with Xwayland, so Chrome would open on the real screen.
+  # Xvfb writes the display number on file descriptor 3 once it is ready.
   Xvfb \
+    "$REAL_WEB_DISPLAY" \
     -displayfd 3 \
+    -auth "$REAL_WEB_AUTH_FILE" \
     -screen 0 "$REAL_WEB_SCREEN_SIZE" \
-    -nolisten tcp \
+    -listen tcp \
+    -nolisten unix \
     -nolisten local \
     3>"$displayFile" >"$logFile" 2>&1 &!
   print -r -- "$!" >|"$directory/xvfb.pid"
@@ -38,13 +61,13 @@ function realWebStartScreen() {
   done
 
   if [[ ! -s "$displayFile" ]]; then
-    echoerr "real-web: Xvfb did not report its display"
+    echoerr "real-web: Xvfb did not start on $REAL_WEB_DISPLAY"
     [[ -s "$logFile" ]] && echoerr "$(<"$logFile")"
     realWebStopScreen
     return 1
   fi
 
-  REPLY=":$(<"$displayFile")"
+  REPLY="127.0.0.1:$(<"$displayFile")"
 }
 
 function realWebStopScreen() {
@@ -88,5 +111,5 @@ function realWebEnsureScreen() {
     return
   fi
 
-  REPLY=":$(<"$displayFile")"
+  REPLY="127.0.0.1:$(<"$displayFile")"
 }

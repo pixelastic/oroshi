@@ -8,13 +8,17 @@ setup() {
   export CALLS="$BATS_TMP_DIR/calls"
   export PID_FILE="$BATS_TMP_DIR/state/real-web/xvfb.pid"
 
-  # Xvfb takes display :99, reports it on file descriptor 3, then stays up. dev-browser logs its calls and the DISPLAY it sees.
+  # Xvfb takes the display it is given, reports its number on file descriptor 3, then stays up.
+  # dev-browser logs its calls and the DISPLAY it sees.
+  export REAL_WEB_DISPLAY=":102"
   Xvfb() {
     print -r -- "Xvfb $*" >>"$CALLS"
-    print 99 >&3
+    print -r -- "${1#:}" >&3
     exec sleep 30
   }
-  dev-browser() { print -r -- "dev-browser DISPLAY=$DISPLAY $*" >>"$CALLS"; }
+  dev-browser() {
+    print -r -- "dev-browser DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY $*" >>"$CALLS"
+  }
   process-name() { echo Xvfb; }
   bats_mock Xvfb dev-browser process-name
 
@@ -27,17 +31,38 @@ teardown() {
   return 0
 }
 
-@test "starts Xvfb on a free display and passes it to the daemon" {
+@test "starts Xvfb on the display of the environment and passes it to the daemon" {
   bats_run_zsh "real-web-start"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$CALLS")" == *"Xvfb -displayfd 3"* ]]
-  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=:99 "* ]]
+  [[ "$(cat "$CALLS")" == *"Xvfb :102 "* ]]
+  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=127.0.0.1:102 "* ]]
+}
+
+@test "starts Xvfb on display :101 when the environment sets none" {
+  unset REAL_WEB_DISPLAY
+  bats_run_zsh "unset REAL_WEB_DISPLAY; real-web-start"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == *"Xvfb :101 "* ]]
+}
+
+@test "listens on TCP only, behind a cookie" {
+  # A sandbox refuses the abstract X11 socket, so clients reach Xvfb over TCP
+  bats_run_zsh "real-web-start"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == *"-auth $BATS_TMP_DIR/state/real-web/xauth "* ]]
+  [[ "$(cat "$CALLS")" == *"-listen tcp -nolisten unix -nolisten local"* ]]
+  [[ "$(xauth -f "$BATS_TMP_DIR/state/real-web/xauth" list)" == *":102  MIT-MAGIC-COOKIE-1  "* ]]
+}
+
+@test "passes the cookie to the daemon" {
+  bats_run_zsh "real-web-start"
+  [[ "$(cat "$CALLS")" == *"XAUTHORITY=$BATS_TMP_DIR/state/real-web/xauth "* ]]
 }
 
 @test "starts the daemon headed, never headless" {
   bats_run_zsh "real-web-start"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=:99"* ]]
+  [[ "$(cat "$CALLS")" == *"dev-browser DISPLAY=127.0.0.1:102"* ]]
   [[ "$(cat "$CALLS")" != *"--headless"* ]]
 }
 
@@ -55,12 +80,12 @@ teardown() {
 
   bats_run_zsh "real-web-start"
   [[ "$status" -eq 0 ]]
-  [[ "$(cat "$DAEMON_FILE")" == ":99" ]]
+  [[ "$(cat "$DAEMON_FILE")" == "127.0.0.1:102" ]]
 }
 
 @test "prints the display it used" {
   bats_run_zsh "real-web-start"
-  [[ "$output" == ":99" ]]
+  [[ "$output" == "127.0.0.1:102" ]]
 }
 
 @test "replaces the virtual screen of a previous start" {
@@ -78,6 +103,13 @@ teardown() {
   bats_run_zsh "${hideCommand} Xvfb; real-web-start"
   [[ "$status" -ne 0 ]]
   [[ "$output" == *"Xvfb is not installed"* ]]
+  [[ ! -f "$CALLS" ]]
+}
+
+@test "fails with a clear message when xauth is missing" {
+  bats_run_zsh "${hideCommand} xauth; real-web-start"
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"xauth is not installed"* ]]
   [[ ! -f "$CALLS" ]]
 }
 
