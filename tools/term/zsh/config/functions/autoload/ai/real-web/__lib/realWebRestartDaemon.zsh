@@ -26,8 +26,13 @@ function realWebRestartDaemon() {
 
   realWebWaitProfileFree
 
+  # Chrome binds its singleton socket in a random folder of its temp folder.
+  # A sandbox can only grant a known folder, so Chrome gets one inside the profile root.
+  local tempFolder="$REAL_WEB_PROFILE_ROOT/v1/tmp"
+  mkdir --parents "$tempFolder"
+
   # Running a script starts the daemon, which launches a headed Chrome on its DISPLAY
-  DISPLAY="$display" dev-browser <<<'await browser.listPages()'
+  DISPLAY="$display" TMPDIR="$tempFolder" dev-browser <<<'await browser.listPages()'
 }
 
 # Wait until no Chrome holds the profile, so the next Chrome never meets a lock

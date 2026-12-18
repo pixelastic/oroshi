@@ -88,3 +88,15 @@ teardown() {
   [[ "$output" == *"dev-browser is not installed"* ]]
   [[ ! -f "$CALLS" ]]
 }
+
+@test "starts the daemon with a temp folder inside the dev-browser folder" {
+  # Chrome binds its singleton socket in its temp folder, so a sandbox can only grant a folder it knows
+  export REAL_WEB_PROFILE_ROOT="$BATS_TMP_DIR/dev-browser"
+  dev-browser() { print -r -- "dev-browser TMPDIR=$TMPDIR $*" >>"$CALLS"; }
+  bats_mock dev-browser
+
+  bats_run_zsh "real-web-start"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == *"dev-browser TMPDIR=$BATS_TMP_DIR/dev-browser/v1/tmp "* ]]
+  [[ -d "$BATS_TMP_DIR/dev-browser/v1/tmp" ]]
+}
