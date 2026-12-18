@@ -2,4 +2,4 @@
 # Link the js-beautify config into ~
 set -e
 
-ln --force --symbolic "${0:h}/config/jsbeautifyrc.json" ~/.jsbeautifyrc
+ln --force --symbolic "${0:A:h}/config/jsbeautifyrc.json" ~/.jsbeautifyrc

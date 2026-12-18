@@ -2,4 +2,4 @@
 # Link the rubocop config into ~
 set -e
 
-ln --force --symbolic "${0:h}/config/config.yml" ~/.rubocop.yml
+ln --force --symbolic "${0:A:h}/config/config.yml" ~/.rubocop.yml

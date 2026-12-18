@@ -2,5 +2,5 @@
 # Link the tidy config files into ~
 set -e
 
-ln --force --symbolic "${0:h}/config/tidyrc" ~/.tidyrc
-ln --force --symbolic "${0:h}/config/tidycheckrc" ~/.tidycheckrc
+ln --force --symbolic "${0:A:h}/config/tidyrc" ~/.tidyrc
+ln --force --symbolic "${0:A:h}/config/tidycheckrc" ~/.tidycheckrc

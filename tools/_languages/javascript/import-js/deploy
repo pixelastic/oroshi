@@ -1,5 +1,0 @@
-#!/usr/bin/env zsh
-# Link the import-js config into ~
-set -e
-
-ln --force --symbolic "${0:h}/config/importjs.js" ~/.importjs.js

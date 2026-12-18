@@ -3,7 +3,7 @@
 set -e
 
 # Paths
-configFile="${0:h}/config/gemrc"
+configFile="${0:A:h}/config/gemrc"
 destFile=~/.gemrc
 
 # Link the config file
