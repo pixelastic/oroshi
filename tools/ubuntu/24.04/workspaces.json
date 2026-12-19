@@ -1,0 +1,7 @@
+{
+  "workspaces": { "backstage": 0, "main": 1, "spotify": 2 },
+  "classes": {
+    "oroshi-real-web": "backstage",
+    "spotify.Spotify": "spotify"
+  }
+}

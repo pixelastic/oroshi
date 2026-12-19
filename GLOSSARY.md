@@ -87,4 +87,6 @@ _Avoid_: number
 - [Job](tools/term/zsh/config/functions/autoload/job/__docs/GLOSSARY.md) — Job,
   One-shot, Recurring, Schedule, State, Last result, Run — vocabulary for
   scheduled scripts
+- [Ubuntu desktop](tools/ubuntu/24.04/GLOSSARY.md) — Workspaces, Workspace map,
+  Main, Backstage, Spotify, Placement class, Mode, Top bar
 - [Private](private/GLOSSARY.md) — The glossaries of the private submodule

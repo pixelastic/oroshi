@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import { WindowPlacement } from './windowPlacement.js';
 
 const HOME = GLib.get_home_dir();
 const MODES_DIR = `${HOME}/local/state/modes`;
@@ -80,6 +81,7 @@ class OroshiModes {
     this._loadColors();
     this._createIndicators();
     this._setupMonitors();
+    this._windowPlacement = new WindowPlacement();
 
     Main.panel.addToStatusArea('oroshi-modes', this._button, 0, 'right');
   }
@@ -251,6 +253,7 @@ class OroshiModes {
    * Tear down all monitors, remove the panel button, release references
    */
   destroy() {
+    this._windowPlacement.destroy();
     for (const monitor of this._monitors) {
       monitor.cancel();
     }

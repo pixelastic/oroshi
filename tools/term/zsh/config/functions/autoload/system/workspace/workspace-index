@@ -1,0 +1,33 @@
+# Get the index of a workspace, counted from 0 as wmctrl does
+# Usage:
+# $ workspace-index backstage      # 0
+# $ workspace-index main --reply   # Write to $REPLY, no echo
+source help-check || return 0
+setopt local_options err_return
+
+local flagReply=()
+zparseopts -E -D \
+  -reply=flagReply
+
+local isReply=${#flagReply}
+local workspaceName="$1"
+
+# The map is read on every call, so a change applies at once
+local mapFile="${MOCK_OROSHI_WORKSPACE_MAP:-$OROSHI_ROOT/tools/ubuntu/24.04/workspaces.json}"
+local workspaceIndex="$(jq \
+  --raw-output \
+  --arg name "$workspaceName" \
+  '.workspaces[$name] // empty' \
+  "$mapFile")"
+
+# A name absent from the map is an error
+if [[ "$workspaceIndex" == "" ]]; then
+  echoerr "workspace-index: unknown workspace '$workspaceName' (not in $mapFile)"
+  return 1
+fi
+
+if [[ $isReply == "1" ]]; then
+  REPLY=$workspaceIndex
+  return 0
+fi
+echo $workspaceIndex
