@@ -1,0 +1,120 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/lib/market/scanner/__tests__/readCards.js b/lib/market/scanner/__tests__/readCards.js
+index 75e731a..7d952e0 100644
+--- a/lib/market/scanner/__tests__/readCards.js
++++ b/lib/market/scanner/__tests__/readCards.js
+@@ -98,34 +98,35 @@ describe('readCards', () => {
+       return `  /items/${2000 + index}-codex | Broken card ${index} | https://images.vinted.net/${2000 + index}.jpg`;
+     }
+ 
+-    it('gives the Query, the page, the counts, the ratio and every unread card when there are fewer than 5', () => {
+-      const actual = readError(buildPage(8, 2));
+-
+-      const expected = [
+-        'Only 8 of 10 cards (80%) could be read for the query "warhammer codex", page 3.',
+-        'The cards do not follow the expected format.',
+-        'Examples of unread cards (the scan log has them all):',
+-        exampleLine(0),
+-        exampleLine(1),
+-      ].join('\n');
+-      expect(actual).toHaveProperty('message', expected);
+-    });
+-
+-    it('lists 5 examples when more than 5 cards are unread', () => {
+-      const actual = readError(buildPage(10, 8));
+-
+-      const expected = [
+-        'Only 10 of 18 cards (56%) could be read for the query "warhammer codex", page 3.',
+-        'The cards do not follow the expected format.',
+-        'Examples of unread cards (the scan log has them all):',
+-        exampleLine(0),
+-        exampleLine(1),
+-        exampleLine(2),
+-        exampleLine(3),
+-        exampleLine(4),
+-      ].join('\n');
+-      expect(actual).toHaveProperty('message', expected);
+-    });
++    it.each([
++      {
++        title: 'every unread card when there are fewer than 5',
++        read: 8,
++        unread: 2,
++        counts: 'Only 8 of 10 cards (80%)',
++        listed: [0, 1],
++      },
++      {
++        title: '5 examples when more than 5 cards are unread',
++        read: 10,
++        unread: 8,
++        counts: 'Only 10 of 18 cards (56%)',
++        listed: [0, 1, 2, 3, 4],
++      },
++    ])(
++      'gives the Query, the page, the counts, the ratio and $title',
++      ({ read, unread, counts, listed }) => {
++        const actual = readError(buildPage(read, unread));
++
++        const expected = [
++          `${counts} could be read for the query "warhammer codex", page 3.`,
++          'The cards do not follow the expected format.',
++          'Examples of unread cards (the scan log has them all):',
++          ...listed.map(exampleLine),
++        ].join('\n');
++        expect(actual).toHaveProperty('message', expected);
++      },
++    );
+   });
+ 
+   describe('read cards', () => {

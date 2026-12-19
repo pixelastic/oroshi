@@ -1,0 +1,3 @@
+fix(dl-cancel): kill only the item process when cancelling a Batch download
+
+Cancelling a Download that belongs to a Batch used to target the Batch pid from meta.json, so it could kill the whole Batch or refuse a queued item that had just started. It now stops only the item's own process from its pid file, so the Batch continues with the next Download.

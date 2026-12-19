@@ -1,0 +1,3 @@
+feat(claude): extend session retention to 90 days and slow statusline refresh
+
+Claude session data is now kept for 90 days before cleanup, so older conversations remain available. The statusline script runs once a minute instead of every 5 seconds, which cuts background process overhead.

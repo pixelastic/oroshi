@@ -1,0 +1,3 @@
+fix(img-resize): clear compressed mark after resizing an image
+
+Resizing an image previously left the "compressed" mark in place, so a following img-min run skipped it with "Already compressed". Resized images are now treated as new and can be recompressed, while foreign comment metadata is preserved.

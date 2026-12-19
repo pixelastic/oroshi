@@ -1,0 +1,3 @@
+refactor(make): extract webhook type constant into shared module
+
+The webhook type name was duplicated in the create and search modules. It now lives in a single shared module, so both use the same value and it can only drift in one place.

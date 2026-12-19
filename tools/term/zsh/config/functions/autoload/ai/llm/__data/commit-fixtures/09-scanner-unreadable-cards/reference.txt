@@ -1,0 +1,3 @@
+feat(scanner): fail scan when too many cards on a page are unreadable
+
+A page of 10 or more cards with fewer than 90% read now throws a SCAN_CARDS_UNREADABLE error listing the query, page, counts and examples of unread cards. This surfaces Vinted card format changes instead of silently passing incomplete pages on, while pages read before the bad one are still handed over.

@@ -1,0 +1,136 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/tools/ai/claude/config/hooks/allow-list.json b/tools/ai/claude/config/hooks/allow-list.json
+index d5877ed6e..e4525e752 100644
+--- a/tools/ai/claude/config/hooks/allow-list.json
++++ b/tools/ai/claude/config/hooks/allow-list.json
+@@ -677,6 +677,7 @@
+   "refactor-start",
+   "review",
+   "review-diff",
++  "review-start",
+   "rg",
+   "rmdir-guarded",
+   "rm-guarded",
+diff --git a/tools/term/zsh/config/functions/autoload/img/__tests__/img-resize.bats b/tools/term/zsh/config/functions/autoload/img/__tests__/img-resize.bats
+new file mode 100644
+index 000000000..64b3c56a4
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/img/__tests__/img-resize.bats
+@@ -0,0 +1,45 @@
++bats_load_library 'helper'
++
++# Generated once, read-only: a 64x64 PNG
++setup_file() {
++	export FIXTURE_DIR="$(mktemp --directory)"
++	magick -size 64x64 plasma:fractal "$FIXTURE_DIR/raw.png"
++}
++
++teardown_file() {
++	rm --recursive --force "$FIXTURE_DIR"
++}
++
++# Each test works on its own copy, since the scripts overwrite the file
++setup() {
++	bats_tmp_dir
++	bats_disable_worktree_aware
++	libFile="${OROSHI_ROOT}/tools/term/zsh/config/functions/autoload/img/__lib/compressed.zsh"
++	cp "$FIXTURE_DIR/raw.png" "$BATS_TMP_DIR/raw.png"
++}
++
++@test "resizing a marked image removes the mark" {
++	bats_run_zsh "source '$libFile' && addCompressedMark '$BATS_TMP_DIR/raw.png' && img-resize '$BATS_TMP_DIR/raw.png' 32 && img-is-compressed '$BATS_TMP_DIR/raw.png'"
++	[[ "$status" -eq 1 ]]
++}
++
++@test "compress, resize, recompress does not print Already compressed" {
++	bats_run_zsh "img-min '$BATS_TMP_DIR/raw.png' && img-resize '$BATS_TMP_DIR/raw.png' 32 && img-min '$BATS_TMP_DIR/raw.png'"
++	[[ "$output" != *"Already compressed"* ]]
++}
++
++@test "the recompressed image is marked again" {
++	bats_run_zsh "img-min '$BATS_TMP_DIR/raw.png' && img-resize '$BATS_TMP_DIR/raw.png' 32 && md5sum '$BATS_TMP_DIR/raw.png' && img-min '$BATS_TMP_DIR/raw.png' && md5sum '$BATS_TMP_DIR/raw.png' && img-is-compressed '$BATS_TMP_DIR/raw.png'"
++	[[ "$status" -eq 0 ]]
++
++	# The file must have been rewritten by the second compression
++	local checksums
++	mapfile -t checksums < <(echo "$output" | grep --only-matching --extended-regexp '^[0-9a-f]{32}')
++	[[ "${checksums[0]}" != "${checksums[1]}" ]]
++}
++
++@test "a foreign Comment survives the resize" {
++	magick "$BATS_TMP_DIR/raw.png" -set comment "foreign" "$BATS_TMP_DIR/raw.png"
++	bats_run_zsh "img-resize '$BATS_TMP_DIR/raw.png' 32 && exiftool -s3 -Comment '$BATS_TMP_DIR/raw.png'"
++	[[ "$output" == *"foreign"* ]]
++}
+diff --git a/tools/term/zsh/config/functions/autoload/img/img-resize b/tools/term/zsh/config/functions/autoload/img/img-resize
+index c5b1802bf..96fd185c1 100644
+--- a/tools/term/zsh/config/functions/autoload/img/img-resize
++++ b/tools/term/zsh/config/functions/autoload/img/img-resize
+@@ -9,6 +9,7 @@
+ # $ img-resize image.jpg 3000x5000 --upscale    # Force a resize to bigger image
+ # $ img-resize image.jpg 200x250 --no-ratio     # Do not respect aspect ratio
+ setopt local_options err_return
++source "${functions_source[$0]:A:h}/__lib/compressed.zsh"
+ zparseopts -E -D \
+   -completion=flagCompletion \
+   -no-ratio=flagNoRatio \
+@@ -82,6 +83,9 @@ for input in $inputs; do
+   magick mogrify \
+     -resize "${finalDimensions}" \
+     ${input:a}
++
++  # The resized file is a new image, so it can be compressed again
++  removeCompressedMark ${input:a}
+   echo "✔ ${input} resized"
+ done

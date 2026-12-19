@@ -1,0 +1,3 @@
+refactor(scanner): parametrize readCards unread-card error tests
+
+Merge the two near-identical error message tests into a single table-driven test. Adding new unread-card scenarios now takes one data row instead of a duplicated test body.

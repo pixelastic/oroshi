@@ -126,6 +126,15 @@ then recomputes `hidden` for the whole **Catalog**.
 
 _Avoid_: eval, test run
 
+**Commit fixture**:
+
+A frozen record of the commit workflow in `__data/commit-fixtures/`: the exact
+input sent to the **Models**, and the reference message of Sonnet. The fixtures
+include a snapshot of the commit prompt, so a change of the live prompt does not
+change them.
+
+_Avoid_: sample, test case
+
 ## Relationships
 
 - A **Prompt**, an **Agent** and a **Chat** differ by the number of user inputs

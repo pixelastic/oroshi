@@ -1,0 +1,127 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph-auto-next.bats b/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph-auto-next.bats
+index 6c222d758..a5e2b961b 100644
+--- a/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph-auto-next.bats
++++ b/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph-auto-next.bats
+@@ -37,6 +37,16 @@ mock_collaborators() {
+   [[ "$(tail -n 1 "$CALLS")" == "claude --permission-mode auto /ralph-review $PRD_DIR" ]]
+ }
+ 
++@test "runs the review with a 5 minute prompt cache TTL" {
++  mock_collaborators
++  claude() { echo "TTL:$CLAUDE_CODE_PROMPT_CACHE_TTL" >>"$CALLS"; }
++  bats_mock claude
++  export PROGRESS="3▮3"
++  bats_run_zsh "ralph-auto-next $PRD_DIR"
++  [[ "$status" -eq 0 ]]
++  [[ "$(tail -n 1 "$CALLS")" == "TTL:5m" ]]
++}
++
+ @test "does not run ralph --auto after the last issue" {
+   mock_collaborators
+   export PROGRESS="3▮3"
+diff --git a/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph.bats b/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph.bats
+index f77957554..df507737d 100644
+--- a/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph.bats
++++ b/tools/term/zsh/config/functions/autoload/ai/ralph/__tests__/ralph.bats
+@@ -69,6 +69,18 @@ mock_plan_directory() {
+   [[ "$output" == *"--permission-mode auto"* ]]
+ }
+ 
++@test "launches Claude with a 5 minute prompt cache TTL" {
++  ralph-is-running() { return 1; }
++  git-directory-root() { echo "$BATS_TMP_DIR"; }
++  claude() { echo "TTL:$CLAUDE_CODE_PROMPT_CACHE_TTL"; }
++  bats_mock ralph-is-running git-directory-root claude
++
++  mock_plan_directory
++  bats_run_zsh "ralph '$WORKTREE'"
++  [[ "$status" -eq 0 ]]
++  [[ "$output" == *"TTL:5m"* ]]
++}
++
+ @test "clears ralph.json after Claude exits (happy path)" {
+   ralph-is-running() { return 1; }
+   git-directory-root() { echo "$BATS_TMP_DIR"; }
+diff --git a/tools/term/zsh/config/functions/autoload/ai/ralph/ralph b/tools/term/zsh/config/functions/autoload/ai/ralph/ralph
+index 7e0ab7cf1..553c077d0 100644
+--- a/tools/term/zsh/config/functions/autoload/ai/ralph/ralph
++++ b/tools/term/zsh/config/functions/autoload/ai/ralph/ralph
+@@ -44,7 +44,10 @@ cd "$(git-directory-root)"
+ local permissionMode="acceptEdits"
+ [[ "$mode" == "auto" ]] && permissionMode="auto"
+ local claudeExit=0
+-claude --permission-mode "$permissionMode" "/ralph $dir" || claudeExit=$?
++CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
++  claude \
++  --permission-mode "$permissionMode" \
++  "/ralph $dir" || claudeExit=$?
+ 
+ # Always clear the lock, even on failure
+ ralph-clear "$dir"
+diff --git a/tools/term/zsh/config/functions/autoload/ai/ralph/ralph-auto-next b/tools/term/zsh/config/functions/autoload/ai/ralph/ralph-auto-next
+index b93dc2470..610bddc2a 100644
+--- a/tools/term/zsh/config/functions/autoload/ai/ralph/ralph-auto-next
++++ b/tools/term/zsh/config/functions/autoload/ai/ralph/ralph-auto-next
+@@ -23,7 +23,10 @@ local totalCount=$progress[2]
+ 
+ # After the last issue, review everything we did so far instead of starting a new session
+ if [[ "$doneCount" == "$totalCount" ]]; then
+-  claude --permission-mode auto "/ralph-review ${planDirectory}"
++  CLAUDE_CODE_PROMPT_CACHE_TTL=5m \
++    claude \
++    --permission-mode auto \
++    "/ralph-review ${planDirectory}"
+   return $?
+ fi

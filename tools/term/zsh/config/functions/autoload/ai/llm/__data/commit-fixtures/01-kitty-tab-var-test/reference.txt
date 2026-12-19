@@ -1,0 +1,3 @@
+test(kitty-tab-create): verify --var is not forwarded to kitty-remote launch
+
+Adds a test asserting that the `--var` option passed to `kitty-tab-create` is consumed by the function and does not appear in the arguments handed to `kitty-remote launch`. This guards against the flag leaking through to kitty and causing unexpected behavior.

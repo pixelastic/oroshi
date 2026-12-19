@@ -1,0 +1,253 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/tools/ai/claude/config/hooks/allow-list.json b/tools/ai/claude/config/hooks/allow-list.json
+index 5e68db5a3..840d63d1f 100644
+--- a/tools/ai/claude/config/hooks/allow-list.json
++++ b/tools/ai/claude/config/hooks/allow-list.json
+@@ -516,6 +516,8 @@
+   "make-scenario-search",
+   "make-scenario-update",
+   "make-webhook-create",
++  "make-webhook-disable",
++  "make-webhook-enable",
+   "make-webhook-list",
+   "make-webhook-list-raw",
+   "make-webhook-read",
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-disable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-disable.js
+new file mode 100644
+index 000000000..da90623ce
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-disable.js
+@@ -0,0 +1,15 @@
++// make-webhook-disable.js
++import { parseBinArgs } from '@oroshi/api-shared/parseBinArgs.js';
++import { runBin } from '@oroshi/api-shared/runBin.js';
++import { setAccount } from '../setAccount.js';
++import { webhookDisable } from '../webhook/webhookDisable.js';
++
++await runBin(async () => {
++  // The id is the positional argument
++  const { positional, named } = parseBinArgs({
++    setAccount,
++    options: {},
++  });
++  const output = await webhookDisable({ webhookId: positional, ...named });
++  console.log(JSON.stringify(output, null, 2));
++});
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-enable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-enable.js
+new file mode 100644
+index 000000000..f85aa015c
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/bin/make-webhook-enable.js
+@@ -0,0 +1,15 @@
++// make-webhook-enable.js
++import { parseBinArgs } from '@oroshi/api-shared/parseBinArgs.js';
++import { runBin } from '@oroshi/api-shared/runBin.js';
++import { setAccount } from '../setAccount.js';
++import { webhookEnable } from '../webhook/webhookEnable.js';
++
++await runBin(async () => {
++  // The id is the positional argument
++  const { positional, named } = parseBinArgs({
++    setAccount,
++    options: {},
++  });
++  const output = await webhookEnable({ webhookId: positional, ...named });
++  console.log(JSON.stringify(output, null, 2));
++});
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookDisable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookDisable.js
+new file mode 100644
+index 000000000..70528304a
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookDisable.js
+@@ -0,0 +1,23 @@
++import { __, webhookDisable } from '../webhookDisable.js';
++
++describe('webhookDisable', () => {
++  beforeEach(() => {
++    vi.spyOn(__, 'callApi').mockReturnValue({ success: true });
++    vi.spyOn(__, 'webhookRead').mockReturnValue({ id: 'formatted' });
++  });
++
++  it('calls the disable endpoint of the Webhook id', async () => {
++    await webhookDisable({ webhookId: 123 });
++
++    expect(__.callApi).toHaveBeenCalledWith('hooks/123/disable', {
++      method: 'POST',
++    });
++  });
++
++  it('returns the Webhook, as read would', async () => {
++    const actual = await webhookDisable({ webhookId: 123 });
++
++    expect(__.webhookRead).toHaveBeenCalledWith({ idOrUrl: 123 });
++    expect(actual).toEqual({ id: 'formatted' });
++  });
++});
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookEnable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookEnable.js
+new file mode 100644
+index 000000000..9f7d51941
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/__tests__/webhookEnable.js
+@@ -0,0 +1,23 @@
++import { __, webhookEnable } from '../webhookEnable.js';
++
++describe('webhookEnable', () => {
++  beforeEach(() => {
++    vi.spyOn(__, 'callApi').mockReturnValue({ success: true });
++    vi.spyOn(__, 'webhookRead').mockReturnValue({ id: 'formatted' });
++  });
++
++  it('calls the enable endpoint of the Webhook id', async () => {
++    await webhookEnable({ webhookId: 123 });
++
++    expect(__.callApi).toHaveBeenCalledWith('hooks/123/enable', {
++      method: 'POST',
++    });
++  });
++
++  it('returns the Webhook, as read would', async () => {
++    const actual = await webhookEnable({ webhookId: 123 });
++
++    expect(__.webhookRead).toHaveBeenCalledWith({ idOrUrl: 123 });
++    expect(actual).toEqual({ id: 'formatted' });
++  });
++});
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookDisable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookDisable.js
+new file mode 100644
+index 000000000..262e2601f
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookDisable.js
+@@ -0,0 +1,24 @@
++import { callApi } from '../callApi.js';
++import { webhookRead } from './webhookRead.js';
++
++export let __;
++
++/**
++ * Disable one Webhook of the Team, so it stops accepting data
++ * @param {object} options - Id of the Webhook
++ * @param {number|string} options.webhookId - Webhook ID
++ * @returns {Promise<object>} The Webhook, formatted
++ */
++export async function webhookDisable(options) {
++  const { webhookId } = options;
++
++  await __.callApi(`hooks/${webhookId}/disable`, { method: 'POST' });
++
++  // The API answers only a confirmation, so read the full Webhook
++  return await __.webhookRead({ idOrUrl: webhookId });
++}
++
++__ = {
++  callApi,
++  webhookRead,
++};
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookEnable.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookEnable.js
+new file mode 100644
+index 000000000..44a5e3549
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookEnable.js
+@@ -0,0 +1,24 @@
++import { callApi } from '../callApi.js';
++import { webhookRead } from './webhookRead.js';
++
++export let __;
++
++/**
++ * Enable one Webhook of the Team, so it accepts data
++ * @param {object} options - Id of the Webhook
++ * @param {number|string} options.webhookId - Webhook ID
++ * @returns {Promise<object>} The Webhook, formatted
++ */
++export async function webhookEnable(options) {
++  const { webhookId } = options;
++
++  await __.callApi(`hooks/${webhookId}/enable`, { method: 'POST' });
++
++  // The API answers only a confirmation, so read the full Webhook
++  return await __.webhookRead({ idOrUrl: webhookId });
++}
++
++__ = {
++  callApi,
++  webhookRead,
++};
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-disable b/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-disable
+new file mode 100644
+index 000000000..28bdab321
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-disable
+@@ -0,0 +1,8 @@
++# Disable a Make webhook by its ID, so it stops accepting data, and print it as JSON
++# Usage:
++# $ make-webhook-disable 123
++# $ make-webhook-disable 123 --account perso
++setopt local_options err_return
++
++local libDir="${functions_source[$0]:A:h:h}/__lib"
++node "${libDir}/bin/make-webhook-disable.js" "$@"
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-enable b/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-enable
+new file mode 100644
+index 000000000..05dec8254
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/webhook/make-webhook-enable
+@@ -0,0 +1,8 @@
++# Enable a Make webhook by its ID, so it accepts data, and print it as JSON
++# Usage:
++# $ make-webhook-enable 123
++# $ make-webhook-enable 123 --account perso
++setopt local_options err_return
++
++local libDir="${functions_source[$0]:A:h:h}/__lib"
++node "${libDir}/bin/make-webhook-enable.js" "$@"

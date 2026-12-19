@@ -1,0 +1,123 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookCreate.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookCreate.js
+index 5581bde52..4f6dfc00e 100644
+--- a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookCreate.js
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookCreate.js
+@@ -1,11 +1,10 @@
+ import { callApi } from '../callApi.js';
+ import { getConfig } from '../getConfig.js';
+ import { formatWebhook } from './formatWebhook.js';
++import { webhookType } from './webhookType.js';
+ 
+ export let __;
+ 
+-const WEBHOOK_TYPE = 'gateway-webhook';
+-
+ /**
+  * Create one Webhook in the Team. Make gives it a new token and URL
+  * @param {object} options - Content of the Webhook
+@@ -23,7 +22,7 @@ export async function webhookCreate(options) {
+     body: {
+       name,
+       teamId: Number(teamId),
+-      typeName: WEBHOOK_TYPE,
++      typeName: webhookType,
+       method: false,
+       headers: false,
+       stringify: false,
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookSearch.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookSearch.js
+index b19daf79f..67cce629f 100644
+--- a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookSearch.js
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookSearch.js
+@@ -5,11 +5,10 @@ import { getConfig } from '../getConfig.js';
+ import { pageSizes } from '../pageSizes.js';
+ import { paginate } from '../paginate.js';
+ import { formatWebhook } from './formatWebhook.js';
++import { webhookType } from './webhookType.js';
+ 
+ export let __;
+ 
+-const WEBHOOK_TYPE = 'gateway-webhook';
+-
+ /**
+  * Search the Webhooks of the Team by name, and tell if more exist
+  * @param {object} [options] - Search options
+@@ -28,7 +27,7 @@ export async function webhookSearch(options = {}) {
+         {
+           query: {
+             teamId,
+-            typeName: WEBHOOK_TYPE,
++            typeName: webhookType,
+             name: query || undefined,
+             'pg[offset]': offset,
+             'pg[limit]': pageLimit,
+@@ -40,7 +39,7 @@ export async function webhookSearch(options = {}) {
+         response.hooks,
+         (hook) =>
+           String(hook.teamId) === String(teamId) &&
+-          hook.typeName === WEBHOOK_TYPE,
++          hook.typeName === webhookType,
+       );
+     },
+     { limit, pageSize: pageSizes.webhook },
+diff --git a/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookType.js b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookType.js
+new file mode 100644
+index 000000000..bfdcb6eac
+--- /dev/null
++++ b/tools/term/zsh/config/functions/autoload/api/make/__lib/webhook/webhookType.js
+@@ -0,0 +1,4 @@
++/**
++ * The type name Make gives to a Webhook
++ */
++export const webhookType = 'gateway-webhook';

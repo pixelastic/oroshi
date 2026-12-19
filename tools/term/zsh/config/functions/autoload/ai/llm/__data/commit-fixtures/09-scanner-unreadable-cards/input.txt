@@ -1,0 +1,324 @@
+# Commit Writer
+
+## Overview
+
+Generate one commit message in Conventional Commits format. Output only the
+message — no explanations, no analysis, no code blocks.
+
+## Core Workflow
+
+### Step 1 — Identify the change
+
+Goal: isolate the single most significant change in the diff.
+
+Read the diff. If it touches multiple unrelated areas, pick ONE most significant
+change. Ignore the rest.
+
+Consider changes inside of `plans/` to be of less importance than other changes.
+
+### Step 2 — Write the subject line
+
+Goal: produce a subject line that stands alone.
+
+Format: `type(scope): description`
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`,
+`plan`
+
+- `plan` — creation or deletion of a ralph plan directory
+
+- Imperative mood, ≤72 characters
+- Must stand alone — someone reading `git log` should understand the change
+  without the diff
+
+### Step 3 — Write the body
+
+Goal: state the concrete impact in plain prose.
+
+Skip the body only when the change is purely mechanical with no context to add:
+typo fix, dependency version bump, branch merge, whitespace-only. If in doubt,
+write it.
+
+2 sentences max. What problem is solved, what is now possible, what is
+prevented.
+
+Never enumerate. Describe the outcome, not the mechanism.
+
+### Step 4 — Output
+
+Goal: emit the message and nothing else.
+
+Plain text only. No attribution, no code blocks, no preamble, no explanation.
+
+diff --git a/lib/market/scanner/__tests__/readCards.js b/lib/market/scanner/__tests__/readCards.js
+index 770555b..75e731a 100644
+--- a/lib/market/scanner/__tests__/readCards.js
++++ b/lib/market/scanner/__tests__/readCards.js
+@@ -1,3 +1,4 @@
++import { _ } from 'golgoth';
+ import { __, readCards } from '../readCards.js';
+ 
+ describe('readCards', () => {
+@@ -17,6 +18,116 @@ describe('readCards', () => {
+     imageUrl: 'https://images.vinted.net/456.jpg',
+   };
+ 
++  /**
++   * Build a page of cards
++   * @param {number} readCount - Number of cards that parse
++   * @param {number} unreadCount - Number of cards that do not parse
++   * @returns {object[]} Cards as read from the DOM
++   */
++  function buildPage(readCount, unreadCount) {
++    const read = _.times(readCount, (index) => ({
++      ...codex,
++      href: `/items/${1000 + index}-codex`,
++    }));
++    const unread = _.times(unreadCount, (index) => ({
++      href: `/items/${2000 + index}-codex`,
++      title: `Broken card ${index}`,
++      imageUrl: `https://images.vinted.net/${2000 + index}.jpg`,
++    }));
++    return [...read, ...unread];
++  }
++
++  /**
++   * Read a page and return the error it throws
++   * @param {object[]} cards - Cards as read from the DOM
++   * @returns {Error|null} The thrown error, or null
++   */
++  function readError(cards) {
++    let actual = null;
++    try {
++      readCards(cards, context);
++    } catch (error) {
++      actual = error;
++    }
++    return actual;
++  }
++
++  describe('check', () => {
++    it.each([
++      { title: 'exactly 90% are read', read: 9, unread: 1 },
++      { title: 'every card is read', read: 10, unread: 0 },
++      { title: 'a page of 9 cards has every card unread', read: 0, unread: 9 },
++    ])('does not throw when $title', ({ read, unread }) => {
++      const actual = readError(buildPage(read, unread));
++
++      expect(actual).toBeNull();
++    });
++
++    it.each([
++      { title: '2 of 10 cards are unread', read: 8, unread: 2 },
++      { title: '2 of 11 cards are unread', read: 9, unread: 2 },
++      { title: 'every card of 10 is unread', read: 0, unread: 10 },
++    ])('throws when $title', ({ read, unread }) => {
++      const actual = readError(buildPage(read, unread));
++
++      expect(actual).toHaveProperty('code', 'SCAN_CARDS_UNREADABLE');
++    });
++
++    it('counts a duplicate id as read', () => {
++      const input = [...buildPage(8, 1), codex, codex];
++
++      const actual = readError(input);
++
++      expect(actual).toBeNull();
++    });
++
++    it('still logs the unread cards of a page that passes', () => {
++      readCards(buildPage(9, 1), context);
++
++      expect(__.log).toHaveBeenCalledTimes(1);
++    });
++  });
++
++  describe('error', () => {
++    /**
++     * Build the line of an unread card, as listed in the error
++     * @param {number} index - Index of the unread card
++     * @returns {string} Line of the card
++     */
++    function exampleLine(index) {
++      return `  /items/${2000 + index}-codex | Broken card ${index} | https://images.vinted.net/${2000 + index}.jpg`;
++    }
++
++    it('gives the Query, the page, the counts, the ratio and every unread card when there are fewer than 5', () => {
++      const actual = readError(buildPage(8, 2));
++
++      const expected = [
++        'Only 8 of 10 cards (80%) could be read for the query "warhammer codex", page 3.',
++        'The cards do not follow the expected format.',
++        'Examples of unread cards (the scan log has them all):',
++        exampleLine(0),
++        exampleLine(1),
++      ].join('\n');
++      expect(actual).toHaveProperty('message', expected);
++    });
++
++    it('lists 5 examples when more than 5 cards are unread', () => {
++      const actual = readError(buildPage(10, 8));
++
++      const expected = [
++        'Only 10 of 18 cards (56%) could be read for the query "warhammer codex", page 3.',
++        'The cards do not follow the expected format.',
++        'Examples of unread cards (the scan log has them all):',
++        exampleLine(0),
++        exampleLine(1),
++        exampleLine(2),
++        exampleLine(3),
++        exampleLine(4),
++      ].join('\n');
++      expect(actual).toHaveProperty('message', expected);
++    });
++  });
++
+   describe('read cards', () => {
+     it('returns the Listings of the cards that parse', () => {
+       const actual = readCards([codex, broken], context);
+diff --git a/lib/market/scanner/__tests__/scanQuery.js b/lib/market/scanner/__tests__/scanQuery.js
+index b69ead3..6067fd9 100644
+--- a/lib/market/scanner/__tests__/scanQuery.js
++++ b/lib/market/scanner/__tests__/scanQuery.js
+@@ -35,6 +35,19 @@ describe('scanQuery', () => {
+     });
+   }
+ 
++  /**
++   * Build cards that cannot be read
++   * @param {number} count - Number of cards
++   * @returns {object[]} Cards as read from the DOM
++   */
++  function brokenCards(count) {
++    return _.times(count, (index) => ({
++      href: `/items/${9000 + index}-codex`,
++      title: 'Broken',
++      imageUrl: '',
++    }));
++  }
++
+   /**
+    * Build a stubbed Playwright page
+    * @param {object} options - Options
+@@ -301,6 +314,37 @@ describe('scanQuery', () => {
+       });
+     });
+ 
++    it('throws on a bad page and never hands it to onPage', async () => {
++      const page = stubPage({
++        pages: [[...fullPage(1, 8), ...brokenCards(2)]],
++      });
++      const onPage = vi.fn().mockReturnValue(0);
++
++      let actual = null;
++      try {
++        await scanQuery(page, 'warhammer codex', { pageLimit: 2, onPage });
++      } catch (error) {
++        actual = error;
++      }
++
++      expect(actual).toHaveProperty('code', 'SCAN_CARDS_UNREADABLE');
++      expect(onPage).not.toHaveBeenCalled();
++    });
++
++    it('keeps routed the pages read before a bad page', async () => {
++      const page = stubPage({ pages: [fullPage(1), brokenCards(10)] });
++      const onPage = vi.fn().mockReturnValue(0);
++
++      try {
++        await scanQuery(page, 'warhammer codex', { pageLimit: 5, onPage });
++      } catch {
++        // The pages handed are what this test reads
++      }
++
++      expect(onPage).toHaveBeenCalledTimes(1);
++      expect(onPage).toHaveProperty('mock.calls.0.1.page', 1);
++    });
++
+     it('keeps the pages already handed when a later page fails', async () => {
+       const page = stubPage({ pages, statuses: [200, 429] });
+       const onPage = vi.fn().mockReturnValue(0);
+diff --git a/lib/market/scanner/readCards.js b/lib/market/scanner/readCards.js
+index 988aae3..048cd5a 100644
+--- a/lib/market/scanner/readCards.js
++++ b/lib/market/scanner/readCards.js
+@@ -1,22 +1,31 @@
+ import { _ } from 'golgoth';
++import { firostError } from 'firost';
+ import { log } from '../../shared/log/index.js';
+ import { parseCard } from './parseCard.js';
+ 
++// A page below this size is too small for the ratio to mean anything
++const MIN_CHECKED_CARDS = 10;
++const MIN_READ_RATIO = 0.9;
++const EXAMPLE_COUNT = 5;
++
+ export let __;
+ 
+ /**
+  * Read the cards of one result page, and log the ones that cannot be read
+  * A card is read when parseCard returns a Listing. A card seen twice is read
+- * once, and the duplicate is not logged.
++ * once, and the duplicate is not logged. A page of 10 cards or more with fewer
++ * than 90% of its cards read is a sign that Vinted changed its cards.
+  * @param {object[]} cards - Raw cards as { href, title, imageUrl }
+  * @param {object} context - Where the cards come from
+  * @param {string} context.query - Query text
+  * @param {number} context.page - Result page number
+  * @returns {object[]} Listings, one per id, as { id, url, title, brand, condition, price, imageUrl }
++ * @throws {Error} SCAN_CARDS_UNREADABLE when fewer than 90% of the cards of a page of 10 or more are read
+  */
+ export function readCards(cards, context) {
+   const { query, page } = context;
+   const listings = [];
++  const unreadCards = [];
+   _.each(cards, (card) => {
+     const listing = parseCard(card);
+     if (!listing) {
+@@ -24,14 +33,46 @@ export function readCards(cards, context) {
+         'scan',
+         `    unread card (query "${query}", page ${page}): ${card.href} | ${card.title} | ${card.imageUrl}`,
+       );
++      unreadCards.push(card);
+       return;
+     }
+     listings.push(listing);
+   });
+ 
++  const readRatio = listings.length / cards.length;
++  if (cards.length >= MIN_CHECKED_CARDS && readRatio < MIN_READ_RATIO) {
++    throw __.unreadableError(cards.length, unreadCards, context);
++  }
++
+   return _.uniqBy(listings, 'id');
+ }
+ 
+ __ = {
++  /**
++   * Build the error of a page whose cards cannot be read
++   * @param {number} cardCount - Number of cards of the page
++   * @param {object[]} unreadCards - Cards that do not parse
++   * @param {object} context - Where the cards come from, as { query, page }
++   * @returns {Error} SCAN_CARDS_UNREADABLE error
++   */
++  unreadableError(cardCount, unreadCards, context) {
++    const { query, page } = context;
++    const readCount = cardCount - unreadCards.length;
++    const percent = _.round((readCount / cardCount) * 100);
++    const examples = _.chain(unreadCards)
++      .take(EXAMPLE_COUNT)
++      .map((card) => `  ${card.href} | ${card.title} | ${card.imageUrl}`)
++      .join('\n')
++      .value();
++    return firostError(
++      'SCAN_CARDS_UNREADABLE',
++      [
++        `Only ${readCount} of ${cardCount} cards (${percent}%) could be read for the query "${query}", page ${page}.`,
++        'The cards do not follow the expected format.',
++        'Examples of unread cards (the scan log has them all):',
++        examples,
++      ].join('\n'),
++    );
++  },
+   log,
+ };
