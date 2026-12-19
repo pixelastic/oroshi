@@ -7,7 +7,7 @@ setup() {
   export CALLS="$BATS_TMP_DIR/calls"
 
   # Fake Kitty: window 77 is the tangent, and every call is logged in order
-  kitty-window-list-raw() { printf '77▮2▮tangent▮tangent=1\n'; }
+  kitty-window-list-raw() { printf '77▮2▮slug▮tangent:session/slug▮\n'; }
   kitty-window-focus() { echo "focus $1" >>"$CALLS"; }
   kitty-window-tab-id() { echo "2"; }
   kitty-remote() { echo "remote $*" >>"$CALLS"; }

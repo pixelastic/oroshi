@@ -500,6 +500,7 @@
   "kitty-window-highlight-reset",
   "kitty-window-id-by-name",
   "kitty-window-is-active",
+  "kitty-window-list-raw",
   "kitty-window-send-text",
   "kitty-window-text",
   "last",

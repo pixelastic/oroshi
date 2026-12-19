@@ -12,7 +12,8 @@ local ownTabId="$(kitty-window-tab-id)"
 local isOwnTab=0
 for rawLine in ${(f)"$(kitty-window-list-raw --tab "$ownTabId")"}; do
   local fields=(${(@ps/▮/)rawLine})
-  [[ ":$fields[4]" == *:tangent=* ]] && isOwnTab=1
+  # The marker sits in the tab title ("slug▮tangent:session/slug"), so the split makes it field 4
+  [[ "$fields[4]" == tangent:* ]] && isOwnTab=1
 done
 [[ $isOwnTab == 0 ]] && return 0
 
