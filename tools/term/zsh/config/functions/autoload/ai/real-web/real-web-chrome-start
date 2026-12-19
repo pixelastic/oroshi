@@ -1,0 +1,27 @@
+# Start the real Chrome outside the sandbox, on its debugging port
+# Usage:
+# $ real-web-chrome-start   # Does nothing when Chrome already runs
+# Run it by hand, from a normal terminal. Agents then attach with `dev-browser --connect 39222`.
+# Chrome starts detached, on a dedicated profile, through the launcher tools/ai/dev-browser/chrome.
+source help-check || return 0
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
+
+# Nothing to start when Chrome already runs
+real-web-chrome-is-running && return 0
+
+# Chrome 136+ ignores the port on its default profile, so dev-browser gives it a dedicated one
+process-detach \
+  dev-browser chrome \
+  --port "$REAL_WEB_CHROME_PORT" \
+  --chrome "$OROSHI_ROOT/tools/ai/dev-browser/chrome"
+
+local attempt
+for attempt in {1..$REAL_WEB_CHROME_ATTEMPTS}; do
+  real-web-chrome-is-running && return 0
+  sleep 0.1
+done
+
+echoerr "real-web-chrome-start: Chrome did not answer on port $REAL_WEB_CHROME_PORT"
+return 1

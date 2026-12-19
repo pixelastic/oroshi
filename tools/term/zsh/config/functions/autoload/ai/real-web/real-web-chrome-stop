@@ -1,0 +1,15 @@
+# Stop the real Chrome
+# Usage:
+# $ real-web-chrome-stop   # Closes Chrome, and does nothing when none runs
+source help-check || return 0
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
+
+# The oldest process of the class is the main Chrome, the others are its children
+local pid="$(pgrep --oldest --full -- "--class=$REAL_WEB_CHROME_CLASS")"
+
+# Nothing to stop when no Chrome runs
+[[ "$pid" == "" ]] && return 0
+
+process-kill "$pid"

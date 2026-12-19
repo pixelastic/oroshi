@@ -5,12 +5,13 @@
 # Takes no help flag: it passes every arg on to Chrome.
 set -e
 
-# dev-browser asks for a random port, and a sandbox can only grant a known one.
+# dev-browser asks for a random port, and agents attach to a known one.
 # The later flag wins, so this one replaces the random port.
-# The port is granted in the dev-browser concern of the sandbox profile.
-# Chrome picks Wayland over DISPLAY when a Wayland session runs, which opens its window on the
-# real screen. X11 makes it follow DISPLAY, which real-web points at a virtual screen.
+# Chrome picks Wayland over DISPLAY when a Wayland session runs. A hidden workspace freezes
+# requestAnimationFrame on native Wayland, so X11 is forced.
+# The class lets the workspace map place the window on its workspace.
 exec /usr/bin/google-chrome \
   "$@" \
   --remote-debugging-port=39222 \
-  --ozone-platform=x11
+  --ozone-platform=x11 \
+  --class=oroshi-real-web

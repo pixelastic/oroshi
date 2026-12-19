@@ -1,0 +1,14 @@
+# Succeed when the real Chrome answers on its debugging port
+# Usage:
+# $ real-web-chrome-is-running && echo "Chrome runs"
+source help-check || return 0
+setopt local_options err_return
+
+source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
+
+curl \
+  --silent \
+  --fail \
+  --max-time 1 \
+  --output /dev/null \
+  "http://127.0.0.1:$REAL_WEB_CHROME_PORT/json/version"
