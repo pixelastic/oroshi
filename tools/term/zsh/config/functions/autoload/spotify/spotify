@@ -1,4 +1,4 @@
-# Start spotify docked into the tray, or toggle play/pause if already started
+# Start spotify, or toggle play/pause if already started
 # See
 # https://stackoverflow.com/questions/10408816/how-do-i-use-the-nohup-command-without-getting-nohup-out
 # for nohup syntax
@@ -10,25 +10,6 @@ if spotify-is-running; then
   return
 fi
 
-# In latest Ubuntu version, I'm loading spotify in its own workspace, fullscreen
-if [[ $(ubuntu-version) == "24.04" ]]; then
-  # Go to bottom workspace
-  workspace-switch 3
-
-  # Start spotify and wait a bit
-  nohup /snap/bin/spotify &>/dev/null &
-  sleep 5
-
-  # Move back to main workspace
-  workspace-switch 2
-  return 0
-fi
-
-# In older Ubuntu version, I'm using a hack to keep it in the top bar
-nohup \
-  kdocker \
-  -qol \
-  -d 15 \
-  -i /home/tim/.oroshi/tools/worktools/spotify/config/spotify.svg \
-  /snap/bin/spotify \
-  </dev/null >/dev/null 2>&1 &
+# Spotify ignores --class, so the window placement moves it to its workspace
+# through the workspace map (class spotify.Spotify)
+nohup /snap/bin/spotify &>/dev/null &
