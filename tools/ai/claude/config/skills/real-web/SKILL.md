@@ -22,10 +22,10 @@ of it.
 
 ## Common Rationalizations
 
-| Rationalization                       | Reality                                                     |
-| ------------------------------------- | ----------------------------------------------------------- |
-| "I know how to drive the browser"     | The reference holds the start, hand-over and payment rules. |
-| "I'll copy the steps into this skill" | Two copies drift. The reference is the single source.       |
+| Rationalization                       | Reality                                                      |
+| ------------------------------------- | ------------------------------------------------------------ |
+| "I know how to drive the browser"     | The reference holds the Chrome, hand-over and payment rules. |
+| "I'll copy the steps into this skill" | Two copies drift. The reference is the single source.        |
 
 ## Checklist
 
