@@ -1,0 +1,13 @@
+# Check that the commit message judge picks the good message of every rigged pair
+# Each pair (__data/rigged-pairs/) holds a diff, a good message and a bad one.
+# The judge sees each pair twice, once in each order. This calls Claude Opus for
+# real, so it spends money: 2 calls for each of the 10 pairs. Run it by hand
+# after any change of the judge prompt. It exits with 1 if the judge ever picks
+# a bad message
+# Usage:
+# $ llm-judge-validate
+source help-check || return 0
+setopt local_options err_return
+
+local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-judge-validate.js
+node "$binFile"

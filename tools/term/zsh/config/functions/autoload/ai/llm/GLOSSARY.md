@@ -135,6 +135,24 @@ change them.
 
 _Avoid_: sample, test case
 
+**Judge**:
+
+Claude Opus, asked to pick the better of two commit messages for a diff. It sees
+them as `A` and `B`, in a random order, and never learns which one is the
+reference. `judgePair` asks it twice with the order swapped: the candidate
+`win`s or `loss`es only when it gets the same result both times, and every other
+case is a `tie`.
+
+_Avoid_: grader, evaluator
+
+**Rigged pair**:
+
+A diff with a good commit message and a deliberately bad one, in
+`__data/rigged-pairs/`. `llm-judge-validate` checks that the **Judge** picks the
+good message, in both orders.
+
+_Avoid_: control, canary
+
 ## Relationships
 
 - A **Prompt**, an **Agent** and a **Chat** differ by the number of user inputs

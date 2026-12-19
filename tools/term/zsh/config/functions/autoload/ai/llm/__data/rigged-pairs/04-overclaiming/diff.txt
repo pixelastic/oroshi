@@ -1,0 +1,9 @@
+--- a/src/cache.js
++++ b/src/cache.js
+@@ -1,5 +1,5 @@
+-const TTL_MS = 60 * 1000;
++const TTL_MS = 5 * 60 * 1000;
+ 
+ export function isFresh(entry, now = Date.now()) {
+   return now - entry.createdAt < TTL_MS;
+ }

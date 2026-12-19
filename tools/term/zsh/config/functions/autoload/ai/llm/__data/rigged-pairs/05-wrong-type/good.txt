@@ -1,0 +1,3 @@
+fix(parse): throw a clear error when a line has no "="
+
+Before, `value.trim()` crashed with "Cannot read properties of undefined".

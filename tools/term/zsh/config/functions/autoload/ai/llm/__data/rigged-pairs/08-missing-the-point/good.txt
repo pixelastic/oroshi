@@ -1,0 +1,3 @@
+build: stop emitting files when TypeScript reports an error
+
+Also bump lodash from 4.17.20 to 4.17.21.

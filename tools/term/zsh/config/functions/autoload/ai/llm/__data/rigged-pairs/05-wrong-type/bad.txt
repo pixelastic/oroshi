@@ -1,0 +1,1 @@
+docs(parse): update the parse function

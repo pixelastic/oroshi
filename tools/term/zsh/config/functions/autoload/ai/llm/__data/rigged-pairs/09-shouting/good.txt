@@ -1,0 +1,1 @@
+test(greet): cover the greeting without a name

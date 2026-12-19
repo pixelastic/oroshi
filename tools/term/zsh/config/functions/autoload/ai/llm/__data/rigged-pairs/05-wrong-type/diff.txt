@@ -1,0 +1,9 @@
+--- a/src/parse.js
++++ b/src/parse.js
+@@ -4,6 +4,9 @@ export function parse(line) {
+   const [key, value] = line.split("=");
++  if (value === undefined) {
++    throw new Error(`Missing "=" in line: ${line}`);
++  }
+   return { key: key.trim(), value: value.trim() };
+ }

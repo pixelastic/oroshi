@@ -1,0 +1,14 @@
+--- a/src/greet.test.js
++++ b/src/greet.test.js
+@@ -1,6 +1,12 @@
+ import { greet } from "./greet.js";
+ 
+ describe("greet", () => {
+   it("greets by name", () => {
+     expect(greet("Ada")).toEqual("Hello, Ada!");
+   });
++
++  it("greets the world when no name is given", () => {
++    expect(greet()).toEqual("Hello, world!");
++  });
+ });

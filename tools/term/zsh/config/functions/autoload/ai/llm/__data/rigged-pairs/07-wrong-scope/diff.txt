@@ -1,0 +1,7 @@
+--- a/lib/auth/token.js
++++ b/lib/auth/token.js
+@@ -2,5 +2,5 @@
+ export function isExpired(token, now = Date.now()) {
+-  return token.expiresAt < now;
++  return token.expiresAt <= now;
+ }

@@ -1,0 +1,12 @@
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,7 @@
+   "scripts": {
+-    "build": "tsc",
++    "build": "tsc --noEmitOnError",
+     "test": "vitest run"
+   },
+   "dependencies": {
+-    "lodash": "^4.17.20"
++    "lodash": "^4.17.21"
+   }

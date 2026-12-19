@@ -1,0 +1,10 @@
+--- a/README.md
++++ b/README.md
+@@ -10,3 +10,8 @@ npm install
+ ## Usage
+ 
+ Run `npm start` to launch the server.
++
++## Testing
++
++Run `npm test` to run the unit tests. The tests need no network.

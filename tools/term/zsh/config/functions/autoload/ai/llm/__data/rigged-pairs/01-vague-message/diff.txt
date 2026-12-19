@@ -1,0 +1,10 @@
+--- a/src/slugify.js
++++ b/src/slugify.js
+@@ -1,6 +1,8 @@
+ export function slugify(text) {
+-  return text.toLowerCase().replace(/ /g, "-");
++  return text
++    .toLowerCase()
++    .replace(/[^a-z0-9]+/g, "-")
++    .replace(/^-+|-+$/g, "");
+ }

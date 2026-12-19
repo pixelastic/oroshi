@@ -1,0 +1,8 @@
+--- a/src/config.js
++++ b/src/config.js
+@@ -3,7 +3,7 @@ const defaults = {
+   host: "localhost",
+-  port: 3000,
++  port: 8080,
+   debug: false,
+ };

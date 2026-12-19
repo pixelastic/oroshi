@@ -1,0 +1,1 @@
+feat(config): add a debug mode

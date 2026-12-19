@@ -1,0 +1,7 @@
+--- a/src/flags.js
++++ b/src/flags.js
+@@ -1,4 +1,4 @@
+ export function isEnabled(flags, name) {
+-  return flags[name] === true;
++  return flags[name] !== false;
+ }

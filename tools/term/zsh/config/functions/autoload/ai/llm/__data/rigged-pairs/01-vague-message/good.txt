@@ -1,0 +1,3 @@
+fix(slugify): strip punctuation and trim dashes from slugs
+
+The old version only replaced spaces, so "Hello, World!" became "hello,-world!". It now replaces every run of non-alphanumeric characters with one dash and trims the dashes at both ends.

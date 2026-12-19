@@ -1,0 +1,1 @@
+perf(cache): extend the entry TTL from 1 to 5 minutes

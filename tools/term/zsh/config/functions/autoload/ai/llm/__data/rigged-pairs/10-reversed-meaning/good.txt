@@ -1,0 +1,3 @@
+fix(flags): enable a flag by default unless it is set to false
+
+A missing flag used to count as disabled. It now counts as enabled, and only an explicit `false` disables it.
