@@ -1,0 +1,25 @@
+# Score a Model on commit messages, and write its quality.commit in the Catalog
+# The Model writes a commit message for each of the 10 commit fixtures, and
+# Claude Opus judges it against the reference of Sonnet, in both orders. The
+# score is (wins - losses) / 10, from -1 to 1. It never changes hidden, price,
+# speed or quality.prompt. The judge spends money, 2 calls per fixture. The
+# progress goes to stderr, the summary line to stdout.
+# The tests set LLM_BENCHMARK_CATALOG (Catalog file to write) and
+# LLM_BENCHMARK_TIMEOUT_MS (timeout of a call of the Model)
+# Usage:
+# $ llm-model-benchmark-commit <provider/model>
+# $ llm-model-benchmark-commit together/openai/gpt-oss-120b
+# $ llm-model-benchmark-commit anthropic/claude-haiku-5-5
+source help-check || return 0
+setopt local_options err_return
+
+local modelPath="$1"
+
+# Guard: nothing to benchmark
+if [[ "$modelPath" == "" ]]; then
+  echoerr "Usage: llm-model-benchmark-commit <provider/model>"
+  return 1
+fi
+
+local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-benchmark-commit.js
+node "$binFile" "$modelPath"

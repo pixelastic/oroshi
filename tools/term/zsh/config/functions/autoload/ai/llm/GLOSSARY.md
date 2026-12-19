@@ -126,6 +126,17 @@ then recomputes `hidden` for the whole **Catalog**.
 
 _Avoid_: eval, test run
 
+**Commit benchmark**:
+
+The run of all **Commit fixtures** on one **Model**, with
+`llm-model-benchmark-commit`. The **Model** writes a message for each fixture,
+and the **Judge** compares it with the reference. The score is `(wins - losses)`
+divided by the number of fixtures, from -1 to 1. It writes only `quality.commit`
+in the **Catalog**, and never changes `hidden`. A failed call of the **Model**
+is a loss.
+
+_Avoid_: commit eval
+
 **Commit fixture**:
 
 A frozen record of the commit workflow in `__data/commit-fixtures/`: the exact
