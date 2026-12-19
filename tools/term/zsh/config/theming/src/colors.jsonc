@@ -380,7 +380,8 @@
     "model-together":         "orange",
     "model-groq":             "orange",
     "model-parakeet":         "gray",
-    "postprocess-midjourney": "purple"
+    "postprocess-midjourney": "purple",
+    "chrome-running":         "blue"
   },
 
   // Notion

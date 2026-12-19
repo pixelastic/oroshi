@@ -8,6 +8,12 @@ import { WindowPlacement } from './windowPlacement.js';
 const HOME = GLib.get_home_dir();
 const MODES_DIR = `${HOME}/local/state/modes`;
 const COLORS_PATH = `${HOME}/.oroshi/tools/term/zsh/config/theming/dist/colors.json`;
+const CHROME_PORT = 39222;
+const CHROME_PROBE_INTERVAL_SECONDS = 2;
+const CHROME_ICON = {
+  icon: 'chrome-running.svg',
+  color: 'modes-chrome-running',
+};
 
 const INDICATORS = [
   {
@@ -71,6 +77,8 @@ class OroshiModes {
     this._colors = {};
     this._entries = [];
     this._monitors = [];
+    this._chromeCancellable = new Gio.Cancellable();
+    this._chromeTimer = null;
 
     this._button = new PanelMenu.Button(0.0, 'OroshiModes', false);
     this._box = new St.BoxLayout({
@@ -80,7 +88,9 @@ class OroshiModes {
 
     this._loadColors();
     this._createIndicators();
+    this._createChromeIndicator();
     this._setupMonitors();
+    this._startChromeProbe();
     this._windowPlacement = new WindowPlacement();
 
     Main.panel.addToStatusArea('oroshi-modes', this._button, 0, 'right');
@@ -184,6 +194,66 @@ class OroshiModes {
   }
 
   /**
+   * Create the Chrome indicator, hidden until the debugging port answers.
+   * It is a state, not a mode, so it stays out of this._entries.
+   */
+  _createChromeIndicator() {
+    this._chromeIcon = new St.Icon({
+      icon_size: 20,
+      style_class: 'system-status-icon oroshi-mode-icon',
+    });
+    this._chromeBin = new St.Bin({ child: this._chromeIcon, visible: false });
+    this._box.add_child(this._chromeBin);
+    this._applyChromeColor();
+  }
+
+  /**
+   * Set the Chrome icon from the current colors
+   */
+  _applyChromeColor() {
+    const hex = this._colors[CHROME_ICON.color] || '#ffffff';
+    this._chromeIcon.gicon = this._makeGicon(CHROME_ICON.icon, hex);
+  }
+
+  /**
+   * Probe the debugging port now, then on a timer
+   */
+  _startChromeProbe() {
+    this._probeChrome();
+    this._chromeTimer = GLib.timeout_add_seconds(
+      GLib.PRIORITY_DEFAULT,
+      CHROME_PROBE_INTERVAL_SECONDS,
+      () => {
+        this._probeChrome();
+        return GLib.SOURCE_CONTINUE;
+      },
+    );
+  }
+
+  /**
+   * Connect to the debugging port without blocking the shell, then show the
+   * Chrome indicator if the connection succeeds and hide it otherwise
+   */
+  _probeChrome() {
+    const client = new Gio.SocketClient({ timeout: 1 });
+    client.connect_to_host_async(
+      `127.0.0.1:${CHROME_PORT}`,
+      CHROME_PORT,
+      this._chromeCancellable,
+      (_client, result) => {
+        let connection = null;
+        try {
+          connection = client.connect_to_host_finish(result);
+        } catch (e) {
+          if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) return;
+        }
+        connection?.close(null);
+        this._chromeBin.visible = connection !== null;
+      },
+    );
+  }
+
+  /**
    * Re-read a single indicator's mode file and update icon + color
    * @param {object} entry - Entry from this._entries
    */
@@ -206,6 +276,7 @@ class OroshiModes {
         this._resolveMapping(entry.config, entry.value),
       );
     }
+    this._applyChromeColor();
   }
 
   /**
@@ -254,6 +325,9 @@ class OroshiModes {
    */
   destroy() {
     this._windowPlacement.destroy();
+    GLib.source_remove(this._chromeTimer);
+    this._chromeTimer = null;
+    this._chromeCancellable.cancel();
     for (const monitor of this._monitors) {
       monitor.cancel();
     }

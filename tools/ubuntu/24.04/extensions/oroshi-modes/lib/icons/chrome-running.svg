@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle
+    cx="12"
+    cy="12"
+    r="9.5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2" />
+  <circle cx="12" cy="12" r="4" fill="currentColor" />
+  <path fill="none" stroke="currentColor" stroke-width="2" d="M12 8H20.6" />
+  <path
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    d="M12 8H20.6"
+    transform="rotate(120 12 12)" />
+  <path
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    d="M12 8H20.6"
+    transform="rotate(240 12 12)" />
+</svg>

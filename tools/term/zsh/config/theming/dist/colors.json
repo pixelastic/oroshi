@@ -1243,6 +1243,10 @@
     "ansi": 35,
     "hex": "#38a169"
   },
+  "modes-chrome-running": {
+    "ansi": 55,
+    "hex": "#3182ce"
+  },
   "modes-model-groq": {
     "ansi": 105,
     "hex": "#ea580c"
