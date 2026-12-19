@@ -1,10 +1,10 @@
 import GLib from 'gi://GLib';
 
-// Windows ask for a workspace through their WM class: `oroshi-ws-<index>`
-// (zero-based). Example: `google-chrome --class=oroshi-ws-0` opens on the top
-// workspace. The window moves as soon as GNOME Shell creates it, before it is
-// shown, so the current workspace never sees it.
-const CLASS_PATTERN = /^oroshi-ws-(\d+)$/;
+// Windows are placed through their WM class, listed in the workspace map.
+// Example: `google-chrome --class=oroshi-real-web` opens on the workspace that
+// `classes` names for it. The window moves as soon as GNOME Shell creates it,
+// before it is shown, so the current workspace never sees it.
+const MAP_PATH = `${GLib.get_home_dir()}/.oroshi/tools/ubuntu/24.04/workspaces.json`;
 // How long a placed window may still steal the focus and the workspace
 const GUARD_MS = 3000;
 
@@ -43,16 +43,42 @@ export class WindowPlacement {
   }
 
   /**
-   * Move a window to the workspace its class asks for
+   * Read the workspace map. Nothing is cached, so an edit applies at once
+   * @returns {object|null} The map, or null when it cannot be read
+   */
+  _readMap() {
+    try {
+      const [, contents] = GLib.file_get_contents(MAP_PATH);
+      return JSON.parse(new TextDecoder().decode(contents));
+    } catch (e) {
+      console.warn(`OroshiModes: cannot read ${MAP_PATH}`, e);
+      return null;
+    }
+  }
+
+  /**
+   * Move a window to the workspace the map gives for its class
    * @param {object} window - Window to place
-   * @returns {boolean} True when the class asked for a workspace
+   * @returns {boolean} True when the map lists the class
    */
   _place(window) {
-    const match = CLASS_PATTERN.exec(window.get_wm_class() || '');
-    if (!match) return false;
+    const wmClass = window.get_wm_class();
+    if (!wmClass) return false;
+
+    const map = this._readMap();
+    const name = map?.classes?.[wmClass];
+    if (!name) return false;
+
+    const index = map.workspaces?.[name];
+    if (!Number.isInteger(index)) {
+      console.warn(
+        `OroshiModes: class ${wmClass} names unknown workspace ${name}`,
+      );
+      return true;
+    }
 
     this._guardUser();
-    window.change_workspace_by_index(Number(match[1]), false);
+    window.change_workspace_by_index(index, false);
     return true;
   }
 
