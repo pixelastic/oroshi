@@ -1,19 +1,13 @@
-# Start a headed Chrome in a hidden virtual screen
+# Check that the real Chrome runs
 # Usage:
-# $ real-web-start   # Prints the display it used, such as 127.0.0.1:101
-# Starts Xvfb on its fixed display, then the dev-browser daemon on that display. A daemon that already runs is restarted.
+# $ real-web-start   # Succeeds silently when Chrome runs, fails otherwise
+# Starts nothing. Chrome runs outside the sandbox, started by hand with `real-web-chrome-start`.
 source help-check || return 0
 setopt local_options err_return
 
-source "${functions_source[$0]:A:h}/__lib/realWebRequireTools.zsh"
-source "${functions_source[$0]:A:h}/__lib/realWebScreen.zsh"
-source "${functions_source[$0]:A:h}/__lib/realWebRestartDaemon.zsh"
+# Chrome runs, nothing to say
+real-web-chrome-is-running && return 0
 
-realWebRequireTools real-web-start
-
-realWebStartScreen
-local display="$REPLY"
-
-realWebRestartDaemon "$display" "$REAL_WEB_AUTH_FILE"
-
-echo "$display"
+echoerr "real-web-start: Chrome does not run." \
+  "Run \`real-web-chrome-start\` outside the sandbox, then retry"
+return 1
