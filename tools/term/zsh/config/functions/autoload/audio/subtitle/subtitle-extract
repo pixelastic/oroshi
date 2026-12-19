@@ -1,0 +1,64 @@
+# Transcribe audio files into SRT subtitles, through Together AI
+# Every input is validated before the first conversion. An existing output is
+# an error, unless --force. The first failure stops the batch, and leaves no
+# partial output
+# Usage:
+# $ subtitle-extract ./talk.mp3 ./intro.wav   # Write talk.srt and intro.srt next to the sources
+# $ subtitle-extract --force ./talk.mp3       # Overwrite an existing talk.srt
+source help-check || return 0
+setopt local_options err_return
+
+local SUPPORTED_FORMATS=(mp3 wav)
+local libFolder="${functions_source[$0]:A:h}/__lib"
+source "$libFolder/audio-to-srt.zsh"
+
+zparseopts -E -D \
+  f=flagForce \
+  -force=flagForce
+
+local isForce=${#flagForce}
+local inputs=("$@")
+
+# Nothing to convert
+if [[ ${#inputs} == 0 ]]; then
+  echoerr "✘ No input given"
+  return 1
+fi
+
+# Validate every input and its output before converting anything
+for input in $inputs; do
+  # Missing input
+  if [[ ! -f $input ]]; then
+    echoerr "✘ $input does not exist"
+    return 1
+  fi
+
+  # Unsupported format
+  if [[ ! ${SUPPORTED_FORMATS[(Ie)${(L)input:e}]} -gt 0 ]]; then
+    echoerr "✘ $input is not supported. Supported formats: ${(j:, :)SUPPORTED_FORMATS}"
+    return 1
+  fi
+
+  # Output would be overwritten (unless --force)
+  local outputPath="${input:a:r}.srt"
+  if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
+    echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
+    return 1
+  fi
+done
+
+for input in $inputs; do
+  local outputPath="${input:a:r}.srt"
+
+  # Transcribe into a temporary file, so a failure never leaves a partial output
+  local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
+
+  # Remove the partial output, then stop the batch
+  if ! audio-to-srt "$input" "$tempPath"; then
+    rm --force "$tempPath"
+    echoerr "✘ Failed to extract subtitles from $input"
+    return 1
+  fi
+
+  mv --force "$tempPath" "$outputPath"
+done
