@@ -100,3 +100,78 @@ _advance_ahead() {
   bats_run_zsh "git-worktree-submodule-preflight ${BATS_GIT_WORKTREES}my-repo--fix-bug"
   [[ "$status" -eq 0 ]]
 }
+
+# Make main hold a `private` submodule, ahead of its remote with a new pointer
+_setup_private_ahead() {
+  bats_git_submodule "$BATS_GIT_DIR" 'private'
+  git-submodule-list-raw() { printf 'private▮abc12345▮main\n'; }
+  bats_mock git-submodule-list-raw
+  _advance_ahead 'private'
+}
+
+@test "private ahead in oroshi: pushes it and returns 0" {
+  _setup_private_ahead
+  git-worktree-is-oroshi() {
+    return 0
+  }
+  git-submodule-oroshi-private-push() {
+    echo "pushed" > "$BATS_TMP_DIR/private-push.txt"
+    git -C "$BATS_TMP_DIR/sub-upstream-private" config receive.denyCurrentBranch ignore
+    git -C "$BATS_GIT_DIR/private" push --quiet origin HEAD:main
+  }
+  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+
+  bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-submodule-preflight"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"Pushing private..."* ]]
+  [[ -f "$BATS_TMP_DIR/private-push.txt" ]]
+}
+
+@test "private ahead in oroshi, push fails: returns 1 without push-first message" {
+  _setup_private_ahead
+  git-worktree-is-oroshi() {
+    return 0
+  }
+  git-submodule-oroshi-private-push() {
+    echo "✘ private could not be pushed (diverged)"
+    return 1
+  }
+  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+
+  bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-submodule-preflight"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"could not be pushed"* ]]
+  [[ "$output" != *"Push them first"* ]]
+}
+
+@test "private ahead outside oroshi: not pushed, returns 1 with error" {
+  _setup_private_ahead
+  git-worktree-is-oroshi() {
+    return 1
+  }
+  git-submodule-oroshi-private-push() {
+    echo "pushed" > "$BATS_TMP_DIR/private-push.txt"
+  }
+  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+
+  bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-submodule-preflight"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Push them first"* ]]
+  [[ ! -f "$BATS_TMP_DIR/private-push.txt" ]]
+}
+
+@test "other submodule ahead in oroshi: not pushed, returns 1 with error" {
+  _advance_ahead 'my-sub'
+  git-worktree-is-oroshi() {
+    return 0
+  }
+  git-submodule-oroshi-private-push() {
+    echo "pushed" > "$BATS_TMP_DIR/private-push.txt"
+  }
+  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+
+  bats_run_zsh "cd ${BATS_GIT_WORKTREES}my-repo--fix-bug && git-worktree-submodule-preflight"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Push them first"* ]]
+  [[ ! -f "$BATS_TMP_DIR/private-push.txt" ]]
+}

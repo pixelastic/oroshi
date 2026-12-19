@@ -1,5 +1,6 @@
 # Verify Git Repo Main's submodules are clean and synced with remote
 # Checks submodules whose pointer differs between the Worktree and Git Repo Main
+# In oroshi, pushes the private submodule if it is ahead of its remote
 # Usage:
 # $ git-worktree-submodule-preflight            # current directory
 # $ git-worktree-submodule-preflight /path/to   # given worktree path
@@ -57,6 +58,19 @@ for rawLine in ${(f)submoduleList}; do
 
   # Fetch latest from remote
   git -C "$mainPath/$submoduleName" fetch --quiet
+
+  # In oroshi, push the private submodule if it is ahead of its remote
+  if [[ "$submoduleName" == "private" ]] && git-worktree-is-oroshi "$worktreePath"; then
+    local pushStatus="$(git-branch-push-status --repo "$mainPath/$submoduleName")"
+    if [[ "$pushStatus" == "ahead" ]]; then
+      echo "Pushing $submoduleName..."
+      # The push helper already printed the reason of the failure
+      if ! git-submodule-oroshi-private-push; then
+        hasFailure=1
+        continue
+      fi
+    fi
+  fi
 
   # Failure if main's submodule has unpushed commits
   local remoteDistance="$(git-branch-remote-distance-raw --repo "$mainPath/$submoduleName" 2>/dev/null)"
