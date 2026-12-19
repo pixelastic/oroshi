@@ -208,6 +208,7 @@
   "gdoc-document-remove",
   "gdoc-document-replace",
   "gdoc-document-update",
+  "getent",
   "getfacl",
   "gext list",
   "gext search",

@@ -1,6 +1,6 @@
 {
-  "syncClaudeAiSkills": false,
   "cleanupPeriodDays": 90,
+  "syncClaudeAiSkills": false,
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALLATION_CHECKS": "1",
@@ -37,7 +37,7 @@
     "deny": ["AskUserQuestion"],
     "defaultMode": "acceptEdits"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -123,6 +123,7 @@
     ]
   },
   "enableWorkflows": false,
+  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
     "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh",
@@ -141,6 +142,5 @@
   "fileCheckpointingEnabled": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": false,
-  "workflowKeywordTriggerEnabled": false
+  "voiceEnabled": false
 }
