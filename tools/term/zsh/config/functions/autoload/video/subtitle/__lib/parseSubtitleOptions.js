@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { resolveLanguage } from './resolveLanguage.js';
+import { resolveLanguage } from '../../../audio/subtitle/__lib/resolveLanguage.js';
 
 /**
  * Parse the --subtitlePath, --subtitleLang and --subtitleName options

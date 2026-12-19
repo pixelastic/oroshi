@@ -1,0 +1,12 @@
+{
+  "name": "@oroshi/subtitle",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependencies of the subtitle-* ZSH helpers",
+  "license": "MIT",
+  "dependencies": {
+    "firost": "5.12.0",
+    "golgoth": "3.1.0"
+  }
+}

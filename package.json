@@ -6,6 +6,7 @@
   "workspaces": [
     "tools/term/zsh/config/functions/autoload/api/*/__lib",
     "tools/term/zsh/config/functions/autoload/api/google/*/__lib",
+    "tools/term/zsh/config/functions/autoload/audio/subtitle/__lib",
     "tools/term/zsh/config/functions/autoload/img/__lib",
     "tools/term/zsh/config/functions/autoload/video/subtitle/__lib",
     "private/tools/term/zsh/config/functions/autoload/ai/*/__lib",

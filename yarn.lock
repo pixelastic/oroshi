@@ -1936,6 +1936,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/subtitle@workspace:tools/term/zsh/config/functions/autoload/audio/subtitle/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/subtitle@workspace:tools/term/zsh/config/functions/autoload/audio/subtitle/__lib"
+  dependencies:
+    firost: "npm:5.12.0"
+    golgoth: "npm:3.1.0"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/video-subtitle@workspace:tools/term/zsh/config/functions/autoload/video/subtitle/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/video-subtitle@workspace:tools/term/zsh/config/functions/autoload/video/subtitle/__lib"
