@@ -1,11 +1,19 @@
-# Switch to a specific workspace
+# Switch to a specific workspace, by name or by number
 # Usage:
-# $ workspace-switch 1   # Switch to first workspace
-# $ workspace-switch 2   # Switch to middle workspace
+# $ workspace-switch backstage   # Switch to a workspace of the map
+# $ workspace-switch 1           # Switch to first workspace, counted from 1
+# $ workspace-switch 2           # Switch to middle workspace
 source help-check || return 0
 setopt local_options err_return
 
-# workspaces are 0-indexed
-local workspaceIndex=$(echo "$1 - 1" | bc)
+local workspace="$1"
 
-wmctrl -s $workspaceIndex
+# A number counts from 1, but wmctrl counts from 0
+if [[ "$workspace" =~ ^[0-9]+$ ]]; then
+  wmctrl -s $((workspace - 1))
+  return 0
+fi
+
+# Any other argument is a name of the map, workspace-index fails if unknown
+workspace-index "$workspace" --reply
+wmctrl -s $REPLY
