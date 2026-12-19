@@ -3,7 +3,7 @@
 // - price.perMillionTokens: static price in dollars per million tokens (input, output and cachedInput)
 // - price.prompt: measured cost of a prompt, from llm-model-benchmark
 // - speed.prompt: measured speed of a prompt, from llm-model-benchmark
-// - quality.prompt: measured quality of a prompt, from llm-model-benchmark
+// - quality.prompt: measured quality of a prompt, from 0 to 1, from llm-model-benchmark
 // - quality.commit: measured quality of a commit message, from llm-model-benchmark-commit
 // - hidden: true keeps the model out of llm-model-list unless --all is passed
 // Sources of the static prices:

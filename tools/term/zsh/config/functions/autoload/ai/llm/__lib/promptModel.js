@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 
+export let __;
+
 /**
  * Send a prompt to a Model through the llm-prompt command, with its stats
  * llm-prompt is a ZSH function, so it runs in a ZSH child process
@@ -11,7 +13,7 @@ import { spawn } from 'node:child_process';
  */
 export function promptModel({ path, prompt, timeoutMs }) {
   // The child is a group leader, so the timeout also reaches what it spawned
-  const child = spawn(
+  const child = __.spawn(
     'zsh',
     [
       '-c',
@@ -64,3 +66,7 @@ export function promptModel({ path, prompt, timeoutMs }) {
     });
   });
 }
+
+__ = {
+  spawn,
+};

@@ -23,13 +23,13 @@ setup() {
     "good-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 },
       "speed": { "prompt": 30 },
-      "quality": { "prompt": 50, "commit": null },
+      "quality": { "prompt": 0.5, "commit": null },
       "hidden": false
     },
     "bad-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
       "speed": { "prompt": 10 },
-      "quality": { "prompt": 20, "commit": null },
+      "quality": { "prompt": 0.2, "commit": null },
       "hidden": false
     }
   }
@@ -149,7 +149,7 @@ _catalog() {
 
 @test "writes the three measures in the Catalog entry" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
-  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "100" ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "1" ]]
   [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
   [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.003" ]]
 }
@@ -174,7 +174,7 @@ _catalog() {
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 12 ]]
-  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "94.3" ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "0.943" ]]
   [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
 }
 

@@ -18,9 +18,10 @@ describe('benchmarkCommit', () => {
     });
 
   beforeEach(() => {
-    vi.spyOn(__, 'loadModels').mockReturnValue([
-      { providerName: 'together', model: 'openai/gpt-oss-120b' },
-    ]);
+    vi.spyOn(__, 'findCatalogModel').mockReturnValue({
+      providerName: 'together',
+      model: 'openai/gpt-oss-120b',
+    });
     vi.spyOn(__, 'loadCommitFixtures').mockReturnValue(fixtures);
     vi.spyOn(__, 'askCandidate').mockImplementation(
       ({ input }) => `message for ${input}`,
@@ -122,30 +123,21 @@ describe('benchmarkCommit', () => {
     });
   });
 
-  describe('unknown Model', () => {
-    it.each([
-      { title: 'a Model of the Catalog without its Provider', path: 'foo' },
-      { title: 'a Model that the Catalog does not list', path: 'groq/nope' },
-    ])('throws on $title, and calls nothing', async ({ path: unknown }) => {
-      let actual = null;
-      try {
-        await benchmarkCommit({
-          path: unknown,
-          catalogPath: '/catalog.jsonc',
-          timeoutMs: 1000,
-          onProgress,
-        });
-      } catch (error) {
-        actual = error;
-      }
-
-      expect(actual).toHaveProperty(
-        'message',
-        `Unknown model ${unknown}, it is not in the Catalog. List the Models with llm-model-list --all`,
-      );
-      expect(__.askCandidate).not.toHaveBeenCalled();
-      expect(__.updateCommitQuality).not.toHaveBeenCalled();
+  it('calls nothing when the Model is not in the Catalog', async () => {
+    __.findCatalogModel.mockImplementation(() => {
+      throw new Error('Unknown model');
     });
+
+    let actual = null;
+    try {
+      await run();
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('message', 'Unknown model');
+    expect(__.askCandidate).not.toHaveBeenCalled();
+    expect(__.updateCommitQuality).not.toHaveBeenCalled();
   });
 
   it('writes nothing in the Catalog when the judge fails', async () => {

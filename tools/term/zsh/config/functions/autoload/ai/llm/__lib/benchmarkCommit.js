@@ -1,9 +1,10 @@
-import { _, pMap } from 'golgoth';
+import { pMap } from 'golgoth';
 import { askCandidate } from './askCandidate.js';
 import { computeCommitScore } from './computeCommitScore.js';
+import { findCatalogModel } from './findCatalogModel.js';
 import { judgePair } from './judgePair.js';
 import { loadCommitFixtures } from './loadCommitFixtures.js';
-import { loadModels } from './loadModels.js';
+import { parseModelPath } from './parseModelPath.js';
 import { updateCommitQuality } from './updateCommitQuality.js';
 
 export let __;
@@ -29,15 +30,8 @@ export async function benchmarkCommit({
   timeoutMs,
   onProgress,
 }) {
-  // Model names can contain slashes, only the first one splits
-  const [providerName, ...rest] = path.split('/');
-  const model = rest.join('/');
-  const models = await __.loadModels(catalogPath);
-  if (!_.some(models, { providerName, model })) {
-    throw new Error(
-      `Unknown model ${path}, it is not in the Catalog. List the Models with llm-model-list --all`,
-    );
-  }
+  const { providerName, model } = parseModelPath(path);
+  await __.findCatalogModel({ path, catalogPath });
 
   const fixtures = await __.loadCommitFixtures();
   const tally = { done: 0, wins: 0, ties: 0, losses: 0, cost: 0 };
@@ -99,7 +93,7 @@ __ = {
     tally.cost += cost;
     tally[COUNTER_OF_VERDICT[verdict]] += 1;
   },
-  loadModels,
+  findCatalogModel,
   loadCommitFixtures,
   askCandidate,
   judgePair,

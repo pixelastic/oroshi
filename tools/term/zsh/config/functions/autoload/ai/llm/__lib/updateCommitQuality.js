@@ -1,14 +1,5 @@
-import { fileURLToPath } from 'node:url';
-import { _ } from 'golgoth';
-import { read, write } from 'firost';
-import { applyEdits, modify } from 'jsonc-parser';
-import { loadModels } from './loadModels.js';
-
-const DEFAULT_CATALOG_PATH = fileURLToPath(
-  new URL('../__data/models.jsonc', import.meta.url),
-);
-// Edits go through jsonc-parser to keep the comments of the Catalog
-const FORMAT = { formattingOptions: { insertSpaces: true, tabSize: 2 } };
+import { DEFAULT_CATALOG_PATH } from './catalogPath.js';
+import { editCatalog } from './editCatalog.js';
 
 /**
  * Write the commit quality of a Model in the Catalog
@@ -26,15 +17,9 @@ export async function updateCommitQuality({
   score,
   filepath = DEFAULT_CATALOG_PATH,
 }) {
-  const models = await loadModels(filepath);
-  if (!_.some(models, { providerName, model })) {
-    throw new Error(
-      `Unknown model ${providerName}/${model}, it is not in the Catalog`,
-    );
-  }
-
-  const content = await read(filepath);
-  const path = [providerName, model, 'quality', 'commit'];
-  const edits = modify(content, path, score, FORMAT);
-  await write(applyEdits(content, edits), filepath);
+  await editCatalog({
+    filepath,
+    assertModel: { providerName, model },
+    edits: [{ path: [providerName, model, 'quality', 'commit'], value: score }],
+  });
 }

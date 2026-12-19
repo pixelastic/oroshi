@@ -93,8 +93,8 @@ for modelKey in $modelKeys; do
 
   # The quality is the measured score of the prompt benchmark
   qualityColor=llm-quality-good
-  (( quality < 50 )) && qualityColor=llm-quality-medium
-  (( quality < 30 )) && qualityColor=llm-quality-bad
+  (( quality < 0.5 )) && qualityColor=llm-quality-medium
+  (( quality < 0.3 )) && qualityColor=llm-quality-bad
   [[ "$quality" == "" ]] && qualityColor=llm-metric-unknown
 
   local columns=(

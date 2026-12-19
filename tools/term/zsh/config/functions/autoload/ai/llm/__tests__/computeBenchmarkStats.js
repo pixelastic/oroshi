@@ -16,13 +16,13 @@ describe('computeBenchmarkStats', () => {
 
   it.each([
     {
-      title: 'over all tests of all runs, as a percentage',
+      title: 'over all tests of all runs, from 0 to 1',
       runs: [
         run({ passed: 10, total: 10 }),
         run({ passed: 5, total: 10 }),
         run({ passed: 0, total: 20 }),
       ],
-      expected: 37.5,
+      expected: 0.375,
     },
     {
       title: 'with a timed out run counted as all tests failed',
@@ -30,7 +30,7 @@ describe('computeBenchmarkStats', () => {
         run({ passed: 10, total: 10 }),
         run({ passed: 10, total: 10, timedOut: true, stats: null }),
       ],
-      expected: 50,
+      expected: 0.5,
     },
   ])('computes the pass rate $title', ({ runs, expected }) => {
     const actual = computeBenchmarkStats(runs, price);
@@ -79,7 +79,7 @@ describe('computeBenchmarkStats', () => {
 
     const actual = computeBenchmarkStats(runs, price);
 
-    expect(actual).toEqual({ quality: 33.3, speed: 50, cost: 0.003 });
+    expect(actual).toEqual({ quality: 0.333, speed: 50, cost: 0.003 });
   });
 
   it('returns null speed and cost when no run has usable stats', () => {

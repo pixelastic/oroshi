@@ -1,7 +1,7 @@
-import { _ } from 'golgoth';
 import { computeBenchmarkStats } from './computeBenchmarkStats.js';
-import { loadModels } from './loadModels.js';
+import { findCatalogModel } from './findCatalogModel.js';
 import { loadProblems } from './loadProblems.js';
+import { parseModelPath } from './parseModelPath.js';
 import { runBenchmark } from './runBenchmark.js';
 import { updateCatalog } from './updateCatalog.js';
 
@@ -24,18 +24,8 @@ export async function benchmarkModel({
   timeoutMs,
   onProgress,
 }) {
-  // Model names can contain slashes, only the first one splits
-  const [providerName, ...rest] = path.split('/');
-  const model = rest.join('/');
-  const entry = _.find(await __.loadModels(catalogPath), {
-    providerName,
-    model,
-  });
-  if (!entry) {
-    throw new Error(
-      `Unknown model ${path}, it is not in the Catalog. List the Models with llm-model-list --all`,
-    );
-  }
+  const { providerName, model } = parseModelPath(path);
+  const entry = await __.findCatalogModel({ path, catalogPath });
 
   const problems = await __.loadProblems();
   const runs = await __.runBenchmark({
@@ -56,7 +46,7 @@ export async function benchmarkModel({
 }
 
 __ = {
-  loadModels,
+  findCatalogModel,
   loadProblems,
   runBenchmark,
   computeBenchmarkStats,

@@ -4,7 +4,7 @@ describe('formatBenchmarkSummary', () => {
   it.each([
     {
       title: 'all measures',
-      measures: { quality: 83.3, speed: 54.4, cost: 0.0012 },
+      measures: { quality: 0.833, speed: 54.4, cost: 0.0012 },
       expected: 'together/xxx · 83.3% passed · 54 tok/s · $0.0012',
     },
     {

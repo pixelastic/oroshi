@@ -118,17 +118,17 @@ setup() {
 
 @test "colors the quality from red to green" {
   llm-model-list-raw() {
-    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮29▮1"
-    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮30▮1"
-    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮49▮1"
-    echo "groq/d▮groq▮openai▮d-1▮acme▮1▮1▮50▮1"
+    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮0.29▮1"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮0.3▮1"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮0.49▮1"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮1▮1▮0.5▮1"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[0]}" == *"$(color_sequence llm-quality-bad)$(icon llm-metric-quality) 29"* ]]
-  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 30"* ]]
-  [[ "${lines[2]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 49"* ]]
-  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 50"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-quality-bad)$(icon llm-metric-quality) 0.29"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 0.3"* ]]
+  [[ "${lines[2]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 0.49"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.5"* ]]
 }
 
 @test "grays out a missing price, quality and speed" {

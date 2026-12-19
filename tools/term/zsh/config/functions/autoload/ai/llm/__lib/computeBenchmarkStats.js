@@ -7,13 +7,13 @@ export let __;
  * Compute the measures of a Model from its benchmark runs
  * @param {object[]} runs - One per call: passed and total test counts, timedOut flag, and stats (inputTokens, outputTokens, tokensPerSecond) or null
  * @param {object} [price] - Catalog price of the Model, with its perMillionTokens in dollars
- * @returns {{quality: number, speed: number|null, cost: number|null}} Pass rate in percent, median tokens per second and mean cost per response
+ * @returns {{quality: number, speed: number|null, cost: number|null}} Pass rate from 0 to 1, median tokens per second and mean cost per response
  */
 export function computeBenchmarkStats(runs, price) {
   const answered = _.reject(runs, 'timedOut');
   const total = _.sumBy(runs, 'total');
   const passed = _.sumBy(answered, 'passed');
-  const quality = total === 0 ? 0 : _.round((passed / total) * 100, 1);
+  const quality = total === 0 ? 0 : _.round(passed / total, 3);
 
   const speeds = _.chain(answered)
     .map('stats.tokensPerSecond')

@@ -1,13 +1,9 @@
-import { fileURLToPath } from 'node:url';
 import { _ } from 'golgoth';
 import { read } from 'firost';
 import { parse } from 'jsonc-parser';
+import { DEFAULT_CATALOG_PATH } from './catalogPath.js';
 
 export let __;
-
-const DEFAULT_CATALOG_PATH = fileURLToPath(
-  new URL('../__data/models.jsonc', import.meta.url),
-);
 
 /**
  * Read and validate the JSONC catalog of the models, as a flat list

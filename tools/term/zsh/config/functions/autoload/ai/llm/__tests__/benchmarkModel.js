@@ -7,9 +7,11 @@ describe('benchmarkModel', () => {
   const measures = { quality: 100, speed: 50, cost: 0.003 };
   const onProgress = () => {};
   beforeEach(() => {
-    vi.spyOn(__, 'loadModels').mockReturnValue([
-      { providerName: 'together', model: 'openai/gpt-oss-120b', price },
-    ]);
+    vi.spyOn(__, 'findCatalogModel').mockReturnValue({
+      providerName: 'together',
+      model: 'openai/gpt-oss-120b',
+      price,
+    });
     vi.spyOn(__, 'loadProblems').mockReturnValue(problems);
     vi.spyOn(__, 'runBenchmark').mockReturnValue(runs);
     vi.spyOn(__, 'computeBenchmarkStats').mockReturnValue(measures);
@@ -28,7 +30,10 @@ describe('benchmarkModel', () => {
     const actual = await run();
 
     expect(actual).toEqual(measures);
-    expect(__.loadModels).toHaveBeenCalledWith('/catalog.jsonc');
+    expect(__.findCatalogModel).toHaveBeenCalledWith({
+      path: 'together/openai/gpt-oss-120b',
+      catalogPath: '/catalog.jsonc',
+    });
     expect(__.runBenchmark).toHaveBeenCalledWith({
       path: 'together/openai/gpt-oss-120b',
       problems,
@@ -45,25 +50,19 @@ describe('benchmarkModel', () => {
     });
   });
 
-  it.each([
-    {
-      title: 'a Model of the Catalog without its Provider',
-      path: 'openai/gpt-oss-120b',
-    },
-    { title: 'an unknown Model', path: 'together/unknown' },
-    { title: 'a path with no slash', path: 'small' },
-  ])('throws on $title, before any call', async ({ path }) => {
+  it('stops before any call when the Model is not in the Catalog', async () => {
+    __.findCatalogModel.mockImplementation(() => {
+      throw new Error('Unknown model');
+    });
+
     let actual = null;
     try {
-      await run(path);
+      await run();
     } catch (error) {
       actual = error;
     }
 
-    expect(actual).toHaveProperty(
-      'message',
-      `Unknown model ${path}, it is not in the Catalog. List the Models with llm-model-list --all`,
-    );
+    expect(actual).toHaveProperty('message', 'Unknown model');
     expect(__.runBenchmark).not.toHaveBeenCalled();
   });
 });
