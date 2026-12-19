@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
-# Hot-reload the oroshi-modes extension by swapping the import token
+# Hot-reload the oroshi-topbar extension by swapping the import token
 # Usage:
 # $ reload
 set -e
 
-local UUID="oroshi-modes@oroshi"
+local UUID="oroshi-topbar@oroshi"
 local LIB_DIRECTORY="${0:A:h}/lib"
 local INSTALLED_PATH="$HOME/.local/share/gnome-shell/extensions/${UUID}"
 local DIST_DIRECTORY="${INSTALLED_PATH}/dist"

@@ -68,7 +68,7 @@ const INDICATORS = [
   },
 ];
 
-class OroshiModes {
+class OroshiTopbar {
   constructor() {
     this._libPath = Gio.File.new_for_uri(import.meta.url)
       .get_parent()
@@ -80,7 +80,7 @@ class OroshiModes {
     this._chromeCancellable = new Gio.Cancellable();
     this._chromeTimer = null;
 
-    this._button = new PanelMenu.Button(0.0, 'OroshiModes', false);
+    this._button = new PanelMenu.Button(0.0, 'OroshiTopbar', false);
     this._box = new St.BoxLayout({
       style_class: 'panel-status-indicators-box',
     });
@@ -93,7 +93,7 @@ class OroshiModes {
     this._startChromeProbe();
     this._windowPlacement = new WindowPlacement();
 
-    Main.panel.addToStatusArea('oroshi-modes', this._button, 0, 'right');
+    Main.panel.addToStatusArea('oroshi-topbar', this._button, 0, 'right');
   }
 
   /**
@@ -112,7 +112,7 @@ class OroshiModes {
         }
       }
     } catch (e) {
-      console.error('OroshiModes: failed to load colors', e);
+      console.error('OroshiTopbar: failed to load colors', e);
     }
   }
 
@@ -339,9 +339,9 @@ class OroshiModes {
 }
 
 /**
- * Bootstrap the OroshiModes panel indicators
- * @returns {OroshiModes} Controller with a destroy() method
+ * Bootstrap the OroshiTopbar panel indicators
+ * @returns {OroshiTopbar} Controller with a destroy() method
  */
 export function setup() {
-  return new OroshiModes();
+  return new OroshiTopbar();
 }

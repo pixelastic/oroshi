@@ -16,5 +16,5 @@ gext install unite@hardpixel.eu                      # Unite
 gext install wsmatrix@martin.zurowietz.de            # Workspace Matrix
 
 # Custom extensions
-"${0:A:h}/oroshi-modes/install"
-"${0:A:h}/oroshi-modes/reload"
+"${0:A:h}/oroshi-topbar/install"
+"${0:A:h}/oroshi-topbar/reload"

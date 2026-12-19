@@ -82,7 +82,7 @@ if git-file-has-changed \
   --repo "$mainPath";
 then
   echo "Reloading GNOME extensions..."
-  source "$mainPath/tools/ubuntu/24.04/extensions/oroshi-modes/reload"
+  source "$mainPath/tools/ubuntu/24.04/extensions/oroshi-topbar/reload"
 fi
 
 # Rebuild prose (Vale packages) if any prose source files changed

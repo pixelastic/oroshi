@@ -1,6 +1,6 @@
 {
-  "uuid": "oroshi-modes@oroshi",
-  "name": "Oroshi Modes",
+  "uuid": "oroshi-topbar@oroshi",
+  "name": "Oroshi Topbar",
   "description": "Custom status indicators for the GNOME top bar",
   "shell-version": ["46"],
   "url": ""

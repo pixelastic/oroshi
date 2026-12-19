@@ -197,8 +197,8 @@ EOF
   chmod +x "$BATS_GIT_DIR/tools/ai/claude/deploy"
 
   # Mock extension reload script (also triggered when git-file-has-changed returns 0)
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<'EOF'
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<'EOF'
 #!/usr/bin/env zsh
 EOF
 
@@ -251,8 +251,8 @@ EOF
   chmod +x "$BATS_GIT_DIR/tools/ai/claude/deploy"
 
   # Mock extension reload script (also triggered when git-file-has-changed returns 0)
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<'EOF'
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<'EOF'
 #!/usr/bin/env zsh
 EOF
 
@@ -318,8 +318,8 @@ EOF
   chmod +x "$BATS_GIT_DIR/tools/ai/claude/deploy"
 
   # Mock extension reload script (also triggered when git-file-has-changed returns 0)
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<'EOF'
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<'EOF'
 #!/usr/bin/env zsh
 EOF
 
@@ -396,8 +396,8 @@ EOF
   chmod +x "$BATS_GIT_DIR/tools/ai/claude/deploy"
 
   # Mock reload script
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<EOF
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<EOF
 #!/usr/bin/env zsh
 echo "reload called" >> "$BATS_TMP_DIR/reload-calls"
 EOF
@@ -417,8 +417,8 @@ EOF
   bats_disable_worktree_aware
 
   # Mock reload script
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<EOF
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<EOF
 #!/usr/bin/env zsh
 echo "reload called" >> "$BATS_TMP_DIR/reload-calls"
 EOF
@@ -437,8 +437,8 @@ EOF
   bats_disable_worktree_aware
 
   # Mock reload script
-  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes"
-  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-modes/reload" <<EOF
+  mkdir -p "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar"
+  cat > "$BATS_GIT_DIR/tools/ubuntu/24.04/extensions/oroshi-topbar/reload" <<EOF
 #!/usr/bin/env zsh
 echo "reload called" >> "$BATS_TMP_DIR/reload-calls"
 EOF

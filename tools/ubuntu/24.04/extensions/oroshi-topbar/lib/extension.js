@@ -1,14 +1,14 @@
-// Bootstrap for the oroshi-modes GNOME Shell extension.
+// Bootstrap for the oroshi-topbar GNOME Shell extension.
 // This file is loaded once by GNOME Shell and cached forever (GJS caches ESM
 // modules by specifier for the lifetime of the process). It should rarely need
 // to change — the real code lives in main.js, loaded dynamically below.
 import Gio from 'gi://Gio';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-export default class OroshiModesExtension extends Extension {
+export default class OroshiTopbarExtension extends Extension {
   /** Load the dynamic main module on extension enable */
   enable() {
-    this._load().catch((e) => console.error('OroshiModes: failed to load', e));
+    this._load().catch((e) => console.error('OroshiTopbar: failed to load', e));
   }
 
   /** Tear down the main module on extension disable */
@@ -20,7 +20,7 @@ export default class OroshiModesExtension extends Extension {
   // Hot-reload trick: GJS caches modules by their import path string, not by
   // the resolved file on disk.
   //
-  // Our reload script (oroshi-modes/reload) write a random token to dist/token,
+  // Our reload script (oroshi-topbar/reload) write a random token to dist/token,
   // and symlink the main lib/ folder from dist/<token>.
   //
   // Now, we just need to read dist/token to know where to read from. From GJS

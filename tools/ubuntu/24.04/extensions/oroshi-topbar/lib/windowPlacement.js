@@ -51,7 +51,7 @@ export class WindowPlacement {
       const [, contents] = GLib.file_get_contents(MAP_PATH);
       return JSON.parse(new TextDecoder().decode(contents));
     } catch (e) {
-      console.warn(`OroshiModes: cannot read ${MAP_PATH}`, e);
+      console.warn(`OroshiTopbar: cannot read ${MAP_PATH}`, e);
       return null;
     }
   }
@@ -72,7 +72,7 @@ export class WindowPlacement {
     const index = map.workspaces?.[name];
     if (!Number.isInteger(index)) {
       console.warn(
-        `OroshiModes: class ${wmClass} names unknown workspace ${name}`,
+        `OroshiTopbar: class ${wmClass} names unknown workspace ${name}`,
       );
       return true;
     }
