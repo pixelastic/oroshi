@@ -53,17 +53,12 @@ local extensionSource=$OROSHI_ROOT/tools/ubuntu/24.04/extensions
 ln --force --symbolic --no-dereference \
   $extensionSource/oroshi-modes/lib \
   $extensionDirectory/oroshi-modes@oroshi
-ln --force --symbolic --no-dereference \
-  $extensionSource/oroshi-statuses/lib \
-  $extensionDirectory/oroshi-statuses@oroshi
 $extensionSource/oroshi-modes/reload
-$extensionSource/oroshi-statuses/reload
 
 # Extensions are displayed in the order they are enabled, from left to right.
 # To ensure consistent placement, disable all first then enable in order.
 
 local topbarExtensions=(
-  oroshi-statuses@oroshi                  # Oroshi Statuses (Slack status)
   oroshi-modes@oroshi                     # Oroshi Modes
   ubuntu-appindicators@ubuntu.com         # App Indicators (Dropbox, etc.)
   just-perfection-desktop@just-perfection # Just Perfection + Clock
