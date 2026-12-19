@@ -1,10 +1,12 @@
 # Transcribe an audio file into an SRT file, through Together AI
 # The audio is first reduced to a small mono mp3, to stay under the upload limit
+# Audio over four hours is refused, as Together does not accept it
 # Usage:
-# $ audio-to-srt <input> <output>
+# $ audio-to-srt <input> <output> [language]   # language is a Together code (en, fr)
 function audio-to-srt() {
   local input=$1
   local output=$2
+  local language=${3:-auto}
   local libFolder="${functions_source[audio-to-srt]:A:h}"
 
   # Split in two lines, so a missing secret stops the script
@@ -12,6 +14,16 @@ function audio-to-srt() {
   local apiKey
   if ! apiKey="$(secret-read TOGETHER_AI_API_KEY_STT)"; then
     echoerr "✘ Cannot read the secret TOGETHER_AI_API_KEY_STT"
+    return 1
+  fi
+
+  # Over the Together limit, fail before any upload
+  # zsh-lint disable=noSplitLocal
+  local duration
+  duration="$(audio-duration "$input")" || return 1
+  local MAX_DURATION_SECONDS=14400
+  if (( duration > MAX_DURATION_SECONDS )); then
+    echoerr "✘ $input lasts more than four hours, which is the Together limit"
     return 1
   fi
 
@@ -36,7 +48,7 @@ function audio-to-srt() {
         https://api.together.ai/v1/audio/transcriptions \
         --header "Authorization: Bearer $apiKey" \
         --form model="openai/whisper-large-v3" \
-        --form language="auto" \
+        --form language="$language" \
         --form response_format="verbose_json" \
         --form timestamp_granularities="segment" \
         --form file="@${audioPath}"

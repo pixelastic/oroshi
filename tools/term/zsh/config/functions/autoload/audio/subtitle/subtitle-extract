@@ -1,23 +1,39 @@
-# Transcribe audio files into SRT subtitles, through Together AI
+# Transcribe audio files (mp3, wav, mp4) into SRT subtitles, through Together AI
 # Every input is validated before the first conversion. An existing output is
 # an error, unless --force. The first failure stops the batch, and leaves no
 # partial output
 # Usage:
 # $ subtitle-extract ./talk.mp3 ./intro.wav   # Write talk.srt and intro.srt next to the sources
 # $ subtitle-extract --force ./talk.mp3       # Overwrite an existing talk.srt
+# $ subtitle-extract --french ./talk.mp4      # Force the French language (--english for English)
 source help-check || return 0
 setopt local_options err_return
 
-local SUPPORTED_FORMATS=(mp3 wav)
+local SUPPORTED_FORMATS=(mp3 wav mp4)
 local libFolder="${functions_source[$0]:A:h}/__lib"
 source "$libFolder/audio-to-srt.zsh"
 
 zparseopts -E -D \
   f=flagForce \
-  -force=flagForce
+  -force=flagForce \
+  -english=flagEnglish \
+  -french=flagFrench
 
 local isForce=${#flagForce}
+local isEnglish=${#flagEnglish}
+local isFrench=${#flagFrench}
 local inputs=("$@")
+
+# Both languages given
+if [[ $isEnglish == 1 && $isFrench == 1 ]]; then
+  echoerr "✘ --english and --french cannot be combined"
+  return 1
+fi
+
+# Without a flag, Together detects the language
+local language="auto"
+[[ $isEnglish == 1 ]] && language="en"
+[[ $isFrench == 1 ]] && language="fr"
 
 # Nothing to convert
 if [[ ${#inputs} == 0 ]]; then
@@ -54,7 +70,7 @@ for input in $inputs; do
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
 
   # Remove the partial output, then stop the batch
-  if ! audio-to-srt "$input" "$tempPath"; then
+  if ! audio-to-srt "$input" "$tempPath" "$language"; then
     rm --force "$tempPath"
     echoerr "✘ Failed to extract subtitles from $input"
     return 1

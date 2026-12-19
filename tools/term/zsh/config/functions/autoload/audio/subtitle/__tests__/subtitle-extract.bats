@@ -3,10 +3,12 @@ bats_load_library 'helper'
 setup() {
 	bats_disable_worktree_aware
 	bats_tmp_dir
-	touch "$BATS_TMP_DIR/a.mp3" "$BATS_TMP_DIR/b.wav" "$BATS_TMP_DIR/c.mp3" "$BATS_TMP_DIR/d.ogg"
+	touch "$BATS_TMP_DIR/a.mp3" "$BATS_TMP_DIR/b.wav" "$BATS_TMP_DIR/c.mp3" "$BATS_TMP_DIR/d.ogg" "$BATS_TMP_DIR/e.mp4"
 
 	# secret-read returns a fake key
 	secret-read() { echo "fake-key"; }
+	# audio-duration answers one minute
+	audio-duration() { echo "60.000000"; }
 	# ffmpeg logs its arguments, and creates the output file (its last argument)
 	ffmpeg() {
 		echo "$*" >>"$BATS_TMP_DIR/ffmpeg-calls"
@@ -17,7 +19,7 @@ setup() {
 		printf '%s\n' "$@" >>"$BATS_TMP_DIR/curl-calls"
 		echo '{"segments":[{"start":0,"end":1.5,"text":" Hello"}]}'
 	}
-	bats_mock secret-read ffmpeg curl
+	bats_mock secret-read audio-duration ffmpeg curl
 }
 
 # Output
@@ -27,6 +29,14 @@ setup() {
 	[[ "$status" -eq 0 ]]
 	[[ "$(<"$BATS_TMP_DIR/a.srt")" == $'1\n00:00:00,000 --> 00:00:01,500\nHello' ]]
 	[[ -s "$BATS_TMP_DIR/b.srt" ]]
+}
+
+@test "transcribes an mp4 input" {
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/e.mp4"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/e.srt")" == $'1\n00:00:00,000 --> 00:00:01,500\nHello' ]]
+	# The video stream is dropped
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-vn"* ]]
 }
 
 @test "converts inputs in order" {
@@ -71,6 +81,53 @@ setup() {
 	[[ "$calls" == *"language=auto"* ]]
 	[[ "$calls" == *"response_format=verbose_json"* ]]
 	[[ "$calls" == *"timestamp_granularities=segment"* ]]
+}
+
+@test "sends language en with --english" {
+	bats_run_zsh "subtitle-extract --english $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 0 ]]
+	local calls="$(<"$BATS_TMP_DIR/curl-calls")"
+	[[ "$calls" == *"language=en"* ]]
+	[[ "$calls" != *"language=auto"* ]]
+}
+
+@test "sends language fr with --french" {
+	bats_run_zsh "subtitle-extract --french $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 0 ]]
+	local calls="$(<"$BATS_TMP_DIR/curl-calls")"
+	[[ "$calls" == *"language=fr"* ]]
+	[[ "$calls" != *"language=auto"* ]]
+}
+
+@test "errors when both language flags are given" {
+	bats_run_zsh "subtitle-extract --english --french $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"--english"* ]]
+	[[ "$output" == *"--french"* ]]
+	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
+	[[ ! -e "$BATS_TMP_DIR/curl-calls" ]]
+}
+
+# Duration limit
+
+@test "errors on audio over four hours, without calling the API" {
+	audio-duration() { echo "14400.500000"; }
+	bats_mock audio-duration
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"a.mp3"* ]]
+	[[ "$output" == *"four hours"* ]]
+	[[ "$output" == *"Together"* ]]
+	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
+	[[ ! -e "$BATS_TMP_DIR/curl-calls" ]]
+}
+
+@test "accepts audio of exactly four hours" {
+	audio-duration() { echo "14400.000000"; }
+	bats_mock audio-duration
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 0 ]]
+	[[ -s "$BATS_TMP_DIR/a.srt" ]]
 }
 
 # Existing output
