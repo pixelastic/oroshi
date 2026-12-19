@@ -6,6 +6,7 @@ setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
 
+# Chrome runs: report its port
 if real-web-chrome-is-running; then
   echo "Chrome runs on port $REAL_WEB_CHROME_PORT"
   return 0
