@@ -21,13 +21,13 @@
           "output": 0.5,
           "cachedInput": 0.01
         },
-        "prompt": null
+        "prompt": 0.00052891
       },
       "speed": {
-        "prompt": null
+        "prompt": 209.29000000000002
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.837,
         "commit": null
       },
       "hidden": false
@@ -39,13 +39,13 @@
           "output": 10,
           "cachedInput": 0.1
         },
-        "prompt": null
+        "prompt": 0.0072915
       },
       "speed": {
-        "prompt": null
+        "prompt": 106.66999999999999
       },
       "quality": {
-        "prompt": null,
+        "prompt": 1,
         "commit": null
       },
       "hidden": false
@@ -115,16 +115,16 @@
           "output": 0.6,
           "cachedInput": 0.015
         },
-        "prompt": null
+        "prompt": 0.00464744
       },
       "speed": {
-        "prompt": null
+        "prompt": 201.095
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.732,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "Qwen/Qwen3.5-9B": {
       "price": {
@@ -151,13 +151,13 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": null
+        "prompt": 0.006532
       },
       "speed": {
-        "prompt": null
+        "prompt": 467.68
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.878,
         "commit": null
       },
       "hidden": false
@@ -169,13 +169,13 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": null
+        "prompt": 0.0067434
       },
       "speed": {
-        "prompt": null
+        "prompt": 280.08000000000004
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.927,
         "commit": null
       },
       "hidden": false
@@ -187,13 +187,13 @@
           "output": 0.96,
           "cachedInput": 0.0048
         },
-        "prompt": null
+        "prompt": 0.0032312
       },
       "speed": {
-        "prompt": null
+        "prompt": 278.75
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.829,
         "commit": null
       },
       "hidden": false
@@ -205,16 +205,16 @@
           "output": 3,
           "cachedInput": 0.06
         },
-        "prompt": null
+        "prompt": 0.03029855
       },
       "speed": {
-        "prompt": null
+        "prompt": 199.48000000000002
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.78,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "meta-models/Muse-Glimmer-30B": {
       "price": {
@@ -223,13 +223,13 @@
           "output": 1.5,
           "cachedInput": 0.04
         },
-        "prompt": null
+        "prompt": 0.00471394
       },
       "speed": {
-        "prompt": null
+        "prompt": 102.44999999999999
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.78,
         "commit": null
       },
       "hidden": false
@@ -385,16 +385,16 @@
           "output": 4.4,
           "cachedInput": 0.26
         },
-        "prompt": null
+        "prompt": 0.02970042
       },
       "speed": {
-        "prompt": null
+        "prompt": 316.115
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.748,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "zai-org/GLM-5.3": {
       "price": {

@@ -20,5 +20,8 @@ alias 'ra!'="ralph --no-sandbox"
 alias 'raa!'="ralph --auto --no-sandbox"
 alias raR="ralph-clear"
 
+# LLM
+alias llml="llm-model-list"
+
 # Skills
 alias skl="skills-list"
