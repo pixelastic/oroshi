@@ -19,7 +19,7 @@ const EPSILON = 1e-9;
 /**
  * Compute the hidden flag of every Model of the Catalog, from the Pareto rule
  * A Model that is not measured, or measured with another fingerprint, is left out of the
- * comparison and keeps its hidden flag, unless it never answered
+ * comparison and keeps its hidden flag, unless it never answered on the current benchmark
  * @param {object[]} models - Catalog entries of all Providers, as read by loadModels
  * @param {string} fingerprint - Fingerprint of the current benchmark
  * @returns {object[]} Copies of the entries, with hidden true for each Loser
@@ -30,7 +30,7 @@ export function computeHidden(models, fingerprint) {
   );
 
   return _.map(models, (model) => {
-    if (__.hasNeverAnswered(model)) {
+    if (model.fingerprint === fingerprint && __.hasNeverAnswered(model)) {
       return { ...model, hidden: true };
     }
     if (!_.includes(measured, model)) {

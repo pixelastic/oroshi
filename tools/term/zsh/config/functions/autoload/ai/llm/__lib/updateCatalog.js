@@ -11,6 +11,7 @@ import { loadModels } from './loadModels.js';
  * @param {string} options.model - Model, as named in the Catalog
  * @param {object} options.measures - Quality, speed (seconds per pass) and cost (dollars per pass), as computed by computeBenchmarkStats
  * @param {string} options.fingerprint - Fingerprint of the benchmark that made the measures, as computed by computeBenchmarkFingerprint
+ * @param {string} [options.currentFingerprint] - Fingerprint of the current benchmark, which selects the Models compared for hidden. Defaults to the fingerprint of the measures
  * @param {string} [options.filepath] - Path of the Catalog file
  * @returns {Promise<void>}
  */
@@ -19,6 +20,7 @@ export async function updateCatalog({
   model,
   measures,
   fingerprint,
+  currentFingerprint = fingerprint,
   filepath = DEFAULT_CATALOG_PATH,
 }) {
   await editCatalog({
@@ -36,7 +38,7 @@ export async function updateCatalog({
   });
 
   const models = await loadModels(filepath);
-  const hiddenEdits = _.chain(computeHidden(models, fingerprint))
+  const hiddenEdits = _.chain(computeHidden(models, currentFingerprint))
     .zip(models)
     .reject(([computed, current]) => computed.hidden === current.hidden)
     .map(([computed]) => ({

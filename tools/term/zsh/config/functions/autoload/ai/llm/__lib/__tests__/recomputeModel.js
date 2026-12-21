@@ -30,6 +30,7 @@ describe('recomputeModel', () => {
       runs: [record],
     });
     vi.spyOn(__, 'computeBenchmarkStats').mockReturnValue(measures);
+    vi.spyOn(__, 'computeBenchmarkFingerprint').mockReturnValue('current');
     vi.spyOn(__, 'updateCatalog').mockReturnValue(undefined);
   });
 
@@ -77,7 +78,7 @@ describe('recomputeModel', () => {
     expect(runs[0]).toHaveProperty('stats', null);
   });
 
-  it('writes the measures with the fingerprint of the run file', async () => {
+  it('writes the measures with the fingerprint of the run file, and compares hidden on the current one', async () => {
     await run();
 
     expect(__.updateCatalog).toHaveBeenCalledWith({
@@ -85,6 +86,7 @@ describe('recomputeModel', () => {
       model: 'openai/gpt-oss-120b',
       measures,
       fingerprint: '0123456789abcdef',
+      currentFingerprint: 'current',
       filepath: '/catalog.jsonc',
     });
   });

@@ -252,7 +252,7 @@ setup() {
   [[ "$status" -eq 1 ]]
 }
 
-@test "shows a stale quality and speed in gray, with a marker" {
+@test "shows a stale price, quality and speed in gray, with a marker" {
   llm-model-list-raw() {
     echo "groq/stale▮groq▮openai▮stale-1▮acme▮0.02▮0.8▮100▮true"
     echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮0.02▮0.8▮100▮false"
@@ -262,6 +262,7 @@ setup() {
   bats_run_zsh "llm-model-list --all"
   [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.80"* ]]
   [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 1m40s"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) 2.00*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) 0.80*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 1m40s*"* ]]
   bats_run_zsh "llm-model-list --all | text-ansi-remove"

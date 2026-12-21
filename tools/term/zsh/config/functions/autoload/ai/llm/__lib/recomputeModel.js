@@ -1,5 +1,7 @@
 import { _ } from 'golgoth';
+import { ATTEMPTS } from './attempts.js';
 import { loadRuns } from './benchmarkRuns.js';
+import { computeBenchmarkFingerprint } from './computeBenchmarkFingerprint.js';
 import { computeBenchmarkStats } from './computeBenchmarkStats.js';
 import { findCatalogModel } from './findCatalogModel.js';
 import { parseModelPath } from './parseModelPath.js';
@@ -32,6 +34,9 @@ export async function recomputeModel({ path, catalogPath }) {
     model,
     measures,
     fingerprint: saved.fingerprint,
+    currentFingerprint: await __.computeBenchmarkFingerprint({
+      attempts: ATTEMPTS,
+    }),
     filepath: catalogPath,
   });
   return measures;
@@ -60,6 +65,7 @@ __ = {
   },
   findCatalogModel,
   loadRuns,
+  computeBenchmarkFingerprint,
   computeBenchmarkStats,
   updateCatalog,
 };

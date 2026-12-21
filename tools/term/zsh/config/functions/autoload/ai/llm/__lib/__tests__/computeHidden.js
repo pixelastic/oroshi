@@ -192,9 +192,11 @@ describe('computeHidden', () => {
         expected: { strong: false, failed: true },
       },
       {
-        title: 'hides it even when its fingerprint is stale',
-        models: [entry('failed', 0, null, null, { fingerprint: 'old' })],
-        expected: { failed: true },
+        title: 'keeps the flag of one whose fingerprint is stale',
+        models: [
+          entry('failed', 0, null, null, { fingerprint: 'old', hidden: false }),
+        ],
+        expected: { failed: false },
       },
     ])('$title', ({ models, expected }) => {
       const actual = hiddenByModel(models);
