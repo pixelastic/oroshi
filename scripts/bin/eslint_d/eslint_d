@@ -13,11 +13,15 @@
 #   "Timed out waiting for config"
 #
 # What it does:
-# - In the sandbox, it preloads __lib/preload.js in the daemon. The
-#   allows (network.open_port_range), chosen from a hash of ESLINT_D_ROOT
-#   (the current directory when unset). The range is in preload.js
-#   (the current directory when unset)
-# - Outside the sandbox, it runs the real eslint_d as is
+# - It preloads __lib/preload.js in the daemon, in and out of the sandbox. The
+#   daemon then picks its port in the range the sandbox allows
+#   (network.open_port_range), starting from a hash of ESLINT_D_ROOT (the
+#   current directory when unset)
+# - It must also apply outside the sandbox: a daemon started there on a random
+#   port stays alive, and the sandbox client then fails to connect to it
+#   (EACCES)
+# - The range (PORT_MIN, PORT_MAX) is defined in __lib/preload.js. Keep it
+#   equal to network.open_port_range in the nono profile
 #
 # When to remove it:
 # - Once https://github.com/nolabs-ai/nono/pull/2194 is released, and
@@ -37,9 +41,6 @@ set -e
 ROOT="${0:A:h:h:h:h}"
 REAL_ESLINT_D="$ROOT/node_modules/.bin/eslint_d"
 PRELOAD="${0:A:h}/__lib/preload.js"
-
-# Outside the sandbox, the daemon listens on a random port without issue
-[[ $OROSHI_SANDBOX != 1 ]] && exec "$REAL_ESLINT_D" "$@"
 
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import $PRELOAD"
 export ESLINT_D_PORT_SEED="${ESLINT_D_ROOT:-$PWD}"

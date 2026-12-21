@@ -7,7 +7,8 @@ import net from 'node:net';
 import { generatePorts } from './generatePorts.js';
 import { patchListen } from './patchListen.js';
 
-// Keep this range equal to network.open_port_range in the nono profile
+// Keep this range equal to network.open_port_range in the nono profile. The
+// ../eslint_d wrapper documents this same range, keep both in sync
 const PORT_MIN = 40000;
 const PORT_MAX = 40999;
 

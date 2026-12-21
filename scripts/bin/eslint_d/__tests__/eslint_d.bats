@@ -37,11 +37,11 @@ FAKE
   [[ "$output" == *"--max-old-space-size=512 --import"* ]]
 }
 
-@test "leaves the environment alone outside the sandbox" {
+@test "preloads the port picker outside the sandbox too" {
   bats_run_zsh "ESLINT_D_ROOT=/projects/a $WRAPPER file.js"
 
-  [[ "$output" == *"NODE_OPTIONS="$'\n'* ]]
-  [[ "$output" == *"SEED="$'\n'* ]]
+  [[ "$output" == *"NODE_OPTIONS=--import "*"/__lib/preload.js"* ]]
+  [[ "$output" == *"SEED=/projects/a"* ]]
 }
 
 @test "returns the exit code of eslint_d" {
