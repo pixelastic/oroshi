@@ -1,4 +1,6 @@
-# Transcribe audio files (mp3, wav, mp4) into SRT subtitles, through Together AI
+# Transcribe audio files (mp3, wav, mp4, mkv) into SRT subtitles
+# Audio and mp4 are transcribed through Together AI. An mkv uses its embedded
+# subtitle track
 # Every input is validated before the first conversion. An existing output is
 # an error, unless --force. The first failure stops the batch, and leaves no
 # partial output
@@ -9,9 +11,13 @@
 source help-check || return 0
 setopt local_options err_return
 
-local SUPPORTED_FORMATS=(mp3 wav mp4)
+# The node helpers are read by the shell, and must not print ANSI colors
+local -x FORCE_COLOR=0
+
+local SUPPORTED_FORMATS=(mp3 wav mp4 mkv)
 local libFolder="${functions_source[$0]:A:h}/__lib"
 source "$libFolder/audio-to-srt.zsh"
+source "$libFolder/mkv-to-srt.zsh"
 
 zparseopts -E -D \
   f=flagForce \
@@ -69,8 +75,12 @@ for input in $inputs; do
   # Transcribe into a temporary file, so a failure never leaves a partial output
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
 
+  # An mkv has subtitle tracks, the rest is transcribed
+  local convert=audio-to-srt
+  [[ ${(L)input:e} == "mkv" ]] && convert=mkv-to-srt
+
   # Remove the partial output, then stop the batch
-  if ! audio-to-srt "$input" "$tempPath" "$language"; then
+  if ! $convert "$input" "$tempPath" "$language"; then
     rm --force "$tempPath"
     echoerr "✘ Failed to extract subtitles from $input"
     return 1

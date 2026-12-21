@@ -3,7 +3,7 @@ bats_load_library 'helper'
 setup() {
 	bats_disable_worktree_aware
 	bats_tmp_dir
-	touch "$BATS_TMP_DIR/a.mp3" "$BATS_TMP_DIR/b.wav" "$BATS_TMP_DIR/c.mp3" "$BATS_TMP_DIR/d.ogg" "$BATS_TMP_DIR/e.mp4"
+	touch "$BATS_TMP_DIR/a.mp3" "$BATS_TMP_DIR/b.wav" "$BATS_TMP_DIR/c.mp3" "$BATS_TMP_DIR/d.ogg" "$BATS_TMP_DIR/e.mp4" "$BATS_TMP_DIR/f.mkv"
 
 	# secret-read returns a fake key
 	secret-read() { echo "fake-key"; }
@@ -239,4 +239,100 @@ setup() {
 	[[ "$status" -eq 1 ]]
 	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
 	[[ ! -e "$BATS_TMP_DIR/ffmpeg-calls" ]]
+}
+
+# Embedded mkv track
+
+mkv_tracks() {
+	echo "$1" >"$BATS_TMP_DIR/tracks.json"
+	video-subtitle-list() { cat "$BATS_TMP_DIR/tracks.json"; }
+	bats_mock video-subtitle-list
+}
+
+@test "extracts the English track of an mkv by default" {
+	mkv_tracks '[{"index":0,"language":"fre","title":"Français","codec":"subrip"},{"index":1,"language":"eng","title":"English","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ -e "$BATS_TMP_DIR/f.srt" ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:1"* ]]
+}
+
+@test "extracts the French track of an mkv when there is no English one" {
+	mkv_tracks '[{"index":0,"language":"spa","title":"","codec":"subrip"},{"index":1,"language":"fre","title":"Français","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:1"* ]]
+}
+
+@test "extracts the first track of an mkv otherwise" {
+	mkv_tracks '[{"index":0,"language":"spa","title":"","codec":"subrip"},{"index":1,"language":"ger","title":"","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:0"* ]]
+}
+
+@test "extracts the French track of an mkv with --french" {
+	mkv_tracks '[{"index":0,"language":"eng","title":"English","codec":"subrip"},{"index":1,"language":"fre","title":"Français","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract --french $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:1"* ]]
+}
+
+@test "extracts the English track of an mkv with --english" {
+	mkv_tracks '[{"index":0,"language":"fre","title":"Français","codec":"subrip"},{"index":1,"language":"eng","title":"English","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract --english $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:1"* ]]
+}
+
+@test "prints a notice with the language and title of the chosen track" {
+	mkv_tracks '[{"index":0,"language":"fre","title":"Français forcé","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == *"fre"* ]]
+	[[ "$output" == *"Français forcé"* ]]
+}
+
+@test "makes no API call when an mkv track is used" {
+	mkv_tracks '[{"index":0,"language":"eng","title":"English","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ ! -e "$BATS_TMP_DIR/curl-calls" ]]
+}
+
+@test "fails with a clear error when an mkv has no usable track" {
+	mkv_tracks '[]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"f.mkv"* ]]
+	[[ "$output" == *"subtitle track"* ]]
+	[[ ! -e "$BATS_TMP_DIR/f.srt" ]]
+}
+
+@test "skips an existing mkv srt, and overwrites it with --force" {
+	mkv_tracks '[{"index":0,"language":"eng","title":"English","codec":"subrip"}]'
+	echo "old" >"$BATS_TMP_DIR/f.srt"
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"already exists"* ]]
+	[[ "$(<"$BATS_TMP_DIR/f.srt")" == "old" ]]
+	bats_run_zsh "subtitle-extract --force $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/f.srt")" != "old" ]]
+}
+
+@test "leaves no partial output when ffmpeg fails on an mkv" {
+	mkv_tracks '[{"index":0,"language":"eng","title":"English","codec":"subrip"}]'
+	ffmpeg() { return 1; }
+	bats_mock ffmpeg
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 1 ]]
+	[[ "$(find "$BATS_TMP_DIR" -name '*.srt' -o -name '*.tmp*' | wc --lines)" -eq 0 ]]
+}
+
+@test "extracts an mkv track when the environment forces colors" {
+	mkv_tracks '[{"index":0,"language":"fre","title":"Français","codec":"subrip"},{"index":1,"language":"eng","title":"English","codec":"subrip"}]'
+	bats_run_zsh "FORCE_COLOR=1 subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-map 0:s:1 "* ]]
 }
