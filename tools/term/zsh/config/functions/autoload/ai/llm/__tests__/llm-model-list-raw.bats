@@ -1,5 +1,39 @@
 bats_load_library 'helper'
 
+# A Catalog of its own, so the measures of the real one do not matter
+setup() {
+  bats_tmp_dir
+  cat >"$BATS_TMP_DIR/models.jsonc" <<'JSON'
+{
+  "groq": {
+    "openai/gpt-oss-20b": {
+      "price": { "perMillionTokens": { "input": 0.05, "output": 0.22, "cachedInput": null }, "prompt": null },
+      "speed": { "prompt": null },
+      "quality": { "prompt": null, "commit": null },
+      "hidden": false
+    }
+  },
+  "anthropic": {
+    "claude-sonnet-5-5": {
+      "price": { "perMillionTokens": { "input": 2, "output": 10, "cachedInput": null }, "prompt": null },
+      "speed": { "prompt": null },
+      "quality": { "prompt": null, "commit": null },
+      "hidden": false
+    }
+  },
+  "together": {
+    "moonshotai/Kimi-K3": {
+      "price": { "perMillionTokens": { "input": 1, "output": 3, "cachedInput": null }, "prompt": null },
+      "speed": { "prompt": null },
+      "quality": { "prompt": null, "commit": null },
+      "hidden": false
+    }
+  }
+}
+JSON
+  export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
+}
+
 @test "prints one line per alias, starting with the five raw fields" {
   bats_run_zsh "llm-model-list-raw --all"
   [[ "$status" -eq 0 ]]
@@ -13,8 +47,8 @@ bats_load_library 'helper'
   [[ "${lines[3]}" == "anthropic/"* ]]
 }
 
-@test "prints nine fields per line" {
-  bats_run_zsh "llm-model-list-raw --all | awk -F'▮' 'NF != 9' | wc -l"
+@test "prints ten fields per line" {
+  bats_run_zsh "llm-model-list-raw --all | awk -F'▮' 'NF != 10' | wc -l"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "0" ]]
 }
@@ -35,4 +69,34 @@ bats_load_library 'helper'
   local all=$output
   bats_run_zsh "llm-model-list-raw | wc -l"
   [[ "$output" -eq "$all" ]]
+}
+
+# Print the fingerprint of the benchmark that is current now
+_current_fingerprint() {
+  local libFolder="$OROSHI_ROOT/tools/term/zsh/config/functions/autoload/ai/llm/__lib"
+  node --input-type=module --eval "
+    import { computeBenchmarkFingerprint } from '$libFolder/computeBenchmarkFingerprint.js';
+    import { ATTEMPTS } from '$libFolder/attempts.js';
+    console.log(await computeBenchmarkFingerprint({ attempts: ATTEMPTS }));
+  "
+}
+
+@test "ends each line with the stale flag, true unless the fingerprint is the current one" {
+  local current="$(_current_fingerprint)"
+  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 }, "speed": { "prompt": 30 }, "quality": { "prompt": 0.5, "commit": null }, "hidden": false'
+  cat >"$BATS_TMP_DIR/models.jsonc" <<JSON
+{
+  "groq": {
+    "model-current": { $model, "fingerprint": "$current" },
+    "model-other": { $model, "fingerprint": "0000000000000000" },
+    "model-absent": { $model }
+  }
+}
+JSON
+  export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
+  bats_run_zsh "llm-model-list-raw --all"
+  [[ "$status" -eq 0 ]]
+  [[ "$(echo "$output" | grep '^groq/model-current▮')" == *"▮false" ]]
+  [[ "$(echo "$output" | grep '^groq/model-other▮')" == *"▮true" ]]
+  [[ "$(echo "$output" | grep '^groq/model-absent▮')" == *"▮true" ]]
 }

@@ -43,8 +43,9 @@ _Avoid_: engine, LLM
 The `__data/models.jsonc` file, the only list of **Models**. Each **Model** has
 a static price, and measured values for the price, speed and quality of a prompt
 and the quality of a commit message. `null` means not measured yet. A **Model**
-flagged `hidden` stays out of the default listing. Someone builds the static
-prices by hand, and the benchmark commands fill the measured values.
+flagged `hidden` stays out of the default listing. A `fingerprint` next to the
+measures of a prompt records the **Benchmark** that made them. Someone builds
+the static prices by hand, and the benchmark commands fill the measured values.
 
 _Avoid_: model list, registry
 
@@ -123,6 +124,11 @@ _Avoid_: task, exercise, challenge
 The run of all **Problems** on one **Model**, with `llm-model-benchmark`. It
 writes the measured price, speed and quality of a prompt in the **Catalog**,
 then recomputes `hidden` for the whole **Catalog**.
+
+The **Benchmark** has a fingerprint: a hash of the content of the **Problems**
+and of the attempt count. A measure is stale when its fingerprint is absent or
+differs from the current one. The list shows a stale measure in gray with a `*`
+marker, and nothing recomputes by itself when the **Problems** change.
 
 _Avoid_: eval, test run
 

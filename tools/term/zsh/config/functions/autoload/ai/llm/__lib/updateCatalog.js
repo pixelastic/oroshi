@@ -5,11 +5,12 @@ import { editCatalog } from './editCatalog.js';
 import { loadModels } from './loadModels.js';
 
 /**
- * Write the measures of a Model in the Catalog, then recompute hidden for every Model
+ * Write the measures of a Model and the fingerprint of the benchmark in the Catalog, then recompute hidden for every Model
  * @param {object} options - Options
  * @param {string} options.providerName - Provider of the Model
  * @param {string} options.model - Model, as named in the Catalog
  * @param {object} options.measures - Quality, speed (seconds per pass) and cost (dollars per pass), as computed by computeBenchmarkStats
+ * @param {string} options.fingerprint - Fingerprint of the benchmark that made the measures, as computed by computeBenchmarkFingerprint
  * @param {string} [options.filepath] - Path of the Catalog file
  * @returns {Promise<void>}
  */
@@ -17,6 +18,7 @@ export async function updateCatalog({
   providerName,
   model,
   measures,
+  fingerprint,
   filepath = DEFAULT_CATALOG_PATH,
 }) {
   await editCatalog({
@@ -29,6 +31,7 @@ export async function updateCatalog({
         path: [providerName, model, 'quality', 'prompt'],
         value: measures.quality,
       },
+      { path: [providerName, model, 'fingerprint'], value: fingerprint },
     ],
   });
 

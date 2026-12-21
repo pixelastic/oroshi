@@ -5,6 +5,7 @@
 // - speed.prompt: measured speed of a prompt, from llm-model-benchmark
 // - quality.prompt: measured quality of a prompt, from 0 to 1, from llm-model-benchmark
 // - quality.commit: measured quality of a commit message, from llm-model-benchmark-commit
+// - fingerprint (optional): hash of the problems and the attempt count of the benchmark that made the prompt measures, from llm-model-benchmark. Measures without it, or with another one, are stale
 // - hidden: true keeps the model out of llm-model-list unless --all is passed
 // Sources of the static prices:
 // - Together price and context: GET https://api.together.ai/v1/models

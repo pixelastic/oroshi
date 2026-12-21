@@ -3,6 +3,8 @@
 # price (dollars per million tokens), quality and speed (tokens per second), its
 # vendor led by the vendor icon, and the Aliases that point to it. A
 # missing value shows as n/a, in gray. The quality is colored from red to green.
+# A quality or speed that the current benchmark did not measure is stale: it
+# shows in gray, followed by a * marker.
 # The Model and its vendor are colored by the vendor, whichever Provider hosts
 # it.
 # By default the rows are sorted by Model name, then by Provider. With --sort,
@@ -69,6 +71,7 @@ for modelKey in $modelKeys; do
   local priceOut="${fields[7]}"
   local quality="${fields[8]}"
   local speed="${fields[9]}"
+  local stale="${fields[10]}"
 
   # An unknown Provider or vendor keeps the default color and icon
   local providerColor=${COLORS[llm-provider-$providerName]:-ai-default}
@@ -99,6 +102,16 @@ for modelKey in $modelKeys; do
   (( quality < 0.5 )) && qualityColor=llm-quality-medium
   (( quality < 0.3 )) && qualityColor=llm-quality-bad
   [[ "$quality" == "" ]] && qualityColor=llm-metric-unknown
+
+  # A stale measure is gray with a marker, a missing one has nothing to mark
+  local qualityIsStale=0
+  local speedIsStale=0
+  [[ "$stale" == "true" && "$quality" != "" ]] && qualityIsStale=1
+  [[ "$stale" == "true" && "$speed" != "" ]] && speedIsStale=1
+  (( qualityIsStale )) && qualityColor=llm-metric-unknown
+  (( qualityIsStale )) && qualityText+="*"
+  (( speedIsStale )) && speedColor=llm-metric-unknown
+  (( speedIsStale )) && speedText+="*"
 
   local columns=(
     "$(colorize "${ICONS[llm-provider-$providerName]}" $providerColor)"

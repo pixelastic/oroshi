@@ -207,3 +207,30 @@ setup() {
   bats_run_zsh "llm-model-list --all"
   [[ "$status" -eq 1 ]]
 }
+
+@test "shows a stale quality and speed in gray, with a marker" {
+  llm-model-list-raw() {
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮1▮2▮0.8▮100▮true"
+    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮1▮2▮0.8▮100▮false"
+  }
+  bats_mock llm-model-list-raw
+  # The rows are sorted by name: fresh-1, then stale-1
+  bats_run_zsh "llm-model-list --all"
+  [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.80"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 100"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) 0.80*"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 100*"* ]]
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" != *"*"* ]]
+  [[ "${lines[1]}" == *"0.80*"* ]]
+}
+
+@test "puts no marker on a missing value, even when stale" {
+  llm-model-list-raw() {
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮1▮2▮▮▮true"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" == *"n/a"* ]]
+  [[ "${lines[0]}" != *"*"* ]]
+}

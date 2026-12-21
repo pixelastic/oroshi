@@ -90,6 +90,20 @@ describe('loadModels', () => {
     ]);
   });
 
+  it('reads the fingerprint of the measures, and leaves it undefined when absent', async () => {
+    const filepath = await writeCatalog({
+      alpha: {
+        'model-a': modelWith({ fingerprint: '0123456789abcdef' }),
+        'model-b': validModel,
+      },
+    });
+
+    const actual = await loadModels(filepath);
+
+    expect(actual[0]).toHaveProperty('fingerprint', '0123456789abcdef');
+    expect(actual[1].fingerprint).toBeUndefined();
+  });
+
   it('accepts a model whose cachedInput is null', async () => {
     const price = {
       perMillionTokens: { input: 1, output: 2, cachedInput: null },
@@ -240,6 +254,16 @@ describe('loadModels', () => {
         },
       },
       expected: 'alpha.model-a.quality.commit must be a number or null',
+    },
+    {
+      title: 'fingerprint not a string',
+      input: { alpha: { 'model-a': modelWith({ fingerprint: 42 }) } },
+      expected: 'alpha.model-a.fingerprint must be 16 hexadecimal characters',
+    },
+    {
+      title: 'fingerprint malformed',
+      input: { alpha: { 'model-a': modelWith({ fingerprint: 'not-a-hash' }) } },
+      expected: 'alpha.model-a.fingerprint must be 16 hexadecimal characters',
     },
     {
       title: 'hidden not a boolean',

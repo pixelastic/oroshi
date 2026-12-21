@@ -220,3 +220,9 @@ _catalog() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"llm-model-benchmark <provider/model>"* ]]
 }
+
+@test "writes the current fingerprint in the Catalog entry" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$(_catalog '.groq["test-model"].fingerprint')" =~ ^[0-9a-f]{16}$ ]]
+  [[ "$(_catalog '.groq["good-model"].fingerprint')" == "null" ]]
+}

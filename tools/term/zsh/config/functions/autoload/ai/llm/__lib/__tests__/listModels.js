@@ -119,6 +119,36 @@ describe('listModels', () => {
       speed: { prompt: 147 },
       quality: { prompt: 55, commit: 0.9 },
       hidden: false,
+      stale: true,
+    });
+  });
+
+  describe('stale measures', () => {
+    const current = '0123456789abcdef';
+    const catalogWith = (fingerprint) => [
+      entry('anthropic', 'claude-haiku-5-5', { fingerprint }),
+    ];
+    const staleOf = (rows) => _.find(rows, { model: 'claude-haiku-5-5' }).stale;
+
+    it.each([
+      { title: 'absent', fingerprint: undefined, expected: true },
+      { title: 'different', fingerprint: 'fedcba9876543210', expected: true },
+      { title: 'current', fingerprint: current, expected: false },
+    ])(
+      'flags a measure with a $title fingerprint as stale: $expected',
+      ({ fingerprint, expected }) => {
+        const actual = listModels(config, catalogWith(fingerprint), {
+          fingerprint: current,
+        });
+
+        expect(staleOf(actual)).toEqual(expected);
+      },
+    );
+
+    it('flags a model missing from the catalog as stale', () => {
+      const actual = listModels(config, [], { fingerprint: current });
+
+      expect(actual[0]).toHaveProperty('stale', true);
     });
   });
 

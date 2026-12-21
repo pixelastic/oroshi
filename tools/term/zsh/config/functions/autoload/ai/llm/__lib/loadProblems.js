@@ -1,13 +1,10 @@
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { _ } from 'golgoth';
 import { glob, read, readJson } from 'firost';
+import { PROBLEMS_PATH } from './problemsPath.js';
 
 export let __;
 
-const PROBLEMS_PATH = fileURLToPath(
-  new URL('../__data/problems', import.meta.url),
-);
 // Files of a problem folder that the sandbox does not need
 const NON_TEST_FILES = ['statement.md', 'problem.json'];
 

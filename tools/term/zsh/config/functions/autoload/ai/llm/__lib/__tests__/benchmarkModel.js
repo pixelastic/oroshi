@@ -5,6 +5,7 @@ describe('benchmarkModel', () => {
   const problems = [{ name: 'json' }];
   const runs = [{ problem: 'json', passed: 7, total: 7 }];
   const measures = { quality: 100, speed: 50, cost: 0.003 };
+  const fingerprint = '0123456789abcdef';
   const onProgress = () => {};
   beforeEach(() => {
     vi.spyOn(__, 'findCatalogModel').mockReturnValue({
@@ -15,6 +16,7 @@ describe('benchmarkModel', () => {
     vi.spyOn(__, 'loadProblems').mockReturnValue(problems);
     vi.spyOn(__, 'runBenchmark').mockReturnValue(runs);
     vi.spyOn(__, 'computeBenchmarkStats').mockReturnValue(measures);
+    vi.spyOn(__, 'computeBenchmarkFingerprint').mockReturnValue(fingerprint);
     vi.spyOn(__, 'updateCatalog').mockReturnValue(undefined);
   });
   const run = (path = 'together/openai/gpt-oss-120b') =>
@@ -46,7 +48,16 @@ describe('benchmarkModel', () => {
       providerName: 'together',
       model: 'openai/gpt-oss-120b',
       measures,
+      fingerprint,
       filepath: '/catalog.jsonc',
+    });
+  });
+
+  it('fingerprints the benchmark with the attempt count of the run', async () => {
+    await run();
+
+    expect(__.computeBenchmarkFingerprint).toHaveBeenCalledWith({
+      attempts: 3,
     });
   });
 

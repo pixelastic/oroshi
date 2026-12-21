@@ -49,6 +49,7 @@ describe('updateCatalog', () => {
   });
 
   const measures = { quality: 90, speed: 200, cost: 0.001 };
+  const fingerprint = '0123456789abcdef';
   const find = async (providerName, model) => {
     const models = await loadModels(filepath);
     return models.find(
@@ -61,6 +62,7 @@ describe('updateCatalog', () => {
       providerName: 'groq',
       model: 'new-model',
       measures,
+      fingerprint,
       filepath,
     });
 
@@ -70,11 +72,27 @@ describe('updateCatalog', () => {
     expect(actual).toHaveProperty('quality.prompt', 90);
   });
 
+  it('writes the fingerprint of the benchmark in the entry of the Model', async () => {
+    await updateCatalog({
+      providerName: 'groq',
+      model: 'new-model',
+      measures,
+      fingerprint,
+      filepath,
+    });
+
+    const actual = await find('groq', 'new-model');
+    expect(actual).toHaveProperty('fingerprint', fingerprint);
+    const other = await find('groq', 'good-model');
+    expect(other.fingerprint).toBeUndefined();
+  });
+
   it('never touches the static price, the commit quality or the other Models', async () => {
     await updateCatalog({
       providerName: 'groq',
       model: 'new-model',
       measures,
+      fingerprint,
       filepath,
     });
 
@@ -94,6 +112,7 @@ describe('updateCatalog', () => {
       providerName: 'groq',
       model: 'good-model',
       measures: { quality: 0, speed: null, cost: null },
+      fingerprint,
       filepath,
     });
 
@@ -108,6 +127,7 @@ describe('updateCatalog', () => {
       providerName: 'groq',
       model: 'new-model',
       measures,
+      fingerprint,
       filepath,
     });
 
@@ -124,6 +144,7 @@ describe('updateCatalog', () => {
       providerName: 'groq',
       model: 'new-model',
       measures,
+      fingerprint,
       filepath,
     });
 
@@ -141,6 +162,7 @@ describe('updateCatalog', () => {
         providerName: 'groq',
         model: 'missing',
         measures,
+        fingerprint,
         filepath,
       });
     } catch (error) {
