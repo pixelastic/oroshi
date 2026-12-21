@@ -1,0 +1,21 @@
+# Generate SRT subtitles from MP3 files
+# Flags and files are passed to subtitle-generate
+# Usage:
+# $ mp32srt talk.mp3                  # Write talk.srt next to the source
+# $ mp32srt --french --force talk.mp3 # Same flags as subtitle-generate
+source help-check || return 0
+setopt local_options err_return
+
+# Every argument that is not a flag is an input
+local argument
+for argument in "$@"; do
+  [[ $argument == -* ]] && continue
+
+  # Wrong extension
+  if [[ ${(L)argument:e} != "mp3" ]]; then
+    echoerr "✘ $argument is not a .mp3 file"
+    return 1
+  fi
+done
+
+subtitle-generate "$@"

@@ -1,0 +1,21 @@
+# Generate SRT subtitles from WAV files
+# Flags and files are passed to subtitle-generate
+# Usage:
+# $ wav2srt talk.wav                  # Write talk.srt next to the source
+# $ wav2srt --french --force talk.wav # Same flags as subtitle-generate
+source help-check || return 0
+setopt local_options err_return
+
+# Every argument that is not a flag is an input
+local argument
+for argument in "$@"; do
+  [[ $argument == -* ]] && continue
+
+  # Wrong extension
+  if [[ ${(L)argument:e} != "wav" ]]; then
+    echoerr "✘ $argument is not a .wav file"
+    return 1
+  fi
+done
+
+subtitle-generate "$@"

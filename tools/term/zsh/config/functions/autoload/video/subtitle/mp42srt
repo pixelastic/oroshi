@@ -1,0 +1,21 @@
+# Generate SRT subtitles from MP4 files
+# Flags and files are passed to subtitle-generate
+# Usage:
+# $ mp42srt talk.mp4                  # Write talk.srt next to the source
+# $ mp42srt --french --force talk.mp4 # Same flags as subtitle-generate
+source help-check || return 0
+setopt local_options err_return
+
+# Every argument that is not a flag is an input
+local argument
+for argument in "$@"; do
+  [[ $argument == -* ]] && continue
+
+  # Wrong extension
+  if [[ ${(L)argument:e} != "mp4" ]]; then
+    echoerr "✘ $argument is not a .mp4 file"
+    return 1
+  fi
+done
+
+subtitle-generate "$@"
