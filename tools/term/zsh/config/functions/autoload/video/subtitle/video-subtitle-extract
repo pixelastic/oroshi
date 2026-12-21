@@ -50,6 +50,7 @@ fi
 # Validate every input, its output and its track before extracting anything
 local -A trackIndexes
 local input
+local tracks
 for input in $inputs; do
   # Missing input
   if [[ ! -f $input ]]; then
@@ -71,7 +72,6 @@ for input in $inputs; do
   fi
 
   # No track fits
-  local tracks
   if ! tracks="$(video-subtitle-list "$input")"; then
     echoerr "✘ Failed to list subtitle tracks of $input"
     return 1
@@ -85,7 +85,6 @@ for input in $inputs; do
   trackIndexes[$input]="$(jq --raw-output '.index' <<<"$track")"
   echoerr "$input: $(jq --raw-output '"\(.language) \(.title)"' <<<"$track")"
 done
-local input
 for input in $inputs; do
   local outputPath="${input:a:r}.srt"
 

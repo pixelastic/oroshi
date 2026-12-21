@@ -47,6 +47,7 @@ if [[ ${#inputs} == 0 ]]; then
 fi
 
 # Validate every input and its output before converting anything
+local input
 for input in $inputs; do
   # Missing input
   if [[ ! -f $input ]]; then
