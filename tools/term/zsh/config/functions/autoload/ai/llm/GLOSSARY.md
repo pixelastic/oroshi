@@ -42,8 +42,9 @@ _Avoid_: engine, LLM
 
 The `__data/models.jsonc` file, the only list of **Models**. Each **Model** has
 a static price, and measured values for the price, speed and quality of a prompt
-and the quality of a commit message. `null` means not measured yet. A **Model**
-flagged `hidden` stays out of the default listing. A `fingerprint` next to the
+and the quality of a commit message. The price and the speed are those of one
+**Suite pass**: dollars and seconds. `null` means not measured yet. A **Model**
+flagged `hidden` stays out of the default listing. A **Fingerprint** next to the
 measures of a prompt records the **Benchmark** that made them. Someone builds
 the static prices by hand, and the benchmark commands fill the measured values.
 
@@ -91,7 +92,7 @@ _Avoid_: settings, registry, models file
 **Champion**:
 
 A **Model** at least twice as good as the next best **Model** below it on one
-axis. The axes are `quality.prompt` and `speed.prompt` (higher is better), and
+axis. The axes are `quality.prompt` (higher is better), and `speed.prompt` and
 `price.prompt` (lower is better). The ratio is the value of the **Champion**
 over the next one on the axis, inverted for the price. A tie gives a ratio of 1.
 A runner-up of `0` gives an infinite ratio, except for two zeros, which tie. A
@@ -125,12 +126,29 @@ The run of all **Problems** on one **Model**, with `llm-model-benchmark`. It
 writes the measured price, speed and quality of a prompt in the **Catalog**,
 then recomputes `hidden` for the whole **Catalog**.
 
-The **Benchmark** has a fingerprint: a hash of the content of the **Problems**
-and of the attempt count. A measure is stale when its fingerprint is absent or
+The **Benchmark** saves the raw calls of its **Suite pass** in a run file,
+`__data/benchmark-runs/<provider>/<model>.json`. `--recompute` derives the
+measures again from the run files, without calling any **Model**.
+
+_Avoid_: eval, test run
+
+**Suite pass**:
+
+One run of all **Problems**, with all their attempts, on one **Model**. It is
+the unit of the measured price and speed. Per **Problem**, the measure is the
+mean of the attempts. For the suite, it is the sum over the **Problems**. The
+price is in dollars and the speed is in seconds.
+
+_Avoid_: round, iteration
+
+**Fingerprint**:
+
+A hash of the content of the **Problems** and of the attempt count, stored in a
+**Catalog** entry. A measure is stale when its **Fingerprint** is absent or
 differs from the current one. The list shows a stale measure in gray with a `*`
 marker, and nothing recomputes by itself when the **Problems** change.
 
-_Avoid_: eval, test run
+_Avoid_: hash, version
 
 **Commit benchmark**:
 

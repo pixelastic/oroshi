@@ -1,11 +1,13 @@
 // Catalog of the models of the llm commands, built by hand on 2026-12-17.
 // Fields of a model (null means not measured yet):
 // - price.perMillionTokens: static price in dollars per million tokens (input, output and cachedInput)
-// - price.prompt: measured cost of a prompt, from llm-model-benchmark
-// - speed.prompt: measured speed of a prompt, from llm-model-benchmark
+// - price.prompt: measured cost of one suite pass, in dollars, from llm-model-benchmark
+//   (one pass is all problems, all attempts; per problem the mean of the attempts, for the suite the sum over problems)
+// - speed.prompt: measured duration of one suite pass, in seconds, from llm-model-benchmark (lower is better)
 // - quality.prompt: measured quality of a prompt, from 0 to 1, from llm-model-benchmark
 // - quality.commit: measured quality of a commit message, from llm-model-benchmark-commit
 // - fingerprint (optional): hash of the problems and the attempt count of the benchmark that made the prompt measures, from llm-model-benchmark. Measures without it, or with another one, are stale
+// - the raw calls of the last benchmark of each model are in benchmark-runs/<provider>/<model>.json, next to this file. llm-model-benchmark --recompute derives the measures again from them
 // - hidden: true keeps the model out of llm-model-list unless --all is passed
 // Sources of the static prices:
 // - Together price and context: GET https://api.together.ai/v1/models
@@ -22,10 +24,10 @@
           "output": 0.5,
           "cachedInput": 0.01
         },
-        "prompt": 0.00052891
+        "prompt": null
       },
       "speed": {
-        "prompt": 209.29000000000002
+        "prompt": null
       },
       "quality": {
         "prompt": 0.837,
@@ -40,10 +42,10 @@
           "output": 10,
           "cachedInput": 0.1
         },
-        "prompt": 0.0072915
+        "prompt": null
       },
       "speed": {
-        "prompt": 106.66999999999999
+        "prompt": null
       },
       "quality": {
         "prompt": 1,
@@ -58,10 +60,10 @@
           "output": 20,
           "cachedInput": 0.2
         },
-        "prompt": 0.01818633
+        "prompt": null
       },
       "speed": {
-        "prompt": 107.185
+        "prompt": null
       },
       "quality": {
         "prompt": 1,
@@ -78,10 +80,10 @@
           "output": 0.6,
           "cachedInput": 0.15
         },
-        "prompt": 0.00063328
+        "prompt": null
       },
       "speed": {
-        "prompt": 537.255
+        "prompt": null
       },
       "quality": {
         "prompt": 0.74,
@@ -96,10 +98,10 @@
           "output": 0.22,
           "cachedInput": 0.05
         },
-        "prompt": 0.00032186
+        "prompt": null
       },
       "speed": {
-        "prompt": 708.635
+        "prompt": null
       },
       "quality": {
         "prompt": 0.732,
@@ -116,10 +118,10 @@
           "output": 0.6,
           "cachedInput": 0.015
         },
-        "prompt": 0.00464744
+        "prompt": null
       },
       "speed": {
-        "prompt": 201.095
+        "prompt": null
       },
       "quality": {
         "prompt": 0.732,
@@ -152,10 +154,10 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": 0.006532
+        "prompt": null
       },
       "speed": {
-        "prompt": 467.68
+        "prompt": null
       },
       "quality": {
         "prompt": 0.878,
@@ -170,10 +172,10 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": 0.0067434
+        "prompt": null
       },
       "speed": {
-        "prompt": 280.08000000000004
+        "prompt": null
       },
       "quality": {
         "prompt": 0.927,
@@ -188,10 +190,10 @@
           "output": 0.96,
           "cachedInput": 0.0048
         },
-        "prompt": 0.0032312
+        "prompt": null
       },
       "speed": {
-        "prompt": 278.75
+        "prompt": null
       },
       "quality": {
         "prompt": 0.829,
@@ -206,10 +208,10 @@
           "output": 3,
           "cachedInput": 0.06
         },
-        "prompt": 0.03029855
+        "prompt": null
       },
       "speed": {
-        "prompt": 199.48000000000002
+        "prompt": null
       },
       "quality": {
         "prompt": 0.78,
@@ -224,10 +226,10 @@
           "output": 1.5,
           "cachedInput": 0.04
         },
-        "prompt": 0.00471394
+        "prompt": null
       },
       "speed": {
-        "prompt": 102.44999999999999
+        "prompt": null
       },
       "quality": {
         "prompt": 0.78,
@@ -278,10 +280,10 @@
           "output": 10,
           "cachedInput": 0.2
         },
-        "prompt": 0.03704233
+        "prompt": null
       },
       "speed": {
-        "prompt": 55.415
+        "prompt": null
       },
       "quality": {
         "prompt": 0.951,
@@ -296,10 +298,10 @@
           "output": 0.5,
           "cachedInput": 0.02
         },
-        "prompt": 0.00246484
+        "prompt": null
       },
       "speed": {
-        "prompt": 473.66999999999996
+        "prompt": null
       },
       "quality": {
         "prompt": 0.78,
@@ -350,10 +352,10 @@
           "output": 1,
           "cachedInput": 0.03
         },
-        "prompt": 0.00285868
+        "prompt": null
       },
       "speed": {
-        "prompt": 310.96500000000003
+        "prompt": null
       },
       "quality": {
         "prompt": 0.911,
@@ -368,10 +370,10 @@
           "output": 4.4,
           "cachedInput": 0.26
         },
-        "prompt": 0.02970042
+        "prompt": null
       },
       "speed": {
-        "prompt": 316.115
+        "prompt": null
       },
       "quality": {
         "prompt": 0.748,
@@ -386,10 +388,10 @@
           "output": 3.96,
           "cachedInput": 0.234
         },
-        "prompt": 0.05882915
+        "prompt": null
       },
       "speed": {
-        "prompt": 193.425
+        "prompt": null
       },
       "quality": {
         "prompt": 0.951,

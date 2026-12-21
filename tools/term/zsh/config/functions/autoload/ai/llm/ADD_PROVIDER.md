@@ -81,7 +81,8 @@ those with an alias:
   the provider has none.
 - `price.prompt`, `speed.prompt`, `quality.prompt` and `quality.commit` are
   measured by `llm-model-benchmark` and `llm-model-benchmark-commit`. Start them
-  at `null`, never a guess.
+  at `null`, never a guess. `price.prompt` is the cost in dollars of one suite
+  pass, and `speed.prompt` is its duration in seconds.
 - `hidden` is `true` to keep the model out of `llm-model-list` unless `--all` is
   passed.
 - Every key is required, even when its value is `null`.
@@ -155,3 +156,4 @@ section summarizes them.
 
 `llm-model-benchmark` and `llm-model-benchmark-commit` fill `price.prompt`,
 `speed.prompt`, `quality.prompt` and `quality.commit`. Never edit them by hand.
+`llm-model-benchmark` also writes the `fingerprint` of the entry.
