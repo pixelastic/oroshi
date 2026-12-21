@@ -1,6 +1,8 @@
 # Extract an embedded subtitle track of a video into an SRT file
 # The track is chosen with pickSubtitleTrack: the given language, else English,
 # then French, then the first track. No API call is made
+# Without a fitting track, the audio is transcribed with audio-to-srt (the
+# caller must have sourced it)
 # Usage:
 # $ mkv-to-srt <input> <output> [language]   # language is a code (en, fr), or auto
 function mkv-to-srt() {
@@ -21,10 +23,12 @@ function mkv-to-srt() {
   local index
   index="$(print -r -- "$tracks" | node "$videoLibFolder/pick-subtitle-track.js" "$forcedLanguage")" || return 1
 
-  # No track to extract
+  # No track to extract, transcribe the audio instead
   if [[ $index == "" ]]; then
-    echoerr "✘ $input has no subtitle track to extract"
-    return 1
+    local missing="no subtitle track${forcedLanguage:+ in $forcedLanguage}"
+    echoerr "$input has $missing, transcribing its audio"
+    audio-to-srt "$input" "$output" "$language"
+    return
   fi
 
   local trackLanguage="$(print -r -- "$tracks" | jq --raw-output ".[$index].language")"

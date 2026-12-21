@@ -300,13 +300,45 @@ mkv_tracks() {
 	[[ ! -e "$BATS_TMP_DIR/curl-calls" ]]
 }
 
-@test "fails with a clear error when an mkv has no usable track" {
+@test "transcribes an mkv without subtitle tracks, with a notice" {
 	mkv_tracks '[]'
 	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == *"no subtitle track"* ]]
+	[[ "$output" == *"transcri"* ]]
+	[[ "$(<"$BATS_TMP_DIR/f.srt")" == $'1\n00:00:00,000 --> 00:00:01,500\nHello' ]]
+	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-vn"* ]]
+}
+
+@test "transcribes with language=fr when --french finds no French track" {
+	mkv_tracks '[{"index":0,"language":"eng","title":"English","codec":"subrip"}]'
+	bats_run_zsh "subtitle-extract --french $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/curl-calls")" == *"language=fr"* ]]
+}
+
+@test "transcribes with language=auto when there is no flag and no track" {
+	mkv_tracks '[]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
+	[[ "$status" -eq 0 ]]
+	[[ "$(<"$BATS_TMP_DIR/curl-calls")" == *"language=auto"* ]]
+}
+
+@test "sends the fallback notice to stderr" {
+	mkv_tracks '[]'
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv 2>&1 >/dev/null"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == *"no subtitle track"* ]]
+}
+
+@test "refuses an mkv over four hours when falling back to transcription" {
+	mkv_tracks '[]'
+	audio-duration() { echo "14401"; }
+	bats_mock audio-duration
+	bats_run_zsh "subtitle-extract $BATS_TMP_DIR/f.mkv"
 	[[ "$status" -eq 1 ]]
-	[[ "$output" == *"f.mkv"* ]]
-	[[ "$output" == *"subtitle track"* ]]
-	[[ ! -e "$BATS_TMP_DIR/f.srt" ]]
+	[[ "$output" == *"four hours"* ]]
+	[[ ! -e "$BATS_TMP_DIR/curl-calls" ]]
 }
 
 @test "skips an existing mkv srt, and overwrites it with --force" {

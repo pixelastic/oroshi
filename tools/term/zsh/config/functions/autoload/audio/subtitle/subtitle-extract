@@ -1,6 +1,6 @@
 # Transcribe audio files (mp3, wav, mp4, mkv) into SRT subtitles
 # Audio and mp4 are transcribed through Together AI. An mkv uses its embedded
-# subtitle track
+# subtitle track, and is transcribed when it has none
 # Every input is validated before the first conversion. An existing output is
 # an error, unless --force. The first failure stops the batch, and leaves no
 # partial output
@@ -75,7 +75,7 @@ for input in $inputs; do
   # Transcribe into a temporary file, so a failure never leaves a partial output
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
 
-  # An mkv has subtitle tracks, the rest is transcribed
+  # An mkv uses its subtitle track (or is transcribed without one), the rest is transcribed
   local convert=audio-to-srt
   [[ ${(L)input:e} == "mkv" ]] && convert=mkv-to-srt
 
