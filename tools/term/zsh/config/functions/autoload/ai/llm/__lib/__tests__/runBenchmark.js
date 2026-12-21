@@ -8,7 +8,7 @@ describe('runBenchmark', () => {
   const stats = {
     inputTokens: 10,
     outputTokens: 20,
-    tokensPerSecond: 30,
+    durationMs: 3000,
     cost: 0.5,
   };
   let events;

@@ -23,7 +23,7 @@ const CUT_OFF_CALL = {
  * @param {number} options.attempts - Number of calls per problem
  * @param {number} options.timeoutMs - Time after which a call counts as failed
  * @param {Function} options.onProgress - Called with the progress, before each call and before the scoring
- * @returns {Promise<object[]>} One run per call: problem, attempt, passed, total, timedOut and stats
+ * @returns {Promise<object[]>} One run per call: problem, attempt, passed, total, timedOut and stats (with durationMs)
  * A reply cut off at the token limit stops the calls, and every run left is flagged truncated
  */
 export async function runBenchmark({

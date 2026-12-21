@@ -2,16 +2,23 @@ import { computeBenchmarkStats } from '../computeBenchmarkStats.js';
 
 describe('computeBenchmarkStats', () => {
   const price = { perMillionTokens: { input: 1, output: 4 } };
+  // 1000 x 1 + 500 x 4 = 3000 per million tokens, so $0.003 and 2 seconds
   const run = (overrides) => ({
+    problem: 'json',
     passed: 5,
     total: 10,
     timedOut: false,
     stats: {
       inputTokens: 1000,
       outputTokens: 500,
-      tokensPerSecond: 50,
+      durationMs: 2000,
     },
     ...overrides,
+  });
+  const stats = (inputTokens, outputTokens, durationMs) => ({
+    inputTokens,
+    outputTokens,
+    durationMs,
   });
 
   it('gives a quality of zero and no speed or cost when a reply was cut off', () => {
@@ -55,32 +62,99 @@ describe('computeBenchmarkStats', () => {
     expect(actual).toHaveProperty('quality', expected);
   });
 
-  it.each([
-    { title: 'odd', speeds: [10, 1000, 20], expected: 20 },
-    { title: 'even', speeds: [10, 20, 1000, 30], expected: 25 },
-  ])('uses the median speed, not the mean ($title)', ({ speeds, expected }) => {
-    const runs = speeds.map((tokensPerSecond) =>
-      run({ stats: { inputTokens: 1, outputTokens: 1, tokensPerSecond } }),
-    );
+  describe('cost of a pass', () => {
+    it.each([
+      {
+        title: 'sums, over the problems, the mean cost of the attempts',
+        runs: [
+          // $0.003 and $0.006, so a mean of $0.0045
+          run({ problem: 'json' }),
+          run({ problem: 'json', stats: stats(2000, 1000, 2000) }),
+          // $0.001
+          run({ problem: 'sort', stats: stats(1000, 0, 2000) }),
+        ],
+        expected: 0.0055,
+      },
+      {
+        title: 'skips the timed out attempts in the mean',
+        runs: [
+          run({ problem: 'json' }),
+          run({ problem: 'json', timedOut: true, stats: null }),
+        ],
+        expected: 0.003,
+      },
+    ])('$title', ({ runs, expected }) => {
+      const actual = computeBenchmarkStats(runs, price);
 
-    const actual = computeBenchmarkStats(runs, price);
+      expect(actual).toHaveProperty('cost', expected);
+    });
 
-    expect(actual).toHaveProperty('speed', expected);
+    it('does not change with the number of attempts', () => {
+      const attempts = (count) =>
+        ['json', 'sort'].flatMap((problem) =>
+          Array.from({ length: count }, () => run({ problem })),
+        );
+
+      const actual = computeBenchmarkStats(attempts(3), price);
+      const expected = computeBenchmarkStats(attempts(1), price);
+
+      expect(actual).toHaveProperty('cost', 0.006);
+      expect(actual).toHaveProperty('cost', expected.cost);
+    });
+
+    it('returns a null cost when the model has no static price', () => {
+      const actual = computeBenchmarkStats([run()], undefined);
+
+      expect(actual).toHaveProperty('cost', null);
+    });
   });
 
-  it('computes the mean cost per response from the tokens and the static price', () => {
-    const runs = [
-      // 1000 x 1 + 500 x 4 = 3000 per million tokens
-      run(),
-      // 2000 x 1 + 1000 x 4 = 6000 per million tokens
-      run({
-        stats: { inputTokens: 2000, outputTokens: 1000, tokensPerSecond: 50 },
-      }),
-    ];
+  describe('duration of a pass', () => {
+    it.each([
+      {
+        title: 'sums, over the problems, the mean duration in seconds',
+        runs: [
+          // A mean of 3 seconds
+          run({ problem: 'json', stats: stats(1, 1, 2000) }),
+          run({ problem: 'json', stats: stats(1, 1, 4000) }),
+          // 1.5 seconds
+          run({ problem: 'sort', stats: stats(1, 1, 1500) }),
+        ],
+        expected: 4.5,
+      },
+      {
+        title: 'uses the mean, not the median',
+        runs: [
+          run({ stats: stats(1, 1, 1000) }),
+          run({ stats: stats(1, 1, 1000) }),
+          run({ stats: stats(1, 1, 7000) }),
+        ],
+        expected: 3,
+      },
+      {
+        title: 'skips the timed out attempts in the mean',
+        runs: [
+          run({ stats: stats(1, 1, 2000) }),
+          run({ timedOut: true, stats: null }),
+        ],
+        expected: 2,
+      },
+    ])('$title', ({ runs, expected }) => {
+      const actual = computeBenchmarkStats(runs, price);
 
-    const actual = computeBenchmarkStats(runs, price);
+      expect(actual).toHaveProperty('speed', expected);
+    });
 
-    expect(actual).toHaveProperty('cost', 0.0045);
+    it('is null when no call has a duration', () => {
+      const runs = [
+        run({ stats: null }),
+        run({ stats: stats(null, null, null) }),
+      ];
+
+      const actual = computeBenchmarkStats(runs, price);
+
+      expect(actual).toEqual({ quality: 0.5, speed: null, cost: null });
+    });
   });
 
   it('excludes the runs with no stats from speed and cost, but not from quality', () => {
@@ -90,16 +164,16 @@ describe('computeBenchmarkStats', () => {
       run({
         passed: 0,
         total: 10,
-        stats: { inputTokens: null, outputTokens: null, tokensPerSecond: null },
+        stats: { inputTokens: null, outputTokens: null, durationMs: null },
       }),
     ];
 
     const actual = computeBenchmarkStats(runs, price);
 
-    expect(actual).toEqual({ quality: 0.333, speed: 50, cost: 0.003 });
+    expect(actual).toEqual({ quality: 0.333, speed: 2, cost: 0.003 });
   });
 
-  it('returns null speed and cost when no run has usable stats', () => {
+  it('returns a failure with null speed and cost when every call timed out', () => {
     const runs = [run({ stats: null, timedOut: true })];
 
     const actual = computeBenchmarkStats(runs, price);
@@ -110,11 +184,5 @@ describe('computeBenchmarkStats', () => {
       cost: null,
       failure: 'every call timed out',
     });
-  });
-
-  it('returns a null cost when the model has no static price', () => {
-    const actual = computeBenchmarkStats([run()], undefined);
-
-    expect(actual).toHaveProperty('cost', null);
   });
 });

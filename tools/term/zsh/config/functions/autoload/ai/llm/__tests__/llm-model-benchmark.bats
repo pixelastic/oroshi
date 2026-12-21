@@ -150,8 +150,8 @@ _catalog() {
 @test "writes the three measures in the Catalog entry" {
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "1" ]]
-  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
-  [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.003" ]]
+  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "40" ]]
+  [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.012" ]]
 }
 
 @test "leaves the static price and the commit quality alone" {
@@ -175,7 +175,7 @@ _catalog() {
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/calls")" -eq 12 ]]
   [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "0.943" ]]
-  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "50" ]]
+  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "40" ]]
 }
 
 @test "prints a progress line per call and a summary line" {
@@ -183,7 +183,7 @@ _catalog() {
   [[ "$output" == *"[ 1/12 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
   [[ "$output" == *"[ 12/12 ] groq/test-model · problem 4 · attempt 3 · "* ]]
   [[ "$output" == *"[ 12/12 ] groq/test-model · scoring the answers · "* ]]
-  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 50 tok/s · \$0.0030" ]]
+  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 40.0s · \$0.0120" ]]
 }
 
 @test "fails with a clear message on a Model that is not in the Catalog" {

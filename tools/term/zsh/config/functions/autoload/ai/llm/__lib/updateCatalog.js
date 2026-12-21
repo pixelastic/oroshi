@@ -9,7 +9,7 @@ import { loadModels } from './loadModels.js';
  * @param {object} options - Options
  * @param {string} options.providerName - Provider of the Model
  * @param {string} options.model - Model, as named in the Catalog
- * @param {object} options.measures - Quality, speed and cost, as computed by computeBenchmarkStats
+ * @param {object} options.measures - Quality, speed (seconds per pass) and cost (dollars per pass), as computed by computeBenchmarkStats
  * @param {string} [options.filepath] - Path of the Catalog file
  * @returns {Promise<void>}
  */

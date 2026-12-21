@@ -1,12 +1,14 @@
 import { _ } from 'golgoth';
 
+export let __;
+
 /**
  * Format the measures of a benchmarked Model as one line
  * @param {string} path - Full path of the Model
  * @param {object} measures - Measures, as computed by computeBenchmarkStats
  * @param {number} measures.quality - Pass rate, from 0 to 1
- * @param {number|null} measures.speed - Median tokens per second
- * @param {number|null} measures.cost - Mean cost per response in dollars
+ * @param {number|null} measures.speed - Duration of one pass of the suite, in seconds
+ * @param {number|null} measures.cost - Cost of one pass of the suite, in dollars
  * @param {string} [measures.failure] - Why the Model has no usable answer
  * @returns {string} The line
  */
@@ -17,7 +19,7 @@ export function formatBenchmarkSummary(
   return _.chain([
     path,
     `${Math.round(quality * 1000) / 10}% passed`,
-    `${speed === null ? 'n/a' : Math.round(speed)} tok/s`,
+    speed === null ? 'n/a' : __.formatDuration(speed),
     cost === null ? 'n/a' : `$${cost.toFixed(4)}`,
     failure,
   ])
@@ -25,3 +27,18 @@ export function formatBenchmarkSummary(
     .join(' · ')
     .value();
 }
+
+__ = {
+  /**
+   * Format a duration, in seconds below a minute and in minutes above
+   * @param {number} seconds - Duration
+   * @returns {string} Like 4.2s or 1m30s
+   */
+  formatDuration(seconds) {
+    if (seconds < 60) {
+      return `${seconds.toFixed(1)}s`;
+    }
+    const total = Math.round(seconds);
+    return `${Math.floor(total / 60)}m${String(total % 60).padStart(2, '0')}s`;
+  },
+};

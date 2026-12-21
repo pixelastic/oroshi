@@ -5,7 +5,12 @@ describe('formatBenchmarkSummary', () => {
     {
       title: 'all measures',
       measures: { quality: 0.833, speed: 54.4, cost: 0.0012 },
-      expected: 'together/xxx · 83.3% passed · 54 tok/s · $0.0012',
+      expected: 'together/xxx · 83.3% passed · 54.4s · $0.0012',
+    },
+    {
+      title: 'a duration of a minute or more',
+      measures: { quality: 1, speed: 90, cost: 0.5 },
+      expected: 'together/xxx · 100% passed · 1m30s · $0.5000',
     },
     {
       title: 'a failure',
@@ -15,13 +20,12 @@ describe('formatBenchmarkSummary', () => {
         cost: null,
         failure: 'every call timed out',
       },
-      expected:
-        'together/xxx · 0% passed · n/a tok/s · n/a · every call timed out',
+      expected: 'together/xxx · 0% passed · n/a · n/a · every call timed out',
     },
     {
       title: 'a missing speed and cost',
       measures: { quality: 0, speed: null, cost: null },
-      expected: 'together/xxx · 0% passed · n/a tok/s · n/a',
+      expected: 'together/xxx · 0% passed · n/a · n/a',
     },
   ])('formats $title', ({ measures, expected }) => {
     const actual = formatBenchmarkSummary('together/xxx', measures);
