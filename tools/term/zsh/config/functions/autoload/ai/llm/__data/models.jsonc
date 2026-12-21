@@ -77,13 +77,13 @@
           "output": 0.6,
           "cachedInput": 0.15
         },
-        "prompt": null
+        "prompt": 0.00063328
       },
       "speed": {
-        "prompt": null
+        "prompt": 537.255
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.74,
         "commit": null
       },
       "hidden": false
@@ -95,13 +95,13 @@
           "output": 0.22,
           "cachedInput": 0.05
         },
-        "prompt": null
+        "prompt": 0.00032186
       },
       "speed": {
-        "prompt": null
+        "prompt": 708.635
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.732,
         "commit": null
       },
       "hidden": false
@@ -124,7 +124,7 @@
         "prompt": 0.732,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "Qwen/Qwen3.5-9B": {
       "price": {
