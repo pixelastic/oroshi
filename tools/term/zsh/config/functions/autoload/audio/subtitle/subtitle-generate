@@ -1,13 +1,13 @@
 # Transcribe audio files (mp3, wav, mp4, mkv) into SRT subtitles
-# Audio and mp4 are transcribed through Together AI. An mkv uses its embedded
-# subtitle track, and is transcribed when it has none
+# The audio of every input is transcribed through Together AI. An mkv is always
+# transcribed, its embedded subtitle tracks are never read
 # Every input is validated before the first conversion. An existing output is
 # an error, unless --force. The first failure stops the batch, and leaves no
 # partial output
 # Usage:
-# $ subtitle-extract ./talk.mp3 ./intro.wav   # Write talk.srt and intro.srt next to the sources
-# $ subtitle-extract --force ./talk.mp3       # Overwrite an existing talk.srt
-# $ subtitle-extract --french ./talk.mp4      # Force the French language (--english for English)
+# $ subtitle-generate ./talk.mp3 ./intro.wav   # Write talk.srt and intro.srt next to the sources
+# $ subtitle-generate --force ./talk.mp3       # Overwrite an existing talk.srt
+# $ subtitle-generate --french ./talk.mp4      # Force the French language (--english for English)
 source help-check || return 0
 setopt local_options err_return
 
@@ -16,8 +16,7 @@ local -x FORCE_COLOR=0
 
 local SUPPORTED_FORMATS=(mp3 wav mp4 mkv)
 local libFolder="${functions_source[$0]:A:h}/__lib"
-source "$libFolder/audio-to-srt.zsh"
-source "$libFolder/mkv-to-srt.zsh"
+source "$libFolder/subtitle-generate-transcribe.zsh"
 
 zparseopts -E -D \
   f=flagForce \
@@ -75,14 +74,10 @@ for input in $inputs; do
   # Transcribe into a temporary file, so a failure never leaves a partial output
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
 
-  # An mkv uses its subtitle track (or is transcribed without one), the rest is transcribed
-  local convert=audio-to-srt
-  [[ ${(L)input:e} == "mkv" ]] && convert=mkv-to-srt
-
   # Remove the partial output, then stop the batch
-  if ! $convert "$input" "$tempPath" "$language"; then
+  if ! subtitle-generate-transcribe "$input" "$tempPath" "$language"; then
     rm --force "$tempPath"
-    echoerr "✘ Failed to extract subtitles from $input"
+    echoerr "✘ Failed to generate subtitles from $input"
     return 1
   fi
 

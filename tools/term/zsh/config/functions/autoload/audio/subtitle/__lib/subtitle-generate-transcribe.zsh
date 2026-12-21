@@ -2,12 +2,12 @@
 # The audio is first reduced to a small mono mp3, to stay under the upload limit
 # Audio over four hours is refused, as Together does not accept it
 # Usage:
-# $ audio-to-srt <input> <output> [language]   # language is a Together code (en, fr)
-function audio-to-srt() {
+# $ subtitle-generate-transcribe <input> <output> [language]   # language is a Together code (en, fr)
+function subtitle-generate-transcribe() {
   local input=$1
   local output=$2
   local language=${3:-auto}
-  local libFolder="${functions_source[audio-to-srt]:A:h}"
+  local libFolder="${functions_source[subtitle-generate-transcribe]:A:h}"
 
   # Split in two lines, so a missing secret stops the script
   # zsh-lint disable=noSplitLocal

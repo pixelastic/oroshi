@@ -1,21 +1,10 @@
+import { text } from 'node:stream/consumers';
 import { _ } from 'golgoth';
 import { consoleError, exit } from 'firost';
 import { segmentsToSrt } from './segmentsToSrt.js';
 
-/**
- * Read all of stdin
- * @returns {Promise<string>} Content of stdin
- */
-async function readStdin() {
-  const chunks = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
 try {
-  const { segments } = JSON.parse(await readStdin());
+  const { segments } = JSON.parse(await text(process.stdin));
   if (!_.isArray(segments)) {
     throw new Error('The transcription has no segments');
   }
