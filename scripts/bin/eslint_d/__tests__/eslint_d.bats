@@ -16,8 +16,8 @@ FAKE
   export WRAPPER="$BATS_TMP_DIR/scripts/bin/eslint_d/eslint_d"
 }
 
-@test "preloads the port picker in the sandbox" {
-  bats_run_zsh "OROSHI_SANDBOX=1 ESLINT_D_ROOT=/projects/a $WRAPPER --fix file.js"
+@test "preloads the port picker" {
+  bats_run_zsh "ESLINT_D_ROOT=/projects/a $WRAPPER --fix file.js"
 
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"NODE_OPTIONS=--import "*"/__lib/preload.js"* ]]
@@ -26,26 +26,19 @@ FAKE
 }
 
 @test "seeds the port from the current directory without ESLINT_D_ROOT" {
-  bats_run_zsh "cd $BATS_TMP_DIR && OROSHI_SANDBOX=1 $WRAPPER file.js"
+  bats_run_zsh "cd $BATS_TMP_DIR && $WRAPPER file.js"
 
   [[ "$output" == *"SEED=$BATS_TMP_DIR"* ]]
 }
 
-@test "keeps the existing NODE_OPTIONS in the sandbox" {
-  bats_run_zsh "OROSHI_SANDBOX=1 NODE_OPTIONS=--max-old-space-size=512 $WRAPPER file.js"
+@test "keeps the existing NODE_OPTIONS" {
+  bats_run_zsh "NODE_OPTIONS=--max-old-space-size=512 $WRAPPER file.js"
 
   [[ "$output" == *"--max-old-space-size=512 --import"* ]]
 }
 
-@test "preloads the port picker outside the sandbox too" {
-  bats_run_zsh "ESLINT_D_ROOT=/projects/a $WRAPPER file.js"
-
-  [[ "$output" == *"NODE_OPTIONS=--import "*"/__lib/preload.js"* ]]
-  [[ "$output" == *"SEED=/projects/a"* ]]
-}
-
 @test "returns the exit code of eslint_d" {
-  bats_run_zsh "OROSHI_SANDBOX=1 FAKE_EXIT=3 $WRAPPER file.js"
+  bats_run_zsh "FAKE_EXIT=3 $WRAPPER file.js"
 
   [[ "$status" -eq 3 ]]
 }
