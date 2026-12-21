@@ -1,12 +1,12 @@
 # List the configured Models, one per line, for machine consumption
-# Fields: alias▮provider▮protocol▮model▮vendor▮priceIn▮priceOut▮quality▮speed▮stale
+# Fields: alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮stale
 # One line per alias: the global aliases first, then the aliases of each provider.
 # A model without alias is named by its provider/model path. The vendor is who
-# trained the model, whichever provider hosts it. The prices (dollars per million
-# tokens), the prompt quality and the prompt speed come from the catalog, and
-# are empty when the catalog has no value. The stale field is true when the
-# fingerprint of the measures in the catalog is absent or differs from the
-# current one, false otherwise
+# trained the model, whichever provider hosts it. The price (dollars per pass of
+# the suite), the prompt quality and the speed (seconds per pass) come from the
+# catalog, and are empty when the catalog has no value. The stale field is true
+# when the fingerprint of the measures in the catalog is absent or differs from
+# the current one, false otherwise
 # By default, a model flagged hidden in the catalog does not show. With --all,
 # every model shows.
 # Usage:

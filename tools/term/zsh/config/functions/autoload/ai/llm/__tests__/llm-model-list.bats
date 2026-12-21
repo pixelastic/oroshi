@@ -14,12 +14,13 @@ icon() {
 setup() {
   bats_tmp_dir
   THEMING_DIR="$OROSHI_ROOT/tools/term/zsh/config/theming/dist"
-  # Stub the raw list to print canned lines
+  # Stub the raw list to print canned lines:
+  # alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮stale
   llm-model-list-raw() {
-    echo "large▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮3▮15▮4▮60"
-    echo "groq/gpt-oss-120b▮groq▮openai▮openai/gpt-oss-120b▮openai▮0.15▮0.6▮4▮500"
-    echo "groq/gemma▮groq▮openai▮gemma-3-27b▮google▮0.1▮0.2▮2▮300"
-    echo "groq/mystery▮groq▮openai▮mystery-1▮acme▮▮▮▮"
+    echo "large▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮0.0013▮4▮4.2"
+    echo "groq/gpt-oss-120b▮groq▮openai▮openai/gpt-oss-120b▮openai▮0.2353▮4▮38.5"
+    echo "groq/gemma▮groq▮openai▮gemma-3-27b▮google▮0.05▮2▮90"
+    echo "groq/mystery▮groq▮openai▮mystery-1▮acme▮▮▮"
   }
   bats_mock llm-model-list-raw
 }
@@ -38,32 +39,67 @@ setup() {
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
   [[ "${lines[0]}" =~ ^$(icon llm-provider-anthropic)\ +claude-sonnet-5-5\ +.*$(icon llm-vendor-anthropic)\ anthropic ]]
   [[ "${lines[2]}" =~ ^$(icon llm-provider-groq)\ +gpt-oss-120b\ +.*$(icon llm-vendor-openai)\ openai ]]
-  [[ "${lines[2]}" =~ $(icon llm-metric-speed)\ 500\ +$(icon llm-vendor-openai)\ openai\ +groq/ ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-speed)\ 38\.5s\ +$(icon llm-vendor-openai)\ openai\ +groq/ ]]
   [[ "${lines[2]}" != *"openai/"* ]]
 }
 
-@test "shows the input price, output price, quality and speed with their icons" {
+@test "shows the price of 100 passes with 2 decimals" {
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ 3\ +$(icon llm-metric-price-output)\ 15\ +$(icon llm-metric-quality)\ 4.00\ +$(icon llm-metric-speed)\ 60 ]]
-  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ 0\.15\ +$(icon llm-metric-price-output)\ 0\.6\ +$(icon llm-metric-quality)\ 4.00\ +$(icon llm-metric-speed)\ 500 ]]
+  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ +0\.13 ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ +23\.53 ]]
+}
+
+@test "shows no static price column" {
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" != *"$(icon llm-metric-price-output)"* ]]
+}
+
+@test "right-aligns the prices" {
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  # The decimal point sits in the same column on every row
+  local cutOffs=()
+  local line
+  for line in "${lines[@]:0:3}"; do
+    local beforePoint="${line%%.*}"
+    cutOffs+=("${#beforePoint}")
+  done
+  [[ "${cutOffs[0]}" -eq "${cutOffs[2]}" ]]
+  [[ "${cutOffs[1]}" -eq "${cutOffs[2]}" ]]
+}
+
+@test "shows the speed below a minute in seconds with one decimal" {
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" =~ $(icon llm-metric-speed)\ 4\.2s ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-speed)\ 38\.5s ]]
+}
+
+@test "shows the speed above a minute in minutes and whole seconds" {
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[1]}" =~ $(icon llm-metric-speed)\ 1m30s ]]
+}
+
+@test "shows the quality with 2 decimals" {
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" =~ $(icon llm-metric-quality)\ 4\.00 ]]
+  [[ "${lines[1]}" =~ $(icon llm-metric-quality)\ 2\.00 ]]
 }
 
 @test "prints n/a for a null value" {
   llm-model-list-raw() {
-    echo "groq/free▮groq▮openai▮free-1▮acme▮▮0.5▮3▮100"
-    echo "groq/unscored▮groq▮openai▮unscored-1▮acme▮1▮2▮▮"
+    echo "groq/free▮groq▮openai▮free-1▮acme▮▮3▮100"
+    echo "groq/unscored▮groq▮openai▮unscored-1▮acme▮0.01▮▮"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*0\.5\ +.*3.00\ +.*100 ]]
-  [[ "${lines[1]}" =~ unscored-1\ +.*1\ +.*2\ +.*n\/a\ +.*n\/a ]]
+  [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*3.00\ +.*1m40s ]]
+  [[ "${lines[1]}" =~ unscored-1\ +.*1\.00\ +.*n\/a\ +.*n\/a ]]
 }
 
 @test "lists the aliases of a model in the last column" {
   llm-model-list-raw() {
-    echo "large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮4▮20▮59▮113"
-    echo "anthropic/large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮4▮20▮59▮113"
-    echo "anthropic/claude-sonnet-5-5▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮55▮147"
+    echo "large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮0.04▮59▮113"
+    echo "anthropic/large▮anthropic▮anthropic▮claude-opus-5-5▮anthropic▮0.04▮59▮113"
+    echo "anthropic/claude-sonnet-5-5▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮0.02▮55▮147"
   }
   # The table truncates to the terminal width, which defaults to 80 columns
   terminal-width() {
@@ -81,8 +117,8 @@ setup() {
 
 @test "shows a model hosted by two providers on two rows, sorted by provider" {
   llm-model-list-raw() {
-    echo "together/openai/gpt-oss-20b▮together▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.2▮▮100"
-    echo "groq/small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮176"
+    echo "together/openai/gpt-oss-20b▮together▮openai▮openai/gpt-oss-20b▮openai▮0.01▮▮100"
+    echo "groq/small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.02▮▮17"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
@@ -109,19 +145,18 @@ setup() {
   [[ "${lines[3]}" == *"$(color_sequence ai-default)$(icon llm-vendor-default) acme"* ]]
 }
 
-@test "colors the prices, quality and speed with their own colors" {
+@test "colors the price and the speed with their own colors" {
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input) 3"* ]]
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-output) 15"* ]]
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 60"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input)"*"0.13"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 4.2s"* ]]
 }
 
 @test "colors the quality from red to green" {
   llm-model-list-raw() {
-    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮0.29▮1"
-    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮0.3▮1"
-    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮0.49▮1"
-    echo "groq/d▮groq▮openai▮d-1▮acme▮1▮1▮0.5▮1"
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮0.29▮1"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮0.3▮1"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮0.49▮1"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.01▮0.5▮1"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all"
@@ -133,17 +168,17 @@ setup() {
 
 @test "grays out a missing price, quality and speed" {
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) n/a"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input)"*"n/a"* ]]
   [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) n/a"* ]]
   [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) n/a"* ]]
 }
 
 @test "sorts by quality, best first, with a missing quality last" {
   llm-model-list-raw() {
-    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮▮1"
-    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮10▮1"
-    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮50▮1"
-    echo "groq/d▮groq▮openai▮d-1▮acme▮1▮1▮10▮1"
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮▮1"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮10▮1"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮50▮1"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.01▮10▮1"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all --sort quality | text-ansi-remove"
@@ -153,40 +188,40 @@ setup() {
   [[ "${lines[3]}" == *"a-1"* ]]
 }
 
-@test "sorts by speed, fastest first, with a missing speed last" {
+@test "sorts by speed, shortest first, with a missing speed last" {
   llm-model-list-raw() {
-    echo "groq/a▮groq▮openai▮a-1▮acme▮1▮1▮1▮"
-    echo "groq/b▮groq▮openai▮b-1▮acme▮1▮1▮1▮100"
-    echo "groq/c▮groq▮openai▮c-1▮acme▮1▮1▮1▮300"
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮1▮"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮1▮100"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮1▮30.25"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.01▮1▮30.2"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all --sort speed | text-ansi-remove"
-  [[ "${lines[0]}" == *"c-1"* ]]
-  [[ "${lines[1]}" == *"b-1"* ]]
-  [[ "${lines[2]}" == *"a-1"* ]]
+  [[ "${lines[0]}" == *"d-1"* ]]
+  [[ "${lines[1]}" == *"c-1"* ]]
+  [[ "${lines[2]}" == *"b-1"* ]]
+  [[ "${lines[3]}" == *"a-1"* ]]
 }
 
-@test "sorts by price, cheapest first, with a missing price last" {
+@test "sorts by price, cheapest first, on the exact values, with a missing price last" {
   llm-model-list-raw() {
-    echo "groq/a▮groq▮openai▮a-1▮acme▮▮▮1▮1"
-    echo "groq/b▮groq▮openai▮b-1▮acme▮2▮1▮1▮1"
-    echo "groq/c▮groq▮openai▮c-1▮acme▮0.5▮9▮1▮1"
+    echo "groq/a▮groq▮openai▮a-1▮acme▮▮1▮1"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.0000151▮1▮1"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.000015▮1▮1"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.2▮1▮1"
   }
   bats_mock llm-model-list-raw
-  bats_run_zsh "llm-model-list --all --sort price-input | text-ansi-remove"
+  bats_run_zsh "llm-model-list --all --sort price | text-ansi-remove"
   [[ "${lines[0]}" == *"c-1"* ]]
   [[ "${lines[1]}" == *"b-1"* ]]
-  [[ "${lines[2]}" == *"a-1"* ]]
-  bats_run_zsh "llm-model-list --all --sort price-output | text-ansi-remove"
-  [[ "${lines[0]}" == *"b-1"* ]]
-  [[ "${lines[1]}" == *"c-1"* ]]
-  [[ "${lines[2]}" == *"a-1"* ]]
+  [[ "${lines[2]}" == *"d-1"* ]]
+  [[ "${lines[3]}" == *"a-1"* ]]
 }
 
 @test "asks the raw list for the visible models only, unless --all" {
   llm-model-list-raw() {
     echo "args=$#" >&2
-    echo "groq/m1▮groq▮openai▮m1-model▮acme▮1▮1▮1▮1"
+    echo "groq/m1▮groq▮openai▮m1-model▮acme▮0.01▮1▮1"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list 2>&1 >/dev/null"
@@ -195,10 +230,19 @@ setup() {
   [[ "$output" == "args=1" ]]
 }
 
-@test "fails on an unknown sort" {
-  bats_run_zsh "llm-model-list --all --sort price"
+@test "fails on a retired sort key" {
+  bats_run_zsh "llm-model-list --all --sort price-input"
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"Unknown sort"* ]]
+  bats_run_zsh "llm-model-list --all --sort price-output"
+  [[ "$status" -eq 1 ]]
+}
+
+@test "fails on an unknown sort" {
+  bats_run_zsh "llm-model-list --all --sort size"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Unknown sort"* ]]
+  [[ "$output" == *"quality, speed or price"* ]]
 }
 
 @test "fails when no model is configured" {
@@ -210,16 +254,16 @@ setup() {
 
 @test "shows a stale quality and speed in gray, with a marker" {
   llm-model-list-raw() {
-    echo "groq/stale▮groq▮openai▮stale-1▮acme▮1▮2▮0.8▮100▮true"
-    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮1▮2▮0.8▮100▮false"
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮0.02▮0.8▮100▮true"
+    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮0.02▮0.8▮100▮false"
   }
   bats_mock llm-model-list-raw
   # The rows are sorted by name: fresh-1, then stale-1
   bats_run_zsh "llm-model-list --all"
   [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.80"* ]]
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 100"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 1m40s"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) 0.80*"* ]]
-  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 100*"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 1m40s*"* ]]
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
   [[ "${lines[0]}" != *"*"* ]]
   [[ "${lines[1]}" == *"0.80*"* ]]
@@ -227,7 +271,7 @@ setup() {
 
 @test "puts no marker on a missing value, even when stale" {
   llm-model-list-raw() {
-    echo "groq/stale▮groq▮openai▮stale-1▮acme▮1▮2▮▮▮true"
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮▮▮▮true"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"

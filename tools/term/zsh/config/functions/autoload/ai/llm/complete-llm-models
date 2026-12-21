@@ -1,6 +1,6 @@
 # List the visible models for completion, sorted by name
-# Each line is provider/model:description, the description giving the input
-# price, output price, quality and speed
+# Each line is provider/model:description, the description giving the price of a
+# pass, quality and speed
 # Usage:
 # $ complete-llm-models
 source help-check || return 0
@@ -16,7 +16,7 @@ for rawLine in ${(f)"$(llm-model-list-raw)"}; do
 
   # The colon separates the value from its description, so it is escaped
   local value=${modelPath//:/\\:}
-  local description="in ${fields[6]:-n/a} out ${fields[7]:-n/a} quality ${fields[8]:-n/a} speed ${fields[9]:-n/a}"
+  local description="price ${fields[6]:-n/a} quality ${fields[7]:-n/a} speed ${fields[8]:-n/a}"
   lines+=("${value}:${description}")
 done
 print -rl -- ${(o)lines}

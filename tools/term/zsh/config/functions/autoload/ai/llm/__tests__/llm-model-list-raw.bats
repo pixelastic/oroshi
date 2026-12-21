@@ -47,16 +47,30 @@ JSON
   [[ "${lines[3]}" == "anthropic/"* ]]
 }
 
-@test "prints ten fields per line" {
-  bats_run_zsh "llm-model-list-raw --all | awk -F'▮' 'NF != 10' | wc -l"
+@test "prints nine fields per line" {
+  bats_run_zsh "llm-model-list-raw --all | awk -F'▮' 'NF != 9' | wc -l"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "0" ]]
 }
 
-@test "appends the price of the catalog entry, and leaves a null measure empty" {
+@test "leaves the measures of a model not benchmarked yet empty" {
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮0.05▮0.22▮▮"* ]]
-  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮2▮10▮▮"* ]]
+  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮▮▮▮"* ]]
+  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮▮▮▮"* ]]
+}
+
+@test "prints the price and the speed of a pass, not the static prices" {
+  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.0013 }, "speed": { "prompt": 4.2 }, "quality": { "prompt": 0.5, "commit": null }, "hidden": false'
+  cat >"$BATS_TMP_DIR/models.jsonc" <<JSON
+{
+  "groq": {
+    "model-measured": { $model }
+  }
+}
+JSON
+  export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
+  bats_run_zsh "llm-model-list-raw --all"
+  [[ "$output" == *"groq/model-measured▮groq▮openai▮model-measured▮groq▮0.0013▮0.5▮4.2▮true"* ]]
 }
 
 @test "lists the unaliased catalog models of a provider" {

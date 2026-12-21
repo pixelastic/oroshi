@@ -1,21 +1,21 @@
 # List the Models as a colored table, one row per Model and Provider
-# Each row shows the icon of the Provider, the Model, its input price, output
-# price (dollars per million tokens), quality and speed (tokens per second), its
-# vendor led by the vendor icon, and the Aliases that point to it. A
-# missing value shows as n/a, in gray. The quality is colored from red to green.
+# Each row shows the icon of the Provider, the Model, its price (dollars for 100
+# passes of the benchmark suite), quality and speed (duration of one pass), its
+# vendor led by the vendor icon, and the Aliases that point to it. A missing
+# value shows as n/a, in gray. The quality is colored from red to green.
 # A quality or speed that the current benchmark did not measure is stale: it
 # shows in gray, followed by a * marker.
 # The Model and its vendor are colored by the vendor, whichever Provider hosts
 # it.
 # By default the rows are sorted by Model name, then by Provider. With --sort,
-# they are sorted by quality or speed (highest first), or by input or output
-# price (cheapest first). A missing value comes last.
+# they are sorted by quality (highest first), or by speed or price (shortest and
+# cheapest first). A missing value comes last.
 # By default, a Model flagged hidden in the Catalog does not show. With --all,
 # every Model shows.
 # For machine consumption, use llm-model-list-raw
 # Usage:
 # $ llm-model-list
-# $ llm-model-list --sort quality         # Also speed, price-input, price-output
+# $ llm-model-list --sort quality         # Also speed, price
 # $ llm-model-list --all
 source help-check || return 0
 setopt local_options err_return
@@ -26,8 +26,8 @@ zparseopts -E -D \
 local sortBy=${flagSort[2]}
 
 # Guard: only a known sort key
-if [[ "$sortBy" != "" && ! "$sortBy" =~ ^(quality|speed|price-input|price-output)$ ]]; then
-  echoerr "Unknown sort '$sortBy', use quality, speed, price-input or price-output"
+if [[ "$sortBy" != "" && ! "$sortBy" =~ ^(quality|speed|price)$ ]]; then
+  echoerr "Unknown sort '$sortBy', use quality, speed or price"
   return 1
 fi
 
@@ -59,6 +59,18 @@ for rawAlias in ${(f)rawAliases}; do
   aliasesByModel[$modelKey]+="${aliasesByModel[$modelKey]:+, }$aliasName"
 done
 
+# The price shows for 100 passes. The prices share one width, so that they
+# right-align on the decimal point
+local -A priceTextByModel=()
+local priceWidth=0
+for modelKey in $modelKeys; do
+  local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
+  local priceText=n/a
+  [[ "${fields[6]}" != "" ]] && printf -v priceText '%.2f' "$(( fields[6] * 100 ))"
+  priceTextByModel[$modelKey]=$priceText
+  (( ${#priceText} > priceWidth )) && priceWidth=${#priceText}
+done
+
 local entries=()
 local tab=$'\t'
 local missingValue=1000000
@@ -67,11 +79,10 @@ for modelKey in $modelKeys; do
   local providerName="${fields[2]}"
   local model="${fields[4]}"
   local vendor="${fields[5]}"
-  local priceIn="${fields[6]}"
-  local priceOut="${fields[7]}"
-  local quality="${fields[8]}"
-  local speed="${fields[9]}"
-  local stale="${fields[10]}"
+  local price="${fields[6]}"
+  local quality="${fields[7]}"
+  local speed="${fields[8]}"
+  local stale="${fields[9]}"
 
   # An unknown Provider or vendor keeps the default color and icon
   local providerColor=${COLORS[llm-provider-$providerName]:-ai-default}
@@ -82,20 +93,29 @@ for modelKey in $modelKeys; do
   local modelName=${model##*/}
 
   # A missing value shows as n/a, never as a zero, and in the unknown color
-  local priceInColor=llm-metric-price
-  local priceOutColor=llm-metric-price
+  local priceColor=llm-metric-price
   local qualityColor=""
   local speedColor=llm-metric-speed
-  [[ "$priceIn" == "" ]] && priceInColor=llm-metric-unknown
-  [[ "$priceOut" == "" ]] && priceOutColor=llm-metric-unknown
+  [[ "$price" == "" ]] && priceColor=llm-metric-unknown
   [[ "$speed" == "" ]] && speedColor=llm-metric-unknown
-  local priceInText=${priceIn:-n/a}
-  local priceOutText=${priceOut:-n/a}
+  local priceText=${(l:$priceWidth:)priceTextByModel[$modelKey]}
   local qualityText=n/a
   local speedText=n/a
-  # The quality shows 2 decimals, the speed only full seconds
   [[ "$quality" != "" ]] && printf -v qualityText '%.2f' "$quality"
-  [[ "$speed" != "" ]] && printf -v speedText '%.0f' "$speed"
+
+  # The speed is seconds per pass: tenths below a minute, then minutes and
+  # whole seconds
+  # A missing speed counts as 0 in the arithmetic, and keeps its n/a text
+  local tenths=0
+  local seconds=0
+  printf -v tenths '%.0f' "$(( speed * 10 ))"
+  printf -v seconds '%.0f' "$(( speed ))"
+  if [[ "$speed" != "" ]]; then
+    printf -v speedText '%.1fs' "$speed"
+  fi
+  if (( tenths >= 600 )); then
+    printf -v speedText '%dm%02ds' "$(( seconds / 60 ))" "$(( seconds % 60 ))"
+  fi
 
   # The quality is the measured score of the prompt benchmark
   qualityColor=llm-quality-good
@@ -116,21 +136,20 @@ for modelKey in $modelKeys; do
   local columns=(
     "$(colorize "${ICONS[llm-provider-$providerName]}" $providerColor)"
     "$(colorize "$modelName" $vendorColor)"
-    "$(colorize "${ICONS[llm-metric-price-input]} $priceInText" $priceInColor)"
-    "$(colorize "${ICONS[llm-metric-price-output]} $priceOutText" $priceOutColor)"
+    "$(colorize "${ICONS[llm-metric-price-input]} $priceText" $priceColor)"
     "$(colorize "${ICONS[llm-metric-quality]} $qualityText" $qualityColor)"
     "$(colorize "${ICONS[llm-metric-speed]} $speedText" $speedColor)"
     "$(colorize "$vendorIcon $vendor" $vendorColor)"
     "$(colorize "${aliasesByModel[$modelKey]}" llm-alias)"
   )
-  # The sort value is ascending, so the highest is negated. A missing value is
-  # huge, so it comes last
+  # The sort value is ascending, so the highest quality is negated. A missing
+  # value is huge, so it comes last. The price and the speed sort on their exact
+  # values, not on the displayed ones
   local sortValue=0
   case "$sortBy" in
     quality) sortValue=${quality:+$(( -quality ))} ;;
-    speed) sortValue=${speed:+$(( -speed ))} ;;
-    price-input) sortValue=$priceIn ;;
-    price-output) sortValue=$priceOut ;;
+    speed) sortValue=$speed ;;
+    price) sortValue=$price ;;
   esac
   sortValue=${sortValue:-$missingValue}
 
