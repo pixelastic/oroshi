@@ -7,7 +7,6 @@ Use these helpers instead of raw `ffmpeg` pipelines on video.
 - `mp42avi`: Convert an MP4 file to AVI format
 - `mp42gif`: Convert mp4 files into gif files
 - `mp42mp3`: Extract audio from an MP4 file as MP3
-- `subtitle-delay`: Shift every cue of an SRT file, and rewrite the file
 - `subtitle-is-synced`: Tell whether an SRT file is in sync with the audio of
   its video
 - `subtitle-search`: List the subtitle candidates of a video, ranked by score,
@@ -17,8 +16,6 @@ Use these helpers instead of raw `ffmpeg` pipelines on video.
 - `subtitle-sync-score`: Print the sync score of an SRT file against the audio
   of its video
 - `subtitle-sync-video`: Print the video to sync an SRT file against
-- `subtitles-are-aligned`: Tell whether a candidate SRT file has the same cue
-  timings as a reference
 - `vcd2mpg`: Convert VCD .bin files to .mpg format
 - `video-compress-mobile`: Compress videos to fit on a small mobile screen
 - `video-dimensions`: Outputs dimensions of one video

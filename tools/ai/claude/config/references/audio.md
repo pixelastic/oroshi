@@ -11,5 +11,11 @@ Use these helpers instead of raw `ffmpeg` pipelines on audio.
 - `mp32vtt`: Convert an MP3 audio file to a VTT subtitle file using OpenAI's
   Whisper API
 - `ogg2mp3`: Convert OGG files to MP3, next to the source (source is kept)
+- `subtitle-delay`: Shift every cue of an SRT file, and rewrite the file
+- `subtitle-extract`: Transcribe audio files (mp3, wav, mp4, mkv) into SRT
+  subtitles. An mkv uses its embedded subtitle track, and is transcribed when it
+  has none
+- `subtitles-are-aligned`: Tell whether a candidate SRT file has the same cue
+  timings as a reference
 
 If unsure about flags, run `<helper> --help`.
