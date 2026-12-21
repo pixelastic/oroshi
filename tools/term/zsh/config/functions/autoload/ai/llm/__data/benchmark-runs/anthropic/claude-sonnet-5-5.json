@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-21T17:39:08.545Z",
+  "fingerprint": "aa03861891220d31",
+  "price": {
+    "perMillionTokens": {
+      "cachedInput": 0.1,
+      "input": 2,
+      "output": 10
+    }
+  },
+  "runs": [
+    {
+      "attempt": 1,
+      "durationMs": 3114,
+      "hiddenTokens": null,
+      "inputTokens": 308,
+      "outputTokens": 250,
+      "passed": 7,
+      "problem": "json",
+      "timedOut": false,
+      "total": 7,
+      "truncated": false
+    },
+    {
+      "attempt": 2,
+      "durationMs": 2882,
+      "hiddenTokens": null,
+      "inputTokens": 308,
+      "outputTokens": 237,
+      "passed": 7,
+      "problem": "json",
+      "timedOut": false,
+      "total": 7,
+      "truncated": false
+    },
+    {
+      "attempt": 3,
+      "durationMs": 2880,
+      "hiddenTokens": null,
+      "inputTokens": 308,
+      "outputTokens": 270,
+      "passed": 7,
+      "problem": "json",
+      "timedOut": false,
+      "total": 7,
+      "truncated": false
+    },
+    {
+      "attempt": 1,
+      "durationMs": 3146,
+      "hiddenTokens": null,
+      "inputTokens": 409,
+      "outputTokens": 314,
+      "passed": 10,
+      "problem": "javascript",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    },
+    {
+      "attempt": 2,
+      "durationMs": 3214,
+      "hiddenTokens": null,
+      "inputTokens": 409,
+      "outputTokens": 377,
+      "passed": 10,
+      "problem": "javascript",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    },
+    {
+      "attempt": 3,
+      "durationMs": 3814,
+      "hiddenTokens": null,
+      "inputTokens": 409,
+      "outputTokens": 383,
+      "passed": 10,
+      "problem": "javascript",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    },
+    {
+      "attempt": 1,
+      "durationMs": 10119,
+      "hiddenTokens": null,
+      "inputTokens": 386,
+      "outputTokens": 1132,
+      "passed": 14,
+      "problem": "zsh",
+      "timedOut": false,
+      "total": 14,
+      "truncated": false
+    },
+    {
+      "attempt": 2,
+      "durationMs": 10405,
+      "hiddenTokens": null,
+      "inputTokens": 386,
+      "outputTokens": 1045,
+      "passed": 14,
+      "problem": "zsh",
+      "timedOut": false,
+      "total": 14,
+      "truncated": false
+    },
+    {
+      "attempt": 3,
+      "durationMs": 9987,
+      "hiddenTokens": null,
+      "inputTokens": 386,
+      "outputTokens": 1148,
+      "passed": 14,
+      "problem": "zsh",
+      "timedOut": false,
+      "total": 14,
+      "truncated": false
+    },
+    {
+      "attempt": 1,
+      "durationMs": 4443,
+      "hiddenTokens": null,
+      "inputTokens": 355,
+      "outputTokens": 712,
+      "passed": 10,
+      "problem": "go",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    },
+    {
+      "attempt": 2,
+      "durationMs": 4569,
+      "hiddenTokens": null,
+      "inputTokens": 355,
+      "outputTokens": 723,
+      "passed": 10,
+      "problem": "go",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    },
+    {
+      "attempt": 3,
+      "durationMs": 4726,
+      "hiddenTokens": null,
+      "inputTokens": 355,
+      "outputTokens": 693,
+      "passed": 10,
+      "problem": "go",
+      "timedOut": false,
+      "total": 10,
+      "truncated": false
+    }
+  ]
+}

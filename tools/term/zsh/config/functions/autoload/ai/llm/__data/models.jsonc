@@ -24,16 +24,17 @@
           "output": 0.5,
           "cachedInput": 0.01
         },
-        "prompt": null
+        "prompt": 0.00206397
       },
       "speed": {
-        "prompt": null
+        "prompt": 18.112
       },
       "quality": {
-        "prompt": 0.837,
+        "prompt": 0.927,
         "commit": null
       },
-      "hidden": false
+      "hidden": false,
+      "fingerprint": "aa03861891220d31"
     },
     "claude-sonnet-5-5": {
       "price": {
@@ -42,16 +43,17 @@
           "output": 10,
           "cachedInput": 0.1
         },
-        "prompt": null
+        "prompt": 0.027196
       },
       "speed": {
-        "prompt": null
+        "prompt": 21.1
       },
       "quality": {
         "prompt": 1,
         "commit": null
       },
-      "hidden": false
+      "hidden": false,
+      "fingerprint": "aa03861891220d31"
     },
     "claude-opus-5-5": {
       "price": {
@@ -60,16 +62,17 @@
           "output": 20,
           "cachedInput": 0.2
         },
-        "prompt": null
+        "prompt": 0.061772
       },
       "speed": {
-        "prompt": null
+        "prompt": 27.634
       },
       "quality": {
         "prompt": 1,
         "commit": null
       },
-      "hidden": false
+      "hidden": false,
+      "fingerprint": "aa03861891220d31"
     }
   },
   "groq": {
