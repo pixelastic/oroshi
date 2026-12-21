@@ -111,3 +111,13 @@ setup() {
   # header-A + match-A + blank + header-B + match-B = 5
   [[ "${#lines[@]}" -eq 5 ]]
 }
+
+# outside a git repo
+
+@test "fzf-source: falls back to the current directory outside a git repo" {
+  bats_tmp_dir
+  printf 'hello world\n' > "$BATS_TMP_DIR/plain.txt"
+  bats_run_zsh "cd $BATS_TMP_DIR && ctrl-g --source hello"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"plain.txt"* ]]
+}

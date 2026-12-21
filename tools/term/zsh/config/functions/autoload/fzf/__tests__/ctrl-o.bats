@@ -62,3 +62,13 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" = "" ]]
 }
+
+# outside a git repo
+
+@test "fzf-source: falls back to the current directory outside a git repo" {
+  local plainDir="$BATS_TEST_TMPDIR/plain"
+  mkdir -p "$plainDir/plain-subdir"
+  bats_run_zsh "cd $plainDir && ctrl-o --source"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"plain-subdir"* ]]
+}

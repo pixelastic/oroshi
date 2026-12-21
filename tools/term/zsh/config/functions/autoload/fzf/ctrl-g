@@ -16,8 +16,7 @@ SCRIPT_NAME="bin-zsh ctrl-g"
 
 # Search in the whole repo.
 # If no repo, search in the current directory.
-SEARCH_DIR="$(git-directory-root)"
-[[ "$SEARCH_DIR" == "" ]] && SEARCH_DIR="$PWD"
+SEARCH_DIR="$(git-directory-root || true)"
 
 function fzf-source() {
   fzf-regexp-source
