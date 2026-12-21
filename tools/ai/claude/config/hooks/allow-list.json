@@ -862,6 +862,7 @@
   "video-stream-audio-list",
   "video-stream-list",
   "video-stream-remove",
+  "video-subtitle-extract",
   "video-subtitle-list",
   "video-subtitle-replace",
   "vitals",

@@ -34,6 +34,8 @@ Use these helpers instead of raw `ffmpeg` pipelines on video.
 - `video-stream-remove`: Remove streams from a video file
 - `video-subtitle-add`: Embed an SRT as a new subtitle track of an MKV, keeping
   every other track
+- `video-subtitle-extract`: Extract an embedded subtitle track of MKV files into
+  SRT files, the first text track or one picked with `--english` or `--french`
 - `video-subtitle-find`: Print the index of the subtitle track matching a
   language and name
 - `video-subtitle-list`: List the subtitle tracks of a video, as JSON

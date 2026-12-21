@@ -1,0 +1,102 @@
+# Extract an embedded subtitle track of mkv files into SRT subtitles
+# Without a language flag, the first text track is extracted. Image-based tracks
+# (hdmv_pgs_subtitle, dvd_subtitle) are skipped. The chosen track is printed on
+# stderr
+# Every input is validated, and its track chosen, before the first extraction.
+# An existing output is an error, unless --force. The first failure stops the
+# batch, and leaves no partial output
+# Usage:
+# $ video-subtitle-extract ./movie.mkv ./show.mkv   # Write movie.srt and show.srt next to the sources
+# $ video-subtitle-extract --force ./movie.mkv      # Overwrite an existing movie.srt
+# $ video-subtitle-extract --french ./movie.mkv     # Extract the French track (--english for English)
+source help-check || return 0
+setopt local_options err_return
+
+# The node helpers are read by the shell, and must not print ANSI colors
+local -x FORCE_COLOR=0
+
+local SUPPORTED_FORMATS=(mkv)
+local libFolder="${functions_source[$0]:A:h}/__lib"
+
+zparseopts -E -D \
+  f=flagForce \
+  -force=flagForce \
+  -english=flagEnglish \
+  -french=flagFrench
+
+local isForce=${#flagForce}
+local isEnglish=${#flagEnglish}
+local isFrench=${#flagFrench}
+local inputs=("$@")
+
+# Both languages given
+if [[ $isEnglish == 1 && $isFrench == 1 ]]; then
+  echoerr "✘ --english and --french cannot be combined"
+  return 1
+fi
+
+# Without a flag, the first text track is extracted
+local language=""
+[[ $isEnglish == 1 ]] && language="en"
+[[ $isFrench == 1 ]] && language="fr"
+
+# Nothing to extract
+if [[ ${#inputs} == 0 ]]; then
+  echoerr "✘ No input given"
+  return 1
+fi
+
+# Validate every input, its output and its track before extracting anything
+local -A trackIndexes
+for input in $inputs; do
+  # Missing input
+  if [[ ! -f $input ]]; then
+    echoerr "✘ $input does not exist"
+    return 1
+  fi
+
+  # Unsupported format
+  if [[ ! ${SUPPORTED_FORMATS[(Ie)${(L)input:e}]} -gt 0 ]]; then
+    echoerr "✘ $input is not supported. Supported formats: ${(j:, :)SUPPORTED_FORMATS}"
+    return 1
+  fi
+
+  # Output would be overwritten (unless --force)
+  local outputPath="${input:a:r}.srt"
+  if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
+    echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
+    return 1
+  fi
+
+  # No track fits
+  local track="$(video-subtitle-list "$input" | node "$libFolder/video-subtitle-extract-pick.js" "$language")"
+  if [[ "$track" == "" ]]; then
+    echoerr "✘ No text subtitle track${language:+ for language $language} in $input"
+    return 1
+  fi
+
+  trackIndexes[$input]="$(jq --raw-output '.index' <<<"$track")"
+  echoerr "$input: $(jq --raw-output '"\(.language) \(.title)"' <<<"$track")"
+done
+
+for input in $inputs; do
+  local outputPath="${input:a:r}.srt"
+
+  # Extract into a temporary file, so a failure never leaves a partial output
+  local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
+
+  # Remove the partial output, then stop the batch
+  if ! ffmpeg \
+    -loglevel error \
+    -i "$input" \
+    -map "0:s:${trackIndexes[$input]}" \
+    -c:s srt \
+    -f srt \
+    "$tempPath"; then
+    rm --force "$tempPath"
+    echoerr "✘ Failed to extract subtitles from $input"
+    return 1
+  fi
+
+  mv --force "$tempPath" "$outputPath"
+done
