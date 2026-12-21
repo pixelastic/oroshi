@@ -26,4 +26,26 @@ describe('parseReply', () => {
 
     expect(actual).toHaveProperty('message', 'No text in the model reply');
   });
+
+  it('tells why the reply has no text', () => {
+    let actual = null;
+    try {
+      parseReply({
+        choices: [
+          {
+            finish_reason: 'length',
+            message: { content: null, reasoning: 'Let me think' },
+          },
+        ],
+        usage: { completion_tokens: 4096 },
+      });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty(
+      'message',
+      'No text in the model reply (finish_reason: length, completion_tokens: 4096, reasoning present)',
+    );
+  });
 });

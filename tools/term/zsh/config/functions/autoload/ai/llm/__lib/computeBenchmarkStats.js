@@ -5,15 +5,34 @@ export let __;
 
 /**
  * Compute the measures of a Model from its benchmark runs
- * @param {object[]} runs - One per call: passed and total test counts, timedOut flag, and stats (inputTokens, outputTokens, tokensPerSecond) or null
+ * @param {object[]} runs - One per call: passed and total test counts, timedOut and truncated flags, and stats (inputTokens, outputTokens, tokensPerSecond) or null
  * @param {object} [price] - Catalog price of the Model, with its perMillionTokens in dollars
- * @returns {{quality: number, speed: number|null, cost: number|null}} Pass rate from 0 to 1, median tokens per second and mean cost per response
+ * @returns {{quality: number, speed: number|null, cost: number|null, failure: string|undefined}} Pass rate from 0 to 1, median tokens per second and mean cost per response. A Model with no usable answer also has the failure
  */
 export function computeBenchmarkStats(runs, price) {
+  // A Model that spends all its tokens before it answers is a hard fail
+  if (_.some(runs, 'truncated')) {
+    return {
+      quality: 0,
+      speed: null,
+      cost: null,
+      failure: 'reply cut off at the token limit',
+    };
+  }
+
   const answered = _.reject(runs, 'timedOut');
   const total = _.sumBy(runs, 'total');
   const passed = _.sumBy(answered, 'passed');
   const quality = total === 0 ? 0 : _.round(passed / total, 3);
+
+  if (!_.isEmpty(runs) && _.isEmpty(answered)) {
+    return {
+      quality: 0,
+      speed: null,
+      cost: null,
+      failure: 'every call timed out',
+    };
+  }
 
   const speeds = _.chain(answered)
     .map('stats.tokensPerSecond')

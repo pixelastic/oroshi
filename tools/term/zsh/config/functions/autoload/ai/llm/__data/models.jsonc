@@ -57,13 +57,13 @@
           "output": 20,
           "cachedInput": 0.2
         },
-        "prompt": null
+        "prompt": 0.01818633
       },
       "speed": {
-        "prompt": null
+        "prompt": 107.185
       },
       "quality": {
-        "prompt": null,
+        "prompt": 1,
         "commit": null
       },
       "hidden": false
@@ -124,7 +124,7 @@
         "prompt": 0.732,
         "commit": null
       },
-      "hidden": true
+      "hidden": false
     },
     "Qwen/Qwen3.5-9B": {
       "price": {
@@ -139,10 +139,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "deepseek-ai/DeepSeek-V4.1-Flash": {
       "price": {
@@ -232,7 +232,7 @@
         "prompt": 0.78,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "meta-models/Muse-Spark-Open-816B-A42B": {
       "price": {
@@ -247,10 +247,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "moonshotai/Kimi-K3": {
       "price": {
@@ -265,10 +265,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "moonshotai/Kimi-K3.1-Pro": {
       "price": {
@@ -277,13 +277,13 @@
           "output": 10,
           "cachedInput": 0.2
         },
-        "prompt": null
+        "prompt": 0.03704233
       },
       "speed": {
-        "prompt": null
+        "prompt": 55.415
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.951,
         "commit": null
       },
       "hidden": false
@@ -295,31 +295,13 @@
           "output": 0.5,
           "cachedInput": 0.02
         },
-        "prompt": null
+        "prompt": 0.00246484
       },
       "speed": {
-        "prompt": null
+        "prompt": 473.66999999999996
       },
       "quality": {
-        "prompt": null,
-        "commit": null
-      },
-      "hidden": false
-    },
-    "reflection/Beam-1.0-501B-A23B": {
-      "price": {
-        "perMillionTokens": {
-          "input": 0.4,
-          "output": 1.2,
-          "cachedInput": 0.04
-        },
-        "prompt": null
-      },
-      "speed": {
-        "prompt": null
-      },
-      "quality": {
-        "prompt": null,
+        "prompt": 0.78,
         "commit": null
       },
       "hidden": false
@@ -337,10 +319,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "stepfun-ai/Step-5": {
       "price": {
@@ -355,10 +337,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     },
     "thinkingmachines/Inkling-2-Small": {
       "price": {
@@ -367,13 +349,13 @@
           "output": 1,
           "cachedInput": 0.03
         },
-        "prompt": null
+        "prompt": 0.00285868
       },
       "speed": {
-        "prompt": null
+        "prompt": 310.96500000000003
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.911,
         "commit": null
       },
       "hidden": false
@@ -403,13 +385,13 @@
           "output": 3.96,
           "cachedInput": 0.234
         },
-        "prompt": null
+        "prompt": 0.05882915
       },
       "speed": {
-        "prompt": null
+        "prompt": 193.425
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0.951,
         "commit": null
       },
       "hidden": false
@@ -427,10 +409,10 @@
         "prompt": null
       },
       "quality": {
-        "prompt": null,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true
     }
   }
 }

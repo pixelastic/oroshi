@@ -1771,6 +1771,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib"
+  dependencies:
+    bottleneck: "npm:2.19.5"
+    undici: "npm:8.14.1"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/airtable@workspace:tools/term/zsh/config/functions/autoload/api/airtable/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/airtable@workspace:tools/term/zsh/config/functions/autoload/api/airtable/__lib"
@@ -3522,6 +3531,13 @@ __metadata:
   version: 1.0.0
   resolution: "boolbase@npm:1.0.0"
   checksum: 10c0/e4b53deb4f2b85c52be0e21a273f2045c7b6a6ea002b0e139c744cb6f95e9ec044439a52883b0d74dedd1ff3da55ed140cfdddfed7fb0cccbed373de5dce1bcf
+  languageName: node
+  linkType: hard
+
+"bottleneck@npm:2.19.5":
+  version: 2.19.5
+  resolution: "bottleneck@npm:2.19.5"
+  checksum: 10c0/b0f72e45b2e0f56a21ba720183f16bef8e693452fb0495d997fa354e42904353a94bd8fd429868e6751bc85e54b6755190519eed5a0ae0a94a5185209ae7c6d0
   languageName: node
   linkType: hard
 
@@ -11409,6 +11425,13 @@ __metadata:
   version: 5.26.5
   resolution: "undici-types@npm:5.26.5"
   checksum: 10c0/bb673d7876c2d411b6eb6c560e0c571eef4a01c1c19925175d16e3a30c4c428181fb8d7ae802a261f283e4166a0ac435e2f505743aa9e45d893f9a3df017b501
+  languageName: node
+  linkType: hard
+
+"undici@npm:8.14.1":
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
   languageName: node
   linkType: hard
 

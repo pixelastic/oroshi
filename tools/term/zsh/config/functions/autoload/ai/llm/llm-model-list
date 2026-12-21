@@ -88,8 +88,11 @@ for modelKey in $modelKeys; do
   [[ "$speed" == "" ]] && speedColor=llm-metric-unknown
   local priceInText=${priceIn:-n/a}
   local priceOutText=${priceOut:-n/a}
-  local qualityText=${quality:-n/a}
-  local speedText=${speed:-n/a}
+  local qualityText=n/a
+  local speedText=n/a
+  # The quality shows 2 decimals, the speed only full seconds
+  [[ "$quality" != "" ]] && printf -v qualityText '%.2f' "$quality"
+  [[ "$speed" != "" ]] && printf -v speedText '%.0f' "$speed"
 
   # The quality is the measured score of the prompt benchmark
   qualityColor=llm-quality-good

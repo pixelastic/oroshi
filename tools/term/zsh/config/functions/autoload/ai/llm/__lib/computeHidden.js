@@ -26,14 +26,26 @@ export function computeHidden(models) {
 
   return _.map(models, (model) => {
     const isLoser =
-      __.isMeasured(model) &&
-      _.some(measured, (other) => __.beats(other, model)) &&
-      !__.isChampion(model, models);
+      __.hasNeverAnswered(model) ||
+      (__.isMeasured(model) &&
+        _.some(measured, (other) => __.beats(other, model)) &&
+        !__.isChampion(model, models));
     return { ...model, hidden: isLoser };
   });
 }
 
 __ = {
+  /**
+   * Check that a Model scored zero and has no speed, as when its replies are cut off or time out
+   * @param {object} model - Catalog entry
+   * @returns {boolean} True when the Model never gave an answer
+   */
+  hasNeverAnswered(model) {
+    return (
+      _.get(model, 'quality.prompt') === 0 &&
+      _.get(model, 'speed.prompt') === null
+    );
+  },
   /**
    * Check that a Model has a value on all three axes
    * @param {object} model - Catalog entry

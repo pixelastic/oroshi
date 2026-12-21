@@ -209,6 +209,12 @@ _catalog() {
   [[ "$(cat "$LLM_BENCHMARK_CATALOG")" == "$before" ]]
 }
 
+@test "names the call that failed" {
+  export FAKE_FAIL_CALL=2
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  [[ "$output" == *"Failed on [ 2/12 ] groq/test-model · problem 1 · attempt 2 · "* ]]
+}
+
 @test "prints its usage on --help" {
   bats_run_zsh "llm-model-benchmark --help"
   [[ "$status" -eq 0 ]]

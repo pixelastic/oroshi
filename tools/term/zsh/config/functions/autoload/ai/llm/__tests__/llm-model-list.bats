@@ -44,8 +44,8 @@ setup() {
 
 @test "shows the input price, output price, quality and speed with their icons" {
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ 3\ +$(icon llm-metric-price-output)\ 15\ +$(icon llm-metric-quality)\ 4\ +$(icon llm-metric-speed)\ 60 ]]
-  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ 0\.15\ +$(icon llm-metric-price-output)\ 0\.6\ +$(icon llm-metric-quality)\ 4\ +$(icon llm-metric-speed)\ 500 ]]
+  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ 3\ +$(icon llm-metric-price-output)\ 15\ +$(icon llm-metric-quality)\ 4.00\ +$(icon llm-metric-speed)\ 60 ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ 0\.15\ +$(icon llm-metric-price-output)\ 0\.6\ +$(icon llm-metric-quality)\ 4.00\ +$(icon llm-metric-speed)\ 500 ]]
 }
 
 @test "prints n/a for a null value" {
@@ -55,7 +55,7 @@ setup() {
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*0\.5\ +.*3\ +.*100 ]]
+  [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*0\.5\ +.*3.00\ +.*100 ]]
   [[ "${lines[1]}" =~ unscored-1\ +.*1\ +.*2\ +.*n\/a\ +.*n\/a ]]
 }
 
@@ -126,9 +126,9 @@ setup() {
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all"
   [[ "${lines[0]}" == *"$(color_sequence llm-quality-bad)$(icon llm-metric-quality) 0.29"* ]]
-  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 0.3"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 0.30"* ]]
   [[ "${lines[2]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-quality) 0.49"* ]]
-  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.5"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.50"* ]]
 }
 
 @test "grays out a missing price, quality and speed" {

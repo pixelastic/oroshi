@@ -1,4 +1,5 @@
 import { _ } from 'golgoth';
+import { MAX_TOKENS } from '../../maxTokens.js';
 
 /**
  * Build a chat completions request for an OpenAI-compatible provider
@@ -30,6 +31,6 @@ export function buildRequest({
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: { model, messages },
+    body: { model, messages, max_tokens: MAX_TOKENS },
   };
 }

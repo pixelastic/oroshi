@@ -25,8 +25,11 @@ export async function runBenchmarkCommand({
     Number(process.env.LLM_BENCHMARK_TIMEOUT_MS) || defaultTimeoutMs;
 
   const isTerminal = process.stderr.isTTY;
+  // The progress line is erased on failure, so we keep it to name the failed call
+  let lastLine = '';
   const onProgress = (event) => {
     const line = formatProgress(path, event);
+    lastLine = line;
     process.stderr.write(isTerminal ? `${CLEAR_LINE}${line}` : `${line}\n`);
   };
   const clearProgress = () => {
@@ -41,6 +44,9 @@ export async function runBenchmarkCommand({
     console.log(formatSummary(path, result));
   } catch (error) {
     clearProgress();
+    if (lastLine) {
+      console.error(`Failed on ${lastLine}`);
+    }
     console.error(error.message);
     process.exitCode = 1;
   }

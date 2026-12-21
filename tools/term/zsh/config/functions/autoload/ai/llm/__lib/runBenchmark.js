@@ -1,8 +1,17 @@
 import { _, pMap } from 'golgoth';
-import { promptModel } from './promptModel.js';
+import { promptWithRetries } from './promptWithRetries.js';
 import { scoreAnswer } from './scoreAnswer.js';
 
 export let __;
+
+// The error of the adapter when the Model spends all its tokens before it answers
+const TOKEN_LIMIT_PATTERN = /finish_reason: length/;
+const CUT_OFF_CALL = {
+  answer: '',
+  stats: null,
+  timedOut: false,
+  truncated: true,
+};
 
 /**
  * Call a Model on every problem, then score the answers
@@ -15,6 +24,7 @@ export let __;
  * @param {number} options.timeoutMs - Time after which a call counts as failed
  * @param {Function} options.onProgress - Called with the progress, before each call and before the scoring
  * @returns {Promise<object[]>} One run per call: problem, attempt, passed, total, timedOut and stats
+ * A reply cut off at the token limit stops the calls, and every run left is flagged truncated
  */
 export async function runBenchmark({
   path,
@@ -35,6 +45,7 @@ export async function runBenchmark({
       .value(),
   );
   let cost = 0;
+  let cutOff = false;
 
   // One at a time, so the calls never compete for the machine or the network
   const calls = await pMap(
@@ -50,13 +61,26 @@ export async function runBenchmark({
         elapsedMs: performance.now() - start,
         cost,
       });
-      const call = await __.promptModel({
-        path,
-        prompt: problem.statement,
-        timeoutMs,
-      });
+      // A reply cut off at the token limit is a hard fail, no need to call again
+      if (cutOff) {
+        return { problem, attempt, ...CUT_OFF_CALL };
+      }
+      let call;
+      try {
+        call = await __.promptWithRetries({
+          path,
+          prompt: problem.statement,
+          timeoutMs,
+        });
+      } catch (error) {
+        if (!TOKEN_LIMIT_PATTERN.test(error.message)) {
+          throw error;
+        }
+        cutOff = true;
+        return { problem, attempt, ...CUT_OFF_CALL };
+      }
       cost += call.stats?.cost ?? 0;
-      return { problem, attempt, ...call };
+      return { problem, attempt, ...call, truncated: false };
     },
     { concurrency: 1 },
   );
@@ -68,14 +92,25 @@ export async function runBenchmark({
     cost,
   });
   return Promise.all(
-    _.map(calls, async ({ problem, attempt, answer, stats, timedOut }) => {
-      const { passed, total } = await __.scoreAnswer(problem, answer);
-      return { problem: problem.name, attempt, passed, total, timedOut, stats };
-    }),
+    _.map(
+      calls,
+      async ({ problem, attempt, answer, stats, timedOut, truncated }) => {
+        const { passed, total } = await __.scoreAnswer(problem, answer);
+        return {
+          problem: problem.name,
+          attempt,
+          passed,
+          total,
+          timedOut,
+          truncated,
+          stats,
+        };
+      },
+    ),
   );
 }
 
 __ = {
-  promptModel,
+  promptWithRetries,
   scoreAnswer,
 };

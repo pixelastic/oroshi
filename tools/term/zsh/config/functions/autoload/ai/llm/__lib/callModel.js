@@ -1,6 +1,15 @@
 import { _ } from 'golgoth';
+import { Agent, fetch as undiciFetch } from 'undici';
 
 export let __;
+
+// fetch gives up after 5 minutes without headers, and slow reasoning Models
+// can think for longer. The benchmark kills a call after 10 minutes
+const CALL_TIMEOUT_MS = 10 * 60 * 1000;
+const DISPATCHER = new Agent({
+  headersTimeout: CALL_TIMEOUT_MS,
+  bodyTimeout: CALL_TIMEOUT_MS,
+});
 
 const ERROR_LABELS = {
   401: 'Authentication failed',
@@ -25,7 +34,11 @@ export async function callModel({ url, headers, body }) {
       body: JSON.stringify(body),
     });
   } catch (error) {
-    throw new Error(`Network error: ${error.message}`, { cause: error });
+    const detail = __.causeDetail(error.cause);
+    throw new Error(
+      `Network error: ${error.message}${detail ? ` (${detail})` : ''}`,
+      { cause: error },
+    );
   }
 
   const text = await response.text();
@@ -38,11 +51,20 @@ export async function callModel({ url, headers, body }) {
 __ = {
   /**
    * Send an HTTP request
-   * @param {...any} args - Arguments of the global fetch
+   * @param {string} url - Endpoint
+   * @param {object} options - Options of the global fetch
    * @returns {Promise<Response>} The response
    */
-  fetch(...args) {
-    return fetch(...args);
+  fetch(url, options) {
+    return __.undiciFetch(url, { ...options, dispatcher: DISPATCHER });
+  },
+  /**
+   * Describe the low-level cause of a failed fetch, like its code and message
+   * @param {Error|undefined} cause - The cause attached to the fetch error
+   * @returns {string} The description, empty if there is no cause
+   */
+  causeDetail(cause) {
+    return _.chain([cause?.code, cause?.message]).compact().join(': ').value();
   },
   /**
    * Build a one-line error message from a failed HTTP response
@@ -67,4 +89,7 @@ __ = {
       return undefined;
     }
   },
+  // The dispatcher must come from the same undici as the fetch, so we can't
+  // use the fetch of Node, which bundles another version
+  undiciFetch,
 };

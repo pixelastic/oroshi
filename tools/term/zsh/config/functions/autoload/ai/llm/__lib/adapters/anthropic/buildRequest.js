@@ -1,8 +1,7 @@
 import { _ } from 'golgoth';
+import { MAX_TOKENS } from '../../maxTokens.js';
 
 const API_VERSION = '2026-10-21';
-// The Messages API requires max_tokens, and llm-prompt has no flag for it
-const DEFAULT_MAX_TOKENS = 4096;
 
 /**
  * Build a Messages API request for Anthropic
@@ -33,7 +32,7 @@ export function buildRequest({
     body: _.omitBy(
       {
         model,
-        max_tokens: DEFAULT_MAX_TOKENS,
+        max_tokens: MAX_TOKENS,
         system,
         messages: [{ role: 'user', content: prompt }],
       },

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "tools/term/zsh/config/functions/autoload/ai/llm/__lib",
     "tools/term/zsh/config/functions/autoload/api/*/__lib",
     "tools/term/zsh/config/functions/autoload/api/google/*/__lib",
     "tools/term/zsh/config/functions/autoload/audio/subtitle/__lib",
