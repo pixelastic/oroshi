@@ -5,7 +5,7 @@ export let __;
 // The commit quality is not an axis: it is never read here
 const AXES = [
   { path: 'quality.prompt', higherIsBetter: true },
-  { path: 'speed.prompt', higherIsBetter: true },
+  { path: 'speed.prompt', higherIsBetter: false },
   { path: 'price.prompt', higherIsBetter: false },
 ];
 
@@ -18,18 +18,27 @@ const EPSILON = 1e-9;
 
 /**
  * Compute the hidden flag of every Model of the Catalog, from the Pareto rule
+ * A Model that is not measured, or measured with another fingerprint, is left out of the
+ * comparison and keeps its hidden flag, unless it never answered
  * @param {object[]} models - Catalog entries of all Providers, as read by loadModels
+ * @param {string} fingerprint - Fingerprint of the current benchmark
  * @returns {object[]} Copies of the entries, with hidden true for each Loser
  */
-export function computeHidden(models) {
-  const measured = _.filter(models, __.isMeasured);
+export function computeHidden(models, fingerprint) {
+  const measured = _.filter(models, (model) =>
+    __.isMeasuredWith(model, fingerprint),
+  );
 
   return _.map(models, (model) => {
+    if (__.hasNeverAnswered(model)) {
+      return { ...model, hidden: true };
+    }
+    if (!_.includes(measured, model)) {
+      return { ...model };
+    }
     const isLoser =
-      __.hasNeverAnswered(model) ||
-      (__.isMeasured(model) &&
-        _.some(measured, (other) => __.beats(other, model)) &&
-        !__.isChampion(model, models));
+      _.some(measured, (other) => __.beats(other, model)) &&
+      !__.isChampion(model, measured);
     return { ...model, hidden: isLoser };
   });
 }
@@ -45,6 +54,15 @@ __ = {
       _.get(model, 'quality.prompt') === 0 &&
       _.get(model, 'speed.prompt') === null
     );
+  },
+  /**
+   * Check that a Model is measured on all three axes by the current benchmark
+   * @param {object} model - Catalog entry
+   * @param {string} fingerprint - Fingerprint of the current benchmark
+   * @returns {boolean} False when an axis is null, or when the fingerprint is absent or differs
+   */
+  isMeasuredWith(model, fingerprint) {
+    return __.isMeasured(model) && model.fingerprint === fingerprint;
   },
   /**
    * Check that a Model has a value on all three axes
@@ -100,7 +118,7 @@ __ = {
   /**
    * Check that a Model is a Champion on at least one axis
    * @param {object} model - Catalog entry
-   * @param {object[]} models - Catalog entries of all Providers
+   * @param {object[]} models - Measured catalog entries of all Providers
    * @returns {boolean} True when it is a Champion
    */
   isChampion(model, models) {

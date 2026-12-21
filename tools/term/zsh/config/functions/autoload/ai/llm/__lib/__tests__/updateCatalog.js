@@ -3,9 +3,17 @@ import { loadModels } from '../loadModels.js';
 import { updateCatalog } from '../updateCatalog.js';
 
 describe('updateCatalog', () => {
+  const fingerprint = '0123456789abcdef';
+  const measures = { quality: 90, speed: 20, cost: 0.001 };
   let testDirectory;
   let filepath;
-  const entry = ({ price = null, speed = null, quality = null, hidden }) => ({
+  const entry = ({
+    price = null,
+    speed = null,
+    quality = null,
+    hidden,
+    fingerprint: entryFingerprint,
+  }) => ({
     price: {
       perMillionTokens: { input: 1, output: 4, cachedInput: null },
       prompt: price,
@@ -13,6 +21,7 @@ describe('updateCatalog', () => {
     speed: { prompt: speed },
     quality: { prompt: quality, commit: 12 },
     hidden,
+    fingerprint: entryFingerprint,
   });
   beforeEach(async () => {
     testDirectory = tmpDirectory('updateCatalog');
@@ -23,19 +32,28 @@ describe('updateCatalog', () => {
         'new-model': entry({ hidden: false }),
         'good-model': entry({
           price: 0.01,
-          speed: 100,
+          speed: 10,
           quality: 50,
           hidden: false,
+          fingerprint,
         }),
         'bad-model': entry({
           price: 0.05,
           speed: 40,
           quality: 20,
           hidden: false,
+          fingerprint,
         }),
       },
       together: {
         'stale-model': entry({ hidden: true }),
+        'old-model': entry({
+          price: 0.5,
+          speed: 90,
+          quality: 1,
+          hidden: true,
+          fingerprint: 'fedcba9876543210',
+        }),
       },
     };
     const json = JSON.stringify(catalog, null, 2).replace(
@@ -48,8 +66,6 @@ describe('updateCatalog', () => {
     await remove(testDirectory);
   });
 
-  const measures = { quality: 90, speed: 200, cost: 0.001 };
-  const fingerprint = '0123456789abcdef';
   const find = async (providerName, model) => {
     const models = await loadModels(filepath);
     return models.find(
@@ -68,7 +84,7 @@ describe('updateCatalog', () => {
 
     const actual = await find('groq', 'new-model');
     expect(actual).toHaveProperty('price.prompt', 0.001);
-    expect(actual).toHaveProperty('speed.prompt', 200);
+    expect(actual).toHaveProperty('speed.prompt', 20);
     expect(actual).toHaveProperty('quality.prompt', 90);
   });
 
@@ -83,8 +99,8 @@ describe('updateCatalog', () => {
 
     const actual = await find('groq', 'new-model');
     expect(actual).toHaveProperty('fingerprint', fingerprint);
-    const other = await find('groq', 'good-model');
-    expect(other.fingerprint).toBeUndefined();
+    const other = await find('together', 'old-model');
+    expect(other).toHaveProperty('fingerprint', 'fedcba9876543210');
   });
 
   it('never touches the static price, the commit quality or the other Models', async () => {
@@ -122,7 +138,7 @@ describe('updateCatalog', () => {
     expect(actual).toHaveProperty('quality.prompt', 0);
   });
 
-  it('recomputes hidden for the whole Catalog', async () => {
+  it('recomputes hidden for the Models measured with the current fingerprint', async () => {
     await updateCatalog({
       providerName: 'groq',
       model: 'new-model',
@@ -133,10 +149,34 @@ describe('updateCatalog', () => {
 
     expect(await find('groq', 'bad-model')).toHaveProperty('hidden', true);
     expect(await find('groq', 'good-model')).toHaveProperty('hidden', false);
+  });
+
+  it('keeps the hidden flag of the Models that are not measured or stale', async () => {
+    await updateCatalog({
+      providerName: 'groq',
+      model: 'new-model',
+      measures,
+      fingerprint,
+      filepath,
+    });
+
     expect(await find('together', 'stale-model')).toHaveProperty(
       'hidden',
-      false,
+      true,
     );
+    expect(await find('together', 'old-model')).toHaveProperty('hidden', true);
+  });
+
+  it('does not reveal a hidden Model when the benchmark is for another Model', async () => {
+    await updateCatalog({
+      providerName: 'groq',
+      model: 'new-model',
+      measures: { quality: 0, speed: null, cost: null },
+      fingerprint,
+      filepath,
+    });
+
+    expect(await find('together', 'old-model')).toHaveProperty('hidden', true);
   });
 
   it('keeps the comments of the file', async () => {

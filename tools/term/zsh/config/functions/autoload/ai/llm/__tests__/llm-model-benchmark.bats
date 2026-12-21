@@ -22,13 +22,13 @@ setup() {
     },
     "good-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 },
-      "speed": { "prompt": 30 },
+      "speed": { "prompt": 3 },
       "quality": { "prompt": 0.5, "commit": null },
       "hidden": false
     },
     "bad-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
-      "speed": { "prompt": 10 },
+      "speed": { "prompt": 100 },
       "quality": { "prompt": 0.2, "commit": null },
       "hidden": false
     }
@@ -161,7 +161,11 @@ _catalog() {
   [[ "$(grep --count 'Catalog of the tests' "$LLM_BENCHMARK_CATALOG")" -eq 1 ]]
 }
 
-@test "recomputes hidden for the whole Catalog" {
+# The other Models are measured with the current fingerprint, taken from a first benchmark
+@test "recomputes hidden for the Models measured with the current fingerprint" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  local fingerprint="$(_catalog '.groq["test-model"].fingerprint')"
+  sed -i "s/\"hidden\": false$/\"hidden\": false, \"fingerprint\": \"$fingerprint\"/" "$LLM_BENCHMARK_CATALOG"
   bats_run_zsh "llm-model-benchmark groq/test-model"
   [[ "$(_catalog '.groq["bad-model"].hidden')" == "true" ]]
   [[ "$(_catalog '.groq["good-model"].hidden')" == "false" ]]

@@ -5,7 +5,7 @@ import { editCatalog } from './editCatalog.js';
 import { loadModels } from './loadModels.js';
 
 /**
- * Write the measures of a Model and the fingerprint of the benchmark in the Catalog, then recompute hidden for every Model
+ * Write the measures of a Model and the fingerprint of the benchmark in the Catalog, then recompute hidden for the Models measured with this fingerprint
  * @param {object} options - Options
  * @param {string} options.providerName - Provider of the Model
  * @param {string} options.model - Model, as named in the Catalog
@@ -35,12 +35,16 @@ export async function updateCatalog({
     ],
   });
 
-  const hiddenEdits = _.map(
-    computeHidden(await loadModels(filepath)),
-    (entry) => ({
-      path: [entry.providerName, entry.model, 'hidden'],
-      value: entry.hidden,
-    }),
-  );
-  await editCatalog({ filepath, edits: hiddenEdits });
+  const models = await loadModels(filepath);
+  const hiddenEdits = _.chain(computeHidden(models, fingerprint))
+    .zip(models)
+    .reject(([computed, current]) => computed.hidden === current.hidden)
+    .map(([computed]) => ({
+      path: [computed.providerName, computed.model, 'hidden'],
+      value: computed.hidden,
+    }))
+    .value();
+  if (!_.isEmpty(hiddenEdits)) {
+    await editCatalog({ filepath, edits: hiddenEdits });
+  }
 }
