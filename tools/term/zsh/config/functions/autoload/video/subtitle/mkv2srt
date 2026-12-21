@@ -1,0 +1,49 @@
+# Get SRT subtitles from MKV files
+# The embedded subtitle track is extracted. An mkv without a fitting track has
+# its audio transcribed instead. Flags are passed to both commands
+# The first failure stops the batch
+# Usage:
+# $ mkv2srt movie.mkv                  # Write movie.srt next to the source
+# $ mkv2srt --french --force movie.mkv # Same flags as video-subtitle-extract
+source help-check || return 0
+setopt local_options err_return
+
+# Every argument that is not a flag is an input
+local flags=()
+local inputs=()
+local argument
+for argument in "$@"; do
+  [[ $argument == -* ]] && flags+=("$argument") || inputs+=("$argument")
+done
+
+# Nothing to convert
+if [[ ${#inputs} == 0 ]]; then
+  echoerr "✘ No input given"
+  return 1
+fi
+
+local input
+for input in $inputs; do
+  # Missing input
+  if [[ ! -f $input ]]; then
+    echoerr "✘ $input does not exist"
+    return 1
+  fi
+
+  # Wrong extension
+  if [[ ${(L)input:e} != "mkv" ]]; then
+    echoerr "✘ $input is not a .mkv file"
+    return 1
+  fi
+done
+
+for input in $inputs; do
+  video-subtitle-extract "${flags[@]}" "$input" && continue
+  local extractStatus=$?
+
+  # Any failure but a missing track stops the batch
+  [[ $extractStatus != 2 ]] && return $extractStatus
+
+  echoerr "No fitting subtitle track in $input, its audio is transcribed instead"
+  subtitle-generate "${flags[@]}" "$input"
+done

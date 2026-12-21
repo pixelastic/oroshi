@@ -5,6 +5,7 @@
 # Every input is validated, and its track chosen, before the first extraction.
 # An existing output is an error, unless --force. The first failure stops the
 # batch, and leaves no partial output
+# Exit codes: 1 on any failure, 2 when no track fits an input
 # Usage:
 # $ video-subtitle-extract ./movie.mkv ./show.mkv   # Write movie.srt and show.srt next to the sources
 # $ video-subtitle-extract --force ./movie.mkv      # Overwrite an existing movie.srt
@@ -48,6 +49,7 @@ fi
 
 # Validate every input, its output and its track before extracting anything
 local -A trackIndexes
+local input
 for input in $inputs; do
   # Missing input
   if [[ ! -f $input ]]; then
@@ -69,16 +71,21 @@ for input in $inputs; do
   fi
 
   # No track fits
-  local track="$(video-subtitle-list "$input" | node "$libFolder/video-subtitle-extract-pick.js" "$language")"
+  local tracks
+  if ! tracks="$(video-subtitle-list "$input")"; then
+    echoerr "✘ Failed to list subtitle tracks of $input"
+    return 1
+  fi
+  local track="$(node "$libFolder/video-subtitle-extract-pick.js" "$language" <<<"$tracks")"
   if [[ "$track" == "" ]]; then
     echoerr "✘ No text subtitle track${language:+ for language $language} in $input"
-    return 1
+    return 2
   fi
 
   trackIndexes[$input]="$(jq --raw-output '.index' <<<"$track")"
   echoerr "$input: $(jq --raw-output '"\(.language) \(.title)"' <<<"$track")"
 done
-
+local input
 for input in $inputs; do
   local outputPath="${input:a:r}.srt"
 

@@ -56,7 +56,7 @@ JSON
 @test "fails and leaves no file when the language has no track" {
 	echo '[{"index":0,"language":"eng","title":"English","codec":"subrip"}]' >"$BATS_TMP_DIR/tracks.json"
 	bats_run_zsh "video-subtitle-extract --french $BATS_TMP_DIR/a.mkv"
-	[[ "$status" -ne 0 ]]
+	[[ "$status" -eq 2 ]]
 	[[ "$output" == *"No"* ]]
 	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
 	[[ ! -e "$BATS_TMP_DIR/ffmpeg-calls" ]]
@@ -105,6 +105,14 @@ JSON
 	bats_run_zsh "video-subtitle-extract $BATS_TMP_DIR/a.mkv $BATS_TMP_DIR/b.mkv"
 	[[ "$status" -ne 0 ]]
 	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
+	[[ ! -e "$BATS_TMP_DIR/ffmpeg-calls" ]]
+}
+
+@test "fails with status 1 when the track list cannot be read" {
+	video-subtitle-list() { return 1; }
+	bats_mock video-subtitle-list
+	bats_run_zsh "video-subtitle-extract $BATS_TMP_DIR/a.mkv"
+	[[ "$status" -eq 1 ]]
 	[[ ! -e "$BATS_TMP_DIR/ffmpeg-calls" ]]
 }
 
