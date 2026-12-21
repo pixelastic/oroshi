@@ -1,3 +1,4 @@
+import { saveRuns } from './benchmarkRuns.js';
 import { computeBenchmarkFingerprint } from './computeBenchmarkFingerprint.js';
 import { computeBenchmarkStats } from './computeBenchmarkStats.js';
 import { findCatalogModel } from './findCatalogModel.js';
@@ -9,7 +10,7 @@ import { updateCatalog } from './updateCatalog.js';
 export let __;
 
 /**
- * Benchmark a Model of the Catalog, and write its measures and the fingerprint of the benchmark in the Catalog
+ * Benchmark a Model of the Catalog, save the detail of its calls in its run file, and write its measures and the fingerprint of the benchmark in the Catalog
  * @param {object} options - Options
  * @param {string} options.path - Full path of the Model, like together/openai/gpt-oss-120b
  * @param {string} [options.catalogPath] - Path of the Catalog file, defaults to the real one
@@ -38,6 +39,14 @@ export async function benchmarkModel({
   });
   const measures = __.computeBenchmarkStats(runs, entry.price);
   const fingerprint = await __.computeBenchmarkFingerprint({ attempts });
+  await __.saveRuns({
+    providerName,
+    model,
+    runs,
+    price: entry.price,
+    fingerprint,
+    catalogPath,
+  });
   await __.updateCatalog({
     providerName,
     model,
@@ -54,5 +63,6 @@ __ = {
   runBenchmark,
   computeBenchmarkStats,
   computeBenchmarkFingerprint,
+  saveRuns,
   updateCatalog,
 };

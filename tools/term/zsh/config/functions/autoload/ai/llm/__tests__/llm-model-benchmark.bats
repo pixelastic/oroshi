@@ -226,3 +226,12 @@ _catalog() {
   [[ "$(_catalog '.groq["test-model"].fingerprint')" =~ ^[0-9a-f]{16}$ ]]
   [[ "$(_catalog '.groq["good-model"].fingerprint')" == "null" ]]
 }
+
+@test "writes one record per call in the run file of the Model, next to the Catalog" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  local runFile="$BATS_TMP_DIR/benchmark-runs/groq/test-model.json"
+  [[ "$(jq '.runs | length' "$runFile")" -eq 12 ]]
+  [[ "$(jq --raw-output '.fingerprint' "$runFile")" =~ ^[0-9a-f]{16}$ ]]
+  [[ "$(jq --compact-output '.price.perMillionTokens' "$runFile")" == '{"cachedInput":null,"input":1,"output":4}' ]]
+  [[ "$(jq --compact-output '.runs[0] | [.problem, .durationMs, .inputTokens, .outputTokens]' "$runFile")" == '["json",10000,1000,500]' ]]
+}

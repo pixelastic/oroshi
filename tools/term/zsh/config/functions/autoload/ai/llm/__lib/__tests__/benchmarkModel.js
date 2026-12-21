@@ -18,6 +18,7 @@ describe('benchmarkModel', () => {
     vi.spyOn(__, 'computeBenchmarkStats').mockReturnValue(measures);
     vi.spyOn(__, 'computeBenchmarkFingerprint').mockReturnValue(fingerprint);
     vi.spyOn(__, 'updateCatalog').mockReturnValue(undefined);
+    vi.spyOn(__, 'saveRuns').mockReturnValue(undefined);
   });
   const run = (path = 'together/openai/gpt-oss-120b') =>
     benchmarkModel({
@@ -58,6 +59,19 @@ describe('benchmarkModel', () => {
 
     expect(__.computeBenchmarkFingerprint).toHaveBeenCalledWith({
       attempts: 3,
+    });
+  });
+
+  it('saves the run file of the Model with the price and the fingerprint', async () => {
+    await run();
+
+    expect(__.saveRuns).toHaveBeenCalledWith({
+      providerName: 'together',
+      model: 'openai/gpt-oss-120b',
+      runs,
+      price,
+      fingerprint,
+      catalogPath: '/catalog.jsonc',
     });
   });
 
