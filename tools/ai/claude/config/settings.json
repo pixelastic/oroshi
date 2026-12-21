@@ -35,7 +35,7 @@
       "mcp__claude_ai_Slack__slack_search_users"
     ],
     "deny": ["AskUserQuestion"],
-    "defaultMode": "acceptEdits"
+    "defaultMode": "auto"
   },
   "model": "opus",
   "hooks": {
