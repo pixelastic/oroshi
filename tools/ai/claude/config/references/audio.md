@@ -8,6 +8,7 @@ Use these helpers instead of raw `ffmpeg` pipelines on audio.
 - `audio-split`: Split an audio file at silence boundaries
 - `audio-trim`: Trim silence from the beginning and end of audio files
 - `mp32json`: Extract MP3 metadata as JSON
+- `mp32srt`: Transcribe MP3 files into SRT subtitles, with `subtitle-generate`
 - `mp32vtt`: Convert an MP3 audio file to a VTT subtitle file using OpenAI's
   Whisper API
 - `ogg2mp3`: Convert OGG files to MP3, next to the source (source is kept)
@@ -16,5 +17,6 @@ Use these helpers instead of raw `ffmpeg` pipelines on audio.
   SRT subtitles. An mkv is always transcribed, never read for subtitle tracks
 - `subtitles-are-aligned`: Tell whether a candidate SRT file has the same cue
   timings as a reference
+- `wav2srt`: Transcribe WAV files into SRT subtitles, with `subtitle-generate`
 
 If unsure about flags, run `<helper> --help`.
