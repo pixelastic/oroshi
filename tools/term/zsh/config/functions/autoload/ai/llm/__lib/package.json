@@ -6,7 +6,6 @@
   "description": "Helpers of the llm commands",
   "license": "MIT",
   "dependencies": {
-    "bottleneck": "2.19.5",
-    "undici": "8.14.1"
+    "bottleneck": "2.19.5"
   }
 }

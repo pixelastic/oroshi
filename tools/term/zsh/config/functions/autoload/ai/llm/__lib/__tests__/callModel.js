@@ -1,4 +1,3 @@
-import { _ } from 'golgoth';
 import { __, callModel } from '../callModel.js';
 
 describe('callModel', () => {
@@ -39,27 +38,10 @@ describe('callModel', () => {
     expect(actual).toEqual({ choices: [{ message: { content: 'ok' } }] });
   });
 
-  it('sends the request with a 10 minute timeout for the headers and the body, not the 5 minutes of fetch', async () => {
+  it('uses the global fetch, to go through the proxy of the sandbox', () => {
     __.fetch.mockRestore();
-    vi.spyOn(__, 'undiciFetch').mockReturnValue('ok');
 
-    const actual = await __.fetch('https://api.example.com', {
-      method: 'POST',
-    });
-
-    expect(actual).toEqual('ok');
-    const [url, options] = __.undiciFetch.mock.calls[0];
-    expect(url).toEqual('https://api.example.com');
-    expect(options).toHaveProperty('method', 'POST');
-    // undici keeps its options under a private symbol
-    const optionsSymbol = _.find(
-      Object.getOwnPropertySymbols(options.dispatcher),
-      (symbol) => symbol.description === 'options',
-    );
-    expect(options.dispatcher[optionsSymbol]).toMatchObject({
-      headersTimeout: 10 * 60 * 1000,
-      bodyTimeout: 10 * 60 * 1000,
-    });
+    expect(__).toHaveProperty('fetch', globalThis.fetch);
   });
 
   it.each([
