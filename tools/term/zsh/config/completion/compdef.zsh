@@ -128,8 +128,9 @@ compdef _plans \
   ralph
 compdef _llm-prompt \
   llm-prompt
+compdef _llm-model-benchmark \
+  llm-model-benchmark
 compdef _llm-models \
-  llm-model-benchmark \
   llm-model-benchmark-commit
 compdef _allowlist-add \
   allowlist-add

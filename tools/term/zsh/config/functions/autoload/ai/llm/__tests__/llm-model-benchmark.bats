@@ -239,3 +239,53 @@ _catalog() {
   [[ "$(jq --compact-output '.price.perMillionTokens' "$runFile")" == '{"cachedInput":null,"input":1,"output":4}' ]]
   [[ "$(jq --compact-output '.runs[0] | [.problem, .durationMs, .inputTokens, .outputTokens]' "$runFile")" == '["json",10000,1000,500]' ]]
 }
+
+@test "--recompute gives the same measures as the run that saved the file" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  local summary="${lines[-1]}"
+  sed -i 's/"quality": { "prompt": 1,/"quality": { "prompt": 0.1,/; s/"speed": { "prompt": 40 }/"speed": { "prompt": 1 }/' "$LLM_BENCHMARK_CATALOG"
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "0.1" ]]
+  bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
+  [[ "$status" -eq 0 ]]
+  [[ "${lines[-1]}" == "$summary" ]]
+  [[ "$(_catalog '.groq["test-model"].quality.prompt')" == "1" ]]
+  [[ "$(_catalog '.groq["test-model"].speed.prompt')" == "40" ]]
+  [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.012" ]]
+}
+
+@test "--recompute uses the price of the Catalog, so a changed price changes the cost" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  sed -i '0,/"input": 1,/s//"input": 2,/' "$LLM_BENCHMARK_CATALOG"
+  bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
+  [[ "$status" -eq 0 ]]
+  [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.016" ]]
+  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 40.0s · \$0.0160" ]]
+}
+
+@test "--recompute makes no call to a Model" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  rm "$BATS_TMP_DIR/calls"
+  bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
+  [[ "$status" -eq 0 ]]
+  [[ ! -f "$BATS_TMP_DIR/calls" ]]
+}
+
+@test "--recompute fails with a message when the Model has no run file" {
+  bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"groq/test-model"*"no run file"* ]]
+}
+
+@test "--recompute writes the fingerprint saved in the run file" {
+  bats_run_zsh "llm-model-benchmark groq/test-model"
+  local runFile="$BATS_TMP_DIR/benchmark-runs/groq/test-model.json"
+  jq '.fingerprint = "fedcba9876543210"' "$runFile" >"$runFile.tmp" && mv "$runFile.tmp" "$runFile"
+  bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
+  [[ "$(_catalog '.groq["test-model"].fingerprint')" == "fedcba9876543210" ]]
+}
+
+@test "--recompute fails with the usage when no Model is given" {
+  bats_run_zsh "llm-model-benchmark --recompute"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Usage"* ]]
+}

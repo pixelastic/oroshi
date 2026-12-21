@@ -1,0 +1,8 @@
+#compdef
+
+# Suggest the flag of llm-model-benchmark, and the models
+function _llm-model-benchmark() {
+  _arguments \
+    '--recompute[Derive the measures again from the saved run file, with no call]' \
+    '1:model:_llm-models'
+}

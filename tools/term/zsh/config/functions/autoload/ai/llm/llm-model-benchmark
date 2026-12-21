@@ -4,22 +4,33 @@
 # mean of the attempts of each problem, summed) and its quality of a prompt,
 # then hidden is recomputed for the whole Catalog. A call that times out counts
 # as a failed run. The progress goes to stderr, the summary line to stdout.
+# --recompute derives the measures again from the run file saved by the last
+# benchmark, with the price of the Catalog. It calls no Model and needs no API
+# key. It writes the fingerprint of the run file, so a stale measure stays stale
 # The tests set LLM_BENCHMARK_CATALOG (Catalog file to write) and
 # LLM_BENCHMARK_TIMEOUT_MS (timeout of a call)
 # Usage:
 # $ llm-model-benchmark <provider/model>
 # $ llm-model-benchmark together/openai/gpt-oss-120b
 # $ llm-model-benchmark anthropic/claude-haiku-5-5
+# $ llm-model-benchmark --recompute <provider/model>
 source help-check || return 0
 setopt local_options err_return
 
+zparseopts -E -D \
+  -recompute=flagRecompute
+
+local isRecompute=${#flagRecompute}
 local modelPath="$1"
 
 # Guard: nothing to benchmark
 if [[ "$modelPath" == "" ]]; then
-  echoerr "Usage: llm-model-benchmark <provider/model>"
+  echoerr "Usage: llm-model-benchmark [--recompute] <provider/model>"
   return 1
 fi
 
+local binArgs=("$modelPath")
+[[ $isRecompute == 1 ]] && binArgs+=(--recompute)
+
 local binFile=${functions_source[$0]:A:h}/__lib/bin/llm-model-benchmark.js
-node "$binFile" "$modelPath"
+node "$binFile" "${binArgs[@]}"
