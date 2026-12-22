@@ -1,6 +1,6 @@
 # List the Models as a colored table, one row per Model and Provider
-# Each row shows the icon of the Provider, the Model, its price (dollars for 100
-# passes of the benchmark suite), quality and speed (duration of one pass), its
+# Each row shows the icon of the Provider, the Model, its price (dollars for one
+# pass of the benchmark suite), quality and speed (duration of one pass), its
 # vendor led by the vendor icon, and the Aliases that point to it. A missing
 # value shows as n/a, in gray. The quality is colored from red to green.
 # A price, quality or speed that the current benchmark did not measure is
@@ -59,14 +59,14 @@ for rawAlias in ${(f)rawAliases}; do
   aliasesByModel[$modelKey]+="${aliasesByModel[$modelKey]:+, }$aliasName"
 done
 
-# The price shows for 100 passes. The prices share one width, so that they
+# The price shows for one pass. The prices share one width, so that they
 # right-align on the decimal point
 local -A priceTextByModel=()
 local priceWidth=0
 for modelKey in $modelKeys; do
   local fields=("${(@ps/▮/)fieldsByModel[$modelKey]}")
   local priceText=n/a
-  [[ "${fields[6]}" != "" ]] && printf -v priceText '%.2f' "$(( fields[6] * 100 ))"
+  [[ "${fields[6]}" != "" ]] && printf -v priceText '%.4f' "${fields[6]}"
   priceTextByModel[$modelKey]=$priceText
   (( ${#priceText} > priceWidth )) && priceWidth=${#priceText}
 done

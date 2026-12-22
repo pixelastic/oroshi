@@ -43,10 +43,10 @@ setup() {
   [[ "${lines[2]}" != *"openai/"* ]]
 }
 
-@test "shows the price of 100 passes with 2 decimals" {
+@test "shows the price of one pass with 4 decimals" {
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ +0\.13 ]]
-  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ +23\.53 ]]
+  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ +0\.0013 ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ +0\.2353 ]]
 }
 
 @test "shows no static price column" {
@@ -92,7 +92,7 @@ setup() {
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
   [[ "${lines[0]}" =~ free-1\ +.*n\/a\ +.*3.00\ +.*1m40s ]]
-  [[ "${lines[1]}" =~ unscored-1\ +.*1\.00\ +.*n\/a\ +.*n\/a ]]
+  [[ "${lines[1]}" =~ unscored-1\ +.*0\.0100\ +.*n\/a\ +.*n\/a ]]
 }
 
 @test "lists the aliases of a model in the last column" {
@@ -147,7 +147,7 @@ setup() {
 
 @test "colors the price and the speed with their own colors" {
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input)"*"0.13"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input)"*"0.0013"* ]]
   [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 4.2s"* ]]
 }
 
@@ -262,7 +262,7 @@ setup() {
   bats_run_zsh "llm-model-list --all"
   [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.80"* ]]
   [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 1m40s"* ]]
-  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) 2.00*"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) 0.0200*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) 0.80*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 1m40s*"* ]]
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
