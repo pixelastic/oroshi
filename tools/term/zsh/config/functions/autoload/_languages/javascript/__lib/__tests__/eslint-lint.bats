@@ -234,3 +234,19 @@ SCRIPT
   [[ "$(< "$BATS_TMP_DIR/eslint_call")" == "global --config $OROSHI_ROOT/eslint.config.js "* ]]
   [[ "$(< "$BATS_TMP_DIR/eslint_root")" == "$OROSHI_ROOT" ]]
 }
+
+@test "--json leaves out the notice about a file eslint ignores" {
+  local file="$BATS_TMP_DIR/vendor.js"
+  printf 'var x = 1;\n' > "$file"
+
+  # The real notice of eslint has no ruleId and no position
+  mock_eslint <<SCRIPT
+#!/bin/bash
+printf '[{"filePath":"$file","messages":[{"ruleId":null,"severity":1,"message":"File ignored because of a matching ignore pattern."}]}]\n'
+exit 0
+SCRIPT
+
+  bats_run_zsh "source $LIB_DIR/eslint-lint.zsh && eslint-lint --json $file"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "[]" ]]
+}

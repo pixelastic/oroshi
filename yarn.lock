@@ -876,6 +876,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@highlightjs/cdn-assets@npm:11.11.1":
+  version: 11.11.1
+  resolution: "@highlightjs/cdn-assets@npm:11.11.1"
+  checksum: 10c0/2c7d3bef6bcd4942fdfe531a9b11f38a085ce4cd7ebfae0cf93541f79ad717d80b7a3629b09fa832838874508b80eecc989d16178a27158f037465b0ace63a4a
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.1":
   version: 0.19.1
   resolution: "@humanfs/core@npm:0.19.1"
@@ -9349,6 +9356,7 @@ __metadata:
   resolution: "oroshi@workspace:."
   dependencies:
     "@anthropic-ai/claude-code": "npm:2.1.355"
+    "@highlightjs/cdn-assets": "npm:11.11.1"
     "@prettier/plugin-xml": "npm:3.4.1"
     aberlaas: "npm:2.46.0"
     bats: "npm:1.13.0"

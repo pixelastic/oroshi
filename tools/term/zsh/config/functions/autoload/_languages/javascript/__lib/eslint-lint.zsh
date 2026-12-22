@@ -36,7 +36,10 @@ function eslint-lint() {
 
   # JSON mode: transform eslint output to unified schema
   if [[ $isJson == 1 ]]; then
-    local result="$(printf '%s' "$rawOutput" | jq '[.[] | .filePath as $file | .messages[] | {
+    # Drop the notice of an ignored file: passing one is not a violation
+    local result="$(printf '%s' "$rawOutput" | jq '[.[] | .filePath as $file
+      | .messages[]
+      | select(.message | startswith("File ignored ") | not) | {
       file: $file,
       code: .ruleId,
       level: (if .severity == 2 then "error" elif .severity == 1 then "warn" else "info" end),
