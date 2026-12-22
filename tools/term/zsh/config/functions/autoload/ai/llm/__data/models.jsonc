@@ -157,16 +157,17 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": null
+        "prompt": 0.0228416
       },
       "speed": {
-        "prompt": null
+        "prompt": 49.562
       },
       "quality": {
         "prompt": 0.878,
         "commit": null
       },
-      "hidden": false
+      "hidden": false,
+      "fingerprint": "aa03861891220d31"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "price": {
@@ -181,10 +182,11 @@
         "prompt": null
       },
       "quality": {
-        "prompt": 0.927,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true,
+      "fingerprint": "aa03861891220d31"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
       "price": {
@@ -193,16 +195,17 @@
           "output": 0.96,
           "cachedInput": 0.0048
         },
-        "prompt": null
+        "prompt": 0.01503136
       },
       "speed": {
-        "prompt": null
+        "prompt": 64.286
       },
       "quality": {
-        "prompt": 0.829,
+        "prompt": 0.789,
         "commit": null
       },
-      "hidden": false
+      "hidden": true,
+      "fingerprint": "aa03861891220d31"
     },
     "elorian-labs/glimpse-1.0": {
       "price": {
@@ -397,10 +400,11 @@
         "prompt": null
       },
       "quality": {
-        "prompt": 0.951,
+        "prompt": 0,
         "commit": null
       },
-      "hidden": false
+      "hidden": true,
+      "fingerprint": "aa03861891220d31"
     },
     "zai-org/GLM-5.3-Flash": {
       "price": {
