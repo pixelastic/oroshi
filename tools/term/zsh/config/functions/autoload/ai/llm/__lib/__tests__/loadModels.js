@@ -336,9 +336,9 @@ describe('loadModels', () => {
     );
   });
 
-  it('loads the shipped catalog, with 22 models', async () => {
+  it('loads the shipped catalog, with 26 models', async () => {
     const actual = await loadModels();
 
-    expect(actual).toHaveLength(22);
+    expect(actual).toHaveLength(26);
   });
 });
