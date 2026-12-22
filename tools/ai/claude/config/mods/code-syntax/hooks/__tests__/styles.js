@@ -1,3 +1,6 @@
+import { fileURLToPath } from 'node:url';
+import { read } from 'firost';
+import { readData } from '../readData.js';
 import { getStyle } from '../styles.js';
 
 describe('getStyle', () => {
@@ -112,4 +115,28 @@ describe('getStyle', () => {
 
     expect(actual).toEqual(expected);
   });
+
+  it.each([
+    { input: 'quote', language: 'markdown' },
+    { input: 'strong', language: 'markdown' },
+    { input: 'bullet', language: 'markdown' },
+    { input: 'code', language: 'markdown' },
+    { input: 'link', language: 'markdown' },
+    { input: 'selector-tag', language: 'css' },
+    { input: 'selector-attr', language: 'css' },
+    { input: 'selector-pseudo', language: 'css' },
+  ])(
+    'has a style for the scope $input of $language',
+    async ({ input, language }) => {
+      const root = fileURLToPath(new URL('../..', import.meta.url));
+      const realData = await readData({
+        plugin: { root: root.replace(/\/$/, '') },
+        fs: { read },
+      });
+
+      const actual = getStyle(input, language, realData);
+
+      expect(actual).toHaveProperty('color');
+    },
+  );
 });

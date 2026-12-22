@@ -200,13 +200,15 @@ describe('code-syntax', () => {
   });
 
   it('highlights a patch once', async () => {
-    vi.spyOn(__, 'getDiffRows');
+    vi.spyOn(__, 'drawDiff');
 
     const first = await drawTool();
     const second = await drawTool();
 
     expect(second).toEqual(first);
-    expect(__.getDiffRows).toHaveBeenCalledTimes(1);
+    // The same rows object is drawn again: they were not rebuilt
+    const [[, firstRows], [, secondRows]] = __.drawDiff.mock.calls;
+    expect(secondRows).toBe(firstRows);
   });
 
   it.each([

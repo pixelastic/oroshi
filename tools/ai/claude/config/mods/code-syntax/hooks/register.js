@@ -79,7 +79,7 @@ export const register = (on) => {
       if (!diffCache.has(key)) {
         const limit = isCreated && !isExpanded ? CREATED_LINES : Infinity;
         const { shown, hiddenCount } = __.cutOutput(output, limit);
-        const rows = __.getDiffRows(shown, data);
+        const rows = getDiffRows(shown, data);
         diffCache.set(key, { rows, hiddenCount });
       }
 
@@ -182,7 +182,4 @@ __ = {
 
     return h(Box, { flexDirection: 'column' }, ...rows);
   },
-
-  // Listed here so tests can spy on it
-  getDiffRows,
 };

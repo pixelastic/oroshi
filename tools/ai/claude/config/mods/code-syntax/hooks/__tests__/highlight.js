@@ -11,7 +11,7 @@ describe('highlightCode', () => {
   it.each([
     {
       title: 'splits the code into lines of styled tokens',
-      code: 'const a = 1;\n\nlet b',
+      input: 'const a = 1;\n\nlet b',
       expected: [
         [{ text: 'const', ...styles.keyword }, { text: ' a = 1;' }],
         [],
@@ -20,7 +20,7 @@ describe('highlightCode', () => {
     },
     {
       title: 'keeps the style of a token spanning several lines',
-      code: '/* a\nb */',
+      input: '/* a\nb */',
       expected: [
         [{ text: '/* a', ...styles.comment }],
         [{ text: 'b */', ...styles.comment }],
@@ -28,11 +28,11 @@ describe('highlightCode', () => {
     },
     {
       title: 'gives an unmapped scope the style of its parent',
-      code: '"a\\n"',
+      input: '"a\\n"',
       expected: [[{ text: '"a\\n"', ...styles.string }]],
     },
-  ])('$title', ({ code, expected }) => {
-    const actual = highlightCode(code, 'js', styleOf);
+  ])('$title', ({ input, expected }) => {
+    const actual = highlightCode(input, 'js', styleOf);
 
     expect(actual).toEqual(expected);
   });
