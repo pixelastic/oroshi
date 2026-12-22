@@ -12,7 +12,6 @@ setup() {
 
   colors-load-definitions() {
     typeset -gA COLORS
-    COLORS[claude-spinoff-subagent-running]=2
     COLORS[claude-threshold-high]=1
     COLORS[claude-threshold-normal]=8
     COLORS[claude-cache-warm]=8
@@ -36,7 +35,6 @@ setup() {
     ICONS[claude-threshold-messages]="MSG"$'\u2002'
     ICONS[claude-threshold-tokens]="TOK"$'\u2002'
     ICONS[claude-mcp-algolia-docsearch]="MCP"
-    ICONS[claude-spinoff-subagent]=$'DOT '
   }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }

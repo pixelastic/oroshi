@@ -9,6 +9,11 @@ describe('renderSubagents', () => {
   };
   const running = { status: 'running', description: 'Fetch docs' };
   const line = `LEFT${nbsp}${marker}${nbsp}BG${nbsp.repeat(20)}MCP${nbsp}model`;
+  /**
+   * Build the icon the renderer draws in one color
+   * @param {number} color - ANSI color
+   * @returns {string} Colored icon
+   */
   const icon = (color) => `\x1b[38;5;${color}m${theme.icon}\x1b[39m`;
 
   /**
