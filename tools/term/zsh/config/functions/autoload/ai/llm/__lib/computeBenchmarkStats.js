@@ -5,21 +5,11 @@ export let __;
 
 /**
  * Compute the measures of a Model from its benchmark runs
- * @param {object[]} runs - One per call: problem, passed and total test counts, timedOut and truncated flags, and stats (inputTokens, outputTokens, durationMs) or null
+ * @param {object[]} runs - One per call: problem, passed and total test counts, timedOut and truncated flags, and stats (inputTokens, outputTokens, durationMs) or null. A cut-off call has stats, and counts in quality, cost and speed
  * @param {object} [price] - Catalog price of the Model, with its perMillionTokens in dollars
  * @returns {{quality: number, speed: number|null, cost: number|null, failure: string|undefined}} Pass rate from 0 to 1, and the duration in seconds and the cost in dollars of one pass of the suite. A Model with no usable answer also has the failure
  */
 export function computeBenchmarkStats(runs, price) {
-  // A Model that spends all its tokens before it answers is a hard fail
-  if (_.some(runs, 'truncated')) {
-    return {
-      quality: 0,
-      speed: null,
-      cost: null,
-      failure: 'reply cut off at the token limit',
-    };
-  }
-
   const answered = _.reject(runs, 'timedOut');
   const total = _.sumBy(runs, 'total');
   const passed = _.sumBy(answered, 'passed');

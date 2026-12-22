@@ -16,7 +16,12 @@ describe('runBenchmark', () => {
     events = [];
     vi.spyOn(__, 'promptWithRetries').mockImplementation(({ prompt }) => {
       events.push(`call ${prompt}`);
-      return { answer: `answer ${prompt}`, stats, timedOut: false };
+      return {
+        answer: `answer ${prompt}`,
+        stats,
+        timedOut: false,
+        truncated: false,
+      };
     });
     vi.spyOn(__, 'scoreAnswer').mockImplementation((problem, answer) => {
       events.push(`score ${answer}`);
@@ -91,6 +96,7 @@ describe('runBenchmark', () => {
       answer: '',
       stats: null,
       timedOut: true,
+      truncated: false,
     });
 
     const actual = await run({ attempts: 2, problems: [problems[0]] });
@@ -118,29 +124,70 @@ describe('runBenchmark', () => {
     expect(__.scoreAnswer).toHaveBeenCalledWith(problems[0], '');
   });
 
-  it('stops calling the Model once a reply is cut off at the token limit', async () => {
-    __.promptWithRetries.mockReset();
-    __.promptWithRetries.mockImplementationOnce(() => ({
-      answer: 'ok',
-      stats,
-      timedOut: false,
-    }));
-    __.promptWithRetries.mockImplementationOnce(() => {
-      throw new Error(
-        'No text in the model reply (finish_reason: length, completion_tokens: 65536)',
-      );
+  describe('when a reply is cut off at the token limit', () => {
+    const cutOffStats = { ...stats, outputTokens: 16384, cost: 0.9 };
+    beforeEach(() => {
+      __.promptWithRetries.mockReset();
+      __.promptWithRetries.mockImplementationOnce(() => ({
+        answer: 'ok',
+        stats,
+        timedOut: false,
+        truncated: false,
+      }));
+      __.promptWithRetries.mockImplementationOnce(() => ({
+        answer: '',
+        stats: cutOffStats,
+        timedOut: false,
+        truncated: true,
+      }));
+      __.promptWithRetries.mockImplementation(() => ({
+        answer: 'ok',
+        stats,
+        timedOut: false,
+        truncated: false,
+      }));
     });
 
-    const actual = await run({ attempts: 2 });
+    it('goes on calling the Model for every attempt of every problem', async () => {
+      await run({ attempts: 2 });
 
-    expect(__.promptWithRetries).toHaveBeenCalledTimes(2);
-    expect(actual.map(({ truncated }) => truncated)).toEqual([
-      false,
-      true,
-      true,
-      true,
-    ]);
-    expect(actual[1]).toMatchObject({ passed: 0, total: 7, stats: null });
+      expect(__.promptWithRetries).toHaveBeenCalledTimes(4);
+    });
+
+    it('flags the call as truncated, with 0 passed tests, and keeps its stats', async () => {
+      const actual = await run({ attempts: 2 });
+
+      expect(actual).toHaveProperty('1', {
+        problem: 'json',
+        attempt: 2,
+        passed: 0,
+        total: 7,
+        timedOut: false,
+        truncated: true,
+        stats: cutOffStats,
+      });
+      expect(actual.map(({ truncated }) => truncated)).toEqual([
+        false,
+        true,
+        false,
+        false,
+      ]);
+    });
+
+    it('does not call the Model again for the same attempt', async () => {
+      await run({ attempts: 2, problems: [problems[0]] });
+
+      expect(__.promptWithRetries).toHaveBeenCalledTimes(2);
+    });
+
+    it('counts its cost in the progress', async () => {
+      const onProgress = vi.fn();
+
+      await run({ attempts: 2, onProgress });
+
+      const calls = onProgress.mock.calls.map(([event]) => event);
+      expect(calls[2]).toMatchObject({ step: 3, cost: 1.4 });
+    });
   });
 
   it('lets the error of a failed call stop the batch', async () => {

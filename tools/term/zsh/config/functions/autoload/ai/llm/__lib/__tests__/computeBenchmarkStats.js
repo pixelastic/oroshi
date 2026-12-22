@@ -21,20 +21,83 @@ describe('computeBenchmarkStats', () => {
     durationMs,
   });
 
-  it('gives a quality of zero and no speed or cost when a reply was cut off', () => {
-    const actual = computeBenchmarkStats(
-      [
-        run({ passed: 10, total: 10 }),
-        run({ passed: 0, total: 10, truncated: true, stats: null }),
-      ],
-      price,
-    );
+  describe('with a call cut off at the token limit', () => {
+    // 1000 x 1 + 1500 x 4 = 7000 per million tokens, so $0.007 and 4 seconds
+    const cutOff = (overrides) =>
+      run({
+        passed: 0,
+        total: 10,
+        truncated: true,
+        stats: stats(1000, 1500, 4000),
+        ...overrides,
+      });
 
-    expect(actual).toEqual({
-      quality: 0,
-      speed: null,
-      cost: null,
-      failure: 'reply cut off at the token limit',
+    it('keeps the quality of the other problems', () => {
+      const actual = computeBenchmarkStats(
+        [
+          run({ problem: 'json', passed: 10, total: 10 }),
+          cutOff({ problem: 'json' }),
+          run({ problem: 'sort', passed: 10, total: 10 }),
+        ],
+        price,
+      );
+
+      // json: a mean of 3 seconds and $0.005, sort: 2 seconds and $0.003
+      expect(actual).toEqual({ quality: 0.667, speed: 5, cost: 0.008 });
+    });
+
+    it('lowers the quality of a Model cut off on a whole problem', () => {
+      const withoutCutOff = computeBenchmarkStats(
+        [
+          run({ problem: 'json', passed: 10, total: 10 }),
+          run({ problem: 'sort', passed: 10, total: 10 }),
+        ],
+        price,
+      );
+
+      const actual = computeBenchmarkStats(
+        [
+          run({ problem: 'json', passed: 10, total: 10 }),
+          cutOff({ problem: 'sort' }),
+          cutOff({ problem: 'sort' }),
+        ],
+        price,
+      );
+
+      expect(withoutCutOff).toHaveProperty('quality', 1);
+      expect(actual).toHaveProperty('quality', 0.333);
+    });
+
+    it.each([
+      // A mean of $0.003 and $0.007
+      { measure: 'cost', expected: 0.005 },
+      // A mean of 2 and 4 seconds
+      { measure: 'speed', expected: 3 },
+    ])('counts the cut-off calls in the $measure', ({ measure, expected }) => {
+      const actual = computeBenchmarkStats(
+        [run({ problem: 'json' }), cutOff({ problem: 'json' })],
+        price,
+      );
+
+      expect(actual).toHaveProperty(measure, expected);
+    });
+
+    it('keeps the timed out calls out of cost and speed', () => {
+      const actual = computeBenchmarkStats(
+        [
+          cutOff({ problem: 'json' }),
+          run({ problem: 'json', timedOut: true, stats: null }),
+        ],
+        price,
+      );
+
+      expect(actual).toEqual({ quality: 0, speed: 4, cost: 0.007 });
+    });
+
+    it('has measures even when every call is cut off', () => {
+      const actual = computeBenchmarkStats([cutOff(), cutOff()], price);
+
+      expect(actual).toEqual({ quality: 0, speed: 4, cost: 0.007 });
     });
   });
 
