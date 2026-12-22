@@ -1,7 +1,6 @@
 {
   "cleanupPeriodDays": 90,
   "syncClaudeAiSkills": false,
-  "enableArtifact": false,
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALLATION_CHECKS": "1",
@@ -39,7 +38,7 @@
     "deny": ["AskUserQuestion"],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "opus[1m]",
   "hooks": {
     "PreToolUse": [
       {
@@ -124,6 +123,7 @@
       }
     ]
   },
+  "enableArtifact": false,
   "enableWorkflows": false,
   "workflowKeywordTriggerEnabled": false,
   "statusLine": {
