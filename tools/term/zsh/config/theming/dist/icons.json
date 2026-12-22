@@ -6,7 +6,9 @@
     "mcp": {
       "algolia-docsearch": " ",
       "claude_ai_Claude_Docs": "",
-      "claude_ai_Slack": ""
+      "claude_ai_Slack": "",
+      "easel": " ",
+      "plugin-authoring": " "
     },
     "ralph": {
       "auto": "󰠠 "
