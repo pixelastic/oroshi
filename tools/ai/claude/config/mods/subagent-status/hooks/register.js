@@ -51,7 +51,8 @@ async function redrawOnSubagent($, e, next) {
 }
 
 /**
- * Draw one icon per active subagent in the status bar, from the live list.
+ * Draw one icon per active subagent in the status bar, from the live list, and
+ * hide the native agent rows.
  * @param {Function} on - Adds a hook on an engine event
  */
 export const register = (on) => {
@@ -61,6 +62,11 @@ export const register = (on) => {
   on('agent.spawn', redraw);
   on('turn.start', redrawOnSubagent);
   on('turn.complete', redrawOnSubagent);
+
+  // The status bar icons replace the native agent rows under the prompt
+  on('ui.render', { component: 'AgentRow' }, ($, e, next) =>
+    next({ ...e, props: { ...e.props, isHidden: true } }),
+  );
 
   on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
     if (e.props.text === null) {

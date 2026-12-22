@@ -37,7 +37,8 @@ describe('subagent-status', () => {
   beforeEach(() => {
     hooks = {};
     register((name, ...args) => {
-      hooks[name] = args.at(-1);
+      const component = args.length > 1 ? args[0].component : null;
+      hooks[component ? `${name}:${component}` : name] = args.at(-1);
     });
     next.mockReturnValue('answer');
     list.mockReturnValue([{ status: 'running', description: 'Fetch docs' }]);
@@ -66,8 +67,22 @@ describe('subagent-status', () => {
     },
   );
 
+  it.each(['running', 'idle', 'completed'])(
+    'passes a %s agent row on as hidden, with its other props unchanged',
+    async (status) => {
+      const props = { id: 'a1', status, isHidden: false, rowIds: ['a1'] };
+
+      const actual = await raise('ui.render:AgentRow', { props });
+
+      expect(actual).toEqual('answer');
+      expect(next).toHaveBeenCalledWith({
+        props: { ...props, isHidden: true },
+      });
+    },
+  );
+
   it('draws the live agents with the theme', async () => {
-    await raise('ui.render', statusLine);
+    await raise('ui.render:StatusLine', statusLine);
 
     expect(next).toHaveBeenCalledWith({
       props: { text: 'A\u00a0\x1b[38;5;4mICON \x1b[39m', isWorking: true },
@@ -77,15 +92,15 @@ describe('subagent-status', () => {
   it('passes a null text on unchanged', async () => {
     const event = { props: { text: null } };
 
-    await raise('ui.render', event);
+    await raise('ui.render:StatusLine', event);
 
     expect(next).toHaveBeenCalledWith(event);
     expect(list).not.toHaveBeenCalled();
   });
 
   it('reads the theme files only once', async () => {
-    await raise('ui.render', statusLine);
-    await raise('ui.render', statusLine);
+    await raise('ui.render:StatusLine', statusLine);
+    await raise('ui.render:StatusLine', statusLine);
 
     expect(read).toHaveBeenCalledTimes(2);
   });
