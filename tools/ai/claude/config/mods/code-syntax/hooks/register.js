@@ -33,7 +33,7 @@ export const register = (on) => {
       const data = await pendingData;
       const key = `${language}\n${source}`;
       if (!cache.has(key)) {
-        const styleOf = (scope) => getStyle(scope, data);
+        const styleOf = (scope) => getStyle(scope, language, data);
         cache.set(key, highlightCode(source, language, styleOf));
       }
 

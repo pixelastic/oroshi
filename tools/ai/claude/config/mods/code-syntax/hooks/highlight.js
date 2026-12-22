@@ -1,10 +1,13 @@
 import hljs from '../vendor/highlight.min.js';
 import dockerfile from '../vendor/languages/dockerfile.min.js';
 import vim from '../vendor/languages/vim.min.js';
+import { treeGrammar } from './treeGrammar.js';
 
 // Languages of our Neovim rules that the common set does not have
 hljs.registerLanguage('dockerfile', dockerfile);
 hljs.registerLanguage('vim', vim);
+// Output of the tree command, without a grammar in highlight.js
+hljs.registerLanguage('tree', treeGrammar);
 
 export let __;
 

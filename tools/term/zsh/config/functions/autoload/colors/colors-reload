@@ -2,7 +2,6 @@
 # - Reloading kitty color config from OROSHI_ROOT (works in worktrees)
 # - Rebuilding COLORS[], ICONS[], FILETYPES[], PROJECTS[] arrays
 # - Regenerating tool configs (bat, rg, git)
-# - Patching Claude Code syntax highlighting with the Neovim colors
 source help-check || return 0
 setopt local_options err_return
 
@@ -21,5 +20,4 @@ $OROSHI_ROOT/tools/cli/rg/config/generate-config
 $OROSHI_ROOT/tools/git/git/config/generate-config
 $OROSHI_ROOT/tools/git/hunk/config/generate-config
 $OROSHI_ROOT/tools/ai/claude/config/themes/generate-theme
-$OROSHI_ROOT/tools/ai/claude/config/patch/syntax/generate-syntax
 $OROSHI_ROOT/tools/vim/nvim/config/generate-syntax

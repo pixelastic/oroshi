@@ -130,6 +130,9 @@
     "DiffDelete": {
       "color": "git-removed"
     },
+    "Directory": {
+      "color": "directory"
+    },
     "Error": {
       "bold": true,
       "color": "error"

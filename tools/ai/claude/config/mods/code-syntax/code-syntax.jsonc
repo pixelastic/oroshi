@@ -1,19 +1,26 @@
 // highlight.js scope => Neovim highlight group
+// - An entry prefixed by a language, like html:attr, wins in this language
 // - A dotted scope falls back to its parent, like title.function to title
 // - A scope not listed here takes the style of the scope around it
 // - Comments must be alone on their line
 {
   "addition": "diffAdded",
   "attr": "@property",
+  "html:attr": "@tag.attribute",
   "attribute": "@property",
+  "branch": "@punctuation",
   "built_in": "Identifier",
+  "bash:built_in": "@function.builtin",
   "char.escape": "SpecialChar",
   "class": "Type",
   "comment": "Comment",
   "deletion": "diffRemoved",
+  "dir": "Directory",
   "doctag": "Comment",
+  "file": "gitcommitSelectedFile",
   "function": "Function",
   "keyword": "Keyword",
+  "dockerfile:keyword": "dockerfileKeyword",
   "literal": "Boolean",
   "meta": "@keyword.directive",
   "name": "Tag",

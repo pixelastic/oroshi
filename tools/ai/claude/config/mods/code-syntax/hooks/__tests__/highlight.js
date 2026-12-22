@@ -55,4 +55,32 @@ describe('highlightCode', () => {
       expect(actual).toBeUndefined();
     },
   );
+
+  it('gives comments, branches, directories and files of a tree distinct styles', () => {
+    const treeStyles = {
+      comment: { color: '#111111' },
+      branch: { color: '#222222' },
+      dir: { color: '#333333' },
+      file: { color: '#444444' },
+    };
+    const code = 'src/\n├── main.js # Entry\n└── lib/';
+
+    const actual = highlightCode(code, 'tree', (scope) => treeStyles[scope]);
+
+    expect(actual).toEqual([
+      [{ text: 'src/', ...treeStyles.dir }],
+      [
+        { text: '├──', ...treeStyles.branch },
+        { text: ' ' },
+        { text: 'main.js', ...treeStyles.file },
+        { text: ' ' },
+        { text: '# Entry', ...treeStyles.comment },
+      ],
+      [
+        { text: '└──', ...treeStyles.branch },
+        { text: ' ' },
+        { text: 'lib/', ...treeStyles.dir },
+      ],
+    ]);
+  });
 });

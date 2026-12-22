@@ -9,7 +9,6 @@ hl("EndOfBuffer", "black") -- Filler lines (~) after the end of the buffer.
 hl("NonText", "gray-8") -- End-Of-Line (↲) and wrapped lines (↪) chars
 hl("Whitespace", "yellow") -- "nbsp", "space", "tab", "multispace", "lead" and "trail"
 hl("MatchParen", "emerald", { bg = "emerald-8" }) -- Matching parenthesis
-hl("Directory", "directory") -- Directory names
 -- }}}
 
 -- Messages {{{
