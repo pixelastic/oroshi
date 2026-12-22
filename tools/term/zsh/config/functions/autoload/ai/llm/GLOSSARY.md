@@ -41,12 +41,13 @@ _Avoid_: engine, LLM
 **Catalog**:
 
 The `__data/models.jsonc` file, the only list of **Models**. Each **Model** has
-a static price, and measured values for the price, speed and quality of a prompt
-and the quality of a commit message. The price and the speed are those of one
-**Suite pass**: dollars and seconds. `null` means not measured yet. A **Model**
-flagged `hidden` stays out of the default listing. A **Fingerprint** next to the
-measures of a prompt records the **Benchmark** that made them. Someone builds
-the static prices by hand, and the benchmark commands fill the measured values.
+a static price, and measured values for the price, speed, quality and
+**Reliability** of a prompt and the quality of a commit message. The price and
+the speed are those of one **Suite pass**: dollars and seconds. `null` means not
+measured yet. A **Model** flagged `hidden` stays out of the default listing. A
+**Fingerprint** next to the measures of a prompt records the **Benchmark** that
+made them. Someone builds the static prices by hand, and the benchmark commands
+fill the measured values.
 
 _Avoid_: model list, registry
 
@@ -106,10 +107,11 @@ _Avoid_: winner, leader
 
 A **Model** with `hidden: true` in the **Catalog**: another **Model** beats it
 and it is no **Champion**. A **Model** A beats a **Model** B when A is at least
-10% better than B (a ratio of at least 1.1) on all four axes. A **Model** with a
-`null` axis is never a **Loser** and never beats another **Model**. A **Model**
-with a `reliability.prompt` of `0` never answered, and is hidden. The quality of
-a commit message plays no part.
+10% better than B (a ratio of at least 1.1) on all four axes: price, speed,
+quality and **Reliability**. A **Model** with a `null` axis is never a **Loser**
+and never beats another **Model**. A **Model** with a `reliability.prompt` of
+`0` never answered, and is hidden. The quality of a commit message plays no
+part.
 
 _Avoid_: dominated, worst
 
@@ -125,8 +127,8 @@ _Avoid_: task, exercise, challenge
 **Benchmark**:
 
 The run of all **Problems** on one **Model**, with `llm-model-benchmark`. It
-writes the measured price, speed and quality of a prompt in the **Catalog**,
-then recomputes `hidden` for the whole **Catalog**.
+writes the measured price, speed, quality and **Reliability** of a prompt in the
+**Catalog**, then recomputes `hidden` for the whole **Catalog**.
 
 The **Benchmark** saves the raw calls of its **Suite pass** in a run file,
 `__data/benchmark-runs/<provider>/<model>.json`. `--recompute` derives the
@@ -142,6 +144,16 @@ mean of the attempts. For the suite, it is the sum over the **Problems**. The
 price is in dollars and the speed is in seconds.
 
 _Avoid_: round, iteration
+
+**Reliability**:
+
+The share of the calls of one **Suite pass** that ran to the end, from 0 to 1. A
+call fails when the **Model** is cut off at the token limit or times out. A call
+cut off at the token limit is a failed run: it passes 0 tests, keeps its cost
+and duration, and is never retried. The **Benchmark** keeps calling the
+**Model** after it. A **Model** with a **Reliability** of `0` never answered.
+
+_Avoid_: availability, uptime
 
 **Fingerprint**:
 

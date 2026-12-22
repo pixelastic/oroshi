@@ -1,9 +1,11 @@
 # Benchmark a Model on the prompt problems, and write its measures in the Catalog
 # Each problem runs 3 times, one call after the other. The scoring runs after
 # the last call. The Model gets the price and speed of one pass of the suite (the
-# mean of the attempts of each problem, summed) and its quality of a prompt,
-# then hidden is recomputed for the whole Catalog. A call that times out counts
-# as a failed run. The progress goes to stderr, the summary line to stdout.
+# mean of the attempts of each problem, summed), its quality and its reliability
+# of a prompt, then hidden is recomputed for the whole Catalog. A call that
+# times out or is cut off at the token limit counts as a failed run: it passes 0
+# tests, keeps its cost and duration, and is never retried. The progress goes to
+# stderr, the summary line to stdout.
 # --recompute derives the measures again from the run file saved by the last
 # benchmark, with the price of the Catalog. It calls no Model and needs no API
 # key. It writes the fingerprint of the run file, so a stale measure stays stale

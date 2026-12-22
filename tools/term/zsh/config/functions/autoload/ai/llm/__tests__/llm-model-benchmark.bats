@@ -24,12 +24,14 @@ setup() {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 },
       "speed": { "prompt": 3 },
       "quality": { "prompt": 0.5, "commit": null },
+      "reliability": { "prompt": 1 },
       "hidden": false
     },
     "bad-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
       "speed": { "prompt": 100 },
       "quality": { "prompt": 0.2, "commit": null },
+      "reliability": { "prompt": 0.5 },
       "hidden": false
     }
   }
@@ -187,7 +189,7 @@ _catalog() {
   [[ "$output" == *"[ 1/12 ] groq/test-model · problem 1 · attempt 1 · 0m00 · \$0.000"* ]]
   [[ "$output" == *"[ 12/12 ] groq/test-model · problem 4 · attempt 3 · "* ]]
   [[ "$output" == *"[ 12/12 ] groq/test-model · scoring the answers · "* ]]
-  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 40.0s · \$0.0120" ]]
+  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 100% reliable · 40.0s · \$0.0120" ]]
 }
 
 @test "fails with a clear message on a Model that is not in the Catalog" {
@@ -259,7 +261,7 @@ _catalog() {
   bats_run_zsh "llm-model-benchmark --recompute groq/test-model"
   [[ "$status" -eq 0 ]]
   [[ "$(_catalog '.groq["test-model"].price.prompt')" == "0.016" ]]
-  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 40.0s · \$0.0160" ]]
+  [[ "${lines[-1]}" == "groq/test-model · 100% passed · 100% reliable · 40.0s · \$0.0160" ]]
 }
 
 @test "--recompute makes no call to a Model" {

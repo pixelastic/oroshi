@@ -71,6 +71,7 @@ those with an alias:
     },
     "speed": { "prompt": null },
     "quality": { "prompt": null, "commit": null },
+    "reliability": { "prompt": null },
     "hidden": false
   }
 }
@@ -79,13 +80,16 @@ those with an alias:
 - `price.perMillionTokens` is the static price in dollars per million tokens.
   `input` and `output` are numbers. `cachedInput` is a number, or `null` when
   the provider has none.
-- `price.prompt`, `speed.prompt`, `quality.prompt` and `quality.commit` are
-  measured by `llm-model-benchmark` and `llm-model-benchmark-commit`. Start them
-  at `null`, never a guess. `price.prompt` is the cost in dollars of one suite
-  pass, and `speed.prompt` is its duration in seconds.
+- `price.prompt`, `speed.prompt`, `quality.prompt`, `reliability.prompt` and
+  `quality.commit` are measured by `llm-model-benchmark` and
+  `llm-model-benchmark-commit`. Start them at `null`, never a guess.
+  `price.prompt` is the cost in dollars of one suite pass, and `speed.prompt` is
+  its duration in seconds. `reliability.prompt` is the share of the calls of one
+  suite pass that ran to the end.
 - `hidden` is `true` to keep the model out of `llm-model-list` unless `--all` is
   passed.
-- Every key is required, even when its value is `null`.
+- Every key is required, even when its value is `null`, except `reliability`,
+  which defaults to `null`.
 
 The catalog loader fails with the faulty key when an entry is malformed.
 
@@ -155,5 +159,6 @@ section summarizes them.
 ### Measured values
 
 `llm-model-benchmark` and `llm-model-benchmark-commit` fill `price.prompt`,
-`speed.prompt`, `quality.prompt` and `quality.commit`. Never edit them by hand.
-`llm-model-benchmark` also writes the `fingerprint` of the entry.
+`speed.prompt`, `quality.prompt`, `reliability.prompt` and `quality.commit`.
+Never edit them by hand. `llm-model-benchmark` also writes the `fingerprint` of
+the entry.
