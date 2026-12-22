@@ -92,12 +92,13 @@ _Avoid_: settings, registry, models file
 **Champion**:
 
 A **Model** at least twice as good as the next best **Model** below it on one
-axis. The axes are `quality.prompt` (higher is better), and `speed.prompt` and
-`price.prompt` (lower is better). The ratio is the value of the **Champion**
-over the next one on the axis, inverted for the price. A tie gives a ratio of 1.
-A runner-up of `0` gives an infinite ratio, except for two zeros, which tie. A
-**Model** with no **Model** below it has no runner-up, so it is no **Champion**
-on that axis. A **Champion** is never a **Loser**.
+axis. The axes are `quality.prompt` and `reliability.prompt` (higher is better),
+and `speed.prompt` and `price.prompt` (lower is better). The ratio is the value
+of the **Champion** over the next one on the axis, inverted for the speed and
+the price. A tie gives a ratio of 1. A runner-up of `0` gives an infinite ratio,
+except for two zeros, which tie. A **Model** with no **Model** below it has no
+runner-up, so it is no **Champion** on that axis. A **Champion** is never a
+**Loser**.
 
 _Avoid_: winner, leader
 
@@ -105,9 +106,10 @@ _Avoid_: winner, leader
 
 A **Model** with `hidden: true` in the **Catalog**: another **Model** beats it
 and it is no **Champion**. A **Model** A beats a **Model** B when A is at least
-10% better than B (a ratio of at least 1.1) on all three axes. A **Model** with
-a `null` axis is never a **Loser** and never beats another **Model**. The
-quality of a commit message plays no part.
+10% better than B (a ratio of at least 1.1) on all four axes. A **Model** with a
+`null` axis is never a **Loser** and never beats another **Model**. A **Model**
+with a `reliability.prompt` of `0` never answered, and is hidden. The quality of
+a commit message plays no part.
 
 _Avoid_: dominated, worst
 

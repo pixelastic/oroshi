@@ -7,6 +7,7 @@ const AXES = [
   { path: 'quality.prompt', higherIsBetter: true },
   { path: 'speed.prompt', higherIsBetter: false },
   { path: 'price.prompt', higherIsBetter: false },
+  { path: 'reliability.prompt', higherIsBetter: true },
 ];
 
 // A Model beats another when it is at least 10% better on every axis
@@ -45,18 +46,15 @@ export function computeHidden(models, fingerprint) {
 
 __ = {
   /**
-   * Check that a Model scored zero and has no speed, as when its replies are cut off or time out
+   * Check that a Model has a reliability of zero, as when its replies are all cut off or time out
    * @param {object} model - Catalog entry
    * @returns {boolean} True when the Model never gave an answer
    */
   hasNeverAnswered(model) {
-    return (
-      _.get(model, 'quality.prompt') === 0 &&
-      _.get(model, 'speed.prompt') === null
-    );
+    return _.get(model, 'reliability.prompt') === 0;
   },
   /**
-   * Check that a Model is measured on all three axes by the current benchmark
+   * Check that a Model is measured on all four axes by the current benchmark
    * @param {object} model - Catalog entry
    * @param {string} fingerprint - Fingerprint of the current benchmark
    * @returns {boolean} False when an axis is null, or when the fingerprint is absent or differs
@@ -65,7 +63,7 @@ __ = {
     return __.isMeasured(model) && model.fingerprint === fingerprint;
   },
   /**
-   * Check that a Model has a value on all three axes
+   * Check that a Model has a value on all four axes
    * @param {object} model - Catalog entry
    * @returns {boolean} False when an axis is null
    */
@@ -94,7 +92,7 @@ __ = {
     return better / worse;
   },
   /**
-   * Check that a Model is at least 10% better than another on all three axes
+   * Check that a Model is at least 10% better than another on all four axes
    * @param {object} model - Catalog entry that may beat
    * @param {object} other - Catalog entry that may be beaten
    * @returns {boolean} Whether it beats, always false for an unmeasured Model
