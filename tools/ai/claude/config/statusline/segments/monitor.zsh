@@ -25,7 +25,7 @@ function getMonitorSegment() {
   [[ ! -f "$stateFile" ]] && return 0
   ! json-is-valid --input "$stateFile" && return 0
 
-  # One blinking icon per running monitor
+  # One icon per running monitor
   local count="$(jq --raw-output '[.monitors // [] | .[] | select(.status == "running")] | length' "$stateFile")"
   [[ "$count" == "0" ]] && return 0
 
@@ -34,7 +34,6 @@ function getMonitorSegment() {
   for index in {1..$count}; do
     # shellcheck disable=SC2153 # ICONS is loaded by icons-load-definitions
     colorize --reply "$ICONS[claude-spinoff-monitor]" "claude-spinoff-monitor"
-    blink --reply "$REPLY"
     icons+="$REPLY"
   done
   REPLY="$icons"

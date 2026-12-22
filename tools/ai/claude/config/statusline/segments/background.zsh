@@ -25,7 +25,7 @@ function getBackgroundSegment() {
   [[ ! -f "$stateFile" ]] && return 0
   ! json-is-valid --input "$stateFile" && return 0
 
-  # One blinking icon per running background shell
+  # One icon per running background shell
   local count="$(jq --raw-output '[.shells // [] | .[] | select(.status == "running")] | length' "$stateFile")"
   [[ "$count" == "0" ]] && return 0
 
@@ -34,7 +34,6 @@ function getBackgroundSegment() {
   for index in {1..$count}; do
     # shellcheck disable=SC2153 # ICONS is loaded by icons-load-definitions
     colorize --reply "$ICONS[claude-spinoff-background]" "claude-spinoff-background"
-    blink --reply "$REPLY"
     icons+="$REPLY"
   done
   REPLY="$icons"

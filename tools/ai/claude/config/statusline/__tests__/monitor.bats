@@ -25,12 +25,12 @@ run_segment() {
   bats_run_zsh "colors-load-definitions; icons-load-definitions; source '$SEGMENT'; getMonitorSegment abc-123; print -rn -- \$REPLY"
 }
 
-@test "shows one blinking colored icon per running monitor" {
+@test "shows one colored icon per running monitor" {
   echo '{"monitors":[{"id":"a","status":"running"},{"id":"b","status":"running"}]}' >"$SESSION_DIR/statusline/state.json"
 
   run_segment
   [[ "$status" -eq 0 ]]
-  [[ "$output" == $'\e[5m\e[38;5;2mICON \e[0m\e[0m\e[5m\e[38;5;2mICON \e[0m\e[0m' ]]
+  [[ "$output" == $'\e[38;5;2mICON \e[0m\e[38;5;2mICON \e[0m' ]]
 }
 
 @test "shows nothing when the monitors list is empty" {

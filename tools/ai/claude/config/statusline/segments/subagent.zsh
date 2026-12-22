@@ -25,14 +25,14 @@ function getSubagentSegment() {
   [[ ! -f "$stateFile" ]] && return 0
   ! json-is-valid --input "$stateFile" && return 0
 
-  # Pick one "status▮color key" line per sub-agent.
+  # Pick one color key per sub-agent.
   # A pending sub-agent uses claude-spinoff-subagent-pending.
   # A running review sub-agent uses its review color.
   # Special review subagents are given specific colors
   local colorKeys="$(jq --raw-output '
     .subagents // [] | .[]
     | (.description // "" | ascii_downcase) as $description
-    | .status + "▮" + (
+    | (
       if .status != "running" then .status
       elif ($description | startswith("code review")) then "review-code"
       elif ($description | startswith("spec review")) then "review-spec"
@@ -45,12 +45,9 @@ function getSubagentSegment() {
 
   # One dot per sub-agent
   local dots=""
-  local line
-  for line in ${(f)colorKeys}; do
-    local fields=(${(@ps/▮/)line})
-    colorize --reply "$ICONS[claude-spinoff-subagent]" "claude-spinoff-subagent-${fields[2]}"
-    # Only a running sub-agent blinks
-    [[ "$fields[1]" == "running" ]] && blink --reply "$REPLY"
+  local colorKey
+  for colorKey in ${(f)colorKeys}; do
+    colorize --reply "$ICONS[claude-spinoff-subagent]" "claude-spinoff-subagent-${colorKey}"
     dots+="$REPLY"
   done
   REPLY="$dots"

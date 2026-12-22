@@ -28,8 +28,6 @@ function getWorkerSegment() {
     local workerStatus="$(<"$statusFile")"
     [[ "$workerStatus" != (open|closed) ]] && continue
     colorize --reply "$ICONS[claude-spinoff-worker]" "claude-spinoff-worker-icon"
-    # Only an open worker is running: blink it
-    [[ "$workerStatus" == "open" ]] && blink --reply "$REPLY"
     icons+="$REPLY"
   done
   REPLY="$icons"

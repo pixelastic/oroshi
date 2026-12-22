@@ -34,10 +34,12 @@ setup() {
     ICONS[claude-threshold-messages]="MSG"$'\u2002'
     ICONS[claude-threshold-tokens]="TOK"$'\u2002'
   }
+  # The detached cost synchronization would write into BATS_TMP_DIR during cleanup
+  claude-cost() { :; }
   plan-directory() { echo ""; }
   plan-badge() { echo ""; }
   ralph-mode() { echo ""; }
-  bats_mock colors-load-definitions context-badge icons-load-definitions plan-directory plan-badge ralph-mode
+  bats_mock claude-cost colors-load-definitions context-badge icons-load-definitions plan-directory plan-badge ralph-mode
 }
 
 @test "renders the statusline from the Claude Code JSON" {

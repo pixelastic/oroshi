@@ -27,8 +27,6 @@ function getTangentSegment() {
     local tangentStatus="$(<"$statusFile")"
     [[ "$tangentStatus" != (open|closed) ]] && continue
     colorize --reply "$ICONS[claude-spinoff-tangent]" "claude-spinoff-tangent-icon"
-    # Only an open tangent is running: blink it
-    [[ "$tangentStatus" == "open" ]] && blink --reply "$REPLY"
     icons+="$REPLY"
   done
   REPLY="$icons"
