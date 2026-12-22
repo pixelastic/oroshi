@@ -159,6 +159,8 @@ section summarizes them.
   Chat, tag Serverless). A one-token call confirms that a model answers. Leave
   out the models that need third-party data sharing.
 - Groq and Anthropic prices: the pricing page of each provider.
+- Umans models and prices: `GET https://api.code.umans.ai/v1/models/info`. Leave
+  out the aliases `umans-coder` and `umans-flash`.
 
 ### Measured values
 

@@ -17,6 +17,8 @@
 //   (category Chat, tag Serverless). A one-token call confirms that a model answers.
 //   The models that need third-party data sharing are left out
 // - Groq and Anthropic prices: the pricing page of each provider
+// - Umans models and prices: GET https://api.code.umans.ai/v1/models/info
+//   (the aliases umans-coder and umans-flash are left out)
 {
   "anthropic": {
     "claude-haiku-5-5": {
@@ -513,6 +515,84 @@
         "prompt": null
       },
       "hidden": true
+    }
+  },
+  "umans": {
+    "umans-deepseek-v4.1-flash": {
+      "vendor": "deepseek",
+      "price": {
+        "perMillionTokens": {
+          "input": 0.15,
+          "output": 0.6,
+          "cachedInput": 0.028
+        },
+        "prompt": null
+      },
+      "speed": {
+        "prompt": null
+      },
+      "quality": {
+        "prompt": null,
+        "commit": null
+      },
+      "hidden": false
+    },
+    "umans-ergo": {
+      "vendor": "amazon",
+      "price": {
+        "perMillionTokens": {
+          "input": 1,
+          "output": 3,
+          "cachedInput": 0.03
+        },
+        "prompt": null
+      },
+      "speed": {
+        "prompt": null
+      },
+      "quality": {
+        "prompt": null,
+        "commit": null
+      },
+      "hidden": false
+    },
+    "umans-glm-5.3": {
+      "vendor": "zai",
+      "price": {
+        "perMillionTokens": {
+          "input": 1.4,
+          "output": 4.4,
+          "cachedInput": 0.26
+        },
+        "prompt": null
+      },
+      "speed": {
+        "prompt": null
+      },
+      "quality": {
+        "prompt": null,
+        "commit": null
+      },
+      "hidden": false
+    },
+    "umans-kimi-k3.1-pro": {
+      "vendor": "moonshot",
+      "price": {
+        "perMillionTokens": {
+          "input": 2,
+          "output": 10,
+          "cachedInput": 0.2
+        },
+        "prompt": null
+      },
+      "speed": {
+        "prompt": null
+      },
+      "quality": {
+        "prompt": null,
+        "commit": null
+      },
+      "hidden": false
     }
   }
 }
