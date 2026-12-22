@@ -6,7 +6,7 @@ import { loadConfig } from '../loadConfig.js';
 import { loadModels } from '../loadModels.js';
 
 // Called by the llm-model-list-raw wrapper. One line per alias, with the fields
-// alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮stale
+// alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮reliability▮stale
 // An empty field stands for null. Without --all, the models flagged hidden in the
 // catalog stay out
 try {
@@ -30,6 +30,7 @@ try {
       row.price?.prompt,
       row.quality?.prompt,
       row.speed?.prompt,
+      row.reliability?.prompt,
       row.stale,
     ];
     console.log(

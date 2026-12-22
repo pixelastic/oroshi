@@ -1,9 +1,11 @@
 # List the configured Models, one per line, for machine consumption
-# Fields: alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮stale
+# Fields:
+# alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮reliability▮stale
 # One line per alias: the global aliases first, then the aliases of each provider.
 # A model without alias is named by its provider/model path. The vendor is who
 # trained the model, whichever provider hosts it. The price (dollars per pass of
-# the suite), the prompt quality and the speed (seconds per pass) come from the
+# the suite), the prompt quality, the speed (seconds per pass) and the
+# reliability (share of calls that ran to the end, from 0 to 1) come from the
 # catalog, and are empty when the catalog has no value. The stale field is true
 # when the fingerprint of the measures in the catalog is absent or differs from
 # the current one, false otherwise

@@ -36,6 +36,7 @@ describe('listModels', () => {
       },
       speed: { prompt: null },
       quality: { prompt: null, commit: null },
+      reliability: { prompt: null },
       hidden: false,
       ...overrides,
     };
@@ -56,6 +57,7 @@ describe('listModels', () => {
       },
       speed: { prompt: 147 },
       quality: { prompt: 55, commit: 0.9 },
+      reliability: { prompt: 0.75 },
     }),
     entry('groq', 'openai/gpt-oss-20b', {
       speed: { prompt: 176 },
@@ -103,7 +105,7 @@ describe('listModels', () => {
     expect(actual.map((row) => row.model)).not.toContain('ghost-1');
   });
 
-  it('gives an alias the provider and the model it resolves to, with the price, speed and quality of its catalog entry', () => {
+  it('gives an alias the provider and the model it resolves to, with the price, speed, quality and reliability of its catalog entry', () => {
     const actual = listModels(config, catalog);
 
     expect(actual).toHaveProperty('1', {
@@ -118,6 +120,7 @@ describe('listModels', () => {
       },
       speed: { prompt: 147 },
       quality: { prompt: 55, commit: 0.9 },
+      reliability: { prompt: 0.75 },
       hidden: false,
       stale: true,
     });
@@ -181,6 +184,7 @@ describe('listModels', () => {
       alias: 'small',
       price: null,
       quality: null,
+      reliability: null,
       speed: null,
       hidden: false,
     });

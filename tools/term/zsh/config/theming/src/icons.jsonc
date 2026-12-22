@@ -153,13 +153,14 @@
       "anthropic": "󰜡",
       "openai": "󱜙"
     },
-    // The columns of the price, quality and speed
+    // The columns of the price, quality, reliability and speed
     "metric": {
       "price": {
         "input": "󰶣",
         "output": "󰶡"
       },
       "quality": "󰓎",
+      "reliability": "󰕥",
       "speed": "󰓅"
     }
   },

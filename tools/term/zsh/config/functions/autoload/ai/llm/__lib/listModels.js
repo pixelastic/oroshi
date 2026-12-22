@@ -28,7 +28,7 @@ const VENDORS_BY_FAMILY = {
  * @param {object} [options] - Options
  * @param {boolean} [options.all] - Also list the models flagged hidden in the catalog
  * @param {string} [options.fingerprint] - Current fingerprint of the benchmark, as computed by computeBenchmarkFingerprint
- * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string, price: object|null, speed: object|null, quality: object|null, hidden: boolean, stale: boolean}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path. A model absent from the catalog gets null price, speed and quality, and is not hidden. A row is stale when the fingerprint of its catalog entry is absent or differs from the current one
+ * @returns {Array<{alias: string, providerName: string, protocol: string, model: string, vendor: string, price: object|null, speed: object|null, quality: object|null, reliability: object|null, hidden: boolean, stale: boolean}>} Global aliases first, then the aliases of each provider, providers sorted by name. A model without alias is named by its provider/model path. A model absent from the catalog gets null price, speed, quality and reliability, and is not hidden. A row is stale when the fingerprint of its catalog entry is absent or differs from the current one
  */
 export function listModels(config, catalog, { all = false, fingerprint } = {}) {
   const globalNames = _.keys(config.aliases);
@@ -53,6 +53,7 @@ export function listModels(config, catalog, { all = false, fingerprint } = {}) {
       price: entry?.price ?? null,
       speed: entry?.speed ?? null,
       quality: entry?.quality ?? null,
+      reliability: entry?.reliability ?? null,
       hidden: entry?.hidden ?? false,
       stale: !entry?.fingerprint || entry.fingerprint !== fingerprint,
     };

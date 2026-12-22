@@ -15,7 +15,7 @@ setup() {
   bats_tmp_dir
   THEMING_DIR="$OROSHI_ROOT/tools/term/zsh/config/theming/dist"
   # Stub the raw list to print canned lines:
-  # alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮stale
+  # alias▮provider▮protocol▮model▮vendor▮price▮quality▮speed▮reliability▮stale
   llm-model-list-raw() {
     echo "large▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮0.0013▮4▮4.2"
     echo "groq/gpt-oss-120b▮groq▮openai▮openai/gpt-oss-120b▮openai▮0.2353▮4▮38.5"
@@ -242,7 +242,7 @@ setup() {
   bats_run_zsh "llm-model-list --all --sort size"
   [[ "$status" -eq 1 ]]
   [[ "$output" == *"Unknown sort"* ]]
-  [[ "$output" == *"quality, speed or price"* ]]
+  [[ "$output" == *"quality, reliability, speed or price"* ]]
 }
 
 @test "fails when no model is configured" {
@@ -254,8 +254,8 @@ setup() {
 
 @test "shows a stale price, quality and speed in gray, with a marker" {
   llm-model-list-raw() {
-    echo "groq/stale▮groq▮openai▮stale-1▮acme▮0.02▮0.8▮100▮true"
-    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮0.02▮0.8▮100▮false"
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮0.02▮0.8▮100▮▮true"
+    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮0.02▮0.8▮100▮▮false"
   }
   bats_mock llm-model-list-raw
   # The rows are sorted by name: fresh-1, then stale-1
@@ -272,10 +272,91 @@ setup() {
 
 @test "puts no marker on a missing value, even when stale" {
   llm-model-list-raw() {
-    echo "groq/stale▮groq▮openai▮stale-1▮acme▮▮▮▮true"
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮▮▮▮▮true"
   }
   bats_mock llm-model-list-raw
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
   [[ "${lines[0]}" == *"n/a"* ]]
   [[ "${lines[0]}" != *"*"* ]]
+}
+
+@test "shows the reliability as a whole percentage" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮1▮1▮1▮false"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮1▮1▮0.875▮false"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮1▮1▮0▮false"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" =~ $(icon llm-metric-reliability)\ 100% ]]
+  [[ "${lines[1]}" =~ $(icon llm-metric-reliability)\ 88% ]]
+  [[ "${lines[2]}" =~ $(icon llm-metric-reliability)\ 0% ]]
+}
+
+@test "shows the reliability between the quality and the speed" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮0.8▮100▮0.5▮false"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" =~ $(icon llm-metric-quality)\ 0\.80\ +$(icon llm-metric-reliability)\ 50%\ +$(icon llm-metric-speed)\ 1m40s ]]
+}
+
+@test "prints n/a in gray for a missing reliability" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮1▮1▮▮false"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all"
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-reliability) n/a"* ]]
+}
+
+@test "colors the reliability from red to green" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮1▮1▮0.29▮false"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮1▮1▮0.3▮false"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮1▮1▮0.49▮false"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.01▮1▮1▮0.5▮false"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all"
+  [[ "${lines[0]}" == *"$(color_sequence llm-quality-bad)$(icon llm-metric-reliability) 29%"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-reliability) 30%"* ]]
+  [[ "${lines[2]}" == *"$(color_sequence llm-quality-medium)$(icon llm-metric-reliability) 49%"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-reliability) 50%"* ]]
+}
+
+@test "shows a stale reliability in gray, with a marker" {
+  llm-model-list-raw() {
+    echo "groq/stale▮groq▮openai▮stale-1▮acme▮0.02▮0.8▮100▮0.9▮true"
+    echo "groq/fresh▮groq▮openai▮fresh-1▮acme▮0.02▮0.8▮100▮0.9▮false"
+  }
+  bats_mock llm-model-list-raw
+  # The rows are sorted by name: fresh-1, then stale-1
+  bats_run_zsh "llm-model-list --all"
+  [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-reliability) 90%"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-reliability) 90%*"* ]]
+  bats_run_zsh "llm-model-list --all | text-ansi-remove"
+  [[ "${lines[0]}" != *"*"* ]]
+}
+
+@test "sorts by reliability, most reliable first, with a missing reliability last" {
+  llm-model-list-raw() {
+    echo "groq/a▮groq▮openai▮a-1▮acme▮0.01▮1▮1▮▮false"
+    echo "groq/b▮groq▮openai▮b-1▮acme▮0.01▮1▮1▮0.5▮false"
+    echo "groq/c▮groq▮openai▮c-1▮acme▮0.01▮1▮1▮1▮false"
+    echo "groq/d▮groq▮openai▮d-1▮acme▮0.01▮1▮1▮0.5▮false"
+  }
+  bats_mock llm-model-list-raw
+  bats_run_zsh "llm-model-list --all --sort reliability | text-ansi-remove"
+  [[ "${lines[0]}" == *"c-1"* ]]
+  [[ "${lines[1]}" == *"b-1"* ]]
+  [[ "${lines[2]}" == *"d-1"* ]]
+  [[ "${lines[3]}" == *"a-1"* ]]
+}
+
+@test "lists reliability among the valid sort keys" {
+  bats_run_zsh "llm-model-list --all --sort size"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"quality, reliability, speed or price"* ]]
 }

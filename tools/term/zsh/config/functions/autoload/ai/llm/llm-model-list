@@ -1,21 +1,22 @@
 # List the Models as a colored table, one row per Model and Provider
 # Each row shows the icon of the Provider, the Model, its price (dollars for one
-# pass of the benchmark suite), quality and speed (duration of one pass), its
-# vendor led by the vendor icon, and the Aliases that point to it. A missing
-# value shows as n/a, in gray. The quality is colored from red to green.
-# A price, quality or speed that the current benchmark did not measure is
-# stale: it shows in gray, followed by a * marker.
+# pass of the benchmark suite), quality, reliability (share of calls that ran to
+# the end) and speed (duration of one pass), its vendor led by the vendor icon,
+# and the Aliases that point to it. A missing value shows as n/a, in gray. The
+# quality and the reliability are colored from red to green.
+# A price, quality, reliability or speed that the current benchmark did not
+# measure is stale: it shows in gray, followed by a * marker.
 # The Model and its vendor are colored by the vendor, whichever Provider hosts
 # it.
 # By default the rows are sorted by Model name, then by Provider. With --sort,
-# they are sorted by quality (highest first), or by speed or price (shortest and
-# cheapest first). A missing value comes last.
+# they are sorted by quality or reliability (highest first), or by speed or price
+# (shortest and cheapest first). A missing value comes last.
 # By default, a Model flagged hidden in the Catalog does not show. With --all,
 # every Model shows.
 # For machine consumption, use llm-model-list-raw
 # Usage:
 # $ llm-model-list
-# $ llm-model-list --sort quality         # Also speed, price
+# $ llm-model-list --sort quality         # Also reliability, speed, price
 # $ llm-model-list --all
 source help-check || return 0
 setopt local_options err_return
@@ -26,8 +27,8 @@ zparseopts -E -D \
 local sortBy=${flagSort[2]}
 
 # Guard: only a known sort key
-if [[ "$sortBy" != "" && ! "$sortBy" =~ ^(quality|speed|price)$ ]]; then
-  echoerr "Unknown sort '$sortBy', use quality, speed or price"
+if [[ "$sortBy" != "" && ! "$sortBy" =~ ^(quality|reliability|speed|price)$ ]]; then
+  echoerr "Unknown sort '$sortBy', use quality, reliability, speed or price"
   return 1
 fi
 
@@ -82,7 +83,8 @@ for modelKey in $modelKeys; do
   local price="${fields[6]}"
   local quality="${fields[7]}"
   local speed="${fields[8]}"
-  local stale="${fields[9]}"
+  local reliability="${fields[9]}"
+  local stale="${fields[10]}"
 
   # An unknown Provider or vendor keeps the default color and icon
   local providerColor=${COLORS[llm-provider-$providerName]:-ai-default}
@@ -95,13 +97,17 @@ for modelKey in $modelKeys; do
   # A missing value shows as n/a, never as a zero, and in the unknown color
   local priceColor=llm-metric-price
   local qualityColor=""
+  local reliabilityColor=""
   local speedColor=llm-metric-speed
   [[ "$price" == "" ]] && priceColor=llm-metric-unknown
   [[ "$speed" == "" ]] && speedColor=llm-metric-unknown
   local priceText=${(l:$priceWidth:)priceTextByModel[$modelKey]}
   local qualityText=n/a
+  local reliabilityText=n/a
   local speedText=n/a
   [[ "$quality" != "" ]] && printf -v qualityText '%.2f' "$quality"
+  # The reliability is a share from 0 to 1, shown as a whole percentage
+  [[ "$reliability" != "" ]] && printf -v reliabilityText '%.0f%%' "$(( reliability * 100 ))"
 
   # The speed is seconds per pass: tenths below a minute, then minutes and
   # whole seconds
@@ -123,17 +129,27 @@ for modelKey in $modelKeys; do
   (( quality < 0.3 )) && qualityColor=llm-quality-bad
   [[ "$quality" == "" ]] && qualityColor=llm-metric-unknown
 
+  # The reliability follows the scale of the quality
+  reliabilityColor=llm-quality-good
+  (( reliability < 0.5 )) && reliabilityColor=llm-quality-medium
+  (( reliability < 0.3 )) && reliabilityColor=llm-quality-bad
+  [[ "$reliability" == "" ]] && reliabilityColor=llm-metric-unknown
+
   # A stale measure is gray with a marker, a missing one has nothing to mark
   local qualityIsStale=0
   local priceIsStale=0
+  local reliabilityIsStale=0
   local speedIsStale=0
   [[ "$stale" == "true" && "$price" != "" ]] && priceIsStale=1
   [[ "$stale" == "true" && "$quality" != "" ]] && qualityIsStale=1
+  [[ "$stale" == "true" && "$reliability" != "" ]] && reliabilityIsStale=1
   [[ "$stale" == "true" && "$speed" != "" ]] && speedIsStale=1
   (( priceIsStale )) && priceColor=llm-metric-unknown
   (( priceIsStale )) && priceText+="*"
   (( qualityIsStale )) && qualityColor=llm-metric-unknown
   (( qualityIsStale )) && qualityText+="*"
+  (( reliabilityIsStale )) && reliabilityColor=llm-metric-unknown
+  (( reliabilityIsStale )) && reliabilityText+="*"
   (( speedIsStale )) && speedColor=llm-metric-unknown
   (( speedIsStale )) && speedText+="*"
 
@@ -142,16 +158,18 @@ for modelKey in $modelKeys; do
     "$(colorize "$modelName" $vendorColor)"
     "$(colorize "${ICONS[llm-metric-price-input]} $priceText" $priceColor)"
     "$(colorize "${ICONS[llm-metric-quality]} $qualityText" $qualityColor)"
+    "$(colorize "${ICONS[llm-metric-reliability]} $reliabilityText" $reliabilityColor)"
     "$(colorize "${ICONS[llm-metric-speed]} $speedText" $speedColor)"
     "$(colorize "$vendorIcon $vendor" $vendorColor)"
     "$(colorize "${aliasesByModel[$modelKey]}" llm-alias)"
   )
-  # The sort value is ascending, so the highest quality is negated. A missing
-  # value is huge, so it comes last. The price and the speed sort on their exact
-  # values, not on the displayed ones
+  # The sort value is ascending, so the highest quality or reliability is
+  # negated. A missing value is huge, so it comes last. The price and the speed
+  # sort on their exact values, not on the displayed ones
   local sortValue=0
   case "$sortBy" in
     quality) sortValue=${quality:+$(( -quality ))} ;;
+    reliability) sortValue=${reliability:+$(( -reliability ))} ;;
     speed) sortValue=$speed ;;
     price) sortValue=$price ;;
   esac
