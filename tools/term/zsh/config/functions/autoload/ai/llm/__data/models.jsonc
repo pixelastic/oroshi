@@ -1,5 +1,6 @@
 // Catalog of the models of the llm commands, built by hand on 2026-12-17.
 // Fields of a model (null means not measured yet):
+// - vendor: who trained the model, whichever provider hosts it, as a non-empty lowercase string (like anthropic, openai or zai)
 // - price.perMillionTokens: static price in dollars per million tokens (input, output and cachedInput)
 // - price.prompt: measured cost of one suite pass, in dollars, from llm-model-benchmark
 //   (one pass is all problems, all attempts; per problem the mean of the attempts, for the suite the sum over problems)
@@ -19,6 +20,7 @@
 {
   "anthropic": {
     "claude-haiku-5-5": {
+      "vendor": "anthropic",
       "price": {
         "perMillionTokens": {
           "input": 0.1,
@@ -41,6 +43,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "claude-sonnet-5-5": {
+      "vendor": "anthropic",
       "price": {
         "perMillionTokens": {
           "input": 2,
@@ -63,6 +66,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "claude-opus-5-5": {
+      "vendor": "anthropic",
       "price": {
         "perMillionTokens": {
           "input": 4,
@@ -87,6 +91,7 @@
   },
   "groq": {
     "openai/gpt-oss-120b": {
+      "vendor": "openai",
       "price": {
         "perMillionTokens": {
           "input": 0.15,
@@ -108,6 +113,7 @@
       "hidden": false
     },
     "openai/gpt-oss-20b": {
+      "vendor": "openai",
       "price": {
         "perMillionTokens": {
           "input": 0.05,
@@ -131,6 +137,7 @@
   },
   "together": {
     "MiniMaxAI/MiniMax-M3.1-Flash": {
+      "vendor": "minimax",
       "price": {
         "perMillionTokens": {
           "input": 0.15,
@@ -152,6 +159,7 @@
       "hidden": true
     },
     "Qwen/Qwen3.5-9B": {
+      "vendor": "alibaba",
       "price": {
         "perMillionTokens": {
           "input": 0.17,
@@ -173,6 +181,7 @@
       "hidden": true
     },
     "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "vendor": "deepseek",
       "price": {
         "perMillionTokens": {
           "input": 0.3,
@@ -195,6 +204,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "vendor": "deepseek",
       "price": {
         "perMillionTokens": {
           "input": 0.3,
@@ -217,6 +227,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+      "vendor": "deepseek",
       "price": {
         "perMillionTokens": {
           "input": 0.24,
@@ -239,6 +250,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "elorian-labs/glimpse-1.0": {
+      "vendor": "elorian-labs",
       "price": {
         "perMillionTokens": {
           "input": 0.6,
@@ -260,6 +272,7 @@
       "hidden": true
     },
     "meta-models/Muse-Glimmer-30B": {
+      "vendor": "meta",
       "price": {
         "perMillionTokens": {
           "input": 0.35,
@@ -281,6 +294,7 @@
       "hidden": true
     },
     "meta-models/Muse-Spark-Open-816B-A42B": {
+      "vendor": "meta",
       "price": {
         "perMillionTokens": {
           "input": 1.25,
@@ -302,6 +316,7 @@
       "hidden": true
     },
     "moonshotai/Kimi-K3": {
+      "vendor": "moonshot",
       "price": {
         "perMillionTokens": {
           "input": 3,
@@ -323,6 +338,7 @@
       "hidden": true
     },
     "moonshotai/Kimi-K3.1-Pro": {
+      "vendor": "moonshot",
       "price": {
         "perMillionTokens": {
           "input": 2,
@@ -344,6 +360,7 @@
       "hidden": false
     },
     "nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
+      "vendor": "nvidia",
       "price": {
         "perMillionTokens": {
           "input": 0.15,
@@ -365,6 +382,7 @@
       "hidden": false
     },
     "ricursive-ai/Ripple-65B-Preview": {
+      "vendor": "ricursive-ai",
       "price": {
         "perMillionTokens": {
           "input": 0.2,
@@ -386,6 +404,7 @@
       "hidden": true
     },
     "stepfun-ai/Step-5": {
+      "vendor": "stepfun",
       "price": {
         "perMillionTokens": {
           "input": 1,
@@ -407,6 +426,7 @@
       "hidden": true
     },
     "thinkingmachines/Inkling-2-Small": {
+      "vendor": "thinkingmachines",
       "price": {
         "perMillionTokens": {
           "input": 0.3,
@@ -428,6 +448,7 @@
       "hidden": false
     },
     "zai-org/GLM-5.2": {
+      "vendor": "zai",
       "price": {
         "perMillionTokens": {
           "input": 1.4,
@@ -449,6 +470,7 @@
       "hidden": true
     },
     "zai-org/GLM-5.3": {
+      "vendor": "zai",
       "price": {
         "perMillionTokens": {
           "input": 1.26,
@@ -471,6 +493,7 @@
       "fingerprint": "aa03861891220d31"
     },
     "zai-org/GLM-5.3-Flash": {
+      "vendor": "zai",
       "price": {
         "perMillionTokens": {
           "input": 0.15,

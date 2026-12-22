@@ -28,7 +28,16 @@ _Avoid_: session, thread, conversation
 
 A service that hosts models behind one API, like `groq` or `anthropic`.
 
-_Avoid_: vendor, backend, service
+_Avoid_: backend, service
+
+**Vendor**:
+
+The company that trained a **Model**, whichever **Provider** hosts it, like
+`openai` for `groq/openai/gpt-oss-120b`. The **Catalog** stores it for each
+**Model**. A **Model** absent from the **Catalog** has its **Provider** as
+**Vendor**.
+
+_Avoid_: author, maker
 
 **Model**:
 

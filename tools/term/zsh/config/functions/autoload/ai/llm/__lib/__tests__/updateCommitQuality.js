@@ -6,6 +6,7 @@ describe('updateCommitQuality', () => {
   let testDirectory;
   let filepath;
   const entry = ({ price = 0.01, speed = 30, quality = 50, hidden }) => ({
+    vendor: 'acme-labs',
     price: {
       perMillionTokens: { input: 1, output: 4, cachedInput: null },
       prompt: price,

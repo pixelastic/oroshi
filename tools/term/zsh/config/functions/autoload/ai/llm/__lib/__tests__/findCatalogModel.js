@@ -5,6 +5,7 @@ describe('findCatalogModel', () => {
   let testDirectory;
   let catalogPath;
   const entry = {
+    vendor: 'acme-labs',
     price: {
       perMillionTokens: { input: 1, output: 4, cachedInput: null },
       prompt: null,

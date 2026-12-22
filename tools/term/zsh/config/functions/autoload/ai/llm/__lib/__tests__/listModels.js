@@ -30,6 +30,7 @@ describe('listModels', () => {
     return {
       providerName,
       model,
+      vendor: 'acme-labs',
       price: {
         perMillionTokens: { input: 1, output: 1, cachedInput: null },
         prompt: null,
@@ -51,6 +52,7 @@ describe('listModels', () => {
       quality: { prompt: 37, commit: null },
     }),
     entry('anthropic', 'claude-sonnet-5-5', {
+      vendor: 'anthropic',
       price: {
         perMillionTokens: { input: 2, output: 10, cachedInput: 0.1 },
         prompt: 0.002,
@@ -212,37 +214,17 @@ describe('listModels', () => {
     });
   });
 
-  it.each([
-    {
-      title: 'the prefix of the model',
-      input: 'groq/gpt-oss-20b',
-      vendor: 'openai',
-    },
-    {
-      title: 'the family of the model',
-      input: 'anthropic/haiku',
-      vendor: 'anthropic',
-    },
-  ])('finds the vendor from $title', ({ input, vendor }) => {
-    const actual = listModels(config, catalog);
-
-    expect(actual.find((row) => row.alias === input)).toHaveProperty(
-      'vendor',
-      vendor,
-    );
-  });
-
-  it.each([
-    { input: 'gemma-3-27b', vendor: 'google' },
-    { input: 'mystery-1', vendor: 'acme' },
-    { input: 'Qwen/Qwen3.5-9B', vendor: 'alibaba' },
-    { input: 'zai-org/GLM-5.3', vendor: 'zai' },
-    { input: 'Prism-ML/Ternary-Bonsai-27B', vendor: 'prism-ml' },
-  ])('finds $vendor as the vendor of $input', ({ input, vendor }) => {
+  it('returns the vendor stored in the catalog entry', () => {
     const actual = listModels({ providers: { acme: { protocol: 'openai' } } }, [
-      entry('acme', input),
+      entry('acme', 'Qwen/Qwen3.5-9B', { vendor: 'alibaba' }),
     ]);
 
-    expect(actual[0]).toHaveProperty('vendor', vendor);
+    expect(actual[0]).toHaveProperty('vendor', 'alibaba');
+  });
+
+  it('returns the provider as vendor for a model absent from the catalog', () => {
+    const actual = listModels(config, []);
+
+    expect(actual[0]).toMatchObject({ alias: 'small', vendor: 'groq' });
   });
 });

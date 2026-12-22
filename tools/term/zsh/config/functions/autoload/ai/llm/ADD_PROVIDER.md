@@ -65,6 +65,7 @@ those with an alias:
 ```jsonc
 "acme": {
   "acme-chat-1": {
+    "vendor": "acme-labs",
     "price": {
       "perMillionTokens": { "input": 0.2, "output": 0.6, "cachedInput": null },
       "prompt": null
@@ -77,6 +78,9 @@ those with an alias:
 }
 ```
 
+- `vendor` is who trained the model, whichever provider hosts it, as a non-empty
+  lowercase string. It is not the provider: `together` hosts models whose vendor
+  is `zai` or `deepseek`.
 - `price.perMillionTokens` is the static price in dollars per million tokens.
   `input` and `output` are numbers. `cachedInput` is a number, or `null` when
   the provider has none.

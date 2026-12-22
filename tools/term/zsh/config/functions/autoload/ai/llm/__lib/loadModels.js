@@ -8,7 +8,7 @@ export let __;
 /**
  * Read and validate the JSONC catalog of the models, as a flat list
  * @param {string} [filepath] - Path of the catalog file
- * @returns {Promise<object[]>} One entry per model: providerName, model, price, speed, quality, reliability (prompt null when the Catalog has none), hidden and fingerprint (undefined when the measures have none)
+ * @returns {Promise<object[]>} One entry per model: providerName, model, vendor, price, speed, quality, reliability (prompt null when the Catalog has none), hidden and fingerprint (undefined when the measures have none)
  */
 export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
   const content = await read(filepath);
@@ -26,6 +26,7 @@ export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
     _.map(models, (model, name) => ({
       providerName,
       model: name,
+      vendor: model.vendor,
       price: model.price,
       speed: model.speed,
       quality: model.quality,
@@ -103,6 +104,7 @@ __ = {
       return `${path}.${notObject[0]} must be an object`;
     }
 
+    const isNonEmptyString = (value) => _.isString(value) && value !== '';
     const isNumber = (value) => _.isFinite(value);
     const isNumberOrNull = (value) => _.isNull(value) || _.isFinite(value);
     const isBoolean = (value) => _.isBoolean(value);
@@ -110,6 +112,7 @@ __ = {
       _.isUndefined(value) || /^[0-9a-f]{16}$/.test(value);
     const { perMillionTokens } = model.price;
     const checks = [
+      ['vendor', model.vendor, isNonEmptyString, 'a non-empty string'],
       [
         'price.perMillionTokens.input',
         perMillionTokens.input,

@@ -12,6 +12,7 @@ describe('loadModels', () => {
   });
 
   const validModel = {
+    vendor: 'acme-labs',
     price: {
       perMillionTokens: { input: 1, output: 2, cachedInput: 0.5 },
       prompt: 0.002,
@@ -64,6 +65,16 @@ describe('loadModels', () => {
     ]);
   });
 
+  it('exposes the vendor of an entry', async () => {
+    const filepath = await writeCatalog({
+      alpha: { 'model-a': modelWith({ vendor: 'zeta' }) },
+    });
+
+    const actual = await loadModels(filepath);
+
+    expect(actual).toHaveProperty('0.vendor', 'zeta');
+  });
+
   it('reads the static prices from price.perMillionTokens', async () => {
     const filepath = await writeCatalog({ alpha: { 'model-a': validModel } });
 
@@ -78,6 +89,7 @@ describe('loadModels', () => {
 
   it('keeps a null measure as null', async () => {
     const nullModel = {
+      vendor: 'acme-labs',
       price: { ...validModel.price, prompt: null },
       speed: { prompt: null },
       quality: { prompt: null, commit: null },
@@ -152,6 +164,21 @@ describe('loadModels', () => {
       title: 'model not an object',
       input: { alpha: { 'model-a': 42 } },
       expected: 'alpha.model-a must be an object',
+    },
+    {
+      title: 'vendor missing',
+      input: { alpha: { 'model-a': modelWith({ vendor: undefined }) } },
+      expected: 'alpha.model-a.vendor must be a non-empty string',
+    },
+    {
+      title: 'vendor empty',
+      input: { alpha: { 'model-a': modelWith({ vendor: '' }) } },
+      expected: 'alpha.model-a.vendor must be a non-empty string',
+    },
+    {
+      title: 'vendor not a string',
+      input: { alpha: { 'model-a': modelWith({ vendor: 42 }) } },
+      expected: 'alpha.model-a.vendor must be a non-empty string',
     },
     {
       title: 'price missing',

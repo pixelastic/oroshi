@@ -15,6 +15,7 @@ describe('updateCatalog', () => {
     hidden,
     fingerprint: entryFingerprint,
   }) => ({
+    vendor: 'acme-labs',
     price: {
       perMillionTokens: { input: 1, output: 4, cachedInput: null },
       prompt: price,
