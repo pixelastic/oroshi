@@ -43,29 +43,12 @@ setup() {
   [[ "$(jq --compact-output '.monitors' "$STATE_FILE")" = '[{"id":"m1","status":"running","description":"[monitor:toolu_2] Logs"}]' ]]
 }
 
-@test "backgroundStateSave saves the background subagents" {
-  local hookJson='{"session_id":"abc-123","background_tasks":[
-    {"id":"a1","type":"subagent","status":"running","description":"Code review"},
-    {"id":"b1","type":"shell","status":"running","description":"[bg:toolu_1] Build","command":"make"}]}'
-  bats_run_zsh "${sourcePrefix}; backgroundStateSave '$hookJson'"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" = '[{"id":"a1","status":"running","description":"Code review"}]' ]]
-}
-
-@test "backgroundStateSave empties the stale subagents when none is left in the background" {
+@test "backgroundStateSave empties shells and monitors when no task is left" {
   mkdir --parents "$(dirname "$STATE_FILE")"
-  echo '{"subagents":[{"id":"old","status":"running","description":"Fetch docs"}]}' >"$STATE_FILE"
-  bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"session_id\":\"abc-123\",\"background_tasks\":[]}'"
-  [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.subagents' "$STATE_FILE")" = '[]' ]]
-}
-
-@test "backgroundStateSave empties shells, monitors and subagents when no task is left" {
-  mkdir --parents "$(dirname "$STATE_FILE")"
-  echo '{"shells":[{"id":"old"}],"monitors":[{"id":"old"}],"subagents":[{"id":"old"}]}' >"$STATE_FILE"
+  echo '{"shells":[{"id":"old"}],"monitors":[{"id":"old"}]}' >"$STATE_FILE"
   bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"session_id\":\"abc-123\"}'"
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '[.shells, .monitors, .subagents]' "$STATE_FILE")" = '[[],[],[]]' ]]
+  [[ "$(jq --compact-output '[.shells, .monitors]' "$STATE_FILE")" = '[[],[]]' ]]
 }
 
 @test "backgroundStateSave keeps the other keys of the state file" {
@@ -81,7 +64,7 @@ setup() {
   echo 'not json' >"$STATE_FILE"
   bats_run_zsh "${sourcePrefix}; backgroundStateSave '{\"session_id\":\"abc-123\"}'"
   [[ "$status" -eq 0 ]]
-  [[ "$(jq --compact-output '.' "$STATE_FILE")" = '{"shells":[],"monitors":[],"subagents":[]}' ]]
+  [[ "$(jq --compact-output '.' "$STATE_FILE")" = '{"shells":[],"monitors":[]}' ]]
 }
 
 @test "backgroundStateSave writes nothing without a session id" {

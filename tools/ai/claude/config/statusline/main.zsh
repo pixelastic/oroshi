@@ -84,8 +84,8 @@ getWorkerSegment "$sessionId"
 getTangentSegment "$sessionId"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
-# Sub-agent dots
-getSubagentSegment "$sessionId"
+# Sub-agent marker, replaced by the subagent-status mod
+getSubagentSegment
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Background shell icons

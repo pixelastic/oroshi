@@ -27,11 +27,10 @@ function backgroundFlagWrite() {
   inputKeyWrite '.tool_input.description' "${flag} ${description}"
 }
 
-# Save the flagged background shells and monitors, and the background subagents, into the statusline/state.json of the session
-# The Stop hook is the only writer of .subagents: a foreground subagent is always done at Stop, so it never stays listed
+# Save the flagged background shells and monitors into the statusline/state.json of the session
 # Keeps the other keys of the file. Does nothing without a session id.
 # Usage:
-# $ backgroundStateSave "$stdinData"  # .shells, .monitors and .subagents hold {id, status, description}
+# $ backgroundStateSave "$stdinData"  # .shells and .monitors hold {id, status, description}
 function backgroundStateSave() {
   local hookInput="$1"
   local sessionId="$(jq --raw-output '.session_id // ""' <<<"$hookInput")"
@@ -52,11 +51,6 @@ function backgroundStateSave() {
         [$tasks[] | select((.description // "") | startswith($prefix)) | {id, status, description}];
     .shells = flagged("[bg:")
     | .monitors = flagged("[monitor:")
-    | .subagents = [
-        $tasks[]
-        | select(.type == "subagent")
-        | {id, status, description: (.description // "")}
-      ]
   ' <<<"$currentState" >"$temporaryFile"
   mv "$temporaryFile" "$stateFile"
 }

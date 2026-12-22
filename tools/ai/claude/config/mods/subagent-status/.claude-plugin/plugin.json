@@ -1,0 +1,5 @@
+{
+  "name": "subagent-status",
+  "version": "0.1.0",
+  "description": "Show one icon per active subagent in the status bar"
+}

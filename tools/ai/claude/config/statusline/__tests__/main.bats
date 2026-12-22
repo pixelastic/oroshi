@@ -8,6 +8,7 @@ setup() {
 
   NBSP=$'\u00a0'
   EN_SPACE=$'\u2002'
+  MARKER=$'\u2042'
 
   colors-load-definitions() {
     typeset -gA COLORS
@@ -82,8 +83,9 @@ statusline_run() {
 }
 
 # Print the output without colors, with the right alignment padding squeezed to one no-break space
+# The sub-agent marker, replaced by the subagent-status mod, is left out with its separator
 plain_output() {
-  bats_strip_ansi "$output" | sed "s/${NBSP}${NBSP}*/${NBSP}/g"
+  bats_strip_ansi "$output" | sed "s/${NBSP}${MARKER}//; s/${NBSP}${NBSP}*/${NBSP}/g"
 }
 
 # Write a transcript that connects algolia-docsearch (icon "MCP") at $BATS_TMP_DIR/transcript.jsonl
@@ -252,20 +254,27 @@ write_compacted_transcript() {
   [[ "$(plain_output)" != *"PLAN_BADGE"* ]]
 }
 
-@test "sub-agent badge: rendered before the mcp badge and the model" {
-  write_mcp_transcript
+@test "sub-agent marker: sits between the tangent and background segments" {
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
+  mkdir -p "$BATS_TMP_DIR/state/tangent/abc-123/naming"
+  echo "open" >"$BATS_TMP_DIR/state/tangent/abc-123/naming/status.txt"
   mkdir -p "$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline"
-  echo '{"subagents":[{"id":"a1","status":"running"}]}' >"$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/state.json"
-  statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
-  [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == *"DOT${EN_SPACE}${NBSP}MCP${NBSP}test" ]]
-}
+  echo '{"shells":[{"id":"b1","status":"running"}]}' >"$BATS_TMP_DIR/cache/claude/sessions/abc-123/statusline/state.json"
+  colors-load-definitions() {
+    typeset -gA COLORS
+    COLORS[claude-spinoff-tangent-icon]=226
+    COLORS[claude-spinoff-background]=6
+  }
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[claude-spinoff-tangent]="TAN"
+    ICONS[claude-spinoff-background]="BG"
+  }
+  bats_mock colors-load-definitions icons-load-definitions
 
-@test "sub-agent badge: no extra segment when the badge is empty" {
-  write_mcp_transcript
-  statusline_run "/some/dir" 0 0 "abc-123" "$BATS_TMP_DIR/transcript.jsonl"
+  statusline_run "/some/dir" 0 0 "abc-123"
   [[ "$status" -eq 0 ]]
-  [[ "$(plain_output)" == *"MCP${NBSP}test" ]]
+  [[ "$(bats_strip_ansi "$output")" == *"TAN${NBSP}${MARKER}${NBSP}BG${NBSP}"* ]]
 }
 
 @test "mcp badge: rendered after the plan badge" {
@@ -307,7 +316,7 @@ write_compacted_transcript() {
   [[ "$(plain_output)" != *"AUTO"* ]]
 }
 
-@test "tangent: yellow icon for an open tangent of the session, before the sub-agent dots" {
+@test "tangent: yellow icon for an open tangent of the session, before the sub-agent marker" {
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   mkdir -p "$BATS_TMP_DIR/state/tangent/my-session/naming"
   echo "open" >"$BATS_TMP_DIR/state/tangent/my-session/naming/status.txt"
@@ -361,7 +370,7 @@ write_compacted_transcript() {
   [[ "$status" -eq 0 ]]
   local plain="$(bats_strip_ansi "$output")"
   [[ "${#plain}" -eq 152 ]]
-  [[ "$plain" =~ ^BADGE.*COST0\.05${NBSP}CACHE(${NBSP}){2,}MCP${NBSP}test$ ]]
+  [[ "$plain" =~ ^BADGE.*COST0\.05${NBSP}CACHE${NBSP}${MARKER}(${NBSP}){2,}MCP${NBSP}test$ ]]
 }
 
 @test "right alignment: pads to the real screen width before the first message" {
