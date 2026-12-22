@@ -91,6 +91,22 @@ describe('getDiffRows', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('gives the rows of a created file, without a sign', () => {
+    const input = {
+      type: 'create',
+      filePath: '/repo/main.js',
+      content: 'const a\n\n',
+      structuredPatch: [],
+    };
+
+    const actual = getDiffRows(input, data);
+
+    expect(actual).toEqual([
+      { number: 1, sign: ' ', tokens: [keyword, { text: ' a' }] },
+      { number: 2, sign: ' ', tokens: [] },
+    ]);
+  });
+
   it.each([
     { title: 'no output', input: undefined },
     { title: 'error text', input: 'File not found' },

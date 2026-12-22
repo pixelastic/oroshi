@@ -1,14 +1,18 @@
 /* global h */
 import { getDiffRows } from './diff.js';
 import { highlightCode } from './highlight.js';
+import { isCreatedFile } from './isCreatedFile.js';
 import { readData } from './readData.js';
 import { getStyle } from './styles.js';
+
+// Lines of a new file shown before the view is expanded, like the native row
+const CREATED_LINES = 10;
 
 export let __;
 
 /**
- * Draw the code blocks of replies and the diffs of Edit and Write with the
- * colors of our palette
+ * Draw the code blocks of replies, and the diffs and new files of Edit and Write,
+ * with the colors of our palette
  * @param {Function} on - Adds a hook on an engine event
  */
 export const register = (on) => {
@@ -16,7 +20,8 @@ export const register = (on) => {
   let pendingData;
   // Highlighted lines of past blocks, so a redraw does not highlight again
   const cache = new Map();
-  // Rows of past diffs, by tool call, so a redraw does not highlight again
+  // Rows of past diffs, by tool call and view, so a redraw does not highlight
+  // again
   const diffCache = new Map();
 
   on('session.start', async ($, e, next) => {
@@ -51,15 +56,18 @@ export const register = (on) => {
     }
   });
 
-  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
-    const { tool, tool_use_id: id, isErrored, output } = e.props;
+  // The result of a tool is its own block, under the header of the call
+  on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
+    const { tool, tool_use_id: id, isErrored, isExpanded, output } = e.props;
     const isDiffTool = tool === 'Edit' || tool === 'Write';
-    // A call without a patch yet has nothing to draw, nor to read data for
+    const isCreated = isCreatedFile(output);
+    // A call without a patch or a new file has nothing to draw, nor to read
+    // data for
     if (
       e.surface !== 'terminal' ||
       !isDiffTool ||
       isErrored ||
-      !output?.structuredPatch?.length
+      !(isCreated || output?.structuredPatch?.length)
     ) {
       return next(e);
     }
@@ -67,18 +75,16 @@ export const register = (on) => {
     try {
       pendingData ||= readData($);
       const data = await pendingData;
-      if (!diffCache.has(id)) {
-        diffCache.set(id, __.getDiffRows(output, data));
+      const key = `${id} ${Boolean(isExpanded)}`;
+      if (!diffCache.has(key)) {
+        const limit = isCreated && !isExpanded ? CREATED_LINES : Infinity;
+        const { shown, hiddenCount } = __.cutOutput(output, limit);
+        const rows = __.getDiffRows(shown, data);
+        diffCache.set(key, { rows, hiddenCount });
       }
 
-      const elements = $.ui.resolve(e);
-      const diff = __.drawDiff(elements, diffCache.get(id), data.colors);
-      // With an empty patch, the native row keeps its header and draws no diff
-      const header = await next({
-        ...e,
-        props: { ...e.props, output: { ...output, structuredPatch: [] } },
-      });
-      return h(elements.Box, { flexDirection: 'column' }, header, diff);
+      const { rows, hiddenCount } = diffCache.get(key);
+      return __.drawDiff($.ui.resolve(e), rows, data.colors, hiddenCount);
     } catch {
       return next(e);
     }
@@ -87,15 +93,37 @@ export const register = (on) => {
 
 __ = {
   /**
+   * Keep the first lines of the content of a new file, so hidden lines are not
+   * highlighted
+   * @param {object} output - Result of the tool call
+   * @param {number} limit - Lines to keep, Infinity keeps the whole result
+   * @returns {{shown: object, hiddenCount: number}} Result to draw, and count of
+   * the lines left out
+   */
+  cutOutput(output, limit) {
+    if (limit === Infinity) {
+      return { shown: output, hiddenCount: 0 };
+    }
+    // Each line keeps its newline, so an empty last line is not lost
+    const lines = output.content.match(/[^\n]*\n|[^\n]+$/g);
+    const content = lines.slice(0, limit).join('');
+    return {
+      shown: { ...output, content },
+      hiddenCount: Math.max(lines.length - limit, 0),
+    };
+  },
+
+  /**
    * Build the tree of the rows of a diff
    * @param {object} elements - Elements of the surface
    * @param {Function} elements.Box - Container of the rows, and row
    * @param {Function} elements.Text - Gutter, code, and styled run of code
    * @param {Array} rows - Rows of the diff
    * @param {object} colors - Palette, by color name
+   * @param {number} hiddenCount - Lines left out after the rows
    * @returns {object} Tree, one row per line
    */
-  drawDiff(elements, rows, colors) {
+  drawDiff(elements, rows, colors, hiddenCount) {
     const { Box, Text } = elements;
     const signStyles = {
       '+': { background: 'diffAdded', color: colors['green-7']?.hex },
@@ -114,6 +142,11 @@ __ = {
         __.drawLine(Text, tokens),
       );
     });
+
+    if (hiddenCount > 0) {
+      const unit = hiddenCount === 1 ? 'line' : 'lines';
+      boxes.push(h(Text, {}, `… +${hiddenCount} ${unit}`));
+    }
 
     return h(Box, { flexDirection: 'column', paddingLeft: 2 }, ...boxes);
   },

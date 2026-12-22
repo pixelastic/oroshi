@@ -25,26 +25,22 @@ test('highlight.js loads inside the mod and colors a block', async ($, on) => {
   await ui.unmount()
 })
 
-test('an Edit row draws our diff and empties the native one', async ($, on) => {
+test('an Edit result draws our diff in place of the native one', async ($, on) => {
   on('fs.read', (_, e) => ({ value: FILES[e.path.split('/').at(-1) ?? ''] }))
-  // Stands for the native row, which draws the patch it is given
-  on('ui.render', { component: 'ToolUse' }, ($, e) => {
+  // Stands for the native result
+  on('ui.render', { component: 'ToolResult' }, ($, e) => {
     const { Text } = $.ui.resolve(e)
-    const { structuredPatch } = e.props.output as { structuredPatch: unknown[] }
-    return Text({ children: `native hunks: ${structuredPatch.length}` })
+    return Text({ children: 'native diff' })
   })
 
   const ui = await $.ui.mount({
     plugin: 'code-syntax',
     surface: 'terminal',
-    component: 'ToolUse',
+    component: 'ToolResult',
     props: {
       tool_use_id: 'toolu_1',
       tool: 'Edit',
-      input: {},
-      isRunning: false,
       isErrored: false,
-      isInterrupted: false,
       output: {
         filePath: '/repo/Dockerfile',
         structuredPatch: [
@@ -54,7 +50,33 @@ test('an Edit row draws our diff and empties the native one', async ($, on) => {
     },
   })
 
-  expect(await ui.find({ type: 'Text', text: /^native hunks: 0$/ })).toBeDefined()
+  expect(await ui.findAll({ type: 'Text', text: /^native diff$/ })).toHaveLength(0)
   expect(await ui.findAll({ type: 'Text', text: /^FROM$/ })).toHaveLength(1)
+  await ui.unmount()
+})
+
+test('a created file is cut after 10 lines', async ($, on) => {
+  on('fs.read', (_, e) => ({ value: FILES[e.path.split('/').at(-1) ?? ''] }))
+
+  const ui = await $.ui.mount({
+    plugin: 'code-syntax',
+    surface: 'terminal',
+    component: 'ToolResult',
+    props: {
+      tool_use_id: 'toolu_2',
+      tool: 'Write',
+      isErrored: false,
+      output: {
+        type: 'create',
+        filePath: '/repo/Dockerfile',
+        content: 'FROM node\n'.repeat(12),
+        structuredPatch: [],
+        originalFile: null,
+      },
+    },
+  })
+
+  expect(await ui.findAll({ type: 'Text', text: /^FROM$/ })).toHaveLength(10)
+  expect(await ui.find({ type: 'Text', text: /^… \+2 lines$/ })).toBeDefined()
   await ui.unmount()
 })
