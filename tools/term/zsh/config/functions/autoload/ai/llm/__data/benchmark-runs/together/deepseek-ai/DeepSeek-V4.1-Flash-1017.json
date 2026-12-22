@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T12:45:07.050Z",
+  "date": "2026-12-22T14:07:04.804Z",
   "fingerprint": "aa03861891220d31",
   "price": {
     "perMillionTokens": {
@@ -11,10 +11,10 @@
   "runs": [
     {
       "attempt": 1,
-      "durationMs": 2543,
+      "durationMs": 3243,
       "hiddenTokens": null,
       "inputTokens": 258,
-      "outputTokens": 512,
+      "outputTokens": 582,
       "passed": 7,
       "problem": "json",
       "timedOut": false,
@@ -23,10 +23,10 @@
     },
     {
       "attempt": 2,
-      "durationMs": 3154,
+      "durationMs": 2773,
       "hiddenTokens": null,
       "inputTokens": 258,
-      "outputTokens": 859,
+      "outputTokens": 550,
       "passed": 7,
       "problem": "json",
       "timedOut": false,
@@ -35,10 +35,10 @@
     },
     {
       "attempt": 3,
-      "durationMs": 1910,
+      "durationMs": 3628,
       "hiddenTokens": null,
       "inputTokens": 258,
-      "outputTokens": 487,
+      "outputTokens": 564,
       "passed": 7,
       "problem": "json",
       "timedOut": false,
@@ -47,10 +47,10 @@
     },
     {
       "attempt": 1,
-      "durationMs": 2802,
+      "durationMs": 5751,
       "hiddenTokens": null,
       "inputTokens": 331,
-      "outputTokens": 722,
+      "outputTokens": 1268,
       "passed": 10,
       "problem": "javascript",
       "timedOut": false,
@@ -59,10 +59,10 @@
     },
     {
       "attempt": 2,
-      "durationMs": 2492,
+      "durationMs": 4368,
       "hiddenTokens": null,
       "inputTokens": 331,
-      "outputTokens": 566,
+      "outputTokens": 778,
       "passed": 10,
       "problem": "javascript",
       "timedOut": false,
@@ -71,10 +71,10 @@
     },
     {
       "attempt": 3,
-      "durationMs": 7805,
+      "durationMs": 3550,
       "hiddenTokens": null,
       "inputTokens": 331,
-      "outputTokens": 1586,
+      "outputTokens": 642,
       "passed": 10,
       "problem": "javascript",
       "timedOut": false,
@@ -83,34 +83,34 @@
     },
     {
       "attempt": 1,
-      "durationMs": null,
+      "durationMs": 52587,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
-      "passed": 0,
+      "inputTokens": 322,
+      "outputTokens": 10079,
+      "passed": 11,
       "problem": "zsh",
       "timedOut": false,
       "total": 14,
-      "truncated": true
+      "truncated": false
     },
     {
       "attempt": 2,
-      "durationMs": null,
+      "durationMs": 80045,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
-      "passed": 0,
+      "inputTokens": 322,
+      "outputTokens": 15251,
+      "passed": 11,
       "problem": "zsh",
       "timedOut": false,
       "total": 14,
-      "truncated": true
+      "truncated": false
     },
     {
       "attempt": 3,
-      "durationMs": null,
+      "durationMs": 79556,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
+      "inputTokens": 322,
+      "outputTokens": 16384,
       "passed": 0,
       "problem": "zsh",
       "timedOut": false,
@@ -119,39 +119,39 @@
     },
     {
       "attempt": 1,
-      "durationMs": null,
+      "durationMs": 8117,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
-      "passed": 0,
+      "inputTokens": 285,
+      "outputTokens": 1696,
+      "passed": 10,
       "problem": "go",
       "timedOut": false,
       "total": 10,
-      "truncated": true
+      "truncated": false
     },
     {
       "attempt": 2,
-      "durationMs": null,
+      "durationMs": 7364,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
-      "passed": 0,
+      "inputTokens": 285,
+      "outputTokens": 1584,
+      "passed": 10,
       "problem": "go",
       "timedOut": false,
       "total": 10,
-      "truncated": true
+      "truncated": false
     },
     {
       "attempt": 3,
-      "durationMs": null,
+      "durationMs": 6951,
       "hiddenTokens": null,
-      "inputTokens": null,
-      "outputTokens": null,
-      "passed": 0,
+      "inputTokens": 285,
+      "outputTokens": 1545,
+      "passed": 10,
       "problem": "go",
       "timedOut": false,
       "total": 10,
-      "truncated": true
+      "truncated": false
     }
   ]
 }

@@ -201,19 +201,19 @@
           "output": 1.2,
           "cachedInput": 0.006
         },
-        "prompt": null
+        "prompt": 0.020728
       },
       "speed": {
-        "prompt": null
+        "prompt": 85.978
       },
       "quality": {
-        "prompt": 0,
+        "prompt": 0.837,
         "commit": null
       },
       "reliability": {
-        "prompt": null
+        "prompt": 0.917
       },
-      "hidden": true,
+      "hidden": false,
       "fingerprint": "aa03861891220d31"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash-1214": {

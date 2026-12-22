@@ -22,6 +22,8 @@ alias raR="ralph-clear"
 
 # LLM
 alias llml="llm-model-list"
+alias llmla="llm-model-list --all"
+alias llmb="llm-model-benchmark"
 
 # Skills
 alias skl="skills-list"
