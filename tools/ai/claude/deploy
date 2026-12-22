@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Deploy claude config (settings, skills, output styles, themes) to ~/.claude
+# Deploy claude config (settings, skills, mods, output styles, themes) to ~/.claude
 # Usage:
 # $ tools/ai/claude/deploy
 set -e
@@ -32,6 +32,18 @@ for skillDirectory in $SKILL_DIRECTORIES; do
     fi
     ln --symbolic "${oroshiPath}" "${claudePath}"
   done
+done
+# }}}
+
+# Mods {{{
+# Symlink mods to ~/.claude/skills/, where Claude Code loads them without any setting
+for oroshiPath in $CONFIG_DIR/mods/*; do
+  modName="${oroshiPath:t}"
+  claudePath=~/.claude/skills/${modName}
+  if [[ -d "$claudePath" ]] || [[ -L "$claudePath" ]]; then
+    rm $claudePath
+  fi
+  ln --symbolic "${oroshiPath}" "${claudePath}"
 done
 # }}}
 

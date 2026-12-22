@@ -4,8 +4,7 @@
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALLATION_CHECKS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75",
-    "CLAUDE_CODE_PLUGIN_DIRS": "/home/tim/.oroshi/tools/ai/claude/config/mods/suggestion-down:/home/tim/.oroshi/tools/ai/claude/config/mods/code-syntax:/home/tim/.oroshi/tools/ai/claude/config/mods/subagent-status"
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75"
   },
   "permissions": {
     "allow": [
