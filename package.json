@@ -23,7 +23,7 @@
     "highlight.js": "11.11.1"
   },
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.287",
+    "@anthropic-ai/claude-code": "2.1.355",
     "@prettier/plugin-xml": "3.4.1",
     "aberlaas": "2.46.0",
     "bats": "1.13.0",
