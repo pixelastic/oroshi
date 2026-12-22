@@ -46,6 +46,12 @@
       "secret": "TOGETHER_AI_API_KEY",
       "apiPath": "v1",
       "protocol": "openai"
+    },
+    "umans": {
+      "upstream": "https://api.code.umans.ai",
+      "secret": "UMANS_AI_API_KEY",
+      "apiPath": "v1",
+      "protocol": "openai"
     }
   }
 }
