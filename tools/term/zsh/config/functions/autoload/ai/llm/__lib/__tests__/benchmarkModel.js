@@ -4,7 +4,7 @@ describe('benchmarkModel', () => {
   const price = { perMillionTokens: { input: 1, output: 4 } };
   const problems = [{ name: 'json' }];
   const runs = [{ problem: 'json', passed: 7, total: 7 }];
-  const measures = { quality: 100, speed: 50, cost: 0.003 };
+  const measures = { quality: 100, reliability: 1, speed: 50, cost: 0.003 };
   const fingerprint = '0123456789abcdef';
   const onProgress = () => {};
   beforeEach(() => {

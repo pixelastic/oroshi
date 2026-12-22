@@ -4,13 +4,14 @@ import { updateCatalog } from '../updateCatalog.js';
 
 describe('updateCatalog', () => {
   const fingerprint = '0123456789abcdef';
-  const measures = { quality: 90, speed: 20, cost: 0.001 };
+  const measures = { quality: 90, reliability: 0.8, speed: 20, cost: 0.001 };
   let testDirectory;
   let filepath;
   const entry = ({
     price = null,
     speed = null,
     quality = null,
+    reliability = null,
     hidden,
     fingerprint: entryFingerprint,
   }) => ({
@@ -20,6 +21,7 @@ describe('updateCatalog', () => {
     },
     speed: { prompt: speed },
     quality: { prompt: quality, commit: 12 },
+    reliability: { prompt: reliability },
     hidden,
     fingerprint: entryFingerprint,
   });
@@ -73,7 +75,7 @@ describe('updateCatalog', () => {
     );
   };
 
-  it('writes the three measures in the entry of the Model', async () => {
+  it('writes the four measures in the entry of the Model', async () => {
     await updateCatalog({
       providerName: 'groq',
       model: 'new-model',
@@ -86,6 +88,7 @@ describe('updateCatalog', () => {
     expect(actual).toHaveProperty('price.prompt', 0.001);
     expect(actual).toHaveProperty('speed.prompt', 20);
     expect(actual).toHaveProperty('quality.prompt', 90);
+    expect(actual).toHaveProperty('reliability.prompt', 0.8);
   });
 
   it('writes the fingerprint of the benchmark in the entry of the Model', async () => {
@@ -101,6 +104,21 @@ describe('updateCatalog', () => {
     expect(actual).toHaveProperty('fingerprint', fingerprint);
     const other = await find('together', 'old-model');
     expect(other).toHaveProperty('fingerprint', 'fedcba9876543210');
+  });
+
+  it('leaves the reliability of a Model measured with another fingerprint stale', async () => {
+    await updateCatalog({
+      providerName: 'groq',
+      model: 'new-model',
+      measures,
+      fingerprint,
+      filepath,
+    });
+
+    const actual = await find('together', 'old-model');
+    expect(actual).toHaveProperty('reliability.prompt', null);
+    expect(actual).toHaveProperty('fingerprint', 'fedcba9876543210');
+    expect(actual.fingerprint).not.toEqual(fingerprint);
   });
 
   it('never touches the static price, the commit quality or the other Models', async () => {
@@ -127,7 +145,7 @@ describe('updateCatalog', () => {
     await updateCatalog({
       providerName: 'groq',
       model: 'good-model',
-      measures: { quality: 0, speed: null, cost: null },
+      measures: { quality: 0, reliability: 0, speed: null, cost: null },
       fingerprint,
       filepath,
     });
@@ -136,6 +154,7 @@ describe('updateCatalog', () => {
     expect(actual).toHaveProperty('price.prompt', null);
     expect(actual).toHaveProperty('speed.prompt', null);
     expect(actual).toHaveProperty('quality.prompt', 0);
+    expect(actual).toHaveProperty('reliability.prompt', 0);
   });
 
   it('recomputes hidden for the Models measured with the current fingerprint', async () => {
@@ -171,7 +190,7 @@ describe('updateCatalog', () => {
     await updateCatalog({
       providerName: 'groq',
       model: 'new-model',
-      measures: { quality: 0, speed: null, cost: null },
+      measures: { quality: 0, reliability: 0, speed: null, cost: null },
       fingerprint,
       filepath,
     });

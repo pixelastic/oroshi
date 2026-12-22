@@ -17,7 +17,7 @@ export let __;
  * @param {number} options.attempts - Number of calls per problem
  * @param {number} options.timeoutMs - Time after which a call counts as failed
  * @param {Function} options.onProgress - Called with the progress, as by runBenchmark
- * @returns {Promise<{quality: number, speed: number|null, cost: number|null}>} The measures written in the Catalog, with the duration and the cost of one pass of the suite
+ * @returns {Promise<{quality: number, reliability: number, speed: number|null, cost: number|null}>} The measures written in the Catalog, with the duration and the cost of one pass of the suite
  */
 export async function benchmarkModel({
   path,

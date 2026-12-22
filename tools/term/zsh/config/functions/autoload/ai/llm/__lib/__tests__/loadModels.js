@@ -1,3 +1,4 @@
+import { _ } from 'golgoth';
 import { remove, tmpDirectory, write } from 'firost';
 import { loadModels } from '../loadModels.js';
 
@@ -17,6 +18,7 @@ describe('loadModels', () => {
     },
     speed: { prompt: 100 },
     quality: { prompt: 40, commit: 0.8 },
+    reliability: { prompt: 0.9 },
     hidden: false,
   };
 
@@ -79,6 +81,7 @@ describe('loadModels', () => {
       price: { ...validModel.price, prompt: null },
       speed: { prompt: null },
       quality: { prompt: null, commit: null },
+      reliability: { prompt: null },
       hidden: false,
     };
     const filepath = await writeCatalog({ alpha: { 'model-a': nullModel } });
@@ -88,6 +91,17 @@ describe('loadModels', () => {
     expect(actual).toEqual([
       { providerName: 'alpha', model: 'model-a', ...nullModel },
     ]);
+  });
+
+  it('loads a null reliability for a Model without the field', async () => {
+    const withoutReliability = _.omit(validModel, 'reliability');
+    const filepath = await writeCatalog({
+      alpha: { 'model-a': withoutReliability },
+    });
+
+    const actual = await loadModels(filepath);
+
+    expect(actual).toHaveProperty('0.reliability', { prompt: null });
   });
 
   it('reads the fingerprint of the measures, and leaves it undefined when absent', async () => {
@@ -254,6 +268,15 @@ describe('loadModels', () => {
         },
       },
       expected: 'alpha.model-a.quality.commit must be a number or null',
+    },
+    {
+      title: 'reliability.prompt a string',
+      input: {
+        alpha: {
+          'model-a': modelWith({ reliability: { prompt: 'high' } }),
+        },
+      },
+      expected: 'alpha.model-a.reliability.prompt must be a number or null',
     },
     {
       title: 'fingerprint not a string',

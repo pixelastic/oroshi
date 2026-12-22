@@ -8,7 +8,7 @@ export let __;
 /**
  * Read and validate the JSONC catalog of the models, as a flat list
  * @param {string} [filepath] - Path of the catalog file
- * @returns {Promise<object[]>} One entry per model: providerName, model, price, speed, quality, hidden and fingerprint (undefined when the measures have none)
+ * @returns {Promise<object[]>} One entry per model: providerName, model, price, speed, quality, reliability (prompt null when the Catalog has none), hidden and fingerprint (undefined when the measures have none)
  */
 export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
   const content = await read(filepath);
@@ -29,6 +29,7 @@ export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
       price: model.price,
       speed: model.speed,
       quality: model.quality,
+      reliability: __.readReliability(model),
       hidden: model.hidden,
       fingerprint: model.fingerprint,
     })),
@@ -36,6 +37,14 @@ export async function loadModels(filepath = DEFAULT_CATALOG_PATH) {
 }
 
 __ = {
+  /**
+   * Read the reliability of a model, which older Catalogs do not have
+   * @param {object} model - Model entry
+   * @returns {{prompt: number|null}} The reliability, with a null prompt when the entry has none
+   */
+  readReliability(model) {
+    return model.reliability ?? { prompt: null };
+  },
   /**
    * Find the first thing wrong in a parsed catalog
    * @param {object} catalog - Parsed catalog
@@ -124,6 +133,12 @@ __ = {
       [
         'quality.prompt',
         model.quality.prompt,
+        isNumberOrNull,
+        'a number or null',
+      ],
+      [
+        'reliability.prompt',
+        __.readReliability(model).prompt,
         isNumberOrNull,
         'a number or null',
       ],

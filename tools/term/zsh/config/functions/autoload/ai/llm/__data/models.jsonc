@@ -5,6 +5,7 @@
 //   (one pass is all problems, all attempts; per problem the mean of the attempts, for the suite the sum over problems)
 // - speed.prompt: measured duration of one suite pass, in seconds, from llm-model-benchmark (lower is better)
 // - quality.prompt: measured quality of a prompt, from 0 to 1, from llm-model-benchmark
+// - reliability.prompt: share of the calls of one suite pass that ran to the end, from 0 to 1, from llm-model-benchmark. A call that is cut off at the token limit or times out does not run to the end
 // - quality.commit: measured quality of a commit message, from llm-model-benchmark-commit
 // - fingerprint (optional): hash of the problems and the attempt count of the benchmark that made the prompt measures, from llm-model-benchmark. Measures without it, or with another one, are stale
 // - the raw calls of the last benchmark of each model are in benchmark-runs/<provider>/<model>.json, next to this file. llm-model-benchmark --recompute derives the measures again from them
@@ -33,6 +34,9 @@
         "prompt": 0.927,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": false,
       "fingerprint": "aa03861891220d31"
     },
@@ -52,6 +56,9 @@
         "prompt": 1,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": false,
       "fingerprint": "aa03861891220d31"
     },
@@ -70,6 +77,9 @@
       "quality": {
         "prompt": 1,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": false,
       "fingerprint": "aa03861891220d31"
@@ -92,6 +102,9 @@
         "prompt": 0.74,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": false
     },
     "openai/gpt-oss-20b": {
@@ -109,6 +122,9 @@
       "quality": {
         "prompt": 0.732,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": false
     }
@@ -130,6 +146,9 @@
         "prompt": 0.732,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true
     },
     "Qwen/Qwen3.5-9B": {
@@ -148,6 +167,9 @@
         "prompt": 0,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true
     },
     "deepseek-ai/DeepSeek-V4.1-Flash": {
@@ -165,6 +187,9 @@
       "quality": {
         "prompt": 0.878,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": false,
       "fingerprint": "aa03861891220d31"
@@ -185,6 +210,9 @@
         "prompt": 0,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true,
       "fingerprint": "aa03861891220d31"
     },
@@ -203,6 +231,9 @@
       "quality": {
         "prompt": 0.789,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true,
       "fingerprint": "aa03861891220d31"
@@ -223,6 +254,9 @@
         "prompt": 0.78,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true
     },
     "meta-models/Muse-Glimmer-30B": {
@@ -240,6 +274,9 @@
       "quality": {
         "prompt": 0.78,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true
     },
@@ -259,6 +296,9 @@
         "prompt": 0,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true
     },
     "moonshotai/Kimi-K3": {
@@ -276,6 +316,9 @@
       "quality": {
         "prompt": 0,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true
     },
@@ -295,6 +338,9 @@
         "prompt": 0.951,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": false
     },
     "nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
@@ -312,6 +358,9 @@
       "quality": {
         "prompt": 0.78,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": false
     },
@@ -331,6 +380,9 @@
         "prompt": 0,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true
     },
     "stepfun-ai/Step-5": {
@@ -348,6 +400,9 @@
       "quality": {
         "prompt": 0,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true
     },
@@ -367,6 +422,9 @@
         "prompt": 0.911,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": false
     },
     "zai-org/GLM-5.2": {
@@ -384,6 +442,9 @@
       "quality": {
         "prompt": 0.748,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true
     },
@@ -403,6 +464,9 @@
         "prompt": 0,
         "commit": null
       },
+      "reliability": {
+        "prompt": null
+      },
       "hidden": true,
       "fingerprint": "aa03861891220d31"
     },
@@ -421,6 +485,9 @@
       "quality": {
         "prompt": 0,
         "commit": null
+      },
+      "reliability": {
+        "prompt": null
       },
       "hidden": true
     }

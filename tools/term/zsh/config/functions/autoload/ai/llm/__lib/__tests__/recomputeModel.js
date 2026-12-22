@@ -1,3 +1,4 @@
+import { _ } from 'golgoth';
 import { __, recomputeModel } from '../recomputeModel.js';
 
 describe('recomputeModel', () => {
@@ -14,7 +15,7 @@ describe('recomputeModel', () => {
     outputTokens: 500,
     hiddenTokens: null,
   };
-  const measures = { quality: 1, speed: 10, cost: 0.003 };
+  const measures = { quality: 1, reliability: 1, speed: 10, cost: 0.003 };
   const run = (path = 'together/openai/gpt-oss-120b') =>
     recomputeModel({ path, catalogPath: '/catalog.jsonc' });
 
@@ -76,6 +77,46 @@ describe('recomputeModel', () => {
 
     const [runs] = __.computeBenchmarkStats.mock.calls[0];
     expect(runs[0]).toHaveProperty('stats', null);
+  });
+
+  it('reads an old run file that has no real stats for a cut-off call', async () => {
+    __.loadRuns.mockReturnValue({
+      fingerprint: '0123456789abcdef',
+      runs: [
+        {
+          problem: 'json',
+          attempt: 1,
+          passed: 0,
+          total: 7,
+          timedOut: false,
+          truncated: true,
+          durationMs: null,
+          inputTokens: null,
+          outputTokens: null,
+          hiddenTokens: null,
+        },
+      ],
+    });
+
+    await run();
+
+    const [runs] = __.computeBenchmarkStats.mock.calls[0];
+    expect(runs[0]).toHaveProperty('truncated', true);
+    expect(runs[0]).toHaveProperty('stats', null);
+  });
+
+  it('reads an old run file that has no truncated flag', async () => {
+    const old = _.omit(record, 'truncated');
+    __.loadRuns.mockReturnValue({
+      fingerprint: '0123456789abcdef',
+      runs: [old],
+    });
+
+    const actual = await run();
+
+    expect(actual).toEqual(measures);
+    const [runs] = __.computeBenchmarkStats.mock.calls[0];
+    expect(runs[0].truncated).toBeUndefined();
   });
 
   it('writes the measures with the fingerprint of the run file, and compares hidden on the current one', async () => {

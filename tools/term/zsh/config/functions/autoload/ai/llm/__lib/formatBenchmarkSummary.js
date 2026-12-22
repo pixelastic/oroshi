@@ -7,6 +7,7 @@ export let __;
  * @param {string} path - Full path of the Model
  * @param {object} measures - Measures, as computed by computeBenchmarkStats
  * @param {number} measures.quality - Pass rate, from 0 to 1
+ * @param {number} measures.reliability - Share of calls that ran to the end, from 0 to 1
  * @param {number|null} measures.speed - Duration of one pass of the suite, in seconds
  * @param {number|null} measures.cost - Cost of one pass of the suite, in dollars
  * @param {string} [measures.failure] - Why the Model has no usable answer
@@ -14,11 +15,12 @@ export let __;
  */
 export function formatBenchmarkSummary(
   path,
-  { quality, speed, cost, failure },
+  { quality, reliability, speed, cost, failure },
 ) {
   return _.chain([
     path,
     `${Math.round(quality * 1000) / 10}% passed`,
+    `${Math.round(reliability * 1000) / 10}% reliable`,
     speed === null ? 'n/a' : __.formatDuration(speed),
     cost === null ? 'n/a' : `$${cost.toFixed(4)}`,
     failure,

@@ -43,7 +43,12 @@ describe('computeBenchmarkStats', () => {
       );
 
       // json: a mean of 3 seconds and $0.005, sort: 2 seconds and $0.003
-      expect(actual).toEqual({ quality: 0.667, speed: 5, cost: 0.008 });
+      expect(actual).toEqual({
+        quality: 0.667,
+        reliability: 0.667,
+        speed: 5,
+        cost: 0.008,
+      });
     });
 
     it('lowers the quality of a Model cut off on a whole problem', () => {
@@ -91,13 +96,23 @@ describe('computeBenchmarkStats', () => {
         price,
       );
 
-      expect(actual).toEqual({ quality: 0, speed: 4, cost: 0.007 });
+      expect(actual).toEqual({
+        quality: 0,
+        reliability: 0,
+        speed: 4,
+        cost: 0.007,
+      });
     });
 
     it('has measures even when every call is cut off', () => {
       const actual = computeBenchmarkStats([cutOff(), cutOff()], price);
 
-      expect(actual).toEqual({ quality: 0, speed: 4, cost: 0.007 });
+      expect(actual).toEqual({
+        quality: 0,
+        reliability: 0,
+        speed: 4,
+        cost: 0.007,
+      });
     });
   });
 
@@ -216,7 +231,12 @@ describe('computeBenchmarkStats', () => {
 
       const actual = computeBenchmarkStats(runs, price);
 
-      expect(actual).toEqual({ quality: 0.5, speed: null, cost: null });
+      expect(actual).toEqual({
+        quality: 0.5,
+        reliability: 1,
+        speed: null,
+        cost: null,
+      });
     });
   });
 
@@ -233,7 +253,51 @@ describe('computeBenchmarkStats', () => {
 
     const actual = computeBenchmarkStats(runs, price);
 
-    expect(actual).toEqual({ quality: 0.333, speed: 2, cost: 0.003 });
+    expect(actual).toEqual({
+      quality: 0.333,
+      reliability: 1,
+      speed: 2,
+      cost: 0.003,
+    });
+  });
+
+  describe('reliability', () => {
+    it.each([
+      {
+        title: 'is 1 when no call is cut off or timed out',
+        runs: [run(), run({ problem: 'sort' })],
+        expected: 1,
+      },
+      {
+        title: 'drops with a cut-off call',
+        runs: [
+          run(),
+          run(),
+          run(),
+          run({ truncated: true, passed: 0, stats: stats(1000, 1500, 4000) }),
+        ],
+        expected: 0.75,
+      },
+      {
+        title: 'drops with a timed out call',
+        runs: [run(), run({ timedOut: true, stats: null }), run()],
+        expected: 0.667,
+      },
+      {
+        title: 'counts a call both cut off and timed out once',
+        runs: [run(), run({ timedOut: true, truncated: true, stats: null })],
+        expected: 0.5,
+      },
+      {
+        title: 'is 0 for a Model with no run',
+        runs: [],
+        expected: 0,
+      },
+    ])('$title', ({ runs, expected }) => {
+      const actual = computeBenchmarkStats(runs, price);
+
+      expect(actual).toHaveProperty('reliability', expected);
+    });
   });
 
   it('returns a failure with null speed and cost when every call timed out', () => {
@@ -243,6 +307,7 @@ describe('computeBenchmarkStats', () => {
 
     expect(actual).toEqual({
       quality: 0,
+      reliability: 0,
       speed: null,
       cost: null,
       failure: 'every call timed out',

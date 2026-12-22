@@ -7,17 +7,22 @@ export let __;
  * Compute the measures of a Model from its benchmark runs
  * @param {object[]} runs - One per call: problem, passed and total test counts, timedOut and truncated flags, and stats (inputTokens, outputTokens, durationMs) or null. A cut-off call has stats, and counts in quality, cost and speed
  * @param {object} [price] - Catalog price of the Model, with its perMillionTokens in dollars
- * @returns {{quality: number, speed: number|null, cost: number|null, failure: string|undefined}} Pass rate from 0 to 1, and the duration in seconds and the cost in dollars of one pass of the suite. A Model with no usable answer also has the failure
+ * @returns {{quality: number, reliability: number, speed: number|null, cost: number|null, failure: string|undefined}} Pass rate and reliability (share of calls that ran to the end, neither cut off nor timed out) from 0 to 1, and the duration in seconds and the cost in dollars of one pass of the suite. A Model with no usable answer also has the failure
  */
 export function computeBenchmarkStats(runs, price) {
   const answered = _.reject(runs, 'timedOut');
   const total = _.sumBy(runs, 'total');
   const passed = _.sumBy(answered, 'passed');
   const quality = total === 0 ? 0 : _.round(passed / total, 3);
+  const completed = _.reject(runs, (run) => run.timedOut || run.truncated);
+  const reliability = _.isEmpty(runs)
+    ? 0
+    : _.round(completed.length / runs.length, 3);
 
   if (!_.isEmpty(runs) && _.isEmpty(answered)) {
     return {
       quality: 0,
+      reliability,
       speed: null,
       cost: null,
       failure: 'every call timed out',
@@ -26,6 +31,7 @@ export function computeBenchmarkStats(runs, price) {
 
   return {
     quality,
+    reliability,
     // Rounded to drop float noise
     speed: __.sumOfMeans(
       answered,

@@ -14,7 +14,7 @@ export let __;
  * @param {object} options - Options
  * @param {string} options.path - Full path of the Model, like together/openai/gpt-oss-120b
  * @param {string} [options.catalogPath] - Path of the Catalog file, defaults to the real one
- * @returns {Promise<{quality: number, speed: number|null, cost: number|null}>} The measures written in the Catalog, computed with the price of the Catalog
+ * @returns {Promise<{quality: number, reliability: number, speed: number|null, cost: number|null}>} The measures written in the Catalog, computed with the price of the Catalog
  */
 export async function recomputeModel({ path, catalogPath }) {
   const { providerName, model } = parseModelPath(path);
