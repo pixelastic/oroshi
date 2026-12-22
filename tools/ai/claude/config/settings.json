@@ -37,7 +37,6 @@
     "deny": ["AskUserQuestion"],
     "defaultMode": "auto"
   },
-  "model": "opus[1m]",
   "hooks": {
     "PreToolUse": [
       {
@@ -130,6 +129,19 @@
     "command": "/home/tim/.oroshi/tools/ai/claude/config/statusline/index.zsh",
     "refreshInterval": 60
   },
+  "enabledPlugins": {
+    "code-syntax@oroshi-mods": true,
+    "subagent-status@oroshi-mods": true,
+    "suggestion-down@oroshi-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "oroshi-mods": {
+      "source": {
+        "source": "directory",
+        "path": "/home/tim/.oroshi/tools/ai/claude/config/mods"
+      }
+    }
+  },
   "outputStyle": "terse",
   "effortLevel": "high",
   "tui": "default",
@@ -139,18 +151,5 @@
   "fileCheckpointingEnabled": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": false,
-  "extraKnownMarketplaces": {
-    "oroshi-mods": {
-      "source": {
-        "source": "directory",
-        "path": "/home/tim/.oroshi/tools/ai/claude/config/mods"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "code-syntax@oroshi-mods": true,
-    "subagent-status@oroshi-mods": true,
-    "suggestion-down@oroshi-mods": true
-  }
+  "voiceEnabled": false
 }
