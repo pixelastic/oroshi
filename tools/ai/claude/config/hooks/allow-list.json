@@ -818,6 +818,7 @@
   "text-truncate",
   "timeout",
   "time",
+  "tmux",
   "todo-add",
   "todo-find",
   "todo-list",
