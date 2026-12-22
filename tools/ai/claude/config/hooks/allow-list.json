@@ -77,8 +77,6 @@
   "claude",
   "claude-cost",
   "claude-history chat",
-  "claude-is-color-patched",
-  "claude-is-suggestion-patched",
   "claude-session-list-raw",
   "claude-stop",
   "claude-usage-report",

@@ -50,10 +50,6 @@ export default {
   'tools/vim/nvim/config/lua/oroshi/colorscheme/syntax.lua':
     'yarn run colors-build-and-stage',
 
-  // Claude Code syntax colors patch (binary is not committed, nothing to stage)
-  'tools/ai/claude/config/patch/syntax/**/*':
-    './tools/ai/claude/config/patch/syntax/generate-syntax',
-
   // Claude Code UI theme (output is outside the repo, nothing to stage)
   'tools/ai/claude/config/themes/src/**/*':
     './tools/ai/claude/config/themes/generate-theme',

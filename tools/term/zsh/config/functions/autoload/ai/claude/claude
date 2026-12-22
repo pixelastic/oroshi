@@ -1,5 +1,4 @@
-# Wrapper around claude, patching its syntax colors first when needed
-# Runs claude inside the sandbox
+# Wrapper around claude, running it inside the sandbox
 # Usage:
 # $ claude
 # $ claude --no-sandbox   # Skip the sandbox (debugging)
@@ -9,14 +8,6 @@ setopt local_options err_return
 # Default stop sound to auto if not already set
 if [[ "$OROSHI_CLAUDE_STOP_SOUND" == "" ]]; then
   export OROSHI_CLAUDE_STOP_SOUND="auto"
-fi
-
-# Patch the syntax colors when the binary lacks the marker
-if ! claude-is-color-patched; then
-  echo "Patching Claude Code syntax…"
-  local generateSyntax="$OROSHI_ROOT/tools/ai/claude/config/patch/syntax/generate-syntax"
-  # A failed patch must not block the launch
-  $generateSyntax || echo "✘ Could not patch Claude Code syntax colors"
 fi
 
 # --no-sandbox is ours, not claude's: zparseopts strips it from the arguments

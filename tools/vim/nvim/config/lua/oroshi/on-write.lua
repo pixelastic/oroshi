@@ -57,8 +57,3 @@ F.onWrite("*tools/term/sandbox/config/profiles/src/*.jsonc", executeCommands("bi
 F.onWrite("*tools/term/kitty/config/colors.conf", executeCommands("colors-reload"))
 -- Neovim
 F.onWrite("*colorscheme/syntax.lua", executeCommands("$OROSHI_ROOT/tools/vim/nvim/config/generate-syntax"))
--- Claude
-F.onWrite(
-  "*tools/ai/claude/config/patch/syntax/*",
-  executeCommands("$OROSHI_ROOT/tools/ai/claude/config/patch/syntax/generate-syntax")
-)
