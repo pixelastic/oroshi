@@ -1,0 +1,24 @@
+{
+  "name": "oroshi-mods",
+  "owner": {
+    "name": "oroshi"
+  },
+  "description": "Personal Claude Code mods",
+  "plugins": [
+    {
+      "name": "code-syntax",
+      "source": "./code-syntax",
+      "description": "Draw the code blocks of replies with our palette"
+    },
+    {
+      "name": "subagent-status",
+      "source": "./subagent-status",
+      "description": "Show one icon per active subagent in the status bar, in place of the native agent rows"
+    },
+    {
+      "name": "suggestion-down",
+      "source": "./suggestion-down",
+      "description": "Accept the prompt suggestion with the Down key"
+    }
+  ]
+}
