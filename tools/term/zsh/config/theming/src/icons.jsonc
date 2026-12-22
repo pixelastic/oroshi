@@ -130,11 +130,13 @@
       "global": "󰇧",
       "anthropic": "󰜡",
       "groq": "󱐋",
-      "together": ""
+      "together": "",
+      "umans": "󰬂"
     },
     // Who trained the model, whichever provider hosts it
     "vendor": {
       "default": "󰧑",
+      "amazon": "",
       "alibaba": "󰼙",
       "deepseek": "󰈺",
       "google": "",
@@ -155,10 +157,7 @@
     },
     // The columns of the price, quality, reliability and speed
     "metric": {
-      "price": {
-        "input": "󰶣",
-        "output": "󰶡"
-      },
+      "price": "$",
       "quality": "󰓎",
       "reliability": "󰕥",
       "speed": "󰓅"

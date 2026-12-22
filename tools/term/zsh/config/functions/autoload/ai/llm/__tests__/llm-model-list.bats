@@ -45,13 +45,8 @@ setup() {
 
 @test "shows the price of one pass with 4 decimals" {
   bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" =~ $(icon llm-metric-price-input)\ +0\.0013 ]]
-  [[ "${lines[2]}" =~ $(icon llm-metric-price-input)\ +0\.2353 ]]
-}
-
-@test "shows no static price column" {
-  bats_run_zsh "llm-model-list --all | text-ansi-remove"
-  [[ "${lines[0]}" != *"$(icon llm-metric-price-output)"* ]]
+  [[ "${lines[0]}" =~ "$(icon llm-metric-price)"\ +0\.0013 ]]
+  [[ "${lines[2]}" =~ "$(icon llm-metric-price)"\ +0\.2353 ]]
 }
 
 @test "right-aligns the prices" {
@@ -147,7 +142,7 @@ setup() {
 
 @test "colors the price and the speed with their own colors" {
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price-input)"*"0.0013"* ]]
+  [[ "${lines[0]}" == *"$(color_sequence llm-metric-price)$(icon llm-metric-price)"*"0.0013"* ]]
   [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 4.2s"* ]]
 }
 
@@ -168,7 +163,7 @@ setup() {
 
 @test "grays out a missing price, quality and speed" {
   bats_run_zsh "llm-model-list --all"
-  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input)"*"n/a"* ]]
+  [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price)"*"n/a"* ]]
   [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) n/a"* ]]
   [[ "${lines[3]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) n/a"* ]]
 }
@@ -262,7 +257,7 @@ setup() {
   bats_run_zsh "llm-model-list --all"
   [[ "${lines[0]}" == *"$(color_sequence llm-quality-good)$(icon llm-metric-quality) 0.80"* ]]
   [[ "${lines[0]}" == *"$(color_sequence llm-metric-speed)$(icon llm-metric-speed) 1m40s"* ]]
-  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price-input) 0.0200*"* ]]
+  [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-price) 0.0200*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-quality) 0.80*"* ]]
   [[ "${lines[1]}" == *"$(color_sequence llm-metric-unknown)$(icon llm-metric-speed) 1m40s*"* ]]
   bats_run_zsh "llm-model-list --all | text-ansi-remove"

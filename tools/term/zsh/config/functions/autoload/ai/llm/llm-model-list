@@ -156,7 +156,7 @@ for modelKey in $modelKeys; do
   local columns=(
     "$(colorize "${ICONS[llm-provider-$providerName]}" $providerColor)"
     "$(colorize "$modelName" $vendorColor)"
-    "$(colorize "${ICONS[llm-metric-price-input]} $priceText" $priceColor)"
+    "$(colorize "${ICONS[llm-metric-price]} $priceText" $priceColor)"
     "$(colorize "${ICONS[llm-metric-quality]} $qualityText" $qualityColor)"
     "$(colorize "${ICONS[llm-metric-reliability]} $reliabilityText" $reliabilityColor)"
     "$(colorize "${ICONS[llm-metric-speed]} $speedText" $speedColor)"

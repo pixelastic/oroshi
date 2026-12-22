@@ -22,11 +22,13 @@
       "global":    "blue",
       "anthropic": "orange",
       "groq":      "yellow",
-      "together":  "violet"
+      "together":  "violet",
+      "umans":     "pink"
     },
     // Who trained the model, whichever provider hosts it
     "vendor": {
       "anthropic":        "orange",
+      "amazon":           "orange-4",
       "alibaba":          "fuchsia",
       "deepseek":         "blue-6",
       "google":           "green",

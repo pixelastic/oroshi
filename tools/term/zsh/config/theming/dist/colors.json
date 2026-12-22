@@ -1123,6 +1123,10 @@
     "ansi": 175,
     "hex": "#7c3aed"
   },
+  "llm-provider-umans": {
+    "ansi": 85,
+    "hex": "#be185d"
+  },
   "llm-quality-bad": {
     "ansi": 25,
     "hex": "#dc2626"
@@ -1138,6 +1142,10 @@
   "llm-vendor-alibaba": {
     "ansi": 125,
     "hex": "#c026d3"
+  },
+  "llm-vendor-amazon": {
+    "ansi": 104,
+    "hex": "#f97316"
   },
   "llm-vendor-anthropic": {
     "ansi": 105,

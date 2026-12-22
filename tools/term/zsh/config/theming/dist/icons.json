@@ -184,10 +184,7 @@
   },
   "llm": {
     "metric": {
-      "price": {
-        "input": "󰶣",
-        "output": "󰶡"
-      },
+      "price": "$",
       "quality": "󰓎",
       "reliability": "󰕥",
       "speed": "󰓅"
@@ -199,10 +196,12 @@
       "anthropic": "󰜡",
       "global": "󰇧",
       "groq": "󱐋",
-      "together": ""
+      "together": "",
+      "umans": "󰬂"
     },
     "vendor": {
       "alibaba": "󰼙",
+      "amazon": "",
       "anthropic": "󰜡",
       "deepseek": "󰈺",
       "default": "󰧑",
