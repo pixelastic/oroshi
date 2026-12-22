@@ -1,5 +1,6 @@
 #!/usr/bin/env zsh
 # Hot-reload the oroshi-topbar extension by swapping the import token
+# Loads the code of the checkout it runs from, installing the extension if needed
 # Usage:
 # $ reload
 set -e
@@ -9,6 +10,8 @@ local LIB_DIRECTORY="${0:A:h}/lib"
 local INSTALLED_PATH="$HOME/.local/share/gnome-shell/extensions/${UUID}"
 local DIST_DIRECTORY="${INSTALLED_PATH}/dist"
 
+# Ensure the link exists first, or mkdir would create a real directory instead
+"${0:A:h}/install"
 mkdir --parents "$DIST_DIRECTORY"
 
 local tokenFile="${DIST_DIRECTORY}/token"

@@ -1,10 +1,15 @@
 #!/usr/bin/env zsh
 # Symlink the extension source to the GNOME Shell extensions directory
+# The link always targets the main checkout, so it survives worktree removal
 # Usage:
 # $ install
 set -e
 
 local extensionDirectory=~/.local/share/gnome-shell/extensions/oroshi-topbar@oroshi
-local sourceDirectory="$OROSHI_ROOT/tools/ubuntu/24.04/extensions/oroshi-topbar/lib"
-rm --force "$extensionDirectory"
-ln --symbolic --force "$sourceDirectory" "$extensionDirectory"
+local sourceDirectory="$OROSHI_ROOT_MAIN/tools/ubuntu/24.04/extensions/oroshi-topbar/lib"
+mkdir --parents "${extensionDirectory:h}"
+
+# A real directory would receive the link inside it instead of being replaced
+[[ -d "$extensionDirectory" && ! -L "$extensionDirectory" ]] && rm --recursive --force "$extensionDirectory"
+
+ln --symbolic --force --no-dereference "$sourceDirectory" "$extensionDirectory"
