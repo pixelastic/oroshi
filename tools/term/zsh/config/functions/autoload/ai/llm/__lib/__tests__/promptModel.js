@@ -50,6 +50,27 @@ describe('promptModel', () => {
       answer: 'ok',
       stats: { cost: 1 },
       timedOut: false,
+      truncated: false,
+    });
+  });
+
+  it('returns truncated true when llm-prompt prints the flag', async () => {
+    const promise = run();
+    finish({
+      stdout: JSON.stringify({
+        response: '',
+        stats: { cost: 1 },
+        truncated: true,
+      }),
+    });
+
+    const actual = await promise;
+
+    expect(actual).toEqual({
+      answer: '',
+      stats: { cost: 1 },
+      timedOut: false,
+      truncated: true,
     });
   });
 
@@ -61,7 +82,12 @@ describe('promptModel', () => {
     const actual = await promise;
 
     expect(process.kill).toHaveBeenCalledWith(-4242, 'SIGKILL');
-    expect(actual).toEqual({ answer: '', stats: null, timedOut: true });
+    expect(actual).toEqual({
+      answer: '',
+      stats: null,
+      timedOut: true,
+      truncated: false,
+    });
   });
 
   it('rejects with stderr when the command fails', async () => {

@@ -11,16 +11,26 @@ export let __;
 
 const ADAPTERS = { openai, anthropic };
 
+export const TRUNCATED_MESSAGE =
+  'The model reply was cut off at the token limit';
+
 /**
  * Send a prompt to a model and return its reply
  * @param {object} options - Options
  * @param {string} options.model - Identifier, like groq/openai/gpt-oss-120b
  * @param {string} [options.system] - System prompt
  * @param {string} options.prompt - User prompt
- * @returns {Promise<string>} The reply text
+ * @returns {Promise<string>} The reply text. Throws when the reply was cut off at the token limit
  */
 export async function llmPrompt({ model, system, prompt }) {
-  const { text } = await llmPromptWithStats({ model, system, prompt });
+  const { text, truncated } = await llmPromptWithStats({
+    model,
+    system,
+    prompt,
+  });
+  if (truncated) {
+    throw new Error(TRUNCATED_MESSAGE);
+  }
   return text;
 }
 
@@ -30,7 +40,7 @@ export async function llmPrompt({ model, system, prompt }) {
  * @param {string} options.model - Identifier, like groq/openai/gpt-oss-120b
  * @param {string} [options.system] - System prompt
  * @param {string} options.prompt - User prompt
- * @returns {Promise<{text: string, stats: object}>} The reply text, and the stats: model, durationMs, inputTokens, outputTokens, cost
+ * @returns {Promise<{text: string, truncated: boolean, stats: object}>} The reply text, whether it was cut off at the token limit, and the stats: model, durationMs, inputTokens, outputTokens, cost. A cut-off reply has an empty text
  */
 export async function llmPromptWithStats({ model, system, prompt }) {
   const config = await __.loadConfig();
@@ -53,12 +63,14 @@ export async function llmPromptWithStats({ model, system, prompt }) {
   const response = await __.callModel(request);
   const durationMs = performance.now() - start;
 
-  const text = adapter.parseReply(response);
+  const truncated = adapter.isTruncated(response);
+  const text = truncated ? '' : adapter.parseReply(response);
   const { inputTokens, outputTokens } = adapter.parseUsage(response);
   const price = await __.findPrice(resolved);
   const cost = computeCost({ inputTokens, outputTokens, price });
   return {
     text,
+    truncated,
     stats: {
       model: `${resolved.providerName}/${resolved.model}`,
       durationMs,

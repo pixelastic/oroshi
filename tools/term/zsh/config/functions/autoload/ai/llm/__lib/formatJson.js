@@ -6,9 +6,10 @@ import { _ } from 'golgoth';
  * @param {string} options.text - Reply text
  * @param {object} options.stats - Stats of the call, as returned by llmPromptWithStats
  * @param {boolean} options.withStats - Add the stats to the object
+ * @param {boolean} [options.truncated] - The reply was cut off at the token limit, printed with the stats
  * @returns {string} The JSON object
  */
-export function formatJson({ text, stats, withStats }) {
+export function formatJson({ text, stats, withStats, truncated = false }) {
   if (!withStats) {
     return JSON.stringify({ response: text });
   }
@@ -21,6 +22,7 @@ export function formatJson({ text, stats, withStats }) {
 
   return JSON.stringify({
     response: text,
+    truncated,
     stats: {
       model,
       durationMs: Math.round(durationMs),

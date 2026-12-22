@@ -20,6 +20,7 @@ describe('formatJson', () => {
       withStats: true,
       expected: {
         response: 'ok',
+        truncated: false,
         stats: {
           model: 'groq/openai/gpt-oss-120b',
           durationMs: 2000,
@@ -55,6 +56,25 @@ describe('formatJson', () => {
     );
 
     expect(actual).toHaveProperty('stats.tokensPerSecond', null);
+  });
+
+  it.each([
+    {
+      title: 'prints the truncated flag with stats',
+      input: { truncated: true },
+      expected: true,
+    },
+    {
+      title: 'prints truncated false by default',
+      input: {},
+      expected: false,
+    },
+  ])('$title', ({ input, expected }) => {
+    const actual = JSON.parse(
+      formatJson({ text: '', stats, withStats: true, ...input }),
+    );
+
+    expect(actual).toHaveProperty('truncated', expected);
   });
 
   it('keeps quotes and newlines of the reply intact', () => {

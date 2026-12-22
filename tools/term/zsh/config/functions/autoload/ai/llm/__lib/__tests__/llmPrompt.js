@@ -33,6 +33,24 @@ describe('llmPrompt', () => {
     });
   });
 
+  it('throws for a reply cut off at the token limit', async () => {
+    __.callModel.mockReturnValue({
+      choices: [{ finish_reason: 'length', message: { content: null } }],
+    });
+
+    let actual = null;
+    try {
+      await llmPrompt({ model: 'groq/openai/gpt-oss-120b', prompt: 'say ok' });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty(
+      'message',
+      'The model reply was cut off at the token limit',
+    );
+  });
+
   it('returns the reply text of the model', async () => {
     const actual = await llmPrompt({
       model: 'groq/openai/gpt-oss-120b',
@@ -238,5 +256,60 @@ describe('llmPromptWithStats', () => {
       }),
     );
     expect(actual.stats.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('returns truncated false for a complete reply', async () => {
+    const actual = await llmPromptWithStats({
+      model: 'groq/openai/gpt-oss-120b',
+      prompt: 'say ok',
+    });
+
+    expect(actual).toHaveProperty('truncated', false);
+  });
+
+  it('returns truncated true, an empty text and the stats for a cut-off reply', async () => {
+    __.callModel.mockReturnValue({
+      choices: [{ finish_reason: 'length', message: { content: null } }],
+      usage: { prompt_tokens: 1000000, completion_tokens: 500000 },
+    });
+
+    const actual = await llmPromptWithStats({
+      model: 'groq/openai/gpt-oss-120b',
+      prompt: 'say ok',
+    });
+
+    expect(actual).toHaveProperty('truncated', true);
+    expect(actual).toHaveProperty('text', '');
+    expect(actual).toHaveProperty(
+      'stats',
+      expect.objectContaining({
+        model: 'groq/openai/gpt-oss-120b',
+        inputTokens: 1000000,
+        outputTokens: 500000,
+        cost: 2,
+      }),
+    );
+    expect(actual.stats.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('still throws on an empty reply that is not cut off', async () => {
+    __.callModel.mockReturnValue({
+      choices: [{ finish_reason: 'stop', message: { content: '' } }],
+    });
+
+    let actual = null;
+    try {
+      await llmPromptWithStats({
+        model: 'groq/openai/gpt-oss-120b',
+        prompt: 'say ok',
+      });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty(
+      'message',
+      'No text in the model reply (finish_reason: stop)',
+    );
   });
 });

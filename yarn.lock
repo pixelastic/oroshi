@@ -1776,7 +1776,6 @@ __metadata:
   resolution: "@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib"
   dependencies:
     bottleneck: "npm:2.19.5"
-    undici: "npm:8.14.1"
   languageName: unknown
   linkType: soft
 
@@ -11425,13 +11424,6 @@ __metadata:
   version: 5.26.5
   resolution: "undici-types@npm:5.26.5"
   checksum: 10c0/bb673d7876c2d411b6eb6c560e0c571eef4a01c1c19925175d16e3a30c4c428181fb8d7ae802a261f283e4166a0ac435e2f505743aa9e45d893f9a3df017b501
-  languageName: node
-  linkType: hard
-
-"undici@npm:8.14.1":
-  version: 8.14.1
-  resolution: "undici@npm:8.14.1"
-  checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
   languageName: node
   linkType: hard
 

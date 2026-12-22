@@ -9,7 +9,7 @@ export let __;
  * @param {string} options.path - Full path of the Model, like groq/openai/gpt-oss-120b
  * @param {string} options.prompt - Prompt to send
  * @param {number} options.timeoutMs - Time after which the call is killed
- * @returns {Promise<{answer: string, stats: object|null, timedOut: boolean}>} The reply and the stats of the call. A call that times out has an empty answer and no stats
+ * @returns {Promise<{answer: string, stats: object|null, timedOut: boolean, truncated: boolean}>} The reply and the stats of the call, and whether the reply was cut off at the token limit. A call that times out has an empty answer and no stats
  */
 export function promptModel({ path, prompt, timeoutMs }) {
   // The child is a group leader, so the timeout also reaches what it spawned
@@ -48,7 +48,7 @@ export function promptModel({ path, prompt, timeoutMs }) {
     child.on('close', (exitCode) => {
       clearTimeout(timer);
       if (timedOut) {
-        resolve({ answer: '', stats: null, timedOut });
+        resolve({ answer: '', stats: null, timedOut, truncated: false });
         return;
       }
       if (exitCode !== 0) {
@@ -58,8 +58,8 @@ export function promptModel({ path, prompt, timeoutMs }) {
         return;
       }
       try {
-        const { response, stats } = JSON.parse(stdout);
-        resolve({ answer: response, stats, timedOut });
+        const { response, stats, truncated = false } = JSON.parse(stdout);
+        resolve({ answer: response, stats, timedOut, truncated });
       } catch {
         reject(new Error(`llm-prompt printed no JSON: ${stdout.trim()}`));
       }

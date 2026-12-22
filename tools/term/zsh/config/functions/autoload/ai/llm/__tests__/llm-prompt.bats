@@ -220,3 +220,29 @@ BASH
   [[ "$status" -eq 1 ]]
   [[ "$output" != "" ]]
 }
+
+@test "--json --stats prints the truncated flag of a cut-off reply, and exits with 0" {
+  node() {
+    cat > /dev/null
+    echo '{"response":"","stats":{"outputTokens":16384},"truncated":true}'
+  }
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --json --stats 'say ok'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.truncated' <<<"$output")" == "true" ]]
+  [[ "$(jq --raw-output '.stats.outputTokens' <<<"$output")" == "16384" ]]
+}
+
+@test "fails on a cut-off reply without --json" {
+  node() {
+    cat > /dev/null
+    echo "The model reply was cut off at the token limit" >&2
+    return 1
+  }
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --stats 'say ok' 2>&1"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == "The model reply was cut off at the token limit" ]]
+}
