@@ -12,13 +12,4 @@ claude mcp add \
   https://mcp.algolia.com/1/docsearch/mcp
 # }}}
 
-# Make.com {{{
-# Interact with make.com
-claude mcp add \
-  --scope user \
-  make \
-  --transport http \
-  https://mcp.make.com/stream
-# }}}
-
 "${0:h}/deploy"
