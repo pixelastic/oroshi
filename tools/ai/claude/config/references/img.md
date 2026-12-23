@@ -11,7 +11,8 @@ Use these helpers instead of raw `convert` and ImageMagick commands.
 - `gif2jpg`: Convert gif files to jpg
 - `gif2png`: Convert gif files to png
 - `img-color-count`: Returns the number of different images in an image palette
-- `img-convert`: Convert images from one format to another
+- `img-convert`: Convert one image into another format
+  (`img-convert <input> <output>`)
 - `img-darken`: Darken images
 - `img-dimensions`: Outputs dimensions of one image
 - `img-display`: Display an image in the terminal

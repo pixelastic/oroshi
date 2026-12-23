@@ -65,7 +65,8 @@ __ = {
     }
 
     const jpgPath = copyPath.replace(/\.[^.]+$/, '.jpg');
-    await __.zsh('img-convert --force --to jpg "$@"', copyPath);
+    const extension = extname(copyPath).slice(1).toLowerCase();
+    await __.zsh(`${extension}2jpg --force "$@"`, copyPath);
     await __.imgMin(jpgPath);
     return (await __.fileSize(jpgPath)) <= MAX_IMAGE_BYTES ? jpgPath : null;
   },

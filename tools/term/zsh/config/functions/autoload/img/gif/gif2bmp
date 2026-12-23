@@ -3,4 +3,9 @@
 # $ gif2bmp ./*.gif
 source help-check || return 0
 setopt local_options err_return
-img-convert --from gif --to bmp "$@"
+
+# Usage: gif-to-bmp <input> <output>
+function gif-to-bmp() {
+  img-convert "$1" "$2"
+}
+convert-run gif-to-bmp "$@"

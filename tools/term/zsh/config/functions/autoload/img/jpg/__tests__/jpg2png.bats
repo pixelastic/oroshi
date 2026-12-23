@@ -1,7 +1,6 @@
 bats_load_library 'helper'
 
 setup() {
-	bats_disable_worktree_aware
 	bats_tmp_dir
 	magick -size 10x10 xc:red "$BATS_TMP_DIR/a.jpg"
 }
@@ -10,6 +9,7 @@ setup() {
 	bats_run_zsh "jpg2png $BATS_TMP_DIR/a.jpg"
 	[[ "$status" -eq 0 ]]
 	[[ -s "$BATS_TMP_DIR/a.png" ]]
+	[[ "$(file --brief --mime-type "$BATS_TMP_DIR/a.png")" == "image/png" ]]
 }
 
 @test "jpg2png fails on an input of the wrong extension" {

@@ -3,4 +3,9 @@
 # $ avif2png ./*.avif
 source help-check || return 0
 setopt local_options err_return
-img-convert --from avif --to png "$@"
+
+# Usage: avif-to-png <input> <output>
+function avif-to-png() {
+  img-convert "$1" "$2"
+}
+convert-run avif-to-png "$@"

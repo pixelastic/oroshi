@@ -1,7 +1,6 @@
 bats_load_library 'helper'
 
 setup() {
-	bats_disable_worktree_aware
 	bats_tmp_dir
 	magick -size 10x10 xc:red "$BATS_TMP_DIR/a.png"
 }
@@ -10,6 +9,7 @@ setup() {
 	bats_run_zsh "png2jpg $BATS_TMP_DIR/a.png"
 	[[ "$status" -eq 0 ]]
 	[[ -s "$BATS_TMP_DIR/a.jpg" ]]
+	[[ "$(file --brief --mime-type "$BATS_TMP_DIR/a.jpg")" == "image/jpeg" ]]
 }
 
 @test "png2jpg converts every input" {

@@ -3,4 +3,9 @@
 # $ jpg2bmp ./*.jpg
 source help-check || return 0
 setopt local_options err_return
-img-convert --from jpg --to bmp "$@"
+
+# Usage: jpg-to-bmp <input> <output>
+function jpg-to-bmp() {
+  img-convert "$1" "$2"
+}
+convert-run jpg-to-bmp "$@"

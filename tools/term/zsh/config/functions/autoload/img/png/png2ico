@@ -3,4 +3,9 @@
 # $ png2ico ./*.png
 source help-check || return 0
 setopt local_options err_return
-img-convert --from png --to ico "$@"
+
+# Usage: png-to-ico <input> <output>
+function png-to-ico() {
+  img-convert "$1" "$2"
+}
+convert-run png-to-ico "$@"

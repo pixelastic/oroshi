@@ -1,15 +1,17 @@
 # Convert DDS texture files to PNG format
+# Each image is flipped vertically. An existing output is skipped, unless --force
 # Usage:
 # $ dds2png file.dds            # Convert one file
 # $ dds2png file1.dds file2.dds # Convert several files
 source help-check || return 0
 setopt local_options err_return
 
-for dds in $@; do
-  convert \
+# Usage: dds-to-png <input> <output>
+function dds-to-png() {
+  magick \
+    "$1" \
     -rotate 180 \
     -flop \
-    "$dds" \
-    "${dds:a:r}.png"
-  echo "✔ ${dds:r} converted to png"
-done
+    "$2"
+}
+convert-run dds-to-png "$@"

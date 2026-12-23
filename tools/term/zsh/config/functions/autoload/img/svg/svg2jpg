@@ -3,4 +3,9 @@
 # $ svg2jpg ./*.svg
 source help-check || return 0
 setopt local_options err_return
-img-convert --from svg --to jpg "$@"
+
+# Usage: svg-to-jpg <input> <output>
+function svg-to-jpg() {
+  img-convert "$1" "$2"
+}
+convert-run svg-to-jpg "$@"

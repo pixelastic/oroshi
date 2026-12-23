@@ -3,4 +3,9 @@
 # $ png2gif ./*.png
 source help-check || return 0
 setopt local_options err_return
-img-convert --from png --to gif "$@"
+
+# Usage: png-to-gif <input> <output>
+function png-to-gif() {
+  img-convert "$1" "$2"
+}
+convert-run png-to-gif "$@"

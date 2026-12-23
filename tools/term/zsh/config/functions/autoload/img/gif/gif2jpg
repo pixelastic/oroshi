@@ -3,4 +3,9 @@
 # $ gif2jpg ./*.gif
 source help-check || return 0
 setopt local_options err_return
-img-convert --from gif --to jpg "$@"
+
+# Usage: gif-to-jpg <input> <output>
+function gif-to-jpg() {
+  img-convert "$1" "$2"
+}
+convert-run gif-to-jpg "$@"

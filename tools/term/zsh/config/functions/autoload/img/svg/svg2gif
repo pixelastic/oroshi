@@ -3,4 +3,9 @@
 # $ svg2gif ./*.svg
 source help-check || return 0
 setopt local_options err_return
-img-convert --from svg --to gif "$@"
+
+# Usage: svg-to-gif <input> <output>
+function svg-to-gif() {
+  img-convert "$1" "$2"
+}
+convert-run svg-to-gif "$@"

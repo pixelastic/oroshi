@@ -3,4 +3,9 @@
 # $ png2bmp ./*.png
 source help-check || return 0
 setopt local_options err_return
-img-convert --from png --to bmp "$@"
+
+# Usage: png-to-bmp <input> <output>
+function png-to-bmp() {
+  img-convert "$1" "$2"
+}
+convert-run png-to-bmp "$@"

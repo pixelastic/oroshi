@@ -3,4 +3,9 @@
 # $ png2jpg ./*.png
 source help-check || return 0
 setopt local_options err_return
-img-convert --from png --to jpg "$@"
+
+# Usage: png-to-jpg <input> <output>
+function png-to-jpg() {
+  img-convert "$1" "$2"
+}
+convert-run png-to-jpg "$@"

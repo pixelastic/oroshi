@@ -1,7 +1,6 @@
 bats_load_library 'helper'
 
 setup() {
-	bats_disable_worktree_aware
 	bats_tmp_dir
 	printf "%s" "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\" fill=\"red\"/></svg>" > "$BATS_TMP_DIR/a.svg"
 }
@@ -10,6 +9,7 @@ setup() {
 	bats_run_zsh "svg2gif $BATS_TMP_DIR/a.svg"
 	[[ "$status" -eq 0 ]]
 	[[ -s "$BATS_TMP_DIR/a.gif" ]]
+	[[ "$(file --brief --mime-type "$BATS_TMP_DIR/a.gif")" == "image/gif" ]]
 }
 
 @test "svg2gif fails on an input of the wrong extension" {

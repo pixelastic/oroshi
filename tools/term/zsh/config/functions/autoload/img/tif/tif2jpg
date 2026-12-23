@@ -3,4 +3,9 @@
 # $ tif2jpg ./*.tif
 source help-check || return 0
 setopt local_options err_return
-img-convert --from tif --to jpg "$@"
+
+# Usage: tif-to-jpg <input> <output>
+function tif-to-jpg() {
+  img-convert "$1" "$2"
+}
+convert-run tif-to-jpg "$@"

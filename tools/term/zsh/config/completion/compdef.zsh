@@ -192,6 +192,8 @@ compdef "_files -g '*.svg'" \
   svg2png
 compdef "_files -g '*.{tif,tiff}'" \
   tif2jpg
+compdef "_files -g '*.dds'" \
+  dds2png
 compdef "_files -g '*.avif'" \
   avif2png
 compdef "_files -g '*.webp'" \
