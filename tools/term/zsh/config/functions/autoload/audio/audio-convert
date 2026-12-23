@@ -1,0 +1,28 @@
+# Convert one audio or video file into an audio file, without the video
+# An MP3 output is encoded with libmp3lame, at its highest variable quality
+# Usage:
+# $ audio-convert input.ogg output.mp3
+source help-check || return 0
+setopt local_options err_return
+
+local input=$1
+local output=$2
+local ffmpegArgs=()
+
+if [[ ${(L)output:e} == "mp3" ]]; then
+  ffmpegArgs+=(
+    -codec:a libmp3lame
+    -qscale:a 0
+  )
+fi
+
+# -nostdin: do not swallow the caller's stdin
+# -hide_banner, -loglevel error: print nothing unless conversion fails
+ffmpeg \
+  -nostdin \
+  -hide_banner \
+  -loglevel error \
+  -i "$input" \
+  -vn \
+  $ffmpegArgs \
+  "$output"

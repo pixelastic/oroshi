@@ -26,9 +26,16 @@ setup() {
   [[ -s "$BATS_TMP_DIR/b.mp3" ]]
 }
 
-@test "overwrites an existing mp3 without prompting" {
+@test "skips an existing mp3" {
   echo "stale" > "$BATS_TMP_DIR/a.mp3"
   bats_run_zsh "ogg2mp3 $BATS_TMP_DIR/a.ogg </dev/null"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/a.mp3")" == "stale" ]]
+}
+
+@test "overwrites an existing mp3 with --force" {
+  echo "stale" > "$BATS_TMP_DIR/a.mp3"
+  bats_run_zsh "ogg2mp3 --force $BATS_TMP_DIR/a.ogg </dev/null"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/a.mp3")" != "stale" ]]
 }

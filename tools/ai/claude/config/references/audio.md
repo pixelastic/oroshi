@@ -2,6 +2,8 @@
 
 Use these helpers instead of raw `ffmpeg` pipelines on audio.
 
+- `audio-convert`: Convert an audio or video file into an audio file, as a
+  high-quality MP3 for an MP3 output
 - `audio-duration`: Get the duration of an audio/video file in seconds
 - `audio-play`: Play an audio file
 - `audio-play-oroshi`: Play a sound from the oroshi sounds directory

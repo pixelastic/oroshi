@@ -1,35 +1,13 @@
 # Convert OGG files to MP3, next to the source (source is kept)
 # Usage:
-# $ ogg2mp3 file.ogg             # Creates file.mp3
-# $ ogg2mp3 a.ogg b.ogg          # Creates a.mp3 and b.mp3
+# $ ogg2mp3 ./*.ogg                        # Convert each file next to its source
+# $ ogg2mp3 --force ./*.ogg                # Overwrite existing outputs
+# $ ogg2mp3 --output out.mp3 ./file.ogg    # Choose the output path (one input)
 source help-check || return 0
 setopt local_options err_return
 
-# Nothing to convert without input
-if [[ $# -eq 0 ]]; then
-  echoerr "Usage: ogg2mp3 <file.ogg>..."
-  return 1
-fi
-
-local input
-for input in "$@"; do
-  # Fail early on a missing input file
-  if [[ ! -f "$input" ]]; then
-    echoerr "ogg2mp3: file not found: $input"
-    return 1
-  fi
-
-  # -nostdin: do not swallow the loop's stdin
-  # -y: overwrite an existing mp3 without prompting
-  # -hide_banner, -loglevel error: print nothing unless conversion fails
-  ffmpeg \
-    -hide_banner \
-    -loglevel error \
-    -nostdin \
-    -y \
-    -i "$input" \
-    -vn \
-    -codec:a libmp3lame \
-    -qscale:a 0 \
-    "${input:a:r}.mp3"
-done
+# Usage: ogg-to-mp3 <input> <output>
+function ogg-to-mp3() {
+  audio-convert "$1" "$2"
+}
+convert-run ogg-to-mp3 "$@"
