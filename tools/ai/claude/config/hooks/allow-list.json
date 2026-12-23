@@ -778,6 +778,7 @@
   "ssh mario",
   "ssh mario-algolia",
   "ssh mock",
+  "ssh-add -l",
   "ssh-mock-start",
   "ssh-mock-stop",
   "ss",
