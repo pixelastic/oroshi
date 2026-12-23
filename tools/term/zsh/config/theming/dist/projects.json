@@ -679,7 +679,7 @@
     "icon": "❯ ",
     "path": "~/local/dev/projects/firost"
   },
-  "flint.gorgefeu": {
+  "flint-gorgefeu": {
     "foreground": {
       "ansi": 105,
       "hex": "#ea580c",
