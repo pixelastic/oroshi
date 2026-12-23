@@ -5,33 +5,28 @@
 source help-check || return 0
 setopt local_options err_return
 
-for file in "$@"; do
-  local filepath="${file:a}"
-
-  # Skip non-existent or non-HTML files
-  [[ ! -f "$filepath" ]] && continue
-  [[ "${filepath:e}" != "html" ]] && continue
-
-  local dirname="${filepath:h}"
-  local basename="${filepath:t:r}"
-  local output="${dirname}/${basename}.pdf"
-
+# Usage: html-to-pdf <input> <output>
+function html-to-pdf() {
   # wkhtmltopdf has issues with UTF-8 filenames — use temp files
-  local tmpInput="${dirname}/__html2pdf_tmp__$(md5sum <<< "$filepath" | cut -d ' ' -f 1).html"
-  local tmpOutput="${tmpInput:r}.pdf"
+  local temporaryInput="${1:h}/__html2pdf_tmp__$(md5sum <<< "$1" | cut -d ' ' -f 1).html"
+  local temporaryOutput="${temporaryInput:r}.pdf"
 
-  cp "$filepath" "$tmpInput"
+  cp "$1" "$temporaryInput"
 
-  echo "Converting ${filepath:t}"
+  echo "Converting ${1:t}"
+  local exitCode=0
   wkhtmltopdf \
     --margin-top 0 \
     --margin-right 0 \
     --margin-bottom 0 \
     --margin-left 0 \
-    "file://${tmpInput}" \
-    "$tmpOutput" \
-    2>/dev/null
+    "file://${temporaryInput}" \
+    "$temporaryOutput" \
+    2>/dev/null \
+    && mv "$temporaryOutput" "$2" \
+    || exitCode=$?
 
-  mv "$tmpOutput" "$output"
-  rm "$tmpInput"
-done
+  rm --force "$temporaryInput" "$temporaryOutput"
+  return $exitCode
+}
+convert-run html-to-pdf "$@"

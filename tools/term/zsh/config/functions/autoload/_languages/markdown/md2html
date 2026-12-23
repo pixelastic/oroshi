@@ -5,14 +5,15 @@
 source help-check || return 0
 setopt local_options err_return
 
-for file in $@; do
+# Usage: md-to-html <input> <output>
+function md-to-html() {
   pandoc \
     --standalone \
     --embed-resources \
-    --resource-path "${file:a:h}" \
+    --resource-path "${1:h}" \
     --css "https://cdn.jsdelivr.net/npm/sakura.css/css/sakura-dark.css" \
-    --metadata title="${file:t:r}" \
-    "$file" \
-    -o "${file:a:r}.html"
-  echo "✔ ${file:r} converted to html"
-done
+    --metadata title="${1:t:r}" \
+    "$1" \
+    -o "$2"
+}
+convert-run md-to-html "$@"

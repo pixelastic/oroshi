@@ -3,8 +3,9 @@
 # $ mobi2epub ./book.mobi     # Convert to book.epub
 source help-check || return 0
 setopt local_options err_return
-for input in $@; do
-  local mobiFilepath=${input:a}
-  local epubFilepath="${epubFilepath:r}.epub"
-  ebook-convert "$mobiFilepath" "$epubFilepath"
-done
+
+# Usage: mobi-to-epub <input> <output>
+function mobi-to-epub() {
+  ebook-convert "$1" "$2"
+}
+convert-run mobi-to-epub "$@"

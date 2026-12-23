@@ -4,10 +4,14 @@
 source help-check || return 0
 setopt local_options err_return
 
-for input in $@; do
-  local epubFilepath="${input:a}"
-  local txtFilepath="${epubFilepath:r}.txt"
-  local mdFilepath="${epubFilepath:r}.md"
-  ebook-convert "$epubFilepath" "$txtFilepath"
-  mv "$txtFilepath" "$mdFilepath"
-done
+# Usage: epub-to-md <input> <output>
+function epub-to-md() {
+  # ebook-convert picks the format from the extension, and has no .md output
+  local txtPath="${2:r}.txt"
+
+  local exitCode=0
+  ebook-convert "$1" "$txtPath" && mv "$txtPath" "$2" || exitCode=$?
+  rm --force "$txtPath"
+  return $exitCode
+}
+convert-run epub-to-md "$@"

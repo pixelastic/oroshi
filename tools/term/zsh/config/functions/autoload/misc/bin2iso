@@ -2,7 +2,7 @@
 # Usage:
 # $ bin2iso file.bin
 source help-check || return 0
-setopt local_options err_return
+setopt local_options bare_glob_qual err_return
 
 # bchunk is required
 if [[ "$(which bchunk)" == "" ]]; then
@@ -11,36 +11,51 @@ if [[ "$(which bchunk)" == "" ]]; then
   return
 fi
 
-local binFile=${1:a}
+# Usage: any-to-iso <input> <output>
+function any-to-iso() {
+  local binFile="$1"
 
-# Input must be a .bin, .raw, or .img file
-if [[ ! ${binFile:e} =~ '(bin|raw|img)' ]]; then
-  echo "You must select a .bin file as input"
-  return 1
-fi
+  # Input must be a .bin, .raw, or .img file
+  if [[ ! ${(L)binFile:e} =~ '^(bin|raw|img)$' ]]; then
+    echoerr "✘ You must select a .bin, .raw or .img file as input"
+    return 1
+  fi
 
-# Find a matching .cue file, or create a temporary one
-local cueFile=${binFile:r}.cue
-local isCueTemporary=0
-if [[ ! -r $cueFile ]]; then
-  echo "WARNING : Unable to find matching .cue file, creating one"
-  {
-    echo "FILE \"${binFile:t}\" BINARY"
-    echo "TRACK 01 MODE1/2352"
-    echo "INDEX 01 00:00:00"
-  } > $cueFile
-  isCueTemporary=1
-fi
+  # Find a matching .cue file, or create a temporary one
+  local cueFile=${binFile:r}.cue
+  local isCueTemporary=0
+  if [[ ! -r $cueFile ]]; then
+    echo "WARNING : Unable to find matching .cue file, creating one"
+    {
+      echo "FILE \"${binFile:t}\" BINARY"
+      echo "TRACK 01 MODE1/2352"
+      echo "INDEX 01 00:00:00"
+    } > $cueFile
+    isCueTemporary=1
+  fi
 
-# Convert bin to iso
-local outputPrefix=${binFile:t:r}
-cd ${binFile:h}
-bchunk $binFile $cueFile $outputPrefix
+  # Convert bin to iso, in a folder next to the output as images are large
+  local workDirectory="$(mktemp --directory --tmpdir="${2:h}" .bin2iso.XXXXXX)"
+  local exitCode=0
+  # bchunk creates files suffixed with 01, remove that
+  bchunk "$binFile" "$cueFile" "$workDirectory/track" \
+    && mv "$workDirectory/track01.iso" "$2" \
+    || exitCode=$?
 
-# bchunk creates files suffixed with 01, remove that
-mv "${binFile:r}01.iso" "${binFile:r}.iso"
+  # A multi-track cue gives other files, kept next to the source
+  local otherTracks=("$workDirectory"/track<->.*(N))
+  if [[ $exitCode == 0 ]]; then
+    local otherTrack
+    for otherTrack in $otherTracks; do
+      mv --force "$otherTrack" "${binFile:r}${${otherTrack:t}#track}" || exitCode=$?
+    done
+  fi
+  rm --force --recursive "$workDirectory"
 
-# Clean up temporary cue file
-if [[ $isCueTemporary == "1" ]]; then
-  rm $cueFile
-fi
+  # Clean up temporary cue file
+  if [[ $isCueTemporary == "1" ]]; then
+    rm $cueFile
+  fi
+  return $exitCode
+}
+convert-run any-to-iso "$@"

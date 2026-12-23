@@ -1,10 +1,11 @@
 # Convert an epub to mobi
 # Usage:
-# $epub2mobi ./book.epub     # Convert to book.mobi
+# $ epub2mobi ./book.epub     # Convert to book.mobi
 source help-check || return 0
 setopt local_options err_return
-for input in $@; do
-  local epubFilepath=${input:a}
-  local mobiFilepath="${epubFilepath:r}.mobi"
-  ebook-convert "$epubFilepath" "$mobiFilepath"
-done
+
+# Usage: epub-to-mobi <input> <output>
+function epub-to-mobi() {
+  ebook-convert "$1" "$2"
+}
+convert-run epub-to-mobi "$@"

@@ -12,7 +12,6 @@ zparseopts -E -D \
 
 local isKeepLayout=${#flagKeepLayout}
 local pages=${flagPages[2]}
-local files=("$@")
 
 # Get first/last pages to extract {{{
 local pageStart=""
@@ -27,48 +26,31 @@ if [[ "$pages" =~ ^([0-9]+)-([0-9]+)$ ]]; then
 fi
 # }}}
 
-for inputFilepath in $files; do
-  local inputFilepath=${inputFilepath:a}
-
-  if ! is-pdf "$inputFilepath"; then
-    continue
-  fi
-
-  local dirpath=${inputFilepath:h}
-  local filepathBasename=${inputFilepath:t:r}
-  local pageCount=$(pdf-page-count "$inputFilepath")
-
+# Usage: pdf-to-txt <input> <output>
+function pdf-to-txt() {
   local resolvedPageStart="$pageStart"
   local resolvedPageEnd="$pageEnd"
 
   # Check pages are within bounds {{{
   if [[ "$pages" != "" ]]; then
+    local pageCount=$(pdf-page-count "$1")
+
     if [[ "$pageStart" == "last" ]]; then
       resolvedPageStart="$pageCount"
       resolvedPageEnd="$pageCount"
     fi
 
     if [[ $resolvedPageStart -gt $pageCount ]]; then
-      echoerr "Error: Page $resolvedPageStart not found. ${inputFilepath:t} has $pageCount pages."
-      continue
+      echoerr "Error: Page $resolvedPageStart not found. ${1:t} has $pageCount pages."
+      return 1
     fi
 
     if [[ $resolvedPageEnd -gt $pageCount ]]; then
-      echoerr "Error: Page $resolvedPageEnd not found. ${inputFilepath:t} has $pageCount pages."
-      continue
+      echoerr "Error: Page $resolvedPageEnd not found. ${1:t} has $pageCount pages."
+      return 1
     fi
   fi
   # }}}
-
-  local outputFilepath="${dirpath}/${filepathBasename}.txt"
-  if [[ "$pages" != "" ]]; then
-    outputFilepath="${dirpath}/${filepathBasename}_${pages}.txt"
-  fi
-
-  # Skip if output already exists
-  if [[ -f "$outputFilepath" ]]; then
-    continue
-  fi
 
   local knownErrorsPattern='Syntax Warning: Invalid Font Weight'
 
@@ -79,8 +61,8 @@ for inputFilepath in $files; do
 
   pdftotext \
     $pdftextArgs \
-    "$inputFilepath" \
-    - \
-    2> >(grep --invert-match "${knownErrorsPattern}" >&2) \
-    >"$outputFilepath"
-done
+    "$1" \
+    "$2" \
+    2> >(grep --invert-match "${knownErrorsPattern}" >&2)
+}
+convert-run pdf-to-txt "$@"
