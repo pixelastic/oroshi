@@ -2,6 +2,7 @@
 
 Use these helpers instead of raw `ffmpeg` pipelines on video.
 
+- `avi2mp4`: Convert avi files to mp4
 - `mkv2mp4`: Convert an mkv file to its mp4 format
 - `mkv2srt`: Get SRT subtitles from MKV files, extracting the embedded track or
   else transcribing the audio
@@ -21,6 +22,8 @@ Use these helpers instead of raw `ffmpeg` pipelines on video.
 - `subtitle-sync-video`: Print the video to sync an SRT file against
 - `vcd2mpg`: Convert VCD .bin files to .mpg format
 - `video-compress-mobile`: Compress videos to fit on a small mobile screen
+- `video-convert`: Convert one video into another format, as H.264 and AAC for
+  an MP4
 - `video-dimensions`: Outputs dimensions of one video
 - `video-duration`: Output the duration of a video, in human-readable format
 - `video-has-sound`: Check if a video file has an audio stream

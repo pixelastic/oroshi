@@ -239,6 +239,8 @@ compdef "_files -g '*.{avi,mkv,mp4,mpg}'" \
   video-stream-list \
   video-stream-remove \
   video-upload-youtube
+compdef "_files -g '*.avi'" \
+  avi2mp4
 compdef "_files -g '*.mp4'" \
   mp42gif
 compdef "_files -g '*.mkv'" \

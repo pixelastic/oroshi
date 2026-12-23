@@ -1,0 +1,108 @@
+# Run a converter function over every input of a conversion helper
+# The function name x-to-y gives the source and target extensions. any as
+# source accepts every extension. See docs/convert/README.md
+# Every input is validated before the first conversion
+# An existing output is skipped, unless --force. The first failure stops
+# the batch, and leaves no partial output
+# Usage:
+# $ convert-run avi-to-mp4 ./*.avi                  # Convert each file next to its source
+# $ convert-run avi-to-mp4 --force ./*.avi          # Overwrite existing outputs
+# $ convert-run avi-to-mp4 --output out.mp4 a.avi   # Choose the output path (one input)
+source help-check || return 0
+setopt local_options local_traps err_return
+
+# The first argument is the converter function, the others belong to the helper
+local converter=$1
+shift
+
+zparseopts -E -D \
+  f=flagForce \
+  -force=flagForce \
+  -output:=flagOutput
+
+local isForce=${#flagForce}
+local output=${flagOutput[2]}
+local inputs=("$@")
+local sourceExtension=${converter%%-to-*}
+local targetExtension=${converter##*-to-}
+
+# Nothing to convert
+if [[ ${#inputs} == 0 ]]; then
+  echoerr "✘ No input given"
+  return 1
+fi
+
+# One output path cannot hold the result of several inputs
+if [[ $output != "" ]] && [[ ${#inputs} -gt 1 ]]; then
+  echoerr "✘ --output only works with one input"
+  return 1
+fi
+
+# --output must match the target extension
+if [[ $output != "" ]] && [[ ${(L)output:e} != "$targetExtension" ]]; then
+  echoerr "✘ $output does not have the .$targetExtension extension"
+  return 1
+fi
+
+# Validate every input before converting anything
+local input
+for input in $inputs; do
+  # Missing input
+  if [[ ! -f $input ]]; then
+    echoerr "✘ $input does not exist"
+    return 1
+  fi
+
+  # Wrong extension, unless the converter accepts any of them
+  if [[ $sourceExtension != "any" ]] && [[ ${(L)input:e} != "$sourceExtension" ]]; then
+    echoerr "✘ $input is not a .$sourceExtension file"
+    return 1
+  fi
+
+  # The output would replace the source
+  local plannedOutput=${output:-${input:r}.$targetExtension}
+  if [[ $plannedOutput -ef $input ]]; then
+    echoerr "✘ $input would be overwritten by its own conversion"
+    return 1
+  fi
+done
+
+for input in $inputs; do
+  local inputPath=${input:a}
+  local outputPath=${output:a}
+  [[ $output == "" ]] && outputPath="${inputPath:r}.${targetExtension}"
+
+  # Skip if output already exists (unless --force)
+  if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
+    echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
+    continue
+  fi
+
+  # Convert into a temporary file, so a failure never leaves a partial output.
+  # It keeps the target extension because converters pick the format from it
+  local temporaryPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.${outputPath:e}"
+
+  # Ctrl-C leaves no temporary file either
+  trap 'rm --force "$temporaryPath"; return 130' INT
+
+  # The converter stops on its first failing command. err_return, unlike
+  # err_exit, still applies when the caller runs the helper in a condition.
+  # The subshell keeps that failure from returning before the cleanup
+  local exitCode=0
+  unsetopt err_return
+  (
+    setopt err_return
+    $converter "$inputPath" "$temporaryPath"
+  )
+  exitCode=$?
+  setopt err_return
+
+  # Remove the partial output, then stop the batch
+  if [[ $exitCode != 0 ]] || [[ ! -e $temporaryPath ]]; then
+    rm --force "$temporaryPath"
+    echoerr "✘ Failed to convert $input"
+    return 1
+  fi
+
+  mv --force "$temporaryPath" "$outputPath"
+done

@@ -1,0 +1,13 @@
+# Convert avi files to mp4
+# Usage:
+# $ avi2mp4 ./*.avi                        # Convert each file next to its source
+# $ avi2mp4 --force ./*.avi                # Overwrite existing outputs
+# $ avi2mp4 --output out.mp4 ./file.avi    # Choose the output path (one input)
+source help-check || return 0
+setopt local_options err_return
+
+# Usage: avi-to-mp4 <input> <output>
+function avi-to-mp4() {
+  video-convert "$1" "$2"
+}
+convert-run avi-to-mp4 "$@"

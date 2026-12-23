@@ -1,0 +1,31 @@
+# Convert one video into another format
+# An MP4 output holds H.264 (yuv420p) video and AAC audio, so browsers play it
+# Usage:
+# $ video-convert input.avi output.mp4
+source help-check || return 0
+setopt local_options err_return
+
+local input=$1
+local output=$2
+local ffmpegArgs=()
+
+if [[ ${(L)output:e} == "mp4" ]]; then
+  ffmpegArgs+=(
+    -codec:v libx264
+    -pix_fmt yuv420p
+    # libx264 refuses odd dimensions, so crop the extra row or column
+    -filter:v "crop=trunc(iw/2)*2:trunc(ih/2)*2"
+    -codec:a aac
+    # Put the index first, so playback starts before the download ends
+    -movflags +faststart
+  )
+fi
+
+ffmpeg \
+  -nostdin \
+  -hide_banner \
+  -loglevel error \
+  -stats \
+  -i "$input" \
+  $ffmpegArgs \
+  "$output"
