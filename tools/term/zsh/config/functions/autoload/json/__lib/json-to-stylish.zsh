@@ -1,4 +1,3 @@
-# Defines json-to-stylish() for use by the linters
 # Convert unified lint JSON to stylish terminal output
 # Reads JSON array from stdin, groups violations by file with aligned columns
 # File paths are displayed relative to --root (or as-is if omitted)

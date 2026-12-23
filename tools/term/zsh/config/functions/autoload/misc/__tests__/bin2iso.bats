@@ -44,3 +44,21 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$BATS_TMP_DIR/game02.cdr")" == "audio" ]]
 }
+
+@test "bin2iso keeps an existing track, unless --force" {
+  bchunk() {
+    cp "$1" "${3}01.iso"
+    echo "audio" > "${3}02.cdr"
+  }
+  bats_mock bchunk
+  echo "mine" > "$BATS_TMP_DIR/game02.cdr"
+
+  bats_run_zsh "cd $BATS_TMP_DIR && bin2iso game.bin"
+  [[ "$status" -eq 1 ]]
+  [[ "$(cat "$BATS_TMP_DIR/game02.cdr")" == "mine" ]]
+  [[ ! -e "$BATS_TMP_DIR/game.iso" ]]
+
+  bats_run_zsh "cd $BATS_TMP_DIR && bin2iso --force game.bin"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/game02.cdr")" == "audio" ]]
+}

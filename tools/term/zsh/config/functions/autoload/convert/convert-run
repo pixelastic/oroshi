@@ -37,7 +37,7 @@ local isMultiple=${#flagMultiple}
 local inputs=("$@")
 local sourceExtension=${converter%%-to-*}
 local targetExtension=${converter##*-to-}
-TEXT_EXTENSIONS=(json csv txt md html svg srt vtt)
+local TEXT_EXTENSIONS=(json csv txt md html svg srt vtt)
 
 # Nothing to convert
 if [[ ${#inputs} == 0 ]]; then
@@ -137,8 +137,15 @@ for input in $inputs; do
     mkdir "$temporaryPath"
   fi
 
+  # Some converters write numbered frames (<name>-0.png) next to that path
+  local framePrefix="${temporaryPath:r}-"
+  local frameSuffix=".${temporaryPath:e}"
+
   # Ctrl-C leaves no temporary file either
-  trap 'rm --force --recursive "$temporaryPath" $temporaryDirectory; return 130' INT
+  trap 'rm --force --recursive "$temporaryPath" $temporaryDirectory
+    local frameFiles=("$framePrefix"<->"$frameSuffix"(N))
+    rm --force $frameFiles
+    return 130' INT
 
   # The converter stops on its first failing command. err_return, unlike
   # err_exit, still applies when the caller runs the helper in a condition.
@@ -167,6 +174,8 @@ for input in $inputs; do
   if [[ $exitCode != 0 ]] || [[ ! -e $temporaryPath ]] \
     || [[ $isMultiple == "1" && ${#producedFiles} == 0 ]]; then
     rm --force --recursive "$temporaryPath" $temporaryDirectory
+    local frameFiles=("$framePrefix"<->"$frameSuffix"(N))
+    rm --force $frameFiles
     echoerr "✘ Failed to convert $input"
     return 1
   fi

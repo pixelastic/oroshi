@@ -14,14 +14,8 @@ if [[ "$(which vcdxrip)" == "" ]]; then
   return
 fi
 
-# Usage: any-to-mpg <input> <directory>
-function any-to-mpg() {
-  # convert-run accepts any extension here, so check it
-  if [[ ${(L)1:e} != "bin" ]]; then
-    echoerr "✘ $1 is not a .bin file"
-    return 1
-  fi
-
+# Usage: bin-to-mpg <input> <directory>
+function bin-to-mpg() {
   # vcdxrip writes its files in the current folder
   cd "$2"
   vcdxrip \
@@ -30,4 +24,4 @@ function any-to-mpg() {
     --bin-file="$1" \
     --cue-file="${1:r}.cue"
 }
-convert-run --multiple any-to-mpg "$@"
+convert-run --multiple bin-to-mpg "$@"

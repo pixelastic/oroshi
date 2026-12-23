@@ -370,3 +370,10 @@ expect_no_temp_file() {
 	[[ "$status" -eq 1 ]]
 	[[ "$output" == *"--stdout"* ]]
 }
+
+@test "removes the numbered frames of a failed conversion" {
+	echo 'function txt-to-png() { echo frame >"${2:r}-0.png"; echo frame >"${2:r}-1.png" }' >>converters.zsh
+	run_convert "txt-to-png a.txt"
+	[[ "$status" -eq 1 ]]
+	expect_no_temp_file
+}

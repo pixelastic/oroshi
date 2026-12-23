@@ -4,6 +4,13 @@
 source help-check || return 0
 setopt local_options bare_glob_qual err_return
 
+# Read --force without removing it, as convert-run needs it too
+zparseopts -E \
+  f=flagForce \
+  -force=flagForce
+
+local isForce=${#flagForce}
+
 # bchunk is required
 if [[ "$(which bchunk)" == "" ]]; then
   echo "You need bchunk to convert bin files to iso"
@@ -46,6 +53,16 @@ function any-to-iso() {
   local otherTracks=("$workDirectory"/track<->.*(N))
   if [[ $exitCode == 0 ]]; then
     local otherTrack
+    # Check every track before moving any, so a refusal writes nothing
+    for otherTrack in $otherTracks; do
+      local trackPath="${binFile:r}${${otherTrack:t}#track}"
+      if [[ -e $trackPath && $isForce == "0" ]]; then
+        echoerr "✘ $trackPath already exists. Pass --force / -f to overwrite"
+        exitCode=1
+      fi
+    done
+  fi
+  if [[ $exitCode == 0 ]]; then
     for otherTrack in $otherTracks; do
       mv --force "$otherTrack" "${binFile:r}${${otherTrack:t}#track}" || exitCode=$?
     done
