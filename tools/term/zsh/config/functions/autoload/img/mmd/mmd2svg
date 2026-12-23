@@ -2,6 +2,9 @@
 # Usage:
 # $ mmd2svg ./diagram.mmd        # Writes ./diagram.svg
 # $ mmd2svg -f ./*.mmd           # Overwrites existing destinations
+# $ mmd2svg --stdout ./diagram.mmd   # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
-img-convert --from mmd --to svg "$@"
+
+source "${functions_source[$0]:A:h:h}/__lib/mmd-to-svg.zsh"
+convert-run mmd-to-svg "$@"

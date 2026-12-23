@@ -86,3 +86,13 @@ setup() {
   [[ "$status" -eq 1 ]]
   [[ ! -e "$BATS_TMP_DIR/a.png" ]]
 }
+
+@test "leaves no temporary folder when the png rendering fails" {
+  rsvg-convert() { return 1; }
+  bats_mock rsvg-convert
+
+  mkdir "$BATS_TMP_DIR/tmp"
+  bats_run_zsh "export TMPDIR=$BATS_TMP_DIR/tmp; mmd2png $BATS_TMP_DIR/a.mmd"
+  [[ "$status" -eq 1 ]]
+  [[ -z "$(find "$BATS_TMP_DIR/tmp" -name 'tmp.*')" ]]
+}

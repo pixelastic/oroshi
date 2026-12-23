@@ -4,4 +4,15 @@
 # $ mp42gif -f ./*.mp4     # Overwrites existing destinations
 source help-check || return 0
 setopt local_options err_return
-img-convert --from mp4 --to gif "$@"
+
+# Render an mp4 into an animated gif
+# Usage: mp4-to-gif <input> <output>
+function mp4-to-gif() {
+  ffmpeg \
+    -loglevel error \
+    -i "$1" \
+    -y \
+    -vf "fps=15,scale=320:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
+    "$2"
+}
+convert-run mp4-to-gif "$@"

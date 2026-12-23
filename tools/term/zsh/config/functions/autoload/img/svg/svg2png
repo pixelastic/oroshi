@@ -3,4 +3,6 @@
 # $ svg2png ./*.svg
 source help-check || return 0
 setopt local_options err_return
-img-convert --from svg --to png "$@"
+
+source "${functions_source[$0]:A:h:h}/__lib/svg-to-png.zsh"
+convert-run svg-to-png "$@"

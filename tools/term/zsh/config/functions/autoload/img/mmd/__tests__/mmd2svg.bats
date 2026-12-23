@@ -65,3 +65,10 @@ setup() {
   [[ "$status" -eq 1 ]]
   [[ ! -e "$BATS_TMP_DIR/a.svg" ]]
 }
+
+@test "prints the svg with --stdout and writes no file" {
+  bats_run_zsh "mmd2svg --stdout $BATS_TMP_DIR/a.mmd"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"<svg"* ]]
+  [[ ! -e "$BATS_TMP_DIR/a.svg" ]]
+}

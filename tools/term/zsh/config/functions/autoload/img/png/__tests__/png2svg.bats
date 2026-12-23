@@ -45,3 +45,10 @@ setup() {
 	[[ "$status" -eq 1 ]]
 	[[ ! -e "$BATS_TMP_DIR/c.svg" ]]
 }
+
+@test "png2svg --stdout prints the SVG and writes no file" {
+	bats_run_zsh "png2svg --stdout $BATS_TMP_DIR/a.png"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == *"<svg"* ]]
+	[[ ! -e "$BATS_TMP_DIR/a.svg" ]]
+}

@@ -1,6 +1,20 @@
 # Convert png files to svg
 # Usage:
 # $ png2svg ./*.png
+# $ png2svg --stdout ./file.png   # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
-img-convert --from png --to svg "$@"
+
+# Trace a png into a multi-color svg
+# Usage: png-to-svg <input> <output>
+function png-to-svg() {
+  vtracer \
+    --input "$1" \
+    --output "$2" \
+    --colormode color \
+    --mode spline \
+    --color_precision 5 \
+    --gradient_step 64 \
+    --filter_speckle 8
+}
+convert-run png-to-svg "$@"

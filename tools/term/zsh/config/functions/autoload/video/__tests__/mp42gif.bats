@@ -39,3 +39,14 @@ setup() {
 	[[ "$status" -eq 0 ]]
 	[[ "$(file --brief --mime-type "$BATS_TMP_DIR/a.gif")" == "image/gif" ]]
 }
+
+@test "mp42gif writes a GIF without the compressed mark of the video" {
+	ffmpeg \
+		-loglevel error \
+		-i "$BATS_TMP_DIR/a.mp4" \
+		-metadata comment=oroshi_compressed \
+		"$BATS_TMP_DIR/marked.mp4"
+	bats_run_zsh "mp42gif $BATS_TMP_DIR/marked.mp4"
+	[[ "$status" -eq 0 ]]
+	[[ "$(exiftool -s3 -Comment "$BATS_TMP_DIR/marked.gif")" == "" ]]
+}
