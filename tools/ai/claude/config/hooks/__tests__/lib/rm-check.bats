@@ -131,3 +131,65 @@ runAnswer() {
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.decision.behavior' 'deny'
 }
+
+# --- Limit ---
+
+# Append journal lines: <count> <session id> <age in minutes>
+seedRefusals() {
+  local date="$(date --iso-8601=seconds --date="$3 minutes ago")"
+  mkdir --parents "${journal%/*}"
+  local i
+  for ((i = 0; i < $1; i++)); do
+    printf '{"date":"%s","sessionId":"%s","decision":"deny"}\n' "$date" "$2" >> "$journal"
+  done
+}
+
+# Run rmCheckAnswer on an allowed command of session-1
+runSessionAnswer() {
+  export MOCK_VERDICT="allow"
+  runAnswer <<<'{"session_id":"session-1","tool_input":{"command":"echo hello"}}'
+  [[ "$status" -eq 0 ]]
+}
+
+@test "stays silent from the 4th refusal within 10 minutes, and journals it" {
+  local i
+  for i in 1 2 3; do
+    runSessionAnswer
+    expect_json '.hookSpecificOutput.decision.behavior' 'deny'
+  done
+  runSessionAnswer
+  [[ "$output" == "" ]]
+  [[ "$(jq --raw-output '.decision' "$journal")" == $'deny\ndeny\ndeny\nsilent' ]]
+}
+
+@test "does not count refusals older than 10 minutes" {
+  seedRefusals 2 session-1 9
+  seedRefusals 3 session-1 11
+  runSessionAnswer
+  expect_json '.hookSpecificOutput.decision.behavior' 'deny'
+  runSessionAnswer
+  [[ "$output" == "" ]]
+}
+
+@test "does not count refusals of another session" {
+  seedRefusals 2 session-1 1
+  seedRefusals 3 session-2 1
+  runSessionAnswer
+  expect_json '.hookSpecificOutput.decision.behavior' 'deny'
+  runSessionAnswer
+  [[ "$output" == "" ]]
+}
+
+@test "counts the refusals around malformed journal lines" {
+  seedRefusals 2 session-1 1
+  printf '%s\n' \
+    'not json' \
+    '42' \
+    '' \
+    '{"date":"2026' \
+    '{"sessionId":"session-1","decision":"deny"}' \
+    '{"date":"junk","sessionId":"session-1","decision":"deny"}' >> "$journal"
+  seedRefusals 1 session-1 1
+  runSessionAnswer
+  [[ "$output" == "" ]]
+}

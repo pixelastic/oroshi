@@ -68,3 +68,66 @@ post events of that call, so it links them. _Avoid_: call id, request id
 - **reject** (**Solkan** decision) vs **ask with reason** (hook output): same
   distinction — **reject** does not mean "block", it means "escalate to the
   user".
+
+## Rm check workaround
+
+Temporary. Claude Code runs a built-in removal check on Bash commands. When it
+cannot read a command, it prompts, even if the command deletes nothing.
+`permissionRequest-Bash` refuses that prompt, so an unattended run does not
+wait. All the logic lives in `lib/rm-check.zsh`.
+
+### Terms
+
+**rm check**: The built-in removal check of Claude Code, and the prompt it
+raises. _Avoid_: removal guard, rm prompt
+
+**refusal**: The hook output that denies the prompt and tells Claude to resend
+the command in plain syntax. Maps to `behavior: "deny"`. _Avoid_: reject (that
+is a **Solkan** decision)
+
+**silence**: The hook prints nothing, so the prompt stays and the user answers.
+_Avoid_: skip, pass-through
+
+### Decision table
+
+The hook runs for every `Bash` permission prompt, and is not told why the prompt
+appeared. It never answers `allow`.
+
+| Solkan verdict | `rm` found | Refusals in window | Hook answer | Journaled |
+| -------------- | ---------- | ------------------ | ----------- | --------- |
+| Rejected       | any        | any                | silence     | no        |
+| Allowed        | yes        | any                | silence     | yes       |
+| Allowed        | no         | fewer than 3       | refusal     | yes       |
+| Allowed        | no         | 3 or more          | silence     | yes       |
+
+### Limit
+
+At most 3 refusals per session in 10 minutes, so a rewrite loop cannot run on. A
+session and its subagents share this limit. The journal is the only state: the
+hook counts its `deny` lines and ignores malformed ones. If the journal cannot
+be written, the limit does not apply.
+
+### Journal
+
+`$OROSHI_FOLDER_STATE/claude/rm-check.jsonl`, one JSON object per line: `date`,
+`sessionId`, `agentId`, `cwd`, `command`, `decision` (`deny` or `silent`).
+
+### Upstream issues
+
+In `anthropics/claude-code`:
+
+- [#119764](https://github.com/anthropics/claude-code/issues/119764)
+- [#119888](https://github.com/anthropics/claude-code/issues/119888)
+- [#104925](https://github.com/anthropics/claude-code/issues/104925)
+- [#112025](https://github.com/anthropics/claude-code/issues/112025)
+
+### Removal
+
+Once the upstream issues are fixed, from `tools/ai/claude/config/`:
+
+1. Remove the `PermissionRequest` entry from `settings.json`.
+2. Delete `hooks/permissionRequest-Bash`.
+3. Delete `hooks/lib/rm-check.zsh`.
+4. Delete `hooks/__tests__/permissionRequest-Bash.bats` and
+   `hooks/__tests__/lib/rm-check.bats`.
+5. Delete this section of `hooks/reference/approval.md`.
