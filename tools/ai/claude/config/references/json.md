@@ -21,7 +21,6 @@ Use these helpers to read and edit JSON, instead of ad hoc `jq` pipelines.
 - `json-set`: Write a single key into a JSON file in-place
 - `json2csv`: Convert a JSON file into a .csv file. Pass `--stdout` to print the
   CSV instead
-- `json2stylish`: Convert unified lint JSON to stylish terminal output
 - `jsonc-remove-key`: Remove a top-level key from a JSONC file, preserving
   comments
 - `jsonc2json`: Convert a JSONC file to a .json file by stripping // line

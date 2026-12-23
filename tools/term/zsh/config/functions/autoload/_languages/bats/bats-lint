@@ -13,6 +13,7 @@ local scriptDirectory="${functions_source[$0]:A:h}"
 source "$scriptDirectory/../zsh/__lib/shellcheck-lint.zsh"
 source "$scriptDirectory/__lib/bats-lint-shellcheck.zsh"
 source "$scriptDirectory/__lib/bats-lint-custom.zsh"
+source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
 
 zparseopts -E -D \
   -json=flagJson
@@ -73,4 +74,4 @@ fi
 
 # Stylish mode (default), paths relative to git root (or $PWD outside a repo)
 local projectRoot="$(git-directory-root)"
-printf '%s' "$merged" | json2stylish --root "$projectRoot/"
+printf '%s' "$merged" | json-to-stylish --root "$projectRoot/"

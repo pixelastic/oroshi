@@ -5,6 +5,9 @@
 source help-check || return 0
 setopt local_options err_return
 
+local scriptDirectory="${functions_source[$0]:A:h}"
+source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
+
 zparseopts -E -D \
   -json=flagJson
 local isJson=${#flagJson}
@@ -45,12 +48,14 @@ else
 fi
 
 # stylelint exits 0 when clean, 2 on violations and anything else on internal errors
+# It writes its report to stdout or stderr, depending on its version
+# Without NODE_NO_WARNINGS, Node warnings on stderr would corrupt the JSON
 local rawOutput
 local exitCode=0
-rawOutput="$($stylelintBin \
+rawOutput="$(NODE_NO_WARNINGS=1 $stylelintBin \
   ${=configArg} \
   --formatter json \
-  "$inputFile" 2>/dev/null)" || exitCode=$?
+  "$inputFile" 2>&1)" || exitCode=$?
 if [[ $exitCode -ne 0 ]] && [[ $exitCode -ne 2 ]]; then
   echoerr "Error: stylelint failed (exit $exitCode)"
   return 1
@@ -77,4 +82,4 @@ if [[ $isJson == 1 ]]; then
 fi
 
 # Stylish mode (default): paths relative to the project root
-printf '%s' "$result" | json2stylish --root "${projectRoot:-$PWD}/"
+printf '%s' "$result" | json-to-stylish --root "${projectRoot:-$PWD}/"

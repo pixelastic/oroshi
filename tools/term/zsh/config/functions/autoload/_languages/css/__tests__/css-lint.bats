@@ -114,3 +114,18 @@ SCRIPT
   [[ "$output" == *"Expected lowercase"* ]]
   [[ "$output" == *"value-keyword-case"* ]]
 }
+
+@test "reads the report that stylelint writes to stderr" {
+  local file="$BATS_TMP_DIR/dirty.css"
+  printf 'a { colr: red; }\n' > "$file"
+
+  mock_stylelint <<SCRIPT
+#!/bin/bash
+printf '[{"source":"$file","warnings":[{"line":1,"column":5,"rule":"property-no-unknown","severity":"error","text":"Unknown property"}]}]\n' >&2
+exit 2
+SCRIPT
+
+  bats_run_zsh "css-lint $file"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Unknown property"* ]]
+}

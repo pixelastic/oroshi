@@ -10,6 +10,9 @@
 source help-check || return 0
 setopt local_options err_return
 
+local scriptDirectory="${functions_source[$0]:A:h}"
+source "$scriptDirectory/../../../json/__lib/json-to-stylish.zsh"
+
 zparseopts -E -D \
   -json=flagJson
 local isJson=${#flagJson}
@@ -59,6 +62,6 @@ local hasError="$(printf '%s' "$violations" | jq 'any(.[]; .level == "error")')"
 if [[ $isJson == 1 ]]; then
   printf '%s\n' "$violations"
 else
-  printf '%s' "$violations" | json2stylish || true
+  printf '%s' "$violations" | json-to-stylish || true
 fi
 [[ "$hasError" == "false" ]]

@@ -11,6 +11,9 @@
 source help-check || return 0
 setopt local_options local_traps err_return
 
+local scriptDirectory="${functions_source[$0]:A:h}"
+source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
+
 local OROSHI_CONFIG="$OROSHI_ROOT/tools/_languages/markdown/markdownlint/config/markdownlint-cli2.jsonc"
 local MARKDOWNLINT_BIN="$OROSHI_ROOT/node_modules/.bin/markdownlint-cli2"
 
@@ -95,9 +98,9 @@ if [[ $isJson == 1 ]]; then
   return 0
 fi
 
-# Stylish mode (default): pipe to json2stylish
+# Stylish mode (default): pipe to json-to-stylish
 # Paths relative to git root (or $PWD outside a repo)
 [[ "$result" == "[]" ]] && return 0
 local projectRoot="$(git-directory-root)"
-printf '%s' "$result" | json2stylish --root "$projectRoot/"
+printf '%s' "$result" | json-to-stylish --root "$projectRoot/"
 return 1

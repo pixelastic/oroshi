@@ -2,10 +2,11 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
+  sourcePrefix="source '${BATS_TEST_DIRNAME}/../__lib/json-to-stylish.zsh';"
 }
 
 @test "empty array: no output, exits 0" {
-  bats_run_zsh "json2stylish <<<'[]'"
+  bats_run_zsh "$sourcePrefix json-to-stylish <<<'[]'"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
@@ -15,7 +16,7 @@ setup() {
     {"file":"/src/app.go","code":"unused","level":"error","line":3,"column":5,"message":"var x is unused"}
   ]'
   printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
-  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
+  bats_run_zsh "$sourcePrefix json-to-stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # File header (absolute path when no --root)
   [[ "$output" == *"/src/app.go"* ]]
@@ -32,7 +33,7 @@ setup() {
     {"file":"/src/b.go","code":"unused","level":"error","line":2,"column":3,"message":"unused b"}
   ]'
   printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
-  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
+  bats_run_zsh "$sourcePrefix json-to-stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # Both files appear as headers
   [[ "$output" == *"/src/a.go"* ]]
@@ -48,7 +49,7 @@ setup() {
     {"file":"/src/test.go","code":"SC2154","level":"warn","line":100,"column":1,"message":"Variable not assigned"}
   ]'
   printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
-  bats_run_zsh "json2stylish < $BATS_TMP_DIR/input.json"
+  bats_run_zsh "$sourcePrefix json-to-stylish < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # Level column starts at the same byte offset in both violation lines
   local line1="$(printf '%s\n' "$output" | grep 'error')"
@@ -63,7 +64,7 @@ setup() {
     {"file":"/home/tim/project/src/app.go","code":"unused","level":"error","line":3,"column":5,"message":"var x is unused"}
   ]'
   printf '%s\n' "$input" > "$BATS_TMP_DIR/input.json"
-  bats_run_zsh "json2stylish --root /home/tim/project/ < $BATS_TMP_DIR/input.json"
+  bats_run_zsh "$sourcePrefix json-to-stylish --root /home/tim/project/ < $BATS_TMP_DIR/input.json"
   [[ "$status" -eq 1 ]]
   # File header shows relative path
   [[ "$output" == *"src/app.go"* ]]

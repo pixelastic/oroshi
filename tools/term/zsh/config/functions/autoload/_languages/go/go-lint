@@ -9,6 +9,9 @@
 source help-check || return 0
 setopt local_options err_return
 
+local scriptDirectory="${functions_source[$0]:A:h}"
+source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
+
 zparseopts -E -D \
   -fix=flagFix \
   -json=flagJson
@@ -122,4 +125,4 @@ if [[ $isJson == 1 ]]; then
 fi
 
 # Stylish mode (default)
-printf '%s' "$result" | json2stylish --root "$moduleRoot/"
+printf '%s' "$result" | json-to-stylish --root "$moduleRoot/"

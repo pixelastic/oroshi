@@ -7,6 +7,8 @@
 # $ shellcheck-lint --json file.sh [file2.sh ...]   # Unified JSON output
 # $ shellcheck-lint --json --exclude SC2086,SC2155 file.sh
 
+source "${0:A:h}/../../../json/__lib/json-to-stylish.zsh"
+
 function shellcheck-lint() {
   setopt local_options err_return
 
@@ -65,6 +67,6 @@ function shellcheck-lint() {
     return 0
   fi
 
-  # Stylish mode: json2stylish prints nothing when clean and exits 1 on violations
-  printf '%s' "$result" | json2stylish
+  # Stylish mode: json-to-stylish prints nothing when clean and exits 1 on violations
+  printf '%s' "$result" | json-to-stylish
 }

@@ -11,6 +11,7 @@ setopt local_options err_return
 
 local scriptDirectory="${functions_source[$0]:A:h}"
 source "$scriptDirectory/../javascript/__lib/eslint-lint.zsh"
+source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
 
 zparseopts -E -D \
   -fix=flagFix \
@@ -55,7 +56,7 @@ if [[ $isJson == 1 ]]; then
   return 0
 fi
 
-# Stylish mode (default): pipe to json2stylish
+# Stylish mode (default): pipe to json-to-stylish
 # Paths relative to git root (or $PWD outside a repo)
 local projectRoot="$(git-directory-root)"
-printf '%s' "$result" | json2stylish --root "$projectRoot/"
+printf '%s' "$result" | json-to-stylish --root "$projectRoot/"
