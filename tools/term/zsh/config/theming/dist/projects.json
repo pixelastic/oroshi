@@ -679,6 +679,16 @@
     "icon": "❯ ",
     "path": "~/local/dev/projects/firost"
   },
+  "flint.gorgefeu": {
+    "foreground": {
+      "ansi": 105,
+      "hex": "#ea580c",
+      "name": "orange"
+    },
+    "hideNameInPrompt": false,
+    "icon": "󰂿 ",
+    "path": "~/local/dev/pixelastic.com/flint.gorgefeu.pixelastic.com"
+  },
   "gamemaster": {
     "background": {
       "ansi": 68,
@@ -894,6 +904,16 @@
     "icon": "ﰤ ",
     "path": "~/local/dev/pixelastic.com/gamemaster/items/items-data"
   },
+  "jorian": {
+    "foreground": {
+      "ansi": 25,
+      "hex": "#dc2626",
+      "name": "red"
+    },
+    "hideNameInPrompt": false,
+    "icon": "󱦹 ",
+    "path": "~/local/dev/pixelastic.com/jorian.oubli.pixelastic.com"
+  },
   "karakazgal": {
     "background": {
       "ansi": 29,
@@ -954,6 +974,26 @@
     "icon": "   ",
     "path": "/media/tim/Kindle"
   },
+  "kirintor": {
+    "background": {
+      "ansi": 209,
+      "hex": "#111827",
+      "name": "gray-9"
+    },
+    "backgroundInactive": {
+      "ansi": 200,
+      "hex": "#0c0f15",
+      "name": "gray-dark"
+    },
+    "foreground": {
+      "ansi": 43,
+      "hex": "#f6e05e",
+      "name": "yellow-3"
+    },
+    "hideNameInPrompt": false,
+    "icon": "󱈸 ",
+    "path": "~/local/dev/pixelastic.com/kirintor.pixelastic.com"
+  },
   "korvosa": {
     "background": {
       "ansi": 29,
@@ -1013,6 +1053,16 @@
     "hideNameInPrompt": false,
     "icon": "  ",
     "path": "~/local/dev/projects/landscapes/landscapes-data"
+  },
+  "ldd": {
+    "foreground": {
+      "ansi": 55,
+      "hex": "#3182ce",
+      "name": "blue"
+    },
+    "hideNameInPrompt": false,
+    "icon": " ",
+    "path": "~/local/dev/pixelastic.com/guilde.lames.pixelastic.com"
   },
   "magic": {
     "background": {

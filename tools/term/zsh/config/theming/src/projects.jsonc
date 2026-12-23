@@ -202,6 +202,12 @@
     "icon": "❯ ",
     "path": "~/local/dev/projects/firost"
   },
+  "flint.gorgefeu": {
+    "background": "dark-orange",
+    "foreground": "orange",
+    "icon": "󰂿 ",
+    "path": "~/local/dev/pixelastic.com/flint.gorgefeu.pixelastic.com"
+  },
   "gamemaster": {
     "background": "purple-8",
     "foreground": "white",
@@ -269,6 +275,12 @@
     "icon": "ﰤ ",
     "path": "~/local/dev/pixelastic.com/gamemaster/items/items-data"
   },
+  "jorian": {
+    "background": "dark-orange",
+    "foreground": "red",
+    "icon": "󱦹 ",
+    "path": "~/local/dev/pixelastic.com/jorian.oubli.pixelastic.com"
+  },
   "karakazgal": {
     "background": "red-9",
     "foreground": "yellow-3",
@@ -287,6 +299,12 @@
     "icon": "   ",
     "path": "/media/tim/Kindle"
   },
+  "kirintor": {
+    "background": "gray-9",
+    "foreground": "yellow-3",
+    "icon": "󱈸 ",
+    "path": "~/local/dev/pixelastic.com/kirintor.pixelastic.com"
+  },
   "korvosa": {
     "background": "red-9",
     "foreground": "red-1",
@@ -304,6 +322,12 @@
     "foreground": "white",
     "icon": "  ",
     "path": "~/local/dev/projects/landscapes/landscapes-data"
+  },
+  "ldd": {
+    "background": "dark-blue",
+    "foreground": "blue",
+    "icon": " ",
+    "path": "~/local/dev/pixelastic.com/guilde.lames.pixelastic.com"
   },
   "magic": {
     "background": "red-8",
