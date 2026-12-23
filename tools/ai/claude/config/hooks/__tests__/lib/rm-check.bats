@@ -2,8 +2,8 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  hooksDir="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
-  sourcePrefix="source '${hooksDir}/lib/rm-check.zsh'"
+  hooksDirectory="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
+  sourcePrefix="source '${hooksDirectory}/lib/rm-check.zsh'"
   journal="$BATS_TMP_DIR/state/claude/rm-check.jsonl"
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
   bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
