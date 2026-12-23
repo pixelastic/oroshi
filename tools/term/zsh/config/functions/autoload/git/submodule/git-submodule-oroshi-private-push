@@ -14,7 +14,7 @@ local submodulePath="$OROSHI_ROOT/$submoduleName"
 local pushStatus="$(git-branch-push-status --repo "$submodulePath")"
 
 # Nothing to push
-[[ "$pushStatus" == "identical" ]] && return 0
+[[ "$pushStatus" == "identical" || "$pushStatus" == "behind" ]] && return 0
 
 # Only an ahead branch can be pushed without rewriting history
 if [[ "$pushStatus" != "ahead" ]]; then

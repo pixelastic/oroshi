@@ -121,12 +121,12 @@ setup() {
 }
 
 @test "fails when private cannot be pushed" {
-  git-worktree-is-oroshi() { return 0; }
+  bats_git remote add origin git@github.com:pixelastic/oroshi.git
   git-submodule-oroshi-private-push() {
     echo "✘ private could not be pushed" >&2
     return 1
   }
-  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+  bats_mock git-submodule-oroshi-private-push
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
   [[ "$status" -eq 1 ]]
@@ -134,43 +134,42 @@ setup() {
 }
 
 @test "leaves no branch behind when private cannot be pushed" {
-  git-worktree-is-oroshi() { return 0; }
+  bats_git remote add origin git@github.com:pixelastic/oroshi.git
   git-submodule-oroshi-private-push() { return 1; }
-  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+  bats_mock git-submodule-oroshi-private-push
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
   [[ "$(git -C "$BATS_GIT_DIR" branch --list fix/unpushed)" == "" ]]
 }
 
 @test "leaves no worktree directory behind when private cannot be pushed" {
-  git-worktree-is-oroshi() { return 0; }
+  bats_git remote add origin git@github.com:pixelastic/oroshi.git
   git-submodule-oroshi-private-push() { return 1; }
-  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+  bats_mock git-submodule-oroshi-private-push
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/unpushed"
-  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_unpushed" ]]
+  [[ ! -d "$MOCK_OROSHI_FOLDER_WORKTREES/oroshi--fix_unpushed" ]]
 }
 
 @test "creates the worktree when the private push succeeds" {
-  git-worktree-is-oroshi() { return 0; }
+  bats_git remote add origin git@github.com:pixelastic/oroshi.git
   prose-build() { :; }
   git-submodule-oroshi-private-push() {
     echo "called" >> "$BATS_TMP_DIR/private-push-calls"
   }
-  bats_mock git-worktree-is-oroshi prose-build git-submodule-oroshi-private-push
+  bats_mock prose-build git-submodule-oroshi-private-push
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/pushed"
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/private-push-calls" ]]
-  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/my-repo--fix_pushed" ]]
+  [[ -d "$MOCK_OROSHI_FOLDER_WORKTREES/oroshi--fix_pushed" ]]
 }
 
 @test "does not push private when the repo is not oroshi" {
-  git-worktree-is-oroshi() { return 1; }
   git-submodule-oroshi-private-push() {
     echo "called" >> "$BATS_TMP_DIR/private-push-calls"
   }
-  bats_mock git-worktree-is-oroshi git-submodule-oroshi-private-push
+  bats_mock git-submodule-oroshi-private-push
 
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/other"
   [[ "$status" -eq 0 ]]
@@ -289,4 +288,35 @@ setup() {
   bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/twice"
   [[ "$status" -eq 0 ]]
   [[ "$(wc --lines < "$BATS_TMP_DIR/direnv-calls")" -eq 1 ]]
+}
+
+# ─── OROSHI PRIVATE ───────────────────────────────────────────────────────────
+
+# Turn the current repo into oroshi, with detection left unmocked
+mock_oroshi_repo() {
+  bats_git remote add origin git@github.com:pixelastic/oroshi.git
+  git-dependencies-update() { :; }
+  prose-build() { :; }
+  git-submodule-oroshi-private-push() {
+    echo "$OROSHI_ROOT" >> "$BATS_TMP_DIR/private-push-calls"
+  }
+  bats_mock git-dependencies-update prose-build git-submodule-oroshi-private-push
+}
+
+@test "pushes private when creating from the oroshi main checkout" {
+  mock_oroshi_repo
+
+  bats_run_zsh "cd $BATS_GIT_DIR && git-worktree-create fix/from-main"
+  [[ "$status" -eq 0 ]]
+  [[ -f "$BATS_TMP_DIR/private-push-calls" ]]
+}
+
+@test "pushes the private of the main checkout when creating from a linked worktree" {
+  mock_oroshi_repo
+  local linked="$BATS_TMP_DIR/linked"
+  bats_git worktree add --quiet -b fix/linked "$linked"
+
+  bats_run_zsh "cd $linked && OROSHI_ROOT=$linked git-worktree-create fix/from-linked"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/private-push-calls")" == "$BATS_GIT_DIR" ]]
 }

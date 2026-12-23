@@ -86,3 +86,13 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$(git -C "$BATS_TMP_DIR/other-remote.git" rev-parse main)" == "$remoteHead" ]]
 }
+
+@test "succeeds without pushing when private is behind its remote" {
+  commit_in private
+  git -C "$BATS_GIT_DIR/private" push --quiet origin main 2>/dev/null
+  git -C "$BATS_GIT_DIR/private" reset --quiet --hard HEAD~1
+
+  bats_run_zsh "OROSHI_ROOT=$BATS_GIT_DIR git-submodule-oroshi-private-push"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}

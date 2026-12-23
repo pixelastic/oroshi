@@ -44,8 +44,10 @@ done
 
 # In oroshi, make sure the private submodule is pushed
 # Other repos have nothing to do with it
-if git-worktree-is-oroshi; then
-  git-submodule-oroshi-private-push || return 1
+# Not git-worktree-is-oroshi: it is false in Git Repo Main, where we usually are
+if [[ "$(git-github-project)" == "pixelastic/oroshi" ]]; then
+  # The new branch starts from main, so push the private of Git Repo Main
+  OROSHI_ROOT="$(git-worktree-main)" git-submodule-oroshi-private-push || return 1
 fi
 
 local originDirectory="$PWD"
