@@ -12,7 +12,7 @@ local srcJsonc="$themingRoot/src/icons.jsonc"
 local distDirectory="$themingRoot/dist"
 local distZsh="$distDirectory/icons.zsh"
 local distJson="$distDirectory/icons.json"
-local srcJson="$(jsonc2json "$srcJsonc")"
+local srcJson="$(jsonc2json --stdout "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
 mkdir --parents "$distDirectory"

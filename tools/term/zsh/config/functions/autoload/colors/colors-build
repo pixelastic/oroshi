@@ -13,7 +13,7 @@ local srcJsonc="${themingRoot}/src/colors.jsonc"
 local distDirectory="$themingRoot/dist"
 local distZsh="$distDirectory/colors.zsh"
 local distJson="$distDirectory/colors.json"
-local srcJson="$(jsonc2json "$srcJsonc")"
+local srcJson="$(jsonc2json --stdout "$srcJsonc")"
 
 # Slot→family mapping: decade start → family name {{{
 local -A familyRanges=(

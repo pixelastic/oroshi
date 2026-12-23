@@ -13,9 +13,9 @@ local distZsh="$distDirectory/projects.zsh"
 
 # Sort src/projects.jsonc in-place
 local tmpSrc="$(mktemp)"
-jsonc2json "$srcJsonc" | jq --sort-keys '.' >"$tmpSrc" && mv "$tmpSrc" "$srcJsonc"
+jsonc2json --stdout "$srcJsonc" | jq --sort-keys '.' >"$tmpSrc" && mv "$tmpSrc" "$srcJsonc"
 
-local srcJson="$(jsonc2json "$srcJsonc")"
+local srcJson="$(jsonc2json --stdout "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
 
 mkdir --parents "$distDirectory"

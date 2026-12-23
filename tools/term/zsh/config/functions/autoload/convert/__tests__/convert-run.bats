@@ -7,6 +7,12 @@ setup() {
 	# Trivial converter functions, sourced by each test command
 	cat >"$BATS_TMP_DIR/converters.zsh" <<'CONVERTERS'
 function txt-to-md() { cp "$1" "$2" }
+# Talks on stdout, writes a partial output, then fails
+function txt-to-html() {
+  echo noise
+  echo partial >"$2"
+  false
+}
 function any-to-md() { cp "$1" "$2" }
 # Writes the path it receives as its output
 function txt-to-srt() { print -r -- "$2" >"$2" }
@@ -195,4 +201,48 @@ expect_no_temp_file() {
 	[[ "$temporaryPath" != "$BATS_TMP_DIR/out/b.srt" ]]
 	[[ "${temporaryPath%/*}" == "$BATS_TMP_DIR/out" ]]
 	[[ "$temporaryPath" == *.srt ]]
+}
+
+@test "--stdout prints the result and writes no file" {
+	run_convert "txt-to-md --stdout a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == "good" ]]
+	[[ ! -e a.md ]]
+	expect_no_temp_file
+}
+
+@test "--stdout converts even when the output exists, and keeps it" {
+	echo "existing" >a.md
+	run_convert "txt-to-md --stdout a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == "good" ]]
+	[[ "$(cat a.md)" == "existing" ]]
+}
+
+@test "--stdout refuses a binary target" {
+	run_convert "txt-to-mp4 --stdout a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"text output"* ]]
+}
+
+@test "--stdout refuses several inputs" {
+	run_convert "txt-to-md --stdout a.txt b.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"one input"* ]]
+	[[ ! -e a.md ]]
+}
+
+@test "--stdout refuses --output" {
+	run_convert "txt-to-md --stdout --output other.md a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"--stdout"* ]]
+	[[ ! -e other.md ]]
+}
+
+@test "--stdout prints nothing from a failed conversion" {
+	echo "bad" >a.txt
+	run_convert "txt-to-html --stdout a.txt 2>errors.log"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == "" ]]
+	[[ "$(cat errors.log)" == *"Failed to convert"* ]]
 }

@@ -23,7 +23,8 @@ Use these helpers to read and edit JSON, instead of ad hoc `jq` pipelines.
 - `json2stylish`: Convert unified lint JSON to stylish terminal output
 - `jsonc-remove-key`: Remove a top-level key from a JSONC file, preserving
   comments
-- `jsonc2json`: Parse a JSONC file to JSON by stripping // line comments
+- `jsonc2json`: Convert a JSONC file to a .json file by stripping // line
+  comments. Pass `--stdout` to print the JSON instead
 - `jsonl2json`: Convert a .jsonl file to .json
 
 If unsure about flags, run `<helper> --help`.

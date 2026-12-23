@@ -11,7 +11,7 @@ setopt local_options err_return
 
 local themingRoot="$OROSHI_ROOT/tools/term/zsh/config/theming"
 local srcJsonc="$themingRoot/src/filetypes.jsonc"
-local srcJson="$(jsonc2json "$srcJsonc")"
+local srcJson="$(jsonc2json --stdout "$srcJsonc")"
 local distDirectory="$themingRoot/dist"
 local distJson="$distDirectory/filetypes.json"
 local distZsh="$distDirectory/filetypes.zsh"

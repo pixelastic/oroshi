@@ -1,9 +1,14 @@
 # Parse a JSONC file to JSON by stripping // line comments
 # Usage:
-#   jsonc2json <filepath>
-#   jsonc2json src/colors.jsonc | jq '.aliases'
+# $ jsonc2json ./*.jsonc                              # Write a .json next to each source
+# $ jsonc2json --force ./*.jsonc                      # Overwrite existing outputs
+# $ jsonc2json --output out.json ./file.jsonc         # Choose the output path (one input)
+# $ jsonc2json --stdout src/colors.jsonc | jq '.aliases'   # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
 
-local file="$1"
-perl -ne 'print unless m|^\s*//|' "$file"
+# Usage: jsonc-to-json <input> <output>
+function jsonc-to-json() {
+  perl -ne 'print unless m|^\s*//|' "$1" >"$2"
+}
+convert-run jsonc-to-json "$@"

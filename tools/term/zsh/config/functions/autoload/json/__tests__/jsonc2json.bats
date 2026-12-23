@@ -14,7 +14,7 @@ setup() {
   "key": "value"
 }
 JSONC
-  bats_run_zsh "jsonc2json $JSONC_FILE"
+  bats_run_zsh "jsonc2json --stdout $JSONC_FILE"
   run jq -r '.key' <<<"$output"
   [[ "$output" = "value" ]]
 }
@@ -26,7 +26,7 @@ JSONC
   "key": "value"
 }
 JSONC
-  bats_run_zsh "jsonc2json $JSONC_FILE"
+  bats_run_zsh "jsonc2json --stdout $JSONC_FILE"
   run jq -r '.key' <<<"$output"
   [[ "$output" = "value" ]]
 }
@@ -37,7 +37,7 @@ JSONC
   "url": "https://example.com"
 }
 JSONC
-  bats_run_zsh "jsonc2json $JSONC_FILE"
+  bats_run_zsh "jsonc2json --stdout $JSONC_FILE"
   run jq -r '.url' <<<"$output"
   [[ "$output" = "https://example.com" ]]
 }
@@ -52,14 +52,25 @@ JSONC
   "b": "two"
 }
 JSONC
-  bats_run_zsh "jsonc2json $JSONC_FILE"
+  bats_run_zsh "jsonc2json --stdout $JSONC_FILE"
   run jq '.' <<<"$output"
   [[ "$status" -eq 0 ]]
 }
 
 @test "plain JSON file passes through unchanged" {
   echo '{"x":42}' >"$JSONC_FILE"
-  bats_run_zsh "jsonc2json $JSONC_FILE"
+  bats_run_zsh "jsonc2json --stdout $JSONC_FILE"
   run jq '.x' <<<"$output"
+  [[ "$output" = "42" ]]
+}
+
+# --- file output ---
+
+@test "writes a .json file next to the source by default" {
+  echo '{"x":42}' >"$JSONC_FILE"
+  bats_run_zsh "jsonc2json $JSONC_FILE"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" = "" ]]
+  run jq '.x' "$BATS_TMP_DIR/test.json"
   [[ "$output" = "42" ]]
 }

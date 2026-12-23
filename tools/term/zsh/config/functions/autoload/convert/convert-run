@@ -4,10 +4,12 @@
 # Every input is validated before the first conversion
 # An existing output is skipped, unless --force. The first failure stops
 # the batch, and leaves no partial output
+# --stdout prints a text result instead, and ignores any existing output
 # Usage:
 # $ convert-run avi-to-mp4 ./*.avi                  # Convert each file next to its source
 # $ convert-run avi-to-mp4 --force ./*.avi          # Overwrite existing outputs
 # $ convert-run avi-to-mp4 --output out.mp4 a.avi   # Choose the output path (one input)
+# $ convert-run jsonc-to-json --stdout a.jsonc      # Print a text result (one input)
 source help-check || return 0
 setopt local_options local_traps err_return
 
@@ -18,13 +20,16 @@ shift
 zparseopts -E -D \
   f=flagForce \
   -force=flagForce \
-  -output:=flagOutput
+  -output:=flagOutput \
+  -stdout=flagStdout
 
 local isForce=${#flagForce}
 local output=${flagOutput[2]}
+local isStdout=${#flagStdout}
 local inputs=("$@")
 local sourceExtension=${converter%%-to-*}
 local targetExtension=${converter##*-to-}
+TEXT_EXTENSIONS=(json csv txt md html svg srt vtt)
 
 # Nothing to convert
 if [[ ${#inputs} == 0 ]]; then
@@ -41,6 +46,24 @@ fi
 # --output must match the target extension
 if [[ $output != "" ]] && [[ ${(L)output:e} != "$targetExtension" ]]; then
   echoerr "✘ $output does not have the .$targetExtension extension"
+  return 1
+fi
+
+# Only a text result can be printed
+if [[ $isStdout == "1" ]] && [[ ${TEXT_EXTENSIONS[(Ie)$targetExtension]} == 0 ]]; then
+  echoerr "✘ --stdout only works with a text output, not .$targetExtension"
+  return 1
+fi
+
+# Several printed results would be mixed together
+if [[ $isStdout == "1" ]] && [[ ${#inputs} -gt 1 ]]; then
+  echoerr "✘ --stdout only works with one input"
+  return 1
+fi
+
+# A printed result has no output path
+if [[ $isStdout == "1" ]] && [[ $output != "" ]]; then
+  echoerr "✘ --stdout does not work with --output"
   return 1
 fi
 
@@ -61,7 +84,7 @@ for input in $inputs; do
 
   # The output would replace the source
   local plannedOutput=${output:-${input:r}.$targetExtension}
-  if [[ $plannedOutput -ef $input ]]; then
+  if [[ $isStdout == "0" ]] && [[ $plannedOutput -ef $input ]]; then
     echoerr "✘ $input would be overwritten by its own conversion"
     return 1
   fi
@@ -73,7 +96,7 @@ for input in $inputs; do
   [[ $output == "" ]] && outputPath="${inputPath:r}.${targetExtension}"
 
   # Skip if output already exists (unless --force)
-  if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
+  if [[ $isStdout == "0" && -e $outputPath && $isForce == "0" ]]; then
     echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
     continue
   fi
@@ -82,8 +105,15 @@ for input in $inputs; do
   # It keeps the target extension because converters pick the format from it
   local temporaryPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.${outputPath:e}"
 
+  # --stdout writes nothing next to the source, so its folder can be read-only
+  local temporaryDirectory=""
+  if [[ $isStdout == "1" ]]; then
+    temporaryDirectory="$(mktemp --directory)"
+    temporaryPath="$temporaryDirectory/${outputPath:t}"
+  fi
+
   # Ctrl-C leaves no temporary file either
-  trap 'rm --force "$temporaryPath"; return 130' INT
+  trap 'rm --force --recursive "$temporaryPath" $temporaryDirectory; return 130' INT
 
   # The converter stops on its first failing command. err_return, unlike
   # err_exit, still applies when the caller runs the helper in a condition.
@@ -92,6 +122,10 @@ for input in $inputs; do
   unsetopt err_return
   (
     setopt err_return
+    # Keep stdout for the result, so a failure prints nothing on it
+    if [[ $isStdout == "1" ]]; then
+      exec >&2
+    fi
     $converter "$inputPath" "$temporaryPath"
   )
   exitCode=$?
@@ -99,9 +133,17 @@ for input in $inputs; do
 
   # Remove the partial output, then stop the batch
   if [[ $exitCode != 0 ]] || [[ ! -e $temporaryPath ]]; then
-    rm --force "$temporaryPath"
+    rm --force --recursive "$temporaryPath" $temporaryDirectory
     echoerr "✘ Failed to convert $input"
     return 1
+  fi
+
+  # Print the result instead of keeping it
+  if [[ $isStdout == "1" ]]; then
+    # A reader closing the pipe early must not skip the cleanup
+    cat "$temporaryPath" || exitCode=$?
+    rm --force --recursive "$temporaryDirectory"
+    return $exitCode
   fi
 
   mv --force "$temporaryPath" "$outputPath"
