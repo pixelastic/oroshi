@@ -5,13 +5,20 @@
 # An existing output is skipped, unless --force. The first failure stops
 # the batch, and leaves no partial output
 # --stdout prints a text result instead, and ignores any existing output
+# --multiple gives the converter a temporary folder. One file written there
+# goes next to the source, several go in a folder named after it
 # Usage:
 # $ convert-run avi-to-mp4 ./*.avi                  # Convert each file next to its source
 # $ convert-run avi-to-mp4 --force ./*.avi          # Overwrite existing outputs
 # $ convert-run avi-to-mp4 --output out.mp4 a.avi   # Choose the output path (one input)
 # $ convert-run jsonc-to-json --stdout a.jsonc      # Print a text result (one input)
+# $ convert-run --multiple pdf-to-png ./*.pdf       # Several outputs per input
 source help-check || return 0
 setopt local_options local_traps err_return
+
+# Flags before the converter name belong to convert-run itself, so the
+# arguments of the helper cannot turn them on
+zparseopts -D -multiple=flagMultiple
 
 # The first argument is the converter function, the others belong to the helper
 local converter=$1
@@ -26,6 +33,7 @@ zparseopts -E -D \
 local isForce=${#flagForce}
 local output=${flagOutput[2]}
 local isStdout=${#flagStdout}
+local isMultiple=${#flagMultiple}
 local inputs=("$@")
 local sourceExtension=${converter%%-to-*}
 local targetExtension=${converter##*-to-}
@@ -34,6 +42,12 @@ TEXT_EXTENSIONS=(json csv txt md html svg srt vtt)
 # Nothing to convert
 if [[ ${#inputs} == 0 ]]; then
   echoerr "✘ No input given"
+  return 1
+fi
+
+# Several outputs are named after the source, and cannot be printed
+if [[ $isMultiple == "1" ]] && [[ $output != "" || $isStdout == "1" ]]; then
+  echoerr "✘ --output and --stdout do not work with several outputs"
   return 1
 fi
 
@@ -95,9 +109,14 @@ for input in $inputs; do
   local outputPath=${output:a}
   [[ $output == "" ]] && outputPath="${inputPath:r}.${targetExtension}"
 
+  # Several outputs may already sit in their folder
+  local outputFolder="${inputPath:r}"
+  local existingPath=$outputPath
+  [[ $isMultiple == "1" && -e $outputFolder ]] && existingPath=$outputFolder
+
   # Skip if output already exists (unless --force)
-  if [[ $isStdout == "0" && -e $outputPath && $isForce == "0" ]]; then
-    echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
+  if [[ $isStdout == "0" && -e $existingPath && $isForce == "0" ]]; then
+    echoerr "✘ $existingPath already exists. Pass --force / -f to overwrite"
     continue
   fi
 
@@ -110,6 +129,12 @@ for input in $inputs; do
   if [[ $isStdout == "1" ]]; then
     temporaryDirectory="$(mktemp --directory)"
     temporaryPath="$temporaryDirectory/${outputPath:t}"
+  fi
+
+  # Several outputs are written in a temporary folder
+  if [[ $isMultiple == "1" ]]; then
+    temporaryPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$"
+    mkdir "$temporaryPath"
   fi
 
   # Ctrl-C leaves no temporary file either
@@ -131,8 +156,16 @@ for input in $inputs; do
   exitCode=$?
   setopt err_return
 
+  # Outputs found in the temporary folder, in numeric order. Other files the
+  # converter wrote there are dropped with the folder
+  local producedFiles=()
+  if [[ $isMultiple == "1" ]]; then
+    producedFiles=("$temporaryPath"/*.${targetExtension}(DNn.))
+  fi
+
   # Remove the partial output, then stop the batch
-  if [[ $exitCode != 0 ]] || [[ ! -e $temporaryPath ]]; then
+  if [[ $exitCode != 0 ]] || [[ ! -e $temporaryPath ]] \
+    || [[ $isMultiple == "1" && ${#producedFiles} == 0 ]]; then
     rm --force --recursive "$temporaryPath" $temporaryDirectory
     echoerr "✘ Failed to convert $input"
     return 1
@@ -146,5 +179,37 @@ for input in $inputs; do
     return $exitCode
   fi
 
-  mv --force "$temporaryPath" "$outputPath"
+  # A single output
+  if [[ $isMultiple == "0" ]]; then
+    mv --force "$temporaryPath" "$outputPath"
+    continue
+  fi
+
+  # Several outputs need a folder, which a file can block
+  if [[ ${#producedFiles} -gt 1 && -e $outputFolder && ! -d $outputFolder ]]; then
+    rm --force --recursive "$temporaryPath"
+    echoerr "✘ $outputFolder is not a folder"
+    return 1
+  fi
+
+  # Remove the numbered outputs of a previous run, and keep every other file
+  local outputName=${inputPath:t:r}
+  rm --force "$outputFolder/$outputName-"<->".$targetExtension"(N)
+
+  # One file goes next to the source, several go in the folder
+  if [[ ${#producedFiles} == 1 ]]; then
+    mv --force "$producedFiles[1]" "$outputPath"
+  else
+    mkdir --parents "$outputFolder"
+    # At least two digits, more when needed to keep the files sorted
+    local width=${#${#producedFiles}}
+    [[ $width -lt 2 ]] && width=2
+    local index=0
+    local producedFile=""
+    for producedFile in $producedFiles; do
+      index=$((index + 1))
+      mv --force "$producedFile" "$outputFolder/$outputName-${(l:width::0:)index}.$targetExtension"
+    done
+  fi
+  rm --force --recursive "$temporaryPath"
 done

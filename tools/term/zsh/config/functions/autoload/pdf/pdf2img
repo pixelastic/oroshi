@@ -1,8 +1,10 @@
-# Convert a PDF to png files
+# Convert the pages of PDF files into png files
+# A single page gives <name>.png next to the PDF. Several pages give
+# <name>/<name>-01.png, <name>/<name>-02.png, and so on
 # Usage:
-# $ pdf2img ./path/to/file.pdf # Creates one png file for each page of the
-# $ pdf2img --jpg ./path/to/file.pdf # Creates one jpg file for each page of the
-# $ pdf2img ./path/to/file.pdf 12 # Creates only a png file for page 12
+# $ pdf2img ./*.pdf                     # One png file for each page
+# $ pdf2img --jpg ./path/to/file.pdf    # One jpg file for each page
+# $ pdf2img ./path/to/file.pdf 12       # Only page 12 (also 5-10, or last)
 source help-check || return 0
 setopt local_options err_return
 zparseopts -E -D \
@@ -10,36 +12,49 @@ zparseopts -E -D \
 
 local isJpg=${#flagJpg}
 
-# Default is png output
-local outputExtension="png"
-[[ $isJpg == "1" ]] && outputExtension="jpg"
+# A page argument is a number, a range or "last"
+local PAGE_PATTERN='(<->|<->-<->|last)'
+local pages=(${(M)@:#$~PAGE_PATTERN})
+set -- ${@:#$~PAGE_PATTERN}
 
-# Filepath
-local filepath=${1:a}
-
-# If a page number is given, we need to first extract that page
-local pageNumber=$2
-if [[ $pageNumber != "" ]]; then
-  pdf-split $filepath $pageNumber
-  filepath="${filepath:r}_${pageNumber}.pdf"
+# Only one page selection per run
+if [[ ${#pages} -gt 1 ]]; then
+  echoerr "✘ Only one page or range can be given"
+  return 1
 fi
+local pageRange=$pages[1]
 
-# Output files
-local pageCount="$(pdf-page-count $filepath)"
-local filepathBasename=${filepath:t:r}
-local outputFilepath="${filepathBasename}-%03d.${outputExtension}"
-if [[ $pageCount == "1" ]]; then
-  outputFilepath="${filepathBasename}.${outputExtension}"
-fi
+# Render each page of a PDF as one image
+# Usage: pdf-render <input> <directory> <extension>
+function pdf-render() {
+  local input=$1
+  local outputDirectory=$2
 
-convert \
-  -flatten \
-  -density 300 \
-  -quality 100 \
-  $filepath \
-  $outputFilepath
+  # Extract the requested pages first
+  if [[ $pageRange != "" ]]; then
+    input="$outputDirectory/pages.pdf"
+    pdf-split "$1" "$pageRange" "$input"
+  fi
 
-# Cleaning up specific page extracted
-if [[ $pageNumber != "" ]]; then
-  rm $filepath
-fi
+  magick \
+    -density 300 \
+    "$input" \
+    -background white \
+    -alpha remove \
+    -quality 100 \
+    "$outputDirectory/page-%03d.$3"
+}
+
+# Usage: pdf-to-png <input> <directory>
+function pdf-to-png() {
+  pdf-render "$1" "$2" png
+}
+
+# Usage: pdf-to-jpg <input> <directory>
+function pdf-to-jpg() {
+  pdf-render "$1" "$2" jpg
+}
+
+local converter="pdf-to-png"
+[[ $isJpg == "1" ]] && converter="pdf-to-jpg"
+convert-run --multiple $converter "$@"

@@ -37,6 +37,18 @@ function txt-to-xml() {
   kill -INT $$ $sysparams[pid]
   sleep 1
 }
+# Writes one file per line of the input into the directory, in line order
+# A "bad" line fails after the previous files were written
+function txt-to-lst() {
+  local line index=0
+  echo extra >"$2/notes.xml"
+  for line in "${(@f)"$(<$1)"}"; do
+    [[ $line == "bad" ]] && return 1
+    [[ $line == "" ]] && continue
+    index=$((index + 1))
+    echo "$line" >"$2/page-$index.lst"
+  done
+}
 CONVERTERS
 
 	echo "good" >a.txt
@@ -245,4 +257,116 @@ expect_no_temp_file() {
 	[[ "$status" -eq 1 ]]
 	[[ "$output" == "" ]]
 	[[ "$(cat errors.log)" == *"Failed to convert"* ]]
+}
+
+@test "--multiple writes a single output next to the source" {
+	run_convert "--multiple txt-to-lst a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$(cat a.lst)" == "good" ]]
+	[[ ! -e a ]]
+	[[ ! -e notes.xml ]]
+	expect_no_temp_file
+}
+
+@test "--multiple groups several outputs in a folder named after the source" {
+	printf '%s\n' one two >a.txt
+	run_convert "--multiple txt-to-lst a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$(cat a/a-01.lst)" == "one" ]]
+	[[ "$(cat a/a-02.lst)" == "two" ]]
+	[[ "$(find a -type f | wc -l)" -eq 2 ]]
+	[[ ! -e a.lst ]]
+	expect_no_temp_file
+}
+
+@test "--multiple numbers the outputs in numeric order" {
+	seq 1 10 >a.txt
+	run_convert "--multiple txt-to-lst a.txt"
+	[[ "$(cat a/a-02.lst)" == "2" ]]
+	[[ "$(cat a/a-10.lst)" == "10" ]]
+}
+
+@test "--multiple skips an input whose folder exists" {
+	mkdir a
+	run_convert "--multiple txt-to-lst a.txt b.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$output" == *"already exists"* ]]
+	[[ ! -e a.lst ]]
+	[[ -z "$(ls -A a)" ]]
+	[[ -f b.lst ]]
+}
+
+@test "--multiple skips an input whose single output exists" {
+	echo "existing" >a.lst
+	printf '%s\n' one two >a.txt
+	run_convert "--multiple txt-to-lst a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$(cat a.lst)" == "existing" ]]
+	[[ ! -e a ]]
+}
+
+@test "--multiple --force removes only the old numbered outputs" {
+	mkdir a
+	touch a/a-01.lst a/a-07.lst a/a-cover.lst a/a-01.log a/keep.lst
+	printf '%s\n' one two >a.txt
+	run_convert "--multiple txt-to-lst --force a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$(cat a/a-01.lst)" == "one" ]]
+	[[ ! -e a/a-07.lst ]]
+	[[ -f a/a-cover.lst ]]
+	[[ -f a/a-01.log ]]
+	[[ -f a/keep.lst ]]
+}
+
+@test "--multiple --force removes old numbered outputs for a single output" {
+	mkdir a
+	touch a/a-01.lst a/keep.lst
+	run_convert "--multiple txt-to-lst --force a.txt"
+	[[ "$status" -eq 0 ]]
+	[[ "$(cat a.lst)" == "good" ]]
+	[[ ! -e a/a-01.lst ]]
+	[[ -f a/keep.lst ]]
+}
+
+@test "--multiple changes nothing when the conversion fails" {
+	mkdir a
+	echo "old" >a/a-01.lst
+	printf '%s\n' one bad >a.txt
+	run_convert "--multiple txt-to-lst --force a.txt b.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$(cat a/a-01.lst)" == "old" ]]
+	[[ ! -e a.lst ]]
+	[[ ! -e b.lst ]]
+	expect_no_temp_file
+}
+
+@test "--multiple fails when no output has the target extension" {
+	: >a.txt
+	run_convert "--multiple txt-to-lst a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ ! -e a.lst ]]
+	[[ ! -e a ]]
+	expect_no_temp_file
+}
+
+@test "--multiple --force fails when the folder name is taken by a file" {
+	echo "mine" >a
+	printf '%s\n' one two >a.txt
+	run_convert "--multiple txt-to-lst --force a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$(cat a)" == "mine" ]]
+	expect_no_temp_file
+}
+
+@test "--multiple refuses --output" {
+	run_convert "--multiple txt-to-lst --output other.lst a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"--output"* ]]
+	[[ ! -e other.lst ]]
+}
+
+@test "--multiple refuses --stdout" {
+	run_convert "--multiple txt-to-md --stdout a.txt"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"--stdout"* ]]
 }

@@ -1,4 +1,6 @@
 # Convert VCD .bin files to .mpg format
+# Each .bin needs its .cue file next to it. A single sequence gives <name>.mpg,
+# several give <name>/<name>-01.mpg, <name>/<name>-02.mpg, and so on
 # Usage:
 # $ vcd2mpg file.bin            # Convert one file
 # $ vcd2mpg file1.bin file2.bin # Convert several files
@@ -12,29 +14,20 @@ if [[ "$(which vcdxrip)" == "" ]]; then
   return
 fi
 
-for file in $@; do
-  file=${file:a}
-  local fileDirectory=${file:h}
-  local tmpDirectory="${file:h}/__tmp${$}__"
-  local cueFile=${file:r}.cue
-  local basename=${file:t:r}
+# Usage: any-to-mpg <input> <directory>
+function any-to-mpg() {
+  # convert-run accepts any extension here, so check it
+  if [[ ${(L)1:e} != "bin" ]]; then
+    echoerr "✘ $1 is not a .bin file"
+    return 1
+  fi
 
-  # Create a subdir for the conversion
-  mkdir $tmpDirectory
-  cd $tmpDirectory
-
-  echo "Converting $basename in $tmpDirectory"
-  vcdxrip -v -p -b "$file" -c "$cueFile"
-
-  # Rename each created mpg
-  local i=0
-  for mpg in $tmpDirectory/*.mpg; do
-    i=$(($i+1))
-    local loopName="${fileDirectory}/${basename} - ${(l:2:0)i}.mpg"
-    echo "Renaming extracted file #$i"
-    mv $mpg $loopName
-  done
-
-  # Clean up
-  rm --dir --recursive --force $tmpDirectory
-done
+  # vcdxrip writes its files in the current folder
+  cd "$2"
+  vcdxrip \
+    --verbose \
+    --progress \
+    --bin-file="$1" \
+    --cue-file="${1:r}.cue"
+}
+convert-run --multiple any-to-mpg "$@"
