@@ -4,6 +4,7 @@ setup() {
   bats_tmp_dir
   SCRIPT="$BATS_TEST_DIRNAME/../permissionRequest-Bash"
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   # Keep the auto allow-list out, even when the tests run inside a ralph session
   ralph-mode() { return 0; }
   bats_mock ralph-mode

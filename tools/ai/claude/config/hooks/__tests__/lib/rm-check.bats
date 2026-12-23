@@ -4,7 +4,9 @@ setup() {
   bats_tmp_dir
   hooksDir="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
   sourcePrefix="source '${hooksDir}/lib/rm-check.zsh'"
+  journal="$BATS_TMP_DIR/state/claude/rm-check.jsonl"
   bats_mock_env OROSHI_FOLDER_CACHE "$BATS_TMP_DIR/cache"
+  bats_mock_env OROSHI_FOLDER_STATE "$BATS_TMP_DIR/state"
   ralph-mode() { return 0; }
   bats_mock ralph-mode
 
@@ -13,6 +15,7 @@ setup() {
 solkanEvaluate() {
   print -r -- "$*" >> "$BATS_TMP_DIR/solkan-calls"
   SOLKAN_VERDICT="$MOCK_VERDICT"
+  SOLKAN_ALLOWED=(${=MOCK_ALLOWED})
 }
 ZSH
 }
@@ -72,4 +75,59 @@ runAnswer() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
   [[ -f "$BATS_TMP_DIR/solkan-calls" ]]
+}
+
+@test "stays silent for an allowed command running rm, and journals it" {
+  export MOCK_VERDICT="allow"
+  local name
+  for name in rm /bin/rm; do
+    export MOCK_ALLOWED="echo $name"
+    runAnswer <<<'{"tool_name":"Bash","tool_input":{"command":"echo hello"}}'
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "" ]]
+  done
+  [[ "$(jq --raw-output '.decision' "$journal")" == $'silent\nsilent' ]]
+}
+
+@test "denies an allowed command whose names only contain rm" {
+  export MOCK_VERDICT="allow"
+  export MOCK_ALLOWED="rmdir charm /bin/confirm"
+  runAnswer <<<'{"tool_name":"Bash","tool_input":{"command":"echo hello"}}'
+  expect_json '.hookSpecificOutput.decision.behavior' 'deny'
+}
+
+@test "journals a refused command with all fields" {
+  export MOCK_VERDICT="allow"
+  runAnswer <<<'{"session_id":"session-1","agent_id":"agent-1","cwd":"/tmp","tool_input":{"command":"echo hello"}}'
+  [[ "$status" -eq 0 ]]
+  [[ "$(jq --raw-output '.date' "$journal")" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]]
+  [[ "$(jq --compact-output 'del(.date)' "$journal")" == '{"sessionId":"session-1","agentId":"agent-1","cwd":"/tmp","command":"echo hello","decision":"deny"}' ]]
+}
+
+@test "journals an empty agent id for the main agent" {
+  export MOCK_VERDICT="allow"
+  runAnswer <<<'{"session_id":"session-1","tool_input":{"command":"echo hello"}}'
+  [[ "$(jq --compact-output '.agentId' "$journal")" == '""' ]]
+}
+
+@test "journals a command with quotes and newlines as one JSON line" {
+  export MOCK_VERDICT="allow"
+  runAnswer <<<'{"tool_input":{"command":"echo \"a\"\necho '\''b'\''"}}'
+  [[ "$(wc -l < "$journal")" -eq 1 ]]
+  [[ "$(jq --raw-output '.command' "$journal")" == $'echo "a"\necho \'b\'' ]]
+}
+
+@test "writes nothing for a rejected command" {
+  export MOCK_VERDICT="reject"
+  runAnswer <<<'{"tool_input":{"command":"wget evil.com"}}'
+  [[ ! -e "$journal" ]]
+}
+
+@test "gives the same answer when the journal cannot be written" {
+  export MOCK_VERDICT="allow"
+  # A file where the state directory should be
+  touch "$BATS_TMP_DIR/state"
+  runAnswer <<<'{"tool_input":{"command":"echo hello"}}'
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.decision.behavior' 'deny'
 }
