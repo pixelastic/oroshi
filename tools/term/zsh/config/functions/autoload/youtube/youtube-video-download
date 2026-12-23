@@ -15,7 +15,7 @@ format+="/best"
 
 local ytdlpArgs=(
   --cookies-from-browser firefox
-  --js-runtimes "node:$HOME/.nvm/versions/node/v22.18.0/bin/node"
+  --js-runtimes "node:$OROSHI_FOLDER_STATE/node/bin/node"
   --extractor-args "youtube:player_client=web_embedded"
   --format "$format"
   --merge-output-format mp4

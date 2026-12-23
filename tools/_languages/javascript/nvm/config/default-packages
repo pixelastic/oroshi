@@ -1,2 +1,3 @@
-# Make sure we install yarn each time we install a new version of node
-yarn
+# Install corepack with each new version of node, because it provides yarn and
+# recent Node versions do not bundle it
+corepack

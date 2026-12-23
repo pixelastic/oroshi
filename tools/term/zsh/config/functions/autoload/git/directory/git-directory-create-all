@@ -37,7 +37,7 @@ if [[ $OROSHI_NVM_LOADED == "0" ]]; then
 fi
 
 # Use right node version
-nvm use 22.18.0
+nvm use default
 
 # Init yarn
 yarn-init
