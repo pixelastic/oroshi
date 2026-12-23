@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+# zsh-lint disable-file=missingSetE
+# Hook must always exit 0 — non-zero exits bypass permission logic
+#
+# Refuse at once a permission prompt raised for a command that Solkan allows
+# Reads hook JSON from stdin, writes hookSpecificOutput JSON to stdout
+# Temporary workaround, see lib/rm-check.zsh
+
+local hookDirectory="${0:A:h}"
+
+source "${hookDirectory}/lib/rm-check.zsh"
+
+hookInit
+rmCheckAnswer
+
+exit 0
