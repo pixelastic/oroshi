@@ -1443,6 +1443,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@isaacs/nonrecursive-glob-match@npm:^1.1.8":
+  version: 1.1.10
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.10"
+  checksum: 10c0/99b36dc89f185d15202306f5372a5f9246e2df494d6ad5b9226e966579dbc34f028169b9abc6ebdc031583f6099efca88ecb1266d0e74d2ae11eb05100dbbf45
+  languageName: node
+  linkType: hard
+
 "@jimp/bmp@npm:^0.22.12":
   version: 0.22.12
   resolution: "@jimp/bmp@npm:0.22.12"
@@ -8677,13 +8684,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.13":
-  version: 11.0.13
-  resolution: "minimatch@npm:11.0.13"
+"minimatch@npm:11.0.21":
+  version: 11.0.21
+  resolution: "minimatch@npm:11.0.21"
   dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.8"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/4f6e8c5f2a0832c24827452e30006566542ee799146badf286fb15981ba2569d215c42cf975514730b93328a13a172c24d1a6362af3ae09244899efc6edfe308
+  checksum: 10c0/c4a486fc942231a6d7e5de37449db38bcbe850a4a9479ac73485095a303163b0f59494f008e17e8b46bfaa823279add13a430f0f8ad6492def3f8e7e4a48126e
   languageName: node
   linkType: hard
 
@@ -9363,7 +9370,7 @@ __metadata:
     markdownlint-cli2-formatter-json: "npm:0.0.10"
     pietro: "npm:0.6.1"
     prettier: "npm:3.8.1"
-    solkan: "npm:0.15.1"
+    solkan: "npm:0.16.0"
   languageName: unknown
   linkType: soft
 
@@ -10658,18 +10665,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solkan@npm:0.15.1":
-  version: 0.15.1
-  resolution: "solkan@npm:0.15.1"
+"solkan@npm:0.16.0":
+  version: 0.16.0
+  resolution: "solkan@npm:0.16.0"
   dependencies:
     firost: "npm:5.12.0"
     golgoth: "npm:4.1.1"
-    minimatch: "npm:11.0.13"
+    minimatch: "npm:11.0.21"
     minimist: "npm:1.2.8"
     unbash: "npm:6.0.6"
   bin:
     solkan: ./bin/solkan
-  checksum: 10c0/ef470b1bfc193045eddaef8f545d29401594fde418f5eee85c2ab3d6b00451f9fc9e60c3a123d86505b2490d25d183da6345457e803ff2af1f61ab10b0ce42f6
+  checksum: 10c0/6fa03c1c06965092430fbed6bde46b187cde35f2e4445a5f192a3f63a33c20d489ea7e898177ae8b56009b26e7c1dd6a5ba885711f5931b35051afdd2ad75c89
   languageName: node
   linkType: hard
 
