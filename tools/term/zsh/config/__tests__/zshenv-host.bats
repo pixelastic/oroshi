@@ -186,6 +186,11 @@ mock_env() {
 }
 
 @test "OROSHI_ROOT_MAIN keeps a value set before the shell starts" {
+  # OROSHI_ROOT follows it, so it needs a fake zshenv-guest.zsh to source
+  zshenvConfigDir="$BATS_TMP_DIR/custom-main/tools/term/zsh/config"
+  mkdir -p "$zshenvConfigDir"
+  touch "$zshenvConfigDir/zshenv-guest.zsh"
+
   mock_env "OROSHI_ROOT_MAIN" "$BATS_TMP_DIR/custom-main"
   run_bare_zsh "$sourcePrefix && echo \$OROSHI_ROOT_MAIN"
   [[ "$output" = "$BATS_TMP_DIR/custom-main" ]]

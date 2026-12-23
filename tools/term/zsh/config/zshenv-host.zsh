@@ -1,33 +1,41 @@
 # zsh-lint disable-file=missingHelpHandler
-# This file is globally available as ~/.zshenv, even in oroshi worktrees.
-# So its responsibility is to guess if OROSHI_ROOT should be the main oroshi
-# repo, or one of its worktrees, and then load all other config from there.
+# This file is made globally available as ~/.zshenv.
+# It contains all config available in all shells, in all directories.
+# It loads specific oroshi-worktree config if needed
 
-# Where do throw-away temp files go? Agents write to $TMPDIR/..., so it must
-# never be empty (it would resolve to the filesystem root).
+# Temporary directory
 export TMPDIR="${TMPDIR:-/tmp}"
 
-# Where are all plans located?
-export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/plans}"
-mkdir --parents "$OROSHI_FOLDER_PLANS"
+# Export HOST to the environment. Some tools (like Kitty) will read it.
+export HOST
 
-# Where are all worktrees located?
+# Sidequests: plans & worktrees
+export OROSHI_FOLDER_PLANS="${MOCK_OROSHI_FOLDER_PLANS:-$HOME/local/plans}"
 export OROSHI_FOLDER_WORKTREES="${MOCK_OROSHI_FOLDER_WORKTREES:-$HOME/local/worktrees}"
 export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_FOLDER_WORKTREES/_ARCHIVES"
-mkdir --parents "$OROSHI_WORKTREE_ARCHIVES_DIR"
 
-# Where are all throw-away agent scripts located?
+# Temporary scripts and folders
 export OROSHI_FOLDER_SCRATCH="${MOCK_OROSHI_FOLDER_SCRATCH:-$HOME/local/scratch}"
-mkdir --parents "$OROSHI_FOLDER_SCRATCH"
+export OROSHI_FOLDER_TMP="${MOCK_OROSHI_FOLDER_TMP:-$HOME/local/tmp}"
 
-# Where is the main oroshi checkout?
+# Dev: all projects
+export OROSHI_FOLDER_DEV="${MOCK_OROSHI_FOLDER_DEV:-$HOME/local/dev}"
+
+# Data: persistent state and temporary cache
+export OROSHI_FOLDER_STATE="${MOCK_OROSHI_FOLDER_STATE:-$HOME/local/state}"
+export OROSHI_FOLDER_CACHE="${MOCK_OROSHI_FOLDER_CACHE:-$TMPDIR/oroshi}"
+
+# Sensitive data, out of reach of sandboxes
+export OROSHI_FOLDER_VAULT="${MOCK_OROSHI_FOLDER_VAULT:-$HOME/local/vault}"
+
+# Main oroshi folder
 export OROSHI_ROOT_MAIN="${OROSHI_ROOT_MAIN:-$HOME/.oroshi}"
 
 # Skip detection if worktree-aware is disabled — OROSHI_ROOT and PATH/fpath
 # are inherited from the parent process as-is
 if [[ "$OROSHI_DISABLE_WORKTREE_AWARE" != "1" ]]; then
   # Where is the oroshi repo currently used?
-  export OROSHI_ROOT="$HOME/.oroshi"
+  export OROSHI_ROOT=$OROSHI_ROOT_MAIN
 
   # Switch to the worktree if we're in an oroshi worktree
   if [[ "$PWD" == "$OROSHI_FOLDER_WORKTREES/oroshi--"* ]]; then
