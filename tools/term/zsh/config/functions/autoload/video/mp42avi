@@ -1,10 +1,22 @@
 # Convert an MP4 file to AVI format
+# The streams are copied, not re-encoded
 # Usage:
-# $ mp42avi file.mp4
+# $ mp42avi file.mp4                      # Convert one file
+# $ mp42avi file1.mp4 file2.mp4           # Convert several files
+# $ mp42avi --force ./*.mp4               # Overwrite existing outputs
+# $ mp42avi --output out.avi ./file.mp4   # Choose the output path (one input)
 source help-check || return 0
 setopt local_options err_return
 
-local input=$1
-local output="${input:a:r}.avi"
-
-ffmpeg -i "$input" -c copy "$output"
+# Usage: mp4-to-avi <input> <output>
+function mp4-to-avi() {
+  ffmpeg \
+    -nostdin \
+    -hide_banner \
+    -loglevel error \
+    -stats \
+    -i "$1" \
+    -codec copy \
+    "$2"
+}
+convert-run mp4-to-avi "$@"
