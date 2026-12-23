@@ -18,8 +18,9 @@ export OROSHI_WORKTREE_ARCHIVES_DIR="$OROSHI_FOLDER_WORKTREES/_ARCHIVES"
 export OROSHI_FOLDER_SCRATCH="${MOCK_OROSHI_FOLDER_SCRATCH:-$HOME/local/scratch}"
 export OROSHI_FOLDER_TMP="${MOCK_OROSHI_FOLDER_TMP:-$HOME/local/tmp}"
 
-# Dev: all projects
+# Code: projects and clones
 export OROSHI_FOLDER_DEV="${MOCK_OROSHI_FOLDER_DEV:-$HOME/local/dev}"
+export OROSHI_FOLDER_CLONE="${MOCK_OROSHI_FOLDER_CLONE:-$HOME/local/clone}"
 
 # Data: persistent state and temporary cache
 export OROSHI_FOLDER_STATE="${MOCK_OROSHI_FOLDER_STATE:-$HOME/local/state}"
