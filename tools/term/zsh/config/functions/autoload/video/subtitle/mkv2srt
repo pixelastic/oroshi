@@ -1,49 +1,29 @@
 # Get SRT subtitles from MKV files
 # The embedded subtitle track is extracted. An mkv without a fitting track has
-# its audio transcribed instead. Flags are passed to both commands
-# The first failure stops the batch
+# its audio transcribed instead. Language flags are passed to both commands
+# An existing output is skipped, unless --force. See docs/convert/README.md
 # Usage:
 # $ mkv2srt movie.mkv                  # Write movie.srt next to the source
-# $ mkv2srt --french --force movie.mkv # Same flags as video-subtitle-extract
+# $ mkv2srt --french --force movie.mkv # Overwrite, and set the language to French (--english for English)
+# $ mkv2srt --stdout movie.mkv         # Print the subtitles, write no file
 source help-check || return 0
 setopt local_options err_return
 
-# Every argument that is not a flag is an input
-local flags=()
-local inputs=()
-local argument
-for argument in "$@"; do
-  [[ $argument == -* ]] && flags+=("$argument") || inputs+=("$argument")
-done
+zparseopts -E -D \
+  -english=flagEnglish \
+  -french=flagFrench
 
-# Nothing to convert
-if [[ ${#inputs} == 0 ]]; then
-  echoerr "✘ No input given"
-  return 1
-fi
+local languageFlags=($flagEnglish $flagFrench)
 
-local input
-for input in $inputs; do
-  # Missing input
-  if [[ ! -f $input ]]; then
-    echoerr "✘ $input does not exist"
-    return 1
-  fi
+# Usage: mkv-to-srt <input> <output>
+function mkv-to-srt() {
+  local extractStatus=0
+  video-subtitle-extract $languageFlags --output "$2" "$1" || extractStatus=$?
 
-  # Wrong extension
-  if [[ ${(L)input:e} != "mkv" ]]; then
-    echoerr "✘ $input is not a .mkv file"
-    return 1
-  fi
-done
-
-for input in $inputs; do
-  video-subtitle-extract "${flags[@]}" "$input" && continue
-  local extractStatus=$?
-
-  # Any failure but a missing track stops the batch
+  # Any result but a missing track is final
   [[ $extractStatus != 2 ]] && return $extractStatus
 
-  echoerr "No fitting subtitle track in $input, its audio is transcribed instead"
-  subtitle-generate "${flags[@]}" "$input"
-done
+  echoerr "No fitting subtitle track in $1, its audio is transcribed instead"
+  subtitle-generate $languageFlags --output "$2" "$1"
+}
+convert-run mkv-to-srt "$@"

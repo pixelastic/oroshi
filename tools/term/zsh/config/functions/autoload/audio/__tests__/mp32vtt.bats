@@ -35,3 +35,48 @@ setup() {
   [[ "$output" == *"secret-write OPENAI_API_KEY_STT"* ]]
   [[ ! -f "$BATS_TMP_DIR/curl_args.txt" ]]
 }
+
+@test "keeps an existing vtt without --force" {
+  echo "old" > "$BATS_TMP_DIR/talk.vtt"
+  bats_run_zsh "mp32vtt '$BATS_TMP_DIR/talk.mp3'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/talk.vtt")" == "old" ]]
+}
+
+@test "overwrites an existing vtt with --force" {
+  echo "old" > "$BATS_TMP_DIR/talk.vtt"
+  bats_run_zsh "mp32vtt --force '$BATS_TMP_DIR/talk.mp3'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/talk.vtt")" == "WEBVTT" ]]
+}
+
+@test "writes the transcript at the --output path" {
+  bats_run_zsh "mp32vtt --output '$BATS_TMP_DIR/other.vtt' '$BATS_TMP_DIR/talk.mp3'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/other.vtt")" == "WEBVTT" ]]
+}
+
+@test "prints the transcript with --stdout" {
+  bats_run_zsh "mp32vtt --stdout '$BATS_TMP_DIR/talk.mp3'"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "WEBVTT" ]]
+  [[ ! -e "$BATS_TMP_DIR/talk.vtt" ]]
+}
+
+@test "stops the batch on an API error, and shows it" {
+  touch "$BATS_TMP_DIR/next.mp3"
+  # curl --fail-with-body prints the answer, then fails
+  curl() {
+    echo "call" >> "$BATS_TMP_DIR/curl_calls.txt"
+    [[ " $* " == *" --fail-with-body "* ]] || return 0
+    echo '{"error":"Invalid key"}'
+    return 22
+  }
+  bats_mock curl
+
+  bats_run_zsh "mp32vtt '$BATS_TMP_DIR/talk.mp3' '$BATS_TMP_DIR/next.mp3'"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"Invalid key"* ]]
+  [[ ! -e "$BATS_TMP_DIR/talk.vtt" ]]
+  [[ "$(wc --lines < "$BATS_TMP_DIR/curl_calls.txt")" == "1" ]]
+}

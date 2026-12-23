@@ -1,7 +1,6 @@
 bats_load_library 'helper'
 
 setup() {
-	bats_disable_worktree_aware
 	bats_tmp_dir
 	touch "$BATS_TMP_DIR/a.mp3" "$BATS_TMP_DIR/b.wav" "$BATS_TMP_DIR/c.mp3" "$BATS_TMP_DIR/d.ogg" "$BATS_TMP_DIR/e.mp4" "$BATS_TMP_DIR/f.mkv"
 
@@ -250,4 +249,25 @@ setup() {
 	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" == *"-vn"* ]]
 	[[ "$(<"$BATS_TMP_DIR/ffmpeg-calls")" != *"-map 0:s"* ]]
 	[[ -e "$BATS_TMP_DIR/curl-calls" ]]
+}
+
+@test "writes the srt at the --output path" {
+	bats_run_zsh "subtitle-generate --output $BATS_TMP_DIR/other.srt $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 0 ]]
+	[[ -s "$BATS_TMP_DIR/other.srt" ]]
+	[[ ! -e "$BATS_TMP_DIR/a.srt" ]]
+}
+
+@test "keeps an existing --output file without --force" {
+	echo "old" >"$BATS_TMP_DIR/other.srt"
+	bats_run_zsh "subtitle-generate --output $BATS_TMP_DIR/other.srt $BATS_TMP_DIR/a.mp3"
+	[[ "$status" -eq 1 ]]
+	[[ "$(<"$BATS_TMP_DIR/other.srt")" == "old" ]]
+}
+
+@test "refuses --output with several inputs" {
+	bats_run_zsh "subtitle-generate --output $BATS_TMP_DIR/other.srt $BATS_TMP_DIR/a.mp3 $BATS_TMP_DIR/b.wav"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *"--output only works with one input"* ]]
+	[[ ! -e "$BATS_TMP_DIR/other.srt" ]]
 }

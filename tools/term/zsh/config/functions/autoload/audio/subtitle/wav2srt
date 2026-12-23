@@ -1,21 +1,20 @@
-# Generate SRT subtitles from WAV files
-# Flags and files are passed to subtitle-generate
+# Generate SRT subtitles from WAV files, with subtitle-generate
+# An existing output is skipped, unless --force. See docs/convert/README.md
 # Usage:
-# $ wav2srt talk.wav                  # Write talk.srt next to the source
-# $ wav2srt --french --force talk.wav # Same flags as subtitle-generate
+# $ wav2srt talk.wav                   # Write talk.srt next to the source
+# $ wav2srt --french --force talk.wav  # Overwrite, and set the language to French (--english for English)
+# $ wav2srt --stdout talk.wav          # Print the subtitles, write no file
 source help-check || return 0
 setopt local_options err_return
 
-# Every argument that is not a flag is an input
-local argument
-for argument in "$@"; do
-  [[ $argument == -* ]] && continue
+zparseopts -E -D \
+  -english=flagEnglish \
+  -french=flagFrench
 
-  # Wrong extension
-  if [[ ${(L)argument:e} != "wav" ]]; then
-    echoerr "✘ $argument is not a .wav file"
-    return 1
-  fi
-done
+local languageFlags=($flagEnglish $flagFrench)
 
-subtitle-generate "$@"
+# Usage: wav-to-srt <input> <output>
+function wav-to-srt() {
+  subtitle-generate $languageFlags --output "$2" "$1"
+}
+convert-run wav-to-srt "$@"

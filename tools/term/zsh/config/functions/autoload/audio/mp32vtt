@@ -1,34 +1,38 @@
-# Convert an MP3 audio file to a VTT subtitle file using OpenAI's Whisper API
+# Convert MP3 audio files to VTT subtitle files using OpenAI's Whisper API
+# An existing output is skipped, unless --force. See docs/convert/README.md
 # Usage:
-# $ mp32vtt file.mp3  # Creates file.vtt
+# $ mp32vtt file.mp3           # Creates file.vtt
+# $ mp32vtt --stdout file.mp3  # Print the subtitles, write no file
 source help-check || return 0
 setopt local_options err_return
 
-local inputFile="$1"
+# Usage: mp3-to-vtt <input> <output>
+function mp3-to-vtt() {
+  # Split in two lines, so a missing secret stops the script
+  # zsh-lint disable=noSplitLocal
+  local apiKey
+  apiKey="$(secret-read OPENAI_API_KEY_STT)"
 
-# Input must be an existing .mp3 file
-if [[ "$inputFile" == "" ]]; then
-  echoerr "Usage: mp32vtt <file.mp3>"
-  return 1
-fi
-if [[ ! -f "$inputFile" ]]; then
-  echoerr "Usage: mp32vtt <file.mp3>"
-  return 1
-fi
-if [[ "$inputFile" != *.mp3 ]]; then
-  echoerr "Usage: mp32vtt <file.mp3>"
-  return 1
-fi
+  # An API error answer must not become the subtitles
+  local response=""
+  local curlStatus=0
+  response="$(
+    curl \
+      --silent \
+      --show-error \
+      --fail-with-body \
+      https://eu.api.openai.com/v1/audio/transcriptions \
+      --header "Authorization: Bearer $apiKey" \
+      --form "file=@$1" \
+      --form "model=whisper-1" \
+      --form "response_format=vtt"
+  )" || curlStatus=$?
 
-# Split in two lines, so a missing secret stops the script
-# zsh-lint disable=noSplitLocal
-local apiKey
-apiKey="$(secret-read OPENAI_API_KEY_STT)"
+  if [[ $curlStatus != 0 ]]; then
+    echoerr "$response"
+    return 1
+  fi
 
-local outputFile="${inputFile:r}.vtt"
-
-curl --silent https://eu.api.openai.com/v1/audio/transcriptions \
-  -H "Authorization: Bearer $apiKey" \
-  -F "file=@$inputFile" \
-  -F "model=whisper-1" \
-  -F "response_format=vtt" >"$outputFile"
+  print -r -- "$response" >"$2"
+}
+convert-run mp3-to-vtt "$@"

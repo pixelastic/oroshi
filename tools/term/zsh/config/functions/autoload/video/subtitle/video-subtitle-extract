@@ -10,6 +10,7 @@
 # $ video-subtitle-extract ./movie.mkv ./show.mkv   # Write movie.srt and show.srt next to the sources
 # $ video-subtitle-extract --force ./movie.mkv      # Overwrite an existing movie.srt
 # $ video-subtitle-extract --french ./movie.mkv     # Extract the French track (--english for English)
+# $ video-subtitle-extract --output ./out.srt ./movie.mkv  # Choose the output path (one input)
 source help-check || return 0
 setopt local_options err_return
 
@@ -22,12 +23,14 @@ local libFolder="${functions_source[$0]:A:h}/__lib"
 zparseopts -E -D \
   f=flagForce \
   -force=flagForce \
+  -output:=flagOutput \
   -english=flagEnglish \
   -french=flagFrench
 
 local isForce=${#flagForce}
 local isEnglish=${#flagEnglish}
 local isFrench=${#flagFrench}
+local output=${flagOutput[2]}
 local inputs=("$@")
 
 # Both languages given
@@ -44,6 +47,12 @@ local language=""
 # Nothing to extract
 if [[ ${#inputs} == 0 ]]; then
   echoerr "✘ No input given"
+  return 1
+fi
+
+# One output path cannot hold the subtitles of several inputs
+if [[ $output != "" && ${#inputs} -gt 1 ]]; then
+  echoerr "✘ --output only works with one input"
   return 1
 fi
 
@@ -65,7 +74,7 @@ for input in $inputs; do
   fi
 
   # Output would be overwritten (unless --force)
-  local outputPath="${input:a:r}.srt"
+  local outputPath="${${output:-${input:r}.srt}:a}"
   if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
     echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
     return 1
@@ -86,7 +95,7 @@ for input in $inputs; do
   echoerr "$input: $(jq --raw-output '"\(.language) \(.title)"' <<<"$track")"
 done
 for input in $inputs; do
-  local outputPath="${input:a:r}.srt"
+  local outputPath="${${output:-${input:r}.srt}:a}"
 
   # Extract into a temporary file, so a failure never leaves a partial output
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"

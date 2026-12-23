@@ -8,6 +8,7 @@
 # $ subtitle-generate ./talk.mp3 ./intro.wav   # Write talk.srt and intro.srt next to the sources
 # $ subtitle-generate --force ./talk.mp3       # Overwrite an existing talk.srt
 # $ subtitle-generate --french ./talk.mp4      # Force the French language (--english for English)
+# $ subtitle-generate --output ./out.srt ./talk.mp3  # Choose the output path (one input)
 source help-check || return 0
 setopt local_options err_return
 
@@ -21,12 +22,14 @@ source "$libFolder/subtitle-generate-transcribe.zsh"
 zparseopts -E -D \
   f=flagForce \
   -force=flagForce \
+  -output:=flagOutput \
   -english=flagEnglish \
   -french=flagFrench
 
 local isForce=${#flagForce}
 local isEnglish=${#flagEnglish}
 local isFrench=${#flagFrench}
+local output=${flagOutput[2]}
 local inputs=("$@")
 
 # Both languages given
@@ -46,6 +49,12 @@ if [[ ${#inputs} == 0 ]]; then
   return 1
 fi
 
+# One output path cannot hold the subtitles of several inputs
+if [[ $output != "" && ${#inputs} -gt 1 ]]; then
+  echoerr "✘ --output only works with one input"
+  return 1
+fi
+
 # Validate every input and its output before converting anything
 local input
 for input in $inputs; do
@@ -62,7 +71,7 @@ for input in $inputs; do
   fi
 
   # Output would be overwritten (unless --force)
-  local outputPath="${input:a:r}.srt"
+  local outputPath="${${output:-${input:r}.srt}:a}"
   if [[ -e $outputPath ]] && [[ $isForce == "0" ]]; then
     echoerr "✘ $outputPath already exists. Pass --force / -f to overwrite"
     return 1
@@ -70,7 +79,7 @@ for input in $inputs; do
 done
 
 for input in $inputs; do
-  local outputPath="${input:a:r}.srt"
+  local outputPath="${${output:-${input:r}.srt}:a}"
 
   # Transcribe into a temporary file, so a failure never leaves a partial output
   local tempPath="${outputPath:h}/.${outputPath:t:r}.tmp-$$.srt"
