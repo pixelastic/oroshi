@@ -193,3 +193,21 @@ echo \${PROJECTS[full:hideNameInPrompt]}"
   [[ "${lines[10]}" = "$HOME/projects/full" ]]
   [[ "${lines[11]}" = "0" ]]
 }
+
+# --- Unknown colors ---
+
+@test "fails on unknown color names, lists them all and keeps dist untouched" {
+  # badbg and badfg each use a color name absent from colors.json
+  jo -d. \
+    badbg.background=dark-green \
+    badfg.foreground=dark-gray \
+    >"$THEMING_DIR/src/projects.jsonc"
+
+  bats_run_zsh "projects-build"
+
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"badbg: unknown background color dark-green"* ]]
+  [[ "$output" == *"badfg: unknown foreground color dark-gray"* ]]
+  [[ ! -f "$THEMING_DIR/dist/projects.json" ]]
+  [[ ! -f "$THEMING_DIR/dist/projects.zsh" ]]
+}

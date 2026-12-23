@@ -1,5 +1,6 @@
 # Build dist/projects.json and dist/projects.zsh from src/projects.jsonc
 # Reads dist/colors.json to resolve color names to ansi/hex values
+# Fails without writing dist when a color name is unknown
 # Usage:
 #   $ projects-build
 source help-check || return 0
@@ -17,6 +18,22 @@ jsonc2json --stdout "$srcJsonc" | jq --sort-keys '.' >"$tmpSrc" && mv "$tmpSrc" 
 
 local srcJson="$(jsonc2json --stdout "$srcJsonc")"
 [[ "$srcJson" == "" ]] && return 1
+
+# Stop before writing dist when a project uses a color absent from colors.json,
+# because its badge would render without that color
+local unknownColors="$(jq --null-input --raw-output \
+  --argjson projects "$srcJson" \
+  --argjson colors "$(cat "$distDirectory/colors.json")" \
+'$projects | to_entries[]
+    | .key as $projectName | .value as $projectData
+    | ("background", "foreground") as $field
+    | $projectData[$field] // empty
+    | select($colors[.] == null)
+    | "\($projectName): unknown \($field) color \(.)"')"
+if [[ "$unknownColors" != "" ]]; then
+  echoerr "$unknownColors"
+  return 1
+fi
 
 mkdir --parents "$distDirectory"
 

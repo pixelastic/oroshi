@@ -680,6 +680,16 @@
     "path": "~/local/dev/projects/firost"
   },
   "flint-gorgefeu": {
+    "background": {
+      "ansi": 109,
+      "hex": "#431407",
+      "name": "orange-9"
+    },
+    "backgroundInactive": {
+      "ansi": 100,
+      "hex": "#1a120f",
+      "name": "orange-dark"
+    },
     "foreground": {
       "ansi": 105,
       "hex": "#ea580c",
@@ -719,6 +729,11 @@
       "ansi": 40,
       "hex": "#1a1a0f",
       "name": "yellow-dark"
+    },
+    "foreground": {
+      "ansi": 49,
+      "hex": "#422006",
+      "name": "yellow-9"
     },
     "hideNameInPrompt": false,
     "icon": "  ",
@@ -905,6 +920,16 @@
     "path": "~/local/dev/pixelastic.com/gamemaster/items/items-data"
   },
   "jorian": {
+    "background": {
+      "ansi": 109,
+      "hex": "#431407",
+      "name": "orange-9"
+    },
+    "backgroundInactive": {
+      "ansi": 100,
+      "hex": "#1a120f",
+      "name": "orange-dark"
+    },
     "foreground": {
       "ansi": 25,
       "hex": "#dc2626",
@@ -1055,6 +1080,16 @@
     "path": "~/local/dev/projects/landscapes/landscapes-data"
   },
   "ldd": {
+    "background": {
+      "ansi": 59,
+      "hex": "#172554",
+      "name": "blue-9"
+    },
+    "backgroundInactive": {
+      "ansi": 50,
+      "hex": "#0e1529",
+      "name": "blue-dark"
+    },
     "foreground": {
       "ansi": 55,
       "hex": "#3182ce",
@@ -1630,6 +1665,11 @@
       "hex": "#1a120f",
       "name": "orange-dark"
     },
+    "foreground": {
+      "ansi": 109,
+      "hex": "#431407",
+      "name": "orange-9"
+    },
     "hideNameInPrompt": false,
     "icon": "  ",
     "path": "~/local/mount/s3"
@@ -1645,6 +1685,11 @@
       "hex": "#1a120f",
       "name": "orange-dark"
     },
+    "foreground": {
+      "ansi": 109,
+      "hex": "#431407",
+      "name": "orange-9"
+    },
     "hideNameInPrompt": false,
     "icon": "   ",
     "path": "~/local/mount/s3/pictures"
@@ -1659,6 +1704,11 @@
       "ansi": 100,
       "hex": "#1a120f",
       "name": "orange-dark"
+    },
+    "foreground": {
+      "ansi": 109,
+      "hex": "#431407",
+      "name": "orange-9"
     },
     "hideNameInPrompt": false,
     "icon": "   ",

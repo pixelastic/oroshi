@@ -203,7 +203,7 @@
     "path": "~/local/dev/projects/firost"
   },
   "flint-gorgefeu": {
-    "background": "dark-orange",
+    "background": "orange-9",
     "foreground": "orange",
     "icon": "󰂿 ",
     "path": "~/local/dev/pixelastic.com/flint.gorgefeu.pixelastic.com"
@@ -216,7 +216,7 @@
   },
   "gdrive": {
     "background": "yellow",
-    "foreground": "dark-yellow",
+    "foreground": "yellow-9",
     "icon": "  ",
     "path": "~/local/mount/gdrive"
   },
@@ -276,7 +276,7 @@
     "path": "~/local/dev/pixelastic.com/gamemaster/items/items-data"
   },
   "jorian": {
-    "background": "dark-orange",
+    "background": "orange-9",
     "foreground": "red",
     "icon": "󱦹 ",
     "path": "~/local/dev/pixelastic.com/jorian.oubli.pixelastic.com"
@@ -324,7 +324,7 @@
     "path": "~/local/dev/projects/landscapes/landscapes-data"
   },
   "ldd": {
-    "background": "dark-blue",
+    "background": "blue-9",
     "foreground": "blue",
     "icon": " ",
     "path": "~/local/dev/pixelastic.com/guilde.lames.pixelastic.com"
@@ -501,19 +501,19 @@
   },
   "s3": {
     "background": "orange",
-    "foreground": "dark-orange",
+    "foreground": "orange-9",
     "icon": "  ",
     "path": "~/local/mount/s3"
   },
   "s3-pictures": {
     "background": "orange",
-    "foreground": "dark-orange",
+    "foreground": "orange-9",
     "icon": "   ",
     "path": "~/local/mount/s3/pictures"
   },
   "s3-recordings": {
     "background": "orange",
-    "foreground": "dark-orange",
+    "foreground": "orange-9",
     "icon": "   ",
     "path": "~/local/mount/s3/recordings"
   },
