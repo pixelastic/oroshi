@@ -1,14 +1,16 @@
 # Convert a .jsonl file to .json
 # Usage:
 # $ jsonl2json masks.jsonl         # Creates masks.json
+# $ jsonl2json --stdout masks.jsonl   # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
 
-local inputFile="${1:a}"
-local outputFile="${inputFile:r}.json"
-
-jq \
-  --slurp \
-  '.' \
-  "$inputFile" \
-  > "$outputFile"
+# Usage: jsonl-to-json <input> <output>
+function jsonl-to-json() {
+  jq \
+    --slurp \
+    '.' \
+    "$1" \
+    >"$2"
+}
+convert-run jsonl-to-json "$@"

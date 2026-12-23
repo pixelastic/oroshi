@@ -19,12 +19,14 @@ Use these helpers to read and edit JSON, instead of ad hoc `jq` pipelines.
 - `json-random`: Return a random element from a JSON array, and save it to
   clipboard
 - `json-set`: Write a single key into a JSON file in-place
-- `json2csv`: Convert a JSON file into a CSV
+- `json2csv`: Convert a JSON file into a .csv file. Pass `--stdout` to print the
+  CSV instead
 - `json2stylish`: Convert unified lint JSON to stylish terminal output
 - `jsonc-remove-key`: Remove a top-level key from a JSONC file, preserving
   comments
 - `jsonc2json`: Convert a JSONC file to a .json file by stripping // line
   comments. Pass `--stdout` to print the JSON instead
-- `jsonl2json`: Convert a .jsonl file to .json
+- `jsonl2json`: Convert a .jsonl file to a .json file. Pass `--stdout` to print
+  the JSON instead
 
 If unsure about flags, run `<helper> --help`.

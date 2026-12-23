@@ -1,5 +1,21 @@
-# Output JSON information about an image
+# Write information about an image into a .json file
+# Usage:
+# $ img2json photo.png             # Creates photo.json
+# $ img2json --stdout photo.png    # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
-local input=$1
-exiftool $input -json | jq '.[0]'
+
+# Usage: any-to-json <input> <output>
+function any-to-json() {
+  # Without pipe_fail, jq hides a failing exiftool
+  setopt local_options pipe_fail
+
+  # Any extension reaches this point, so check the content
+  if [[ "$(file --brief --mime-type "$1")" != image/* ]]; then
+    echoerr "✘ Not an image"
+    return 1
+  fi
+
+  exiftool "$1" -json | jq '.[0]' >"$2"
+}
+convert-run any-to-json "$@"

@@ -1,9 +1,15 @@
 # Extract MP3 metadata as JSON
 # Usage:
-# $ mp32json file.mp3
+# $ mp32json file.mp3             # Creates file.json
+# $ mp32json --stdout file.mp3    # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
 
-local input=$1
+# Usage: mp3-to-json <input> <output>
+function mp3-to-json() {
+  # Without pipe_fail, jq hides a failing exiftool
+  setopt local_options pipe_fail
 
-exiftool $input -json | jq '.[0]'
+  exiftool "$1" -json | jq '.[0]' >"$2"
+}
+convert-run mp3-to-json "$@"

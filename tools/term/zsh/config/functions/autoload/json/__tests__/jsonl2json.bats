@@ -18,3 +18,12 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/data.json" ]]
 }
+
+@test "--stdout prints the JSON and writes no file" {
+  printf '{"a":1}\n{"b":2}\n' > "$BATS_TMP_DIR/test.jsonl"
+  bats_run_zsh "jsonl2json --stdout $BATS_TMP_DIR/test.jsonl"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/test.json" ]]
+  run jq 'length' <<<"$output"
+  [[ "$output" = "2" ]]
+}

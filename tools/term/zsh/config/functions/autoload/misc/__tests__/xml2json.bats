@@ -28,3 +28,13 @@ setup() {
   [[ -f "$BATS_TMP_DIR/one.json" ]]
   [[ -f "$BATS_TMP_DIR/two.json" ]]
 }
+
+@test "--stdout prints the JSON and writes no file" {
+  echo '<root><name>test</name></root>' > "$BATS_TMP_DIR/input.xml"
+
+  bats_run_zsh "xml2json --stdout $BATS_TMP_DIR/input.xml"
+  [[ "$status" -eq 0 ]]
+  [[ ! -e "$BATS_TMP_DIR/input.json" ]]
+  run jq -r '.root.name' <<<"$output"
+  [[ "$output" = "test" ]]
+}

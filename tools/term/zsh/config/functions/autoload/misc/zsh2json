@@ -1,22 +1,26 @@
 # Transform a ZSH env file (export KEY="VALUE" lines) to JSON
 # Usage:
-# $ zsh2json ./path/to/file.zsh   # Creates file.json
+# $ zsh2json ./path/to/file.zsh            # Creates file.json
+# $ zsh2json --stdout ./path/to/file.zsh   # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
 
-local input=$1
-local outputFile="${input:a:r}.json"
-local lines=(${(f)"$(<$input)"})
-local output="{\n"
+# Usage: zsh-to-json <input> <output>
+function zsh-to-json() {
+  local lines=(${(f)"$(<$1)"})
+  local output="{\n"
 
-for line in $lines; do
-  [[ $line == "" ]] && continue
-  line=${line:7}
-  line="  \"${line//=/\": },"
-  output+="${line}\n"
-done
+  local line
+  for line in $lines; do
+    [[ $line == "" ]] && continue
+    line=${line:7}
+    line="  \"${line//=/\": },"
+    output+="${line}\n"
+  done
 
-output=${output:0:-3}
-output+="\n}"
+  output=${output:0:-3}
+  output+="\n}"
 
-echo "$output" > "$outputFile"
+  echo "$output" >"$2"
+}
+convert-run zsh-to-json "$@"

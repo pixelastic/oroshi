@@ -40,7 +40,8 @@ Use these helpers instead of raw `convert` and ImageMagick commands.
 - `img-resize`: Resize images to a specific size
 - `img-svg-create`: Create a new SVG file, as small as possible
 - `img-width`: Outputs width of one image in pixels
-- `img2json`: Output JSON information about an image
+- `img2json`: Write image information into a .json file. Pass `--stdout` to
+  print the JSON instead
 - `jpg-min`: Compress JPG files using img-min
 - `jpg2bmp`: Convert jpg files to bmp
 - `jpg2gif`: Convert jpg files to gif

@@ -1,13 +1,18 @@
 # Convert a JSON file into a CSV
+# Usage:
+# $ json2csv file.json             # Creates file.csv
+# $ json2csv --stdout file.json    # Print instead of writing
+#
+# Works on single objects and array of objects
 source help-check || return 0
 setopt local_options err_return
 
-# Usage:
-# $ cat file.json  | json2csv
-# $ json2csv file.json
-#
-# This will output the CSV
-# Works on single objects and array of objects
-local inputFilepath=$1
-
-cat $inputFilepath | jq --raw-output '(.[0] | keys_unsorted | @csv), (.[] | [.[]] | @csv)'
+# Usage: json-to-csv <input> <output>
+function json-to-csv() {
+  jq \
+    --raw-output \
+    '(.[0] | keys_unsorted | @csv), (.[] | [.[]] | @csv)' \
+    "$1" \
+    >"$2"
+}
+convert-run json-to-csv "$@"

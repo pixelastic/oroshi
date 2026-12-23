@@ -1,9 +1,16 @@
 # Convert a TOML file to JSON
 # Usage:
-# $ toml2json config.toml    # JSON to stdout
+# $ toml2json config.toml             # Creates config.json
+# $ toml2json --stdout config.toml    # JSON to stdout
 source help-check || return 0
 setopt local_options err_return
 
-local input=$1
-
-yq --input-format toml --output-format json "$input"
+# Usage: toml-to-json <input> <output>
+function toml-to-json() {
+  yq \
+    --input-format toml \
+    --output-format json \
+    "$1" \
+    >"$2"
+}
+convert-run toml-to-json "$@"

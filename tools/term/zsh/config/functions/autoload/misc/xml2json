@@ -2,9 +2,16 @@
 # Usage:
 # $ xml2json file.xml             # Creates file.json
 # $ xml2json one.xml two.xml      # Converts multiple files
+# $ xml2json --stdout file.xml    # Print instead of writing
 source help-check || return 0
 setopt local_options err_return
 
-for input in "$@"; do
-  yq --input-format xml --output-format json "${input:a}" > "${input:a:r}.json"
-done
+# Usage: xml-to-json <input> <output>
+function xml-to-json() {
+  yq \
+    --input-format xml \
+    --output-format json \
+    "$1" \
+    >"$2"
+}
+convert-run xml-to-json "$@"

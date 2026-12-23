@@ -7,7 +7,8 @@ Use these helpers instead of raw `ffmpeg` pipelines on audio.
 - `audio-play-oroshi`: Play a sound from the oroshi sounds directory
 - `audio-split`: Split an audio file at silence boundaries
 - `audio-trim`: Trim silence from the beginning and end of audio files
-- `mp32json`: Extract MP3 metadata as JSON
+- `mp32json`: Extract MP3 metadata into a .json file. Pass `--stdout` to print
+  the JSON instead
 - `mp32srt`: Transcribe MP3 files into SRT subtitles, with `subtitle-generate`
 - `mp32vtt`: Convert an MP3 audio file to a VTT subtitle file using OpenAI's
   Whisper API
