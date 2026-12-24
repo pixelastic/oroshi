@@ -8,7 +8,7 @@ setup() {
   export REAL_WEB_CHROME_PORT=39299
   export CALLS="$BATS_TMP_DIR/calls"
 
-  # Chrome answers curl while the file exists. A sandbox forbids listening on a port, so no fake server runs.
+  # Chrome answers curl while the file exists. No fake server runs.
   export CHROME_UP="$BATS_TMP_DIR/chrome-up"
   curl() {
     print -r -- "curl $*" >>"$CALLS"

@@ -8,7 +8,7 @@ setup() {
   export REAL_WEB_CHROME_ATTEMPTS=5
   export CALLS="$BATS_TMP_DIR/calls"
 
-  # Chrome answers the port once the detached launch happened. A sandbox forbids listening on a port, so no fake server runs.
+  # Chrome answers the port once the detached launch happened. No fake server runs.
   export CHROME_UP="$BATS_TMP_DIR/chrome-up"
   curl() { [[ -f "$CHROME_UP" ]]; }
   process-detach() {

@@ -21,7 +21,7 @@
 #   port stays alive, and the sandbox client then fails to connect to it
 #   (EACCES)
 # - The range (PORT_MIN, PORT_MAX) is defined in __lib/preload.js. Keep it
-#   equal to network.open_port_range in the nono profile
+#   inside network.open_port_range of the nono profile
 #
 # When to remove it:
 # - Once https://github.com/nolabs-ai/nono/pull/2194 is released, and
