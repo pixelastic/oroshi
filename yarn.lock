@@ -9369,7 +9369,7 @@ __metadata:
     markdownlint-cli2-formatter-json: "npm:0.0.10"
     pietro: "npm:0.6.1"
     prettier: "npm:3.8.1"
-    solkan: "npm:0.16.1"
+    solkan: "npm:0.17.0"
   languageName: unknown
   linkType: soft
 
@@ -10664,9 +10664,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solkan@npm:0.16.1":
-  version: 0.16.1
-  resolution: "solkan@npm:0.16.1"
+"solkan@npm:0.17.0":
+  version: 0.17.0
+  resolution: "solkan@npm:0.17.0"
   dependencies:
     firost: "npm:5.12.0"
     golgoth: "npm:4.1.1"
@@ -10675,7 +10675,7 @@ __metadata:
     unbash: "npm:6.0.6"
   bin:
     solkan: ./bin/solkan
-  checksum: 10c0/48f993fefe0eac3a43f700297b0ff30d9665dde08256c96f4f28bf2ce7957ba4989f56460bab71187296d49a1984d4a4ca20da3d2f12f1cecc919b4811ae66af
+  checksum: 10c0/4691db1d685204656062cdd97d9fcf28ad1f850134b3b12d2d976960c046e2d1cbd9c251324da053c6b63adc398583ece5f6f730691d27cd1d7cb3abc311a3c1
   languageName: node
   linkType: hard
 
