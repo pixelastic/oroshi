@@ -15,7 +15,7 @@ local scriptDirectory="${functions_source[$0]:A:h}"
 source "$scriptDirectory/../../json/__lib/json-to-stylish.zsh"
 
 local OROSHI_CONFIG="$OROSHI_ROOT/tools/_languages/markdown/markdownlint/config/markdownlint-cli2.jsonc"
-local MARKDOWNLINT_BIN="$OROSHI_ROOT/node_modules/.bin/markdownlint-cli2"
+local MARKDOWNLINT_BIN="$OROSHI_ROOT/tools/_languages/markdown/node_modules/.bin/markdownlint-cli2"
 
 zparseopts -E -D \
   -fix=flagFix \
@@ -66,7 +66,7 @@ local errorFile="$temporaryDirectory/stderr"
 local exitCode=0
 (
   cd /
-  "$MARKDOWNLINT_BIN" \
+  node-global "$MARKDOWNLINT_BIN" \
     --config "$configFile" \
     "${literalFiles[@]}" \
     >/dev/null \

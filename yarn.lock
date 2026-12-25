@@ -1953,6 +1953,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/languages-markdown@workspace:tools/_languages/markdown":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/languages-markdown@workspace:tools/_languages/markdown"
+  dependencies:
+    markdownlint-cli2: "npm:0.23.3"
+    markdownlint-cli2-formatter-json: "npm:0.0.10"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib"
@@ -9386,8 +9395,6 @@ __metadata:
     golgoth: "npm:3.1.0"
     imoen: "npm:3.0.0"
     jsonc-parser: "npm:3.3.1"
-    markdownlint-cli2: "npm:0.23.3"
-    markdownlint-cli2-formatter-json: "npm:0.0.10"
     pietro: "npm:0.6.1"
     prettier: "npm:3.8.1"
     solkan: "npm:0.17.0"

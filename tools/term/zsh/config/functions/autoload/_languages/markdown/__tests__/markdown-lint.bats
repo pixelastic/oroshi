@@ -28,6 +28,20 @@ setup() {
   [[ "${lines[1]}" == *"MD001/heading-increment"* ]]
 }
 
+# --- Node version ---
+
+@test "reports violations from any folder, even when PATH offers another node" {
+  local file="$BATS_TMP_DIR/bad.md"
+  printf '# Title\n\n### Skipped\n' > "$file"
+  mkdir --parents "$BATS_TMP_DIR/other"
+  printf '#!/usr/bin/zsh -f\nexit 3\n' > "$BATS_TMP_DIR/other/node"
+  chmod +x "$BATS_TMP_DIR/other/node"
+
+  bats_run_zsh "cd /usr && PATH=$BATS_TMP_DIR/other:\$PATH markdown-lint --json $file"
+  [[ "$status" -eq 1 ]]
+  [[ "$(printf '%s' "$output" | jq -r '.[0].code')" == "MD001/heading-increment" ]]
+}
+
 # --- JSON output (--json) ---
 
 @test "--json on clean file: outputs [], exits 0" {

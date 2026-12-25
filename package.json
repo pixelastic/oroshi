@@ -14,7 +14,8 @@
     "private/tools/term/zsh/config/functions/autoload/api/*/__lib",
     "tools/ai/claude",
     "tools/_languages/bats",
-    "tools/_languages/javascript/eslint_d"
+    "tools/_languages/javascript/eslint_d",
+    "tools/_languages/markdown"
   ],
   "description": "This package.json is here to allow me to have pinned node libs",
   "license": "MIT",
@@ -27,8 +28,6 @@
     "golgoth": "3.1.0",
     "imoen": "3.0.0",
     "jsonc-parser": "3.3.1",
-    "markdownlint-cli2": "0.23.3",
-    "markdownlint-cli2-formatter-json": "0.0.10",
     "pietro": "0.6.1",
     "prettier": "3.8.1",
     "solkan": "0.17.0"
