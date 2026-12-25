@@ -1,4 +1,5 @@
 import net from 'node:net';
+import { _ } from 'golgoth';
 import { patchListen } from '../patchListen.js';
 
 describe('patchListen', () => {
@@ -47,7 +48,14 @@ describe('patchListen', () => {
    */
   async function findFreePort() {
     const probe = new net.Server();
-    const port = await listenAndWait(probe, 0, '127.0.0.1');
+    // The nono sandbox refuses listen(0), so we pick a port in the range it
+    // allows, and leave room above it for the next candidates
+    const port = _.random(40000, 40900);
+    try {
+      await listenAndWait(probe, port, '127.0.0.1');
+    } catch {
+      return findFreePort();
+    }
     await new Promise((resolve) => probe.close(resolve));
     return port;
   }

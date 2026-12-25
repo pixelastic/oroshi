@@ -1945,6 +1945,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/languages-javascript-eslint_d@workspace:tools/_languages/javascript/eslint_d":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/languages-javascript-eslint_d@workspace:tools/_languages/javascript/eslint_d"
+  dependencies:
+    eslint_d: "npm:15.0.3"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib"
@@ -9373,7 +9381,6 @@ __metadata:
   dependencies:
     "@prettier/plugin-xml": "npm:3.4.1"
     aberlaas: "npm:2.46.0"
-    eslint_d: "npm:15.0.3"
     firost: "npm:5.12.0"
     gilmore: "npm:1.4.0"
     golgoth: "npm:3.1.0"

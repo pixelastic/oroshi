@@ -81,3 +81,9 @@ mock_workspaces() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "" ]]
 }
+
+@test "__tool-root ignores the current repository for a project outside git" {
+  bats_run_zsh "cd $OROSHI_ROOT && source $LIB_DIR/tool-helpers.zsh && __tool-root eslint $PROJECT_DIR"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "" ]]
+}

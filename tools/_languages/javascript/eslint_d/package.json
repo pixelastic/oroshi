@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/languages-javascript-eslint_d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "eslint_d, the ESLint daemon",
+  "license": "MIT",
+  "dependencies": {
+    "eslint_d": "15.0.3"
+  }
+}

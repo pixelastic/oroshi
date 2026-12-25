@@ -16,8 +16,11 @@ function __tool-root() {
     return 0
   fi
 
+  # Outside git, git-directory-root fails but still prints the current directory
+  git-directory-root "$projectRoot" &>/dev/null || return 0
+  local gitRoot="$(git-directory-root "$projectRoot")"
+
   # Not a monorepo, or no workspaces to inspect
-  local gitRoot="$(git-directory-root "$projectRoot" 2>/dev/null)"
   local rawWorkspaces="$(yarn-workspace-list-raw "$projectRoot" 2>/dev/null)"
   [[ $rawWorkspaces == "" ]] && return 0
 

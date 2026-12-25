@@ -26,8 +26,8 @@
 # When to remove it:
 # - Once https://github.com/nolabs-ai/nono/pull/2194 is released, and
 #   listen(0) works in nono run with an open_port_range
-# - Then delete this whole folder, and add a symlink scripts/bin/eslint_d to
-#   ../../node_modules/.bin/eslint_d
+# - Then delete __lib and the two exports below. Keep this wrapper, which runs
+#   the eslint_d of its workspace on the global Node
 # - Keep open_port_range in the nono profile
 #
 # Why open_port_range, not listen_port_range: the eslint_d client also connects
@@ -39,9 +39,11 @@ set -e
 
 
 ROOT="${0:A:h:h:h:h}"
-REAL_ESLINT_D="$ROOT/node_modules/.bin/eslint_d"
+REAL_ESLINT_D="$ROOT/tools/_languages/javascript/eslint_d/node_modules/.bin/eslint_d"
 PRELOAD="${0:A:h}/__lib/preload.js"
 
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import $PRELOAD"
 export ESLINT_D_PORT_SEED="${ESLINT_D_ROOT:-$PWD}"
-exec "$REAL_ESLINT_D" "$@"
+# Load node-global by its path, because a caller may leave it out of fpath
+autoload -Uz "$ROOT/tools/term/zsh/config/functions/autoload/node/node-global"
+node-global "$REAL_ESLINT_D" "$@"
