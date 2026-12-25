@@ -37,7 +37,7 @@ local isMultiple=${#flagMultiple}
 local inputs=("$@")
 local sourceExtension=${converter%%-to-*}
 local targetExtension=${converter##*-to-}
-local TEXT_EXTENSIONS=(json csv txt md html svg srt vtt)
+local TEXT_EXTENSIONS=(json yml csv txt md html svg srt vtt)
 
 # Nothing to convert
 if [[ ${#inputs} == 0 ]]; then

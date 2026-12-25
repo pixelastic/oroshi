@@ -330,6 +330,7 @@ compdef "_files -g '*.{js,jsx,vue}'" \
 # JSON {{{
 compdef "_files -g '*.json'" \
   json2csv \
+  json2yml \
   json-filter \
   json-fix \
   json-get \

@@ -100,8 +100,8 @@ convert-run pdf-to-txt "$@"
 
 `--stdout` prints the result instead of writing it.
 
-- It works for text targets only: `json`, `csv`, `txt`, `md`, `html`, `svg`,
-  `srt` and `vtt`.
+- It works for text targets only: `json`, `yml`, `csv`, `txt`, `md`, `html`,
+  `svg`, `srt` and `vtt`.
 - It takes one input only.
 - `convert-run` refuses it together with `--output`.
 - It writes no file.

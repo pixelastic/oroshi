@@ -19,6 +19,8 @@ Use these helpers to read and edit JSON, instead of ad hoc `jq` pipelines.
 - `json-random`: Return a random element from a JSON array, and save it to
   clipboard
 - `json-set`: Write a single key into a JSON file in-place
+- `json2yml`: Convert a JSON file into a .yml file. Pass `--stdout` to print the
+  YAML instead
 - `json2csv`: Convert a JSON file into a .csv file. Pass `--stdout` to print the
   CSV instead
 - `jsonc-remove-key`: Remove a top-level key from a JSONC file, preserving

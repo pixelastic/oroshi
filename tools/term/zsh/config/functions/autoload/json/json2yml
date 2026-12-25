@@ -1,0 +1,17 @@
+# Convert a JSON file into a YAML file
+# Usage:
+# $ json2yml file.json             # Creates file.yml
+# $ json2yml --stdout file.json    # Print instead of writing
+source help-check || return 0
+setopt local_options err_return
+
+# Usage: json-to-yml <input> <output>
+function json-to-yml() {
+  yq \
+    --input-format json \
+    --output-format yaml \
+    --prettyPrint \
+    "$1" \
+    >"$2"
+}
+convert-run json-to-yml "$@"
