@@ -1,13 +1,20 @@
-# Minify an html file
+# Minify HTML files, and print the result
+# https://github.com/terser/html-minifier-terser
 # Usage:
-# $ htmlmint ./path/to/file.html    # Lint file
-source help-check || return 0
+# $ html-min ./path/to/file.html    # Minify a file
+# $ html-min < file.html            # Minify standard input
+
+# Only a first argument asks for this documentation, because a later --help
+# belongs to html-minifier-terser
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source help-check || return 0
+fi
 setopt local_options err_return
 
-
-html-minifier \
+node-global "$OROSHI_ROOT/tools/_languages/html/htmlmin/node_modules/.bin/html-minifier-terser" \
   --remove-comments \
   --collapse-whitespace \
   --remove-attribute-quotes \
   --remove-redundant-attributes \
-  --use-short-doctype
+  --use-short-doctype \
+  "$@"

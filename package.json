@@ -22,6 +22,7 @@
     "tools/_languages/javascript/eslint_d",
     "tools/_languages/markdown",
     "tools/_languages/xml",
+    "tools/_languages/html/htmlmin",
     "tools/_languages/css/rustywind",
     "tools/basics/serve"
   ],

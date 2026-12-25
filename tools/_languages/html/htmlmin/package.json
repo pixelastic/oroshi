@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/languages-html-htmlmin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minify HTML files",
+  "license": "MIT",
+  "dependencies": {
+    "html-minifier-terser": "7.2.0"
+  }
+}
