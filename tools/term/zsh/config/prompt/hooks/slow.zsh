@@ -17,7 +17,6 @@ function oroshi-slow-command-preexec() {
     git-file-diff
     git-file-edit
     git-file-watch
-    gws
     htop
     less
     man

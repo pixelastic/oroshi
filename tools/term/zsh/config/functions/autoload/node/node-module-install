@@ -1,8 +1,7 @@
 # Globally install a node binary
 #
 # Sometimes, I need to install an npm package, and have its binary globally
-# available in my $PATH. For example eslint_d, or jsonlint, that I use in vim
-# for linting.
+# available in my $PATH. For example eslint_d, which I use in vim for linting.
 #
 # Problems with npm and yarn:
 # - Yarn v2 no longer has a "yarn global add" command
