@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
 
-# echo "Minifier: CleanCSS"
-# node-module-add clean-css-cli
-
-# echo "Linter: Stylelint"
-# node-module-add stylelint
-# node-module-add stylelint-config-standard
-# node-module-add stylelint-scss
-
-# echo "Prettifier: Prettier"
-# node-module-add prettier
-
 # echo "Installing Sass"
 # gem install sass
 # gem install scss_lint

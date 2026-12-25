@@ -1,7 +1,7 @@
 # NVM
 export OROSHI_NVM_LOADED="0"
 # Stop if nvm isn't installed
-[[ -r ~/.nvm/nvm.sh ]] || return
+[[ ! -r ~/.nvm/nvm.sh ]] && return
 
 # Running `nvm use` is slow. Sourcing nvm.sh actually runs `nvm use` by default
 # (unless --no-use is passed). No matter what we do, `nvm use` will always be
@@ -21,10 +21,6 @@ export OROSHI_NVM_LOADED="0"
 # Exported as string (not array) so it gets captured in Claude Code snapshots
 export OROSHI_NVM_LAZYLOAD_ALIASES="
 	node
-	node-module-add
-	node-module-list
-	node-module-list-raw
-	node-module-remove
 	npm
 	nvm
 	yarn
@@ -40,43 +36,43 @@ export OROSHI_NVM_LAZYLOAD_ALIASES="
 "
 
 for command in ${=OROSHI_NVM_LAZYLOAD_ALIASES}; do
-	alias $command="lazyloadNvm $command"
+  alias $command="lazyloadNvm $command"
 done
 
-function lazyloadNvm {
-	# When zsh starts, aliases in function bodies are expanded. So the `nvm use`
-	# in this function is actually transformed into `lazyloadNvm nvm use`, which
-	# triggers an infinite recursive loop.
-	# To short-circuit it, we check if nvm is already loaded, and if so, we simply
-	# run the method passed
-	if [[ $OROSHI_NVM_LOADED == "1" ]]; then
-		"$@"
-		return
-	fi
+function lazyloadNvm() {
+  # When zsh starts, aliases in function bodies are expanded. So the `nvm use`
+  # in this function is actually transformed into `lazyloadNvm nvm use`, which
+  # triggers an infinite recursive loop.
+  # To short-circuit it, we check if nvm is already loaded, and if so, we simply
+  # run the method passed
+  if [[ $OROSHI_NVM_LOADED == "1" ]]; then
+    "$@"
+    return
+  fi
 
-	# Convert string to array and unalias each command
-	for cmd in ${=OROSHI_NVM_LAZYLOAD_ALIASES}; do
-		unalias "$cmd" 2>/dev/null
-	done
+  # Convert string to array and unalias each command
+  for cmd in ${=OROSHI_NVM_LAZYLOAD_ALIASES}; do
+    unalias "$cmd" 2>/dev/null
+  done
 
-	# Source nvm
-	source ~/.nvm/nvm.sh --no-use
+  # Source nvm
+  source ~/.nvm/nvm.sh --no-use
 
-	# Mark nvm as loaded
-	OROSHI_NVM_LOADED="1"
+  # Mark nvm as loaded
+  OROSHI_NVM_LOADED="1"
 
-	# ZSH completion methods set a PREFIX variable internally that leaks to here
-	# when lazyloadNvm is called from a zsh completion. Unfortunately, nvm fails
-	# if such a variable is set, so we unset it here
-	unset PREFIX
+  # ZSH completion methods set a PREFIX variable internally that leaks to here
+  # when lazyloadNvm is called from a zsh completion. Unfortunately, nvm fails
+  # if such a variable is set, so we unset it here
+  unset PREFIX
 
-	# Initialize nvm for real, using the locally defined node version (if any)
-	# If it fails, we fallback to the default version
-	# Note: This is slow, but it's as far away as we can delay it
-	if ! nvm use --silent &>/dev/null; then
-		nvm use default --silent &>/dev/null
-	fi
+  # Initialize nvm for real, using the locally defined node version (if any)
+  # If it fails, we fallback to the default version
+  # Note: This is slow, but it's as far away as we can delay it
+  if ! nvm use --silent &>/dev/null; then
+    nvm use default --silent &>/dev/null
+  fi
 
-	# Run initial command
-	"$@"
+  # Run initial command
+  "$@"
 }

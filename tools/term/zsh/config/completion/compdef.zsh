@@ -206,9 +206,6 @@ compdef _marks mark-delete
 # 🟢 Node {{{
 compdef _nvm-lazyload lazyloadNvm
 compdef _node-versions-installed node-version-switch
-compdef _node-modules \
-  node-module-remove \
-  node-module-update
 # }}}
 # 🐍 Python {{{
 compdef _pyenv-lazyload lazyloadPyenv

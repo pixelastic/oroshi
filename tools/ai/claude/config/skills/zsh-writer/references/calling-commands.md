@@ -35,7 +35,6 @@ duplication.
 | `git-worktree-list-raw`           | `git worktree list --porcelain`                 |
 | `docker-container-is-running web` | `docker inspect -f '{{.State.Running}}' web`    |
 | `docker-container-stop web`       | `docker stop $(docker ps -q --filter name=web)` |
-| `node-module-list-raw`            | `npm list --global --depth=0`                   |
 | And more...                       | Check `helper-list ...`                         |
 
 Before falling back to porcelain, discover available helpers in two steps:
