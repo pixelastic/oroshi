@@ -1,6 +1,6 @@
 #!/usr/bin/zsh -f
-# Run one Google helper script with Node, and pass arguments, stdin, stdout and
-# the exit code through
+# Run one Google helper script with the global Node, and pass arguments,
+# stdin, stdout and the exit code through
 # Usage:
 # $ google-mediated gmail-label-list-raw
 # $ google-mediated gcal-event-read eventId --account perso
@@ -45,4 +45,5 @@ if [[ "$scriptPath" == "" ]]; then
   exit 1
 fi
 
-exec node "$scriptPath" "${@:2}"
+# Use the global Node: the caller's PATH may hold the Node of another project
+exec "$OROSHI_FOLDER_STATE/node/bin/node" "$scriptPath" "${@:2}"

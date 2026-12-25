@@ -1,5 +1,12 @@
 bats_load_library 'helper'
 
+# Create in folder $1 a fake node that only prints $2
+fake_node() {
+  mkdir --parents "$1"
+  printf '%s\n' '#!/usr/bin/zsh -f' "echo $2" >"$1/node"
+  chmod +x "$1/node"
+}
+
 setup() {
   bats_tmp_dir
 
@@ -55,4 +62,23 @@ JS
 @test "passes stdin through" {
   bats_run_zsh "echo piped | $GOOGLE_ROOT/scripts/bin/google-mediated gcal-fake"
   [[ "$output" == *"stdin=piped"* ]]
+}
+
+@test "runs the script with the global Node" {
+  fake_node "$BATS_TMP_DIR/state/node/bin" global-node
+  export MOCK_OROSHI_FOLDER_STATE="$BATS_TMP_DIR/state"
+
+  # Remove the global Node from PATH: the dispatcher must find it on its own
+  bats_run_zsh "path=(\${path:#\$OROSHI_FOLDER_STATE/node/bin}); $GOOGLE_ROOT/scripts/bin/google-mediated gcal-fake"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "global-node" ]]
+}
+
+@test "ignores another node placed first in PATH" {
+  fake_node "$BATS_TMP_DIR/state/node/bin" global-node
+  fake_node "$BATS_TMP_DIR/other" other-node
+  export MOCK_OROSHI_FOLDER_STATE="$BATS_TMP_DIR/state"
+
+  bats_run_zsh "PATH=$BATS_TMP_DIR/other:\$PATH $GOOGLE_ROOT/scripts/bin/google-mediated gcal-fake"
+  [[ "$output" == "global-node" ]]
 }

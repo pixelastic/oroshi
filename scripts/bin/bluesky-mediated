@@ -1,6 +1,6 @@
 #!/usr/bin/zsh -f
-# Run one Bluesky helper script with Node, and pass arguments, stdin, stdout and
-# the exit code through
+# Run one Bluesky helper script with the global Node, and pass arguments,
+# stdin, stdout and the exit code through
 # Usage:
 # $ bluesky-mediated bluesky-post-list-raw
 # $ bluesky-mediated bluesky-post-create --text "Hello" --account test
@@ -39,4 +39,5 @@ if [[ ! -f "$scriptPath" ]]; then
   exit 1
 fi
 
-exec node "$scriptPath" "${@:2}"
+# Use the global Node: the caller's PATH may hold the Node of another project
+exec "$OROSHI_FOLDER_STATE/node/bin/node" "$scriptPath" "${@:2}"
