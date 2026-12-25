@@ -216,3 +216,48 @@ run_segment() {
   [[ "$status" -eq 0 ]]
   [[ ! -f "$BATS_TMP_DIR/claude-json-reads" ]]
 }
+
+# Run the segment with a maximum width and print REPLY without colors
+# Usage: run_fitted_segment <maxWidth>
+run_fitted_segment() {
+  bats_run_zsh "colors-load-definitions; icons-load-definitions; source '$SEGMENT'; getMcpSegment $TRANSCRIPT $1; setopt extended_glob; print -rn -- \${REPLY//\$'\e'\\[[0-9;]#m/}"
+}
+
+@test "keeps every server when the list fits the maximum width" {
+  add_tools mcp__alpha__tool mcp__bravo__tool mcp__charlie__tool
+
+  run_fitted_segment 19
+  [[ "$output" == "alpha bravo charlie" ]]
+}
+
+@test "cuts between two names and ends with an ellipsis when the list is too wide" {
+  add_tools mcp__alpha__tool mcp__bravo__tool mcp__charlie__tool
+
+  run_fitted_segment 13
+  [[ "$output" == "alpha bravo …" ]]
+
+  run_fitted_segment 12
+  [[ "$output" == "alpha …" ]]
+}
+
+@test "shows only the ellipsis when no name fits, nothing when even it does not" {
+  add_tools mcp__alpha__tool
+
+  run_fitted_segment 4
+  [[ "$output" == "…" ]]
+
+  run_fitted_segment 0
+  [[ "$output" == "" ]]
+}
+
+@test "counts a nerd font glyph as two columns" {
+  icons-load-definitions() {
+    typeset -gA ICONS
+    ICONS[claude-mcp-alpha]=$'\uf02d'
+  }
+  bats_mock icons-load-definitions
+  add_tools mcp__alpha__tool mcp__bravo__tool
+
+  run_fitted_segment 7
+  [[ "$output" == $'\uf02d …' ]]
+}

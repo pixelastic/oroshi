@@ -1,3 +1,6 @@
+# Statusline MCP segment and the list of MCP servers it shows
+source "$OROSHI_ROOT/tools/ai/claude/config/statusline/segments/width.zsh"
+
 # List the MCP servers connected in a Claude transcript, one raw name per line
 # A server is connected when it has a tool other than its authentication tools
 # Entries are replayed in file order, so late connections appear and removals disappear
@@ -39,11 +42,14 @@ function _getMcpServers() {
 # Statusline MCP segment: the connected MCP servers of a Claude session
 # Servers are shown under their alias (claude-mcp-<name> icon), or their raw
 # name when they have none, joined by spaces
-# REPLY is empty when no server is connected
+# With a maximum width, the list is cut between two names and ends with an ellipsis
+# REPLY is empty when no server is connected, or when the maximum width is below 1
 # Usage:
-# $ getMcpSegment ~/.claude/projects/foo/abc.jsonl  # REPLY holds the server badges
+# $ getMcpSegment ~/.claude/projects/foo/abc.jsonl     # REPLY holds the server badges
+# $ getMcpSegment ~/.claude/projects/foo/abc.jsonl 40  # Same, on 40 columns at most
 function getMcpSegment() {
   local transcriptPath="$1"
+  local maxWidth="$2"
 
   REPLY=""
 
@@ -60,5 +66,27 @@ function getMcpSegment() {
     colorize --reply "${ICONS[claude-mcp-${server}]:-$server}" "claude-mcp"
     names+=("$REPLY")
   done
+  local list="${(j: :)names}"
+
+  # No maximum width, or the whole list fits
+  getVisibleWidth "$list"
+  if [[ "$maxWidth" == "" ]] || ((REPLY <= maxWidth)); then
+    REPLY="$list"
+    return 0
+  fi
+
+  # Not even the ellipsis fits
+  REPLY=""
+  ((maxWidth < 1)) && return 0
+
+  # Drop names from the end until the rest and the ellipsis fit
+  colorize --reply "…" "claude-mcp"
+  local ellipsis="$REPLY"
+  while ((${#names})); do
+    names[-1]=()
+    getVisibleWidth "${(j: :)${(@)names}} $ellipsis"
+    ((${#names} && REPLY <= maxWidth)) && break
+  done
+  names+=("$ellipsis")
   REPLY="${(j: :)names}"
 }

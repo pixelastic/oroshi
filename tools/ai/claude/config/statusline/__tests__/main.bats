@@ -158,3 +158,18 @@ write_transcript() {
   [[ "$status" -eq 0 ]]
   [[ "$output" != *"48;5;29m"* ]]
 }
+
+@test "cuts the MCP list to keep the rest of the right part" {
+  write_transcript
+  local names=()
+  local index
+  for index in {1..20}; do
+    names+=("mcp__long_server_name_${index}__tool")
+  done
+  jo type=attachment attachment="$(jo type=deferred_tools_delta addedNames="$(jo -a "${names[@]}")" removedNames="$(jo -a)")" >>"$BATS_TMP_DIR/transcript.jsonl"
+
+  statusline_run 1000 true "$BATS_TMP_DIR/transcript.jsonl"
+  local plain="$(bats_strip_ansi "$output")"
+  [[ "$plain" == *"long_server_name_1 "*"…${NBSP}test" ]]
+  [[ "$plain" != *"long_server_name_20"* ]]
+}

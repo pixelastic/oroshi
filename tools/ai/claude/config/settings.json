@@ -1,6 +1,11 @@
 {
   "cleanupPeriodDays": 90,
   "syncClaudeAiSkills": false,
+  "deniedMcpServers": [
+    { "serverName": "claude.ai Claude Docs" },
+    { "serverName": "claude.ai Dropbox" },
+    { "serverName": "claude.ai Notion" }
+  ],
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALLATION_CHECKS": "1",

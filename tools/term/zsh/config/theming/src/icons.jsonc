@@ -169,6 +169,8 @@
     "default": "●",
     "mcp": {
       "algolia-docsearch": "\uf02d\u2002",
+      "claude-code-remote": "\uf0c2\u2002",
+      "plugin_claude-platform_docs": "\uf405\u2002",
       "easel": "\uf080\u2002",
       "plugin-authoring": "\uf12e\u2002",
       "claude_ai_Claude_Docs": "",

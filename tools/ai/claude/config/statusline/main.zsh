@@ -18,7 +18,7 @@ colors-load-definitions
 local segmentsDirectory="$OROSHI_ROOT/tools/ai/claude/config/statusline/segments"
 for segmentName in \
   context messages tokens cost nextcost cache model tangent worker subagent background monitor \
-  mcp monthcost ralph; do
+  mcp monthcost ralph width; do
   source "$segmentsDirectory/$segmentName.zsh"
 done
 
@@ -105,37 +105,43 @@ getRalphSegment "$currentDirectory"
 [[ "$REPLY" != "" ]] && statusline+=("$REPLY")
 
 # Right part, read as month cost, mcp then model
+# The MCP list is cut with an ellipsis when the line has no room for all of it
 local rightSegments=()
 
 # Month cost, before the MCP servers
 getMonthCostSegment
 [[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
 
-# MCP Servers
-getMcpSegment "$transcriptPath"
-[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
-
-# Model
+# Model, rendered first as the MCP servers get the room it leaves
 getModelSegment "$modelName"
-[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
+local modelSegment="$REPLY"
 
-# Join the non-empty segments with a no-break space
+# Before the first message there is no transcript yet, and Claude Code then crops the line at the real screen width
+local availableWidth=152
+[[ ! -r "$transcriptPath" ]] && availableWidth=147
+
 local separator=$'\u00a0'
 local left="${(pj:$separator:)statusline}"
+getVisibleWidth "$left"
+local leftWidth=$REPLY
+
+# MCP Servers, cut to the room left by the other segments
+# 2 columns are kept: the gap between both parts and the separator of the MCP segment
+getVisibleWidth "${(j: :)${(@)rightSegments}} $modelSegment"
+getMcpSegment "$transcriptPath" $((availableWidth - leftWidth - REPLY - 2))
+[[ "$REPLY" != "" ]] && rightSegments+=("$REPLY")
+
+# Model, after the MCP servers
+[[ "$modelSegment" != "" ]] && rightSegments+=("$modelSegment")
+
+# Join the non-empty segments with a no-break space
 local right="${(pj:$separator:)rightSegments}"
 
 # Claude Code does not redraw the statusline when the window is resized, it only crops it
 # So the right part is aligned on a fixed full-screen width, not on COLUMNS
 # Claude Code counts each nerd font glyph (private use area) as 2 columns
-setopt extended_glob
-local availableWidth=152
-# Before the first message there is no transcript yet, and Claude Code then crops the line at the real screen width
-[[ ! -r "$transcriptPath" ]] && availableWidth=147
-local visibleLeft="${left//$'\e'\[[0-9;]#m/}"
-local visibleRight="${right//$'\e'\[[0-9;]#m/}"
-local leftGlyphs="${visibleLeft//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
-local rightGlyphs="${visibleRight//[^$''-$''$'\U000f0000'-$'\U000fffff']/}"
-local gap=$((availableWidth - ${#visibleLeft} - ${#leftGlyphs} - ${#visibleRight} - ${#rightGlyphs}))
+getVisibleWidth "$right"
+local gap=$((availableWidth - leftWidth - REPLY))
 
 local line
 if [[ "$right" == "" ]]; then
