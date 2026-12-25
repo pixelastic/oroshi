@@ -1,6 +1,7 @@
+import { chmod } from 'node:fs/promises';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { exists } from 'firost';
+import { exists, remove, tmpDirectory, write } from 'firost';
 import { runSandboxed } from '../runSandboxed.js';
 
 describe('runSandboxed', () => {
@@ -55,6 +56,31 @@ describe('runSandboxed', () => {
       const actual = await runSandboxed({ runtime, files, timeoutMs });
 
       expect(actual).toEqual(expected);
+    });
+
+    // `yarn run` puts such a wrapper of node first in the PATH
+    it('runs a program started by a wrapper script in /tmp', async () => {
+      const directory = tmpDirectory('llm-wrapper', { forceDisk: true });
+      await write(
+        `#!/bin/sh\nexec "${process.execPath}" "$@"\n`,
+        `${directory}/node`,
+      );
+      await chmod(`${directory}/node`, 0o755);
+      vi.stubEnv('PATH', `${directory}:${process.env.PATH}`);
+
+      let actual;
+      try {
+        actual = await runSandboxed({
+          runtime: 'node main.js',
+          files: { 'main.js': 'console.log("wrapped");' },
+          timeoutMs,
+        });
+      } finally {
+        vi.unstubAllEnvs();
+        await remove(directory);
+      }
+
+      expect(actual).toHaveProperty('stdout', 'wrapped\n');
     });
 
     it('kills a program that never ends, and sets timedOut', async () => {

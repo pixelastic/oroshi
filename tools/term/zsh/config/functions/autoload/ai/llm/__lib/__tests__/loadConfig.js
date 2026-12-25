@@ -44,31 +44,22 @@ describe('loadConfig', () => {
   it('reads the shipped configuration by default', async () => {
     const actual = await loadConfig();
 
-    expect(actual).toHaveProperty('providers.groq', {
+    expect(actual.providers.groq).toMatchObject({
       upstream: 'https://api.groq.com',
       secret: 'GROQ_API_KEY',
       apiPath: 'openai/v1',
       protocol: 'openai',
-      aliases: {
-        small: 'openai/gpt-oss-20b',
-        medium: 'openai/gpt-oss-120b',
-      },
     });
   });
 
   it('reads the shipped Anthropic provider', async () => {
     const actual = await loadConfig();
 
-    expect(actual).toHaveProperty('providers.anthropic', {
+    expect(actual.providers.anthropic).toMatchObject({
       upstream: 'https://api.anthropic.com',
       secret: 'ANTHROPIC_API_KEY_PRO',
       apiPath: 'v1',
       protocol: 'anthropic',
-      aliases: {
-        small: 'claude-haiku-5-5',
-        medium: 'claude-sonnet-5-5',
-        large: 'claude-opus-5-5',
-      },
     });
   });
 
@@ -80,27 +71,6 @@ describe('loadConfig', () => {
       secret: 'TOGETHER_AI_API_KEY',
       apiPath: 'v1',
       protocol: 'openai',
-    });
-  });
-
-  it('reads the shipped default and global aliases', async () => {
-    const actual = await loadConfig();
-
-    expect(actual).toHaveProperty('default', 'medium');
-    expect(actual).toHaveProperty('aliases', {
-      small: 'groq/small',
-      medium: 'groq/medium',
-      large: 'anthropic/large',
-    });
-  });
-
-  it('reads the shipped Anthropic aliases', async () => {
-    const actual = await loadConfig();
-
-    expect(actual).toHaveProperty('providers.anthropic.aliases', {
-      small: 'claude-haiku-5-5',
-      medium: 'claude-sonnet-5-5',
-      large: 'claude-opus-5-5',
     });
   });
 

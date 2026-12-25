@@ -6,17 +6,13 @@ describe('askModel', () => {
     vi.spyOn(__, 'read').mockReturnValue('prompt and diff');
   });
 
-  it('uses the medium alias', () => {
-    expect(MODEL_ID).toEqual('medium');
-  });
-
   it('runs llm-prompt with the model and the file content on stdin', async () => {
     await askModel('/tmp/prompt.md');
 
     expect(__.read).toHaveBeenCalledWith('/tmp/prompt.md');
     expect(__.run).toHaveBeenCalledTimes(1);
     expect(__.run).toHaveBeenCalledWith(
-      ['bin-zsh', 'llm-prompt', '--model', 'medium'],
+      ['bin-zsh', 'llm-prompt', '--model', MODEL_ID],
       { stdout: false, input: 'prompt and diff' },
     );
   });

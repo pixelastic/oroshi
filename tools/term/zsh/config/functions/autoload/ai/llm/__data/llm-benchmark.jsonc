@@ -12,9 +12,10 @@
     "include": ["deny_credentials", "deny_shell_history", "system_read_linux_core"]
   },
   "filesystem": {
-    // Read-only. The `node` binary lives in the nvm install, under the home
+    // Read-only. `/tmp` holds the `node` wrapper that `yarn run` puts first in the
+    // PATH. The `node` binary lives in the nvm install, under the home
     // directory, which is otherwise not readable
-    "read": ["$HOME/.nvm/versions/node"],
+    "read": ["/tmp", "$HOME/.nvm/versions/node"],
     // Read and write. The Go build cache. Without it `go run` and `go test`
     // fail with "package fmt is not in std". It is the only path outside the
     // temp directory with write access
