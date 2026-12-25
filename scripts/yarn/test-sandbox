@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+# Run the slow tests of the sandbox
+# Usage:
+# $ yarn run test:sandbox
+set -e
+
+bin-zsh zsh-test \
+  --slow \
+  private/tools/term/zsh/config/functions/autoload/term/sandbox/__tests__ \
+  "$@"

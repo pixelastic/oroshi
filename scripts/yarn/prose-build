@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+# Build the prose linting styles
+# Usage:
+# $ yarn run prose-build
+set -e
+
+bin-zsh prose-build "$@"

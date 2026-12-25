@@ -1,5 +1,5 @@
 import config from 'aberlaas/configs/prettier';
-import xmlPlugin from './tools/_languages/xml/prettier.config.js';
+import { xmlPlugin } from './tools/_languages/xml/prettier.config.js';
 
 export default {
   ...config,

@@ -42,8 +42,8 @@
     "lint:fix": "./scripts/yarn/lint-fix",
     "precommit:lint": "./scripts/yarn/precommit-lint",
     "precommit:test": "./scripts/yarn/precommit-test",
-    "prose-build": "bin-zsh prose-build",
+    "prose-build": "./scripts/yarn/prose-build",
     "test": "./scripts/yarn/test",
-    "test:sandbox": "bin-zsh zsh-test --slow private/tools/term/zsh/config/functions/autoload/term/sandbox/__tests__"
+    "test:sandbox": "./scripts/yarn/test-sandbox"
   }
 }
