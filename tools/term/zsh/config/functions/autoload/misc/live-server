@@ -1,0 +1,17 @@
+# Serve a local directory through http
+# https://github.com/tapio/live-server
+# Usage:
+# $ live-server   # All flags pass through to live-server
+
+# Weirdly enough, seems like v1.2.2 uses windows line ending on its executable,
+# which breaks running it. It tries to use "node\" instead of "node". So we
+# stick to 1.2.1
+
+# Only a first argument asks for this documentation, because a later --help
+# belongs to live-server
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source help-check || return 0
+fi
+setopt local_options err_return
+
+node-global "$OROSHI_ROOT/tools/basics/serve/node_modules/.bin/live-server" "$@"

@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/languages-css-rustywind",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sorter of Tailwind classes",
+  "license": "MIT",
+  "dependencies": {
+    "rustywind": "0.29.0"
+  }
+}

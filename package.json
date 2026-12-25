@@ -21,7 +21,9 @@
     "tools/_languages/bats",
     "tools/_languages/javascript/eslint_d",
     "tools/_languages/markdown",
-    "tools/_languages/xml"
+    "tools/_languages/xml",
+    "tools/_languages/css/rustywind",
+    "tools/basics/serve"
   ],
   "description": "This package.json is here to allow me to have pinned node libs",
   "license": "MIT",

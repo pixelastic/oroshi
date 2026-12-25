@@ -1,0 +1,14 @@
+# Sort the Tailwind classes of HTML files
+# https://github.com/avencera/rustywind
+# Usage:
+# $ rustywind --write index.html   # All flags pass through to rustywind
+
+# Only a first argument asks for this documentation, because a later --help
+# belongs to rustywind
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source help-check || return 0
+fi
+setopt local_options err_return
+
+# The bin of the package is a JS launcher of the native binary
+node-global "$OROSHI_ROOT/tools/_languages/css/rustywind/node_modules/.bin/rustywind" "$@"

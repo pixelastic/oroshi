@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/basics-serve",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serve a local directory through http",
+  "license": "MIT",
+  "dependencies": {
+    "live-server": "1.2.1"
+  }
+}

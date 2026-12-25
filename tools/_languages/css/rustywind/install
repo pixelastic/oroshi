@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# rustywind: A CLI to lint tailwind classes in HTML
-# https://github.com/avencera/rustywind
-set -e
-
-bin-zsh node-module-install rustywind

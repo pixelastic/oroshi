@@ -28,6 +28,7 @@ function applyFormatters() {
   local targetFile="$1"
 
   # Apply djlint
+  # It exits 1 when it changes the file, which is not a failure
   djlint \
     --quiet \
     --reformat \
@@ -35,7 +36,7 @@ function applyFormatters() {
     --indent 2 \
     --preserve-leading-space \
     --preserve-blank-lines \
-    "$targetFile" 2>/dev/null
+    "$targetFile" 2>/dev/null || [[ $? == 1 ]]
 
   # Apply rustywind
   rustywind --write "$targetFile" >/dev/null 2>&1
