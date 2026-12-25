@@ -1785,6 +1785,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@oroshi/ai-claude@workspace:tools/ai/claude":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/ai-claude@workspace:tools/ai/claude"
+  dependencies:
+    "@anthropic-ai/claude-code": "npm:2.1.355"
+    "@highlightjs/cdn-assets": "npm:11.11.1"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib"
@@ -9354,8 +9363,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "oroshi@workspace:."
   dependencies:
-    "@anthropic-ai/claude-code": "npm:2.1.355"
-    "@highlightjs/cdn-assets": "npm:11.11.1"
     "@prettier/plugin-xml": "npm:3.4.1"
     aberlaas: "npm:2.46.0"
     bats: "npm:1.13.0"

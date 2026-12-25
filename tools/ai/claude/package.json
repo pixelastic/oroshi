@@ -1,0 +1,12 @@
+{
+  "name": "@oroshi/ai-claude",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code, and highlight.js vendored by the code-syntax mod",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.355",
+    "@highlightjs/cdn-assets": "11.11.1"
+  }
+}

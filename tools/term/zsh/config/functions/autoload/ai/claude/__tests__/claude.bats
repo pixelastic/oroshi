@@ -3,12 +3,16 @@ bats_load_library 'helper'
 setup() {
   bats_tmp_dir
 
+  # The tests can run inside a sandbox, where claude never nests another one
+  unset OROSHI_SANDBOX
+
   # Mock OROSHI_ROOT with a fake claude binary
   bats_mock_env OROSHI_ROOT "$BATS_TMP_DIR/oroshi"
   bats_mock_env OROSHI_ROOT_MAIN "$BATS_TMP_DIR/main"
-  mkdir -p "$BATS_TMP_DIR/oroshi/node_modules/.bin"
-  printf '#!/bin/zsh\nexit 0\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  FAKE_BINARY="$BATS_TMP_DIR/oroshi/tools/ai/claude/node_modules/.bin/claude"
+  mkdir -p "${FAKE_BINARY%/*}"
+  printf '#!/bin/zsh\nexit 0\n' > "$FAKE_BINARY"
+  chmod +x "$FAKE_BINARY"
 
   # Mock collaborators by default: no-op cleanup and sandbox
   kitty-tab-notification-remove() { :; }
@@ -18,15 +22,15 @@ setup() {
 
 # Fake binary that logs its args
 _fake_binary_logging_calls() {
-  printf '#!/bin/zsh\necho "binary $*" >> "$BATS_TMP_DIR/calls.txt"\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+  printf '#!/bin/zsh\necho "binary $*" >> "$BATS_TMP_DIR/calls.txt"\n' > "$FAKE_BINARY"
+  chmod +x "$FAKE_BINARY"
 }
 
-@test "runs claude binary from OROSHI_ROOT node_modules" {
-  printf '#!/bin/zsh\ntouch "$BATS_TMP_DIR/binary-called"\n' > "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  chmod +x "$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
+@test "runs the claude binary of the claude workspace from any folder" {
+  printf '#!/bin/zsh\ntouch "$BATS_TMP_DIR/binary-called"\n' > "$FAKE_BINARY"
+  chmod +x "$FAKE_BINARY"
 
-  bats_run_zsh "claude"
+  bats_run_zsh "cd /; claude"
 
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/binary-called" ]]
@@ -54,8 +58,7 @@ _fake_binary_logging_calls() {
 
   bats_run_zsh "claude --resume abc"
 
-  local binary="$BATS_TMP_DIR/oroshi/node_modules/.bin/claude"
-  [[ "$(cat "$BATS_TMP_DIR/sandbox-calls.txt")" == "sandbox $binary --resume abc" ]]
+  [[ "$(cat "$BATS_TMP_DIR/sandbox-calls.txt")" == "sandbox $FAKE_BINARY --resume abc" ]]
 }
 
 @test "skips the sandbox and hides the flag from claude when --no-sandbox is passed" {
