@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/languages-xml",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prettier plugin to format XML files",
+  "license": "MIT",
+  "dependencies": {
+    "@prettier/plugin-xml": "3.4.1"
+  }
+}

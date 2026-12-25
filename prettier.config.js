@@ -1,8 +1,5 @@
-import { fileURLToPath } from 'node:url';
 import config from 'aberlaas/configs/prettier';
-
-// Load plugins through their absolute path, so they work from any directory
-const xmlPlugin = fileURLToPath(import.meta.resolve('@prettier/plugin-xml'));
+import xmlPlugin from './tools/_languages/xml/prettier.config.js';
 
 export default {
   ...config,

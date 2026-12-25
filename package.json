@@ -15,13 +15,13 @@
     "tools/ai/claude",
     "tools/_languages/bats",
     "tools/_languages/javascript/eslint_d",
-    "tools/_languages/markdown"
+    "tools/_languages/markdown",
+    "tools/_languages/xml"
   ],
   "description": "This package.json is here to allow me to have pinned node libs",
   "license": "MIT",
   "packageManager": "yarn@4.18.0",
   "dependencies": {
-    "@prettier/plugin-xml": "3.4.1",
     "aberlaas": "2.46.0",
     "firost": "5.12.0",
     "gilmore": "1.4.0",
@@ -29,7 +29,6 @@
     "imoen": "3.0.0",
     "jsonc-parser": "3.3.1",
     "pietro": "0.6.1",
-    "prettier": "3.8.1",
     "solkan": "0.17.0"
   },
   "scripts": {
