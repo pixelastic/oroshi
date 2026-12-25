@@ -234,3 +234,18 @@ run_hook() {
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.updatedInput.description' 'List'
 }
+
+@test "asks with a warning, and opens no approval, on a parse error" {
+  solkan() {
+    print -r -- '{"allow":{"isAllowed":false,"allowed":[],"rejected":["wget"],"parseError":true}}'
+    return 1
+  }
+  bats_mock solkan
+
+  run_hook <<<'{"tool_name":"Bash","tool_use_id":"toolu_1","tool_input":{"command":"wget (("}}'
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.permissionDecision' 'ask'
+  expect_json '.hookSpecificOutput.permissionDecisionReason' '⚠️ parse error ⚠️'
+  run grep -rq wget "$BATS_TMP_DIR/cache"
+  [[ "$status" -ne 0 ]]
+}

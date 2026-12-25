@@ -101,3 +101,16 @@ run_hook() {
   [[ "$status" -eq 0 ]]
   expect_json '.hookSpecificOutput.updatedInput.description' '[monitor:toolu_01abc] Watch dir'
 }
+
+@test "asks with a warning on a parse error" {
+  solkan() {
+    print -r -- '{"allow":{"isAllowed":false,"allowed":[],"rejected":["wget"],"parseError":true}}'
+    return 1
+  }
+  bats_mock solkan
+
+  run_hook <<<'{"tool_name":"Monitor","tool_input":{"command":"wget (("}}'
+  [[ "$status" -eq 0 ]]
+  expect_json '.hookSpecificOutput.permissionDecision' 'ask'
+  expect_json '.hookSpecificOutput.permissionDecisionReason' '⚠️ parse error ⚠️'
+}

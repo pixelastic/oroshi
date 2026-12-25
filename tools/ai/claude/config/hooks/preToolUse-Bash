@@ -67,6 +67,11 @@ if [[ "$SOLKAN_VERDICT" == "allow" ]]; then
 fi
 
 # From now on, we know the command is rejected
+# A parse error opens no approval request: the rejected commands are not reliable
+if [[ "$SOLKAN_PARSE_ERROR" == "true" ]]; then
+  askWithReason "⚠️ parse error ⚠️" "$(inputKeyRead '.tool_input')"
+fi
+
 # Remember each rejected command as waiting for the user's answer
 # and collect how many times it was already approved, as command:count
 local toolUseId="$(inputKeyRead '.tool_use_id')"

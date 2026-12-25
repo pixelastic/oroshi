@@ -11,7 +11,7 @@
 # - solkanEvaluate: the verdict, the rewritten command, the allowed and the rejected commands
 # Needs hookInit (lib/input.zsh) to have run: it sets CLAUDE_CWD (ralph mode), CLAUDE_GIT_ROOT (repo-local lists) and CLAUDE_SESSION_DIR (session allow-list)
 # Repo-local lists are optional files in CLAUDE_GIT_ROOT/.claude: allow-list.json, rewrite-list.json, rewrite-list-token-saving.json
-# solkanEvaluate sets SOLKAN_VERDICT, SOLKAN_COMMAND, SOLKAN_ALLOWED and SOLKAN_REJECTED, so call it directly, never inside $(...)
+# solkanEvaluate sets SOLKAN_VERDICT, SOLKAN_COMMAND, SOLKAN_ALLOWED, SOLKAN_REJECTED and SOLKAN_PARSE_ERROR, so call it directly, never inside $(...)
 # Usage:
 # $ source lib/solkan.zsh
 # $ solkanEvaluate "find a"         # SOLKAN_VERDICT=allow, SOLKAN_COMMAND="find-guarded a"
@@ -23,7 +23,8 @@ SOLKAN_HOOKS_DIR="${OROSHI_ROOT}/tools/ai/claude/config/hooks"
 
 # Evaluate a command: rewrite it, then allow or reject it
 # Sets SOLKAN_VERDICT (allow or reject), SOLKAN_COMMAND (the rewritten command, the original when untouched),
-# SOLKAN_ALLOWED and SOLKAN_REJECTED (the allowed and rejected commands, as Solkan reports them)
+# SOLKAN_ALLOWED and SOLKAN_REJECTED (the allowed and rejected commands, as Solkan reports them),
+# SOLKAN_PARSE_ERROR (true when Solkan cannot parse the command, so these lists are not reliable)
 # Returns nothing: read the verdict from SOLKAN_VERDICT
 # Usage:
 # $ solkanEvaluate "git status"
@@ -144,6 +145,7 @@ function readSolkanResult() {
   local rewrittenCommand="$(json-get '.rewrite' <<<"$SOLKAN_JSON")"
   SOLKAN_COMMAND="${rewrittenCommand:-$command}"
 
+  SOLKAN_PARSE_ERROR="$(json-get '.allow.parseError' <<<"$SOLKAN_JSON")"
   SOLKAN_ALLOWED=(${(@f)"$(json-get '.allow.allowed' <<<"$SOLKAN_JSON")"})
   SOLKAN_REJECTED=(${(@f)"$(json-get '.allow.rejected' <<<"$SOLKAN_JSON")"})
 }
