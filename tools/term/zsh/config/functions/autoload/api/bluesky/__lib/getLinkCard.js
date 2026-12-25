@@ -1,5 +1,6 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
+import { formatFetchError } from '@oroshi/api-shared/formatFetchError.js';
 
 export let __;
 
@@ -20,7 +21,7 @@ export async function getLinkCard(url) {
   } catch (error) {
     throw firostError(
       'BLUESKY_LINK_CARD_FAILED',
-      `Cannot fetch ${url}: ${error.message}`,
+      `Cannot fetch ${url}: ${formatFetchError(error)}`,
     );
   }
 

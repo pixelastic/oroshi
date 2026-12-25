@@ -36,7 +36,8 @@ export async function callApi(path, options) {
   } = options;
 
   const { tokens } = await __.getConfig();
-  const { access_token } = await __.freshTokens(tokens);
+  const { freshTokens, refreshError } = await __.freshTokens(tokens);
+  const { access_token } = freshTokens;
 
   const url = `${baseUrl}/${path}${queryString({ ...query })}`;
 
@@ -74,6 +75,13 @@ export async function callApi(path, options) {
   const isScopeMissing =
     response.status === 403 &&
     _.includes(text, 'ACCESS_TOKEN_SCOPE_INSUFFICIENT');
+  // A token that could not be refreshed is rejected too. Only an invalid grant
+  // needs a new login
+  const isRefreshBroken =
+    refreshError && !_.includes(refreshError.message, 'invalid_grant');
+  if (response.status === 401 && isRefreshBroken) {
+    throw firostError(errorCode, refreshError.message);
+  }
   if (response.status === 401 || isScopeMissing) {
     throw firostError(
       'GOOGLE_LOGIN_REQUIRED',
@@ -100,17 +108,17 @@ __ = {
    * Refresh the tokens that are about to expire. The refresh is best-effort:
    * a failure keeps the current tokens
    * @param {object} tokens - The current tokens
-   * @returns {Promise<object>} The tokens to authenticate with
+   * @returns {Promise<{freshTokens: object, refreshError?: Error}>} The tokens to authenticate with, and the error of a failed refresh
    */
   async freshTokens(tokens) {
     const isValid = tokens.expires_at - Date.now() > EXPIRY_MARGIN;
     if (isValid) {
-      return tokens;
+      return { freshTokens: tokens };
     }
     try {
-      return await __.refreshTokens(tokens);
-    } catch {
-      return tokens;
+      return { freshTokens: await __.refreshTokens(tokens) };
+    } catch (refreshError) {
+      return { freshTokens: tokens, refreshError };
     }
   },
   fetch,

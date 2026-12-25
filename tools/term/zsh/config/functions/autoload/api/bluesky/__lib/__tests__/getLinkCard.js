@@ -65,6 +65,18 @@ describe('getLinkCard', () => {
       },
       expected: 'Cannot fetch https://a.io/post: getaddrinfo ENOTFOUND',
     },
+    {
+      title: 'the network failure has an underlying cause',
+      mock: () => {
+        throw new TypeError('fetch failed', {
+          cause: Object.assign(new Error('getaddrinfo EAI_AGAIN a.io'), {
+            code: 'EAI_AGAIN',
+          }),
+        });
+      },
+      expected:
+        'Cannot fetch https://a.io/post: fetch failed (EAI_AGAIN getaddrinfo EAI_AGAIN a.io)',
+    },
   ])(
     'throws BLUESKY_LINK_CARD_FAILED when $title',
     async ({ mock, expected }) => {

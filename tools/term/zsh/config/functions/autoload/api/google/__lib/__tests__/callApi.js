@@ -191,6 +191,42 @@ describe('callApi', () => {
     });
   });
 
+  describe('401 after a failed refresh', () => {
+    it.each([
+      {
+        title: 'names the network failure of the refresh',
+        refreshError: 'fetch failed (EAI_AGAIN host)',
+        expected: {
+          code: 'GOOGLE_REQUEST_FAILED',
+          message: 'fetch failed (EAI_AGAIN host)',
+        },
+      },
+      {
+        title: 'asks for a login when the grant is invalid',
+        refreshError: '{"error":"invalid_grant"}',
+        expected: {
+          code: 'GOOGLE_LOGIN_REQUIRED',
+          message: 'run google-login',
+        },
+      },
+    ])('$title', async ({ refreshError, expected }) => {
+      __.refreshTokens.mockImplementation(() => {
+        throw new Error(refreshError);
+      });
+      __.fetch.mockReturnValue(response(401, ''));
+
+      let actual = null;
+      try {
+        await callApi('documents/docA', { baseUrl: BASE_URL });
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('code', expected.code);
+      expect(actual).toHaveProperty('message', expected.message);
+    });
+  });
+
   describe('isBinary', () => {
     it('returns the body as a Buffer, without parsing it', async () => {
       __.fetch.mockReturnValue({
