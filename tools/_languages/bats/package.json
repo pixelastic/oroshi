@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/languages-bats",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BATS test runner",
+  "license": "MIT",
+  "dependencies": {
+    "bats": "1.13.0"
+  }
+}

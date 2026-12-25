@@ -1937,6 +1937,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/languages-bats@workspace:tools/_languages/bats":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/languages-bats@workspace:tools/_languages/bats"
+  dependencies:
+    bats: "npm:1.13.0"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/make@workspace:tools/term/zsh/config/functions/autoload/api/make/__lib"
@@ -9365,7 +9373,6 @@ __metadata:
   dependencies:
     "@prettier/plugin-xml": "npm:3.4.1"
     aberlaas: "npm:2.46.0"
-    bats: "npm:1.13.0"
     eslint_d: "npm:15.0.3"
     firost: "npm:5.12.0"
     gilmore: "npm:1.4.0"

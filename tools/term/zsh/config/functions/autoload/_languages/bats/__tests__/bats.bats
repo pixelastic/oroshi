@@ -35,3 +35,21 @@ EOF
   [[ "$status" -eq 0 ]]
   [[ "$output" == *"plain one"* ]]
 }
+
+@test "runs a test file from the repository" {
+  bats_run_zsh "cd $OROSHI_ROOT; bats $BATS_TMP_DIR/fixture.bats"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"plain one"* ]]
+}
+
+@test "runs a test file from another folder" {
+  # Outside a worktree, bats reads ~/.oroshi: point it to the code under test
+  mkdir -p "$BATS_TMP_DIR/home"
+  ln -s "$OROSHI_ROOT" "$BATS_TMP_DIR/home/.oroshi"
+
+  bats_run_zsh "cd /; HOME=$BATS_TMP_DIR/home; bats $BATS_TMP_DIR/fixture.bats"
+
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == *"plain one"* ]]
+}
