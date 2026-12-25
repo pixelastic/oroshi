@@ -1,17 +1,17 @@
 describe("oroshi/functions/ai", function()
   describe("aiPromptArgs", function()
-    it("appends --text-file and the path to the arguments", function()
-      local actual = F.aiPromptArgs({ "--modelId", "enablers/medium" }, "/tmp/prompt")
+    it("appends --file and the path to the arguments", function()
+      local actual = F.aiPromptArgs({ "--modelId", "anthropic/small" }, "/tmp/prompt")
 
-      assert.are.same({ "--modelId", "enablers/medium", "--text-file", "/tmp/prompt" }, actual)
+      assert.are.same({ "--modelId", "anthropic/small", "--file", "/tmp/prompt" }, actual)
     end)
 
     it("does not modify the given arguments", function()
-      local args = { "--modelId", "enablers/medium" }
+      local args = { "--modelId", "anthropic/small" }
 
       F.aiPromptArgs(args, "/tmp/prompt")
 
-      assert.are.same({ "--modelId", "enablers/medium" }, args)
+      assert.are.same({ "--modelId", "anthropic/small" }, args)
     end)
   end)
 end)

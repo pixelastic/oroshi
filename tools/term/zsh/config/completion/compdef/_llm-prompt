@@ -6,6 +6,7 @@ function _llm-prompt() {
   _arguments \
     '--model=[Model to prompt]:model:_llm-models' \
     '--system=[System prompt]:system prompt:' \
+    '--file[Read the prompt from a file]:prompt file:_files' \
     '--small[Use the small model]' \
     '--medium[Use the medium model]' \
     '--large[Use the large model]' \

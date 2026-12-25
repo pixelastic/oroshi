@@ -10,12 +10,14 @@
 # $ llm-prompt --json "What is 2+2?"            # Print { "response": "..." }
 # $ llm-prompt --json --stats "What is 2+2?"   # Add a "stats" key to the object
 # $ echo "long content" | llm-prompt --model groq/medium --system "Summarize this"
+# $ llm-prompt --file /tmp/prompt.txt         # Prompt read from a file
 source help-check || return 0
 setopt local_options err_return
 
 zparseopts -E -D \
   -model:=flagModel \
   -system:=flagSystem \
+  -file:=flagFile \
   -small=flagSmall \
   -medium=flagMedium \
   -large=flagLarge \
@@ -25,6 +27,7 @@ zparseopts -E -D \
 local model=${flagModel[2]}
 local systemPrompt=${flagSystem[2]}
 local prompt="$1"
+local promptFile=${flagFile[2]}
 
 local isSmall=${#flagSmall}
 local isMedium=${#flagMedium}
@@ -41,6 +44,16 @@ if (( ${#sizes} > 1 )) || [[ ${#sizes} == 1 && "$model" != "" ]]; then
 fi
 model=${sizes[1]:-$model}
 
+# A prompt file wins over the positional argument
+if [[ "$promptFile" != "" ]]; then
+  # Guard: nothing to read
+  if [[ ! -f "$promptFile" ]]; then
+    echoerr "No such prompt file: $promptFile"
+    return 1
+  fi
+  prompt="$(<$promptFile)"
+fi
+
 # Read from stdin when no positional argument and stdin is piped
 if [[ "$prompt" == "" ]] && [[ ! -t 0 ]]; then
   prompt="$(cat)"
@@ -49,7 +62,7 @@ fi
 # Guard: nothing to send
 if [[ "$prompt" == "" ]]; then
   echoerr "Usage: llm-prompt [--model name | --small | --medium | --large]" \
-    "[--system text] [--stats] [--json] [prompt]"
+    "[--system text] [--file path] [--stats] [--json] [prompt]"
   return 1
 fi
 

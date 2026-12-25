@@ -3,13 +3,13 @@ local M = {}
 -- aiPromptArgs: Build the arguments of an AI command, with the prompt read from a file
 -- @param args table - Arguments of the command
 -- @param textFile string - Path of the file holding the prompt
--- @return table - New list of arguments, ending with --text-file <path>
+-- @return table - New list of arguments, ending with --file <path>
 M.aiPromptArgs = function(args, textFile)
-  return F.concat(args, { "--text-file", textFile })
+  return F.concat(args, { "--file", textFile })
 end
 
 -- aiPrompt: Run an AI command with a prompt and execute callback with the answer
--- @param command string - The command to run, that accepts --text-file
+-- @param command string - The command to run, that accepts --file
 -- @param args table - Arguments of the command, such as the model
 -- @param prompt string - The prompt to send to the AI
 -- @param onSuccess function - Callback function called with the AI response text

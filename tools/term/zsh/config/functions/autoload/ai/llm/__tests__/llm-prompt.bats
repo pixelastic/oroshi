@@ -80,6 +80,26 @@ BASH
   [[ "$(cat "$BATS_TMP_DIR/node.stdin")" == "positional" ]]
 }
 
+@test "--file reads the prompt from a file, over the argument and stdin" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  echo "from file" >"$BATS_TMP_DIR/prompt.txt"
+  bats_run_zsh "llm-prompt --file $BATS_TMP_DIR/prompt.txt 'positional' <<<'stdin'"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$BATS_TMP_DIR/node.stdin")" == "from file" ]]
+}
+
+@test "--file fails on a missing file" {
+  eval "$(_mock_node)"
+  bats_mock node
+
+  bats_run_zsh "llm-prompt --file $BATS_TMP_DIR/nope.txt 'positional'"
+  [[ "$status" -eq 1 ]]
+  [[ "$output" == *"nope.txt"* ]]
+  [[ ! -f "$BATS_TMP_DIR/node.args" ]]
+}
+
 @test "fails with usage when there is no prompt and no stdin" {
   eval "$(_mock_node)"
   bats_mock node

@@ -11,10 +11,6 @@
     "ansi": 105,
     "hex": "#ea580c"
   },
-  "ai-models-enablers": {
-    "ansi": 55,
-    "hex": "#3182ce"
-  },
   "ai-models-gemma": {
     "ansi": 65,
     "hex": "#805ad5"

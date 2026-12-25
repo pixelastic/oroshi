@@ -17,23 +17,23 @@ describe('readSecret', () => {
     });
 
     it('returns the secret-read output', async () => {
-      const actual = await readSecret('ANTHROPIC_API_KEY_PRO');
+      const actual = await readSecret('ANTHROPIC_API_KEY_PERSO');
 
       expect(actual).toEqual('real-key');
       expect(__.run).toHaveBeenCalledWith(
-        ['secret-read', 'ANTHROPIC_API_KEY_PRO'],
+        ['secret-read', 'ANTHROPIC_API_KEY_PERSO'],
         { stdout: false },
       );
     });
 
     it('throws when secret-read fails', async () => {
       vi.spyOn(__, 'run').mockImplementation(() => {
-        throw new Error('Unknown secret ANTHROPIC_API_KEY_PRO');
+        throw new Error('Unknown secret ANTHROPIC_API_KEY_PERSO');
       });
 
       let actual = null;
       try {
-        await readSecret('ANTHROPIC_API_KEY_PRO');
+        await readSecret('ANTHROPIC_API_KEY_PERSO');
       } catch (error) {
         actual = error;
       }
@@ -41,7 +41,7 @@ describe('readSecret', () => {
       expect(actual).toHaveProperty('code', 'API_ACCESS_SECRET_FAILED');
       expect(actual).toHaveProperty(
         'message',
-        'Unknown secret ANTHROPIC_API_KEY_PRO',
+        'Unknown secret ANTHROPIC_API_KEY_PERSO',
       );
     });
   });

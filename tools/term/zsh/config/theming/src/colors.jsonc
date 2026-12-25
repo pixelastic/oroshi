@@ -7,7 +7,6 @@
     // Providers, then model Families. No color repeats.
     "models": {
       "anthropic": "orange",
-      "enablers":  "blue",
       "openai":    "teal",
       "gemma":     "purple",
       "qwen":      "fuchsia",

@@ -2,8 +2,8 @@ local M = {}
 
 local FUNCTION_TYPES = { "function_declaration", "method_definition" }
 local COMMENT_TYPES = { "comment" }
-local COMMAND = "enablers-model-prompt"
-local ARGS = { "--modelId", "anthropic/claude-sonnet-5-5" }
+local COMMAND = "llm-prompt"
+local ARGS = { "--model", "anthropic/small" }
 
 -- Private functions
 local findFunctionNode
