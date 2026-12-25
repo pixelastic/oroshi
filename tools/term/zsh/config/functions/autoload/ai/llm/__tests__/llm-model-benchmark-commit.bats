@@ -18,13 +18,13 @@ setup() {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.002 },
       "speed": { "prompt": 30 },
       "quality": { "prompt": 50, "commit": null },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     },
     "other-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
       "speed": { "prompt": 10 },
       "quality": { "prompt": 20, "commit": 0.3 },
-      "hidden": true
+      "vendor": "acme", "hidden": true
     }
   }
 }

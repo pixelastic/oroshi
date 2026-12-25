@@ -6,27 +6,27 @@ setup() {
   cat >"$BATS_TMP_DIR/models.jsonc" <<'JSON'
 {
   "groq": {
-    "openai/gpt-oss-20b": {
+    "model-a": {
       "price": { "perMillionTokens": { "input": 0.05, "output": 0.22, "cachedInput": null }, "prompt": null },
       "speed": { "prompt": null },
       "quality": { "prompt": null, "commit": null },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     }
   },
   "anthropic": {
-    "claude-sonnet-5-5": {
+    "model-b": {
       "price": { "perMillionTokens": { "input": 2, "output": 10, "cachedInput": null }, "prompt": null },
       "speed": { "prompt": null },
       "quality": { "prompt": null, "commit": null },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     }
   },
   "together": {
-    "moonshotai/Kimi-K3": {
+    "acme/model-c": {
       "price": { "perMillionTokens": { "input": 1, "output": 3, "cachedInput": null }, "prompt": null },
       "speed": { "prompt": null },
       "quality": { "prompt": null, "commit": null },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     }
   }
 }
@@ -34,17 +34,19 @@ JSON
   export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
 }
 
-@test "prints one line per alias, starting with the five raw fields" {
+@test "prints one line per model, starting with the five raw fields" {
   bats_run_zsh "llm-model-list-raw --all"
   [[ "$status" -eq 0 ]]
-  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai"* ]]
-  [[ "$output" == *"anthropic/small▮anthropic▮anthropic▮claude-haiku-5-5▮anthropic"* ]]
+  [[ "$output" == *"groq/model-a▮groq▮openai▮model-a▮acme"* ]]
+  [[ "$output" == *"anthropic/model-b▮anthropic▮anthropic▮model-b▮acme"* ]]
 }
 
 @test "lists the global aliases before the aliases of the providers" {
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "${lines[0]}" == "small▮"* ]]
-  [[ "${lines[3]}" == "anthropic/"* ]]
+  [[ "${lines[0]%%▮*}" != */* ]]
+  # No name without a slash comes after the first provider/name
+  bats_run_zsh "llm-model-list-raw --all | awk -F'▮' '\$1 ~ /\// { seen = 1; next } seen' | wc -l"
+  [[ "$output" == "0" ]]
 }
 
 @test "prints ten fields per line" {
@@ -55,12 +57,12 @@ JSON
 
 @test "leaves the measures of a model not benchmarked yet empty" {
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"small▮groq▮openai▮openai/gpt-oss-20b▮openai▮▮▮▮▮"* ]]
-  [[ "$output" == *"anthropic/medium▮anthropic▮anthropic▮claude-sonnet-5-5▮anthropic▮▮▮▮▮"* ]]
+  [[ "$output" == *"groq/model-a▮groq▮openai▮model-a▮acme▮▮▮▮▮"* ]]
+  [[ "$output" == *"anthropic/model-b▮anthropic▮anthropic▮model-b▮acme▮▮▮▮▮"* ]]
 }
 
 @test "prints the price and the speed of a pass, not the static prices" {
-  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.0013 }, "speed": { "prompt": 4.2 }, "quality": { "prompt": 0.5, "commit": null }, "hidden": false'
+  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.0013 }, "speed": { "prompt": 4.2 }, "quality": { "prompt": 0.5, "commit": null }, "vendor": "acme", "hidden": false'
   cat >"$BATS_TMP_DIR/models.jsonc" <<JSON
 {
   "groq": {
@@ -70,12 +72,12 @@ JSON
 JSON
   export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"groq/model-measured▮groq▮openai▮model-measured▮groq▮0.0013▮0.5▮4.2▮▮true"* ]]
+  [[ "$output" == *"groq/model-measured▮groq▮openai▮model-measured▮acme▮0.0013▮0.5▮4.2▮▮true"* ]]
 }
 
 @test "lists the unaliased catalog models of a provider" {
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"together/moonshotai/Kimi-K3▮together▮openai▮moonshotai/Kimi-K3▮moonshot▮"* ]]
+  [[ "$output" == *"together/acme/model-c▮together▮openai▮acme/model-c▮acme▮"* ]]
 }
 
 @test "lists the same models with and without --all when none is hidden" {
@@ -97,7 +99,7 @@ _current_fingerprint() {
 
 @test "ends each line with the stale flag, true unless the fingerprint is the current one" {
   local current="$(_current_fingerprint)"
-  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 }, "speed": { "prompt": 30 }, "quality": { "prompt": 0.5, "commit": null }, "hidden": false'
+  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 }, "speed": { "prompt": 30 }, "quality": { "prompt": 0.5, "commit": null }, "vendor": "acme", "hidden": false'
   cat >"$BATS_TMP_DIR/models.jsonc" <<JSON
 {
   "groq": {
@@ -116,7 +118,7 @@ JSON
 }
 
 @test "prints the reliability of a measured model before the stale flag" {
-  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.0013 }, "speed": { "prompt": 4.2 }, "quality": { "prompt": 0.5, "commit": null }, "reliability": { "prompt": 0.875 }, "hidden": false'
+  local model='"price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.0013 }, "speed": { "prompt": 4.2 }, "quality": { "prompt": 0.5, "commit": null }, "reliability": { "prompt": 0.875 }, "vendor": "acme", "hidden": false'
   cat >"$BATS_TMP_DIR/models.jsonc" <<JSON
 {
   "groq": {
@@ -126,5 +128,5 @@ JSON
 JSON
   export LLM_BENCHMARK_CATALOG="$BATS_TMP_DIR/models.jsonc"
   bats_run_zsh "llm-model-list-raw --all"
-  [[ "$output" == *"groq/model-measured▮groq▮openai▮model-measured▮groq▮0.0013▮0.5▮4.2▮0.875▮true"* ]]
+  [[ "$output" == *"groq/model-measured▮groq▮openai▮model-measured▮acme▮0.0013▮0.5▮4.2▮0.875▮true"* ]]
 }

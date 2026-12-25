@@ -18,21 +18,21 @@ setup() {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": null },
       "speed": { "prompt": null },
       "quality": { "prompt": null, "commit": 12 },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     },
     "good-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.01 },
       "speed": { "prompt": 3 },
       "quality": { "prompt": 0.5, "commit": null },
       "reliability": { "prompt": 1 },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     },
     "bad-model": {
       "price": { "perMillionTokens": { "input": 1, "output": 4, "cachedInput": null }, "prompt": 0.05 },
       "speed": { "prompt": 100 },
       "quality": { "prompt": 0.2, "commit": null },
       "reliability": { "prompt": 0.5 },
-      "hidden": false
+      "vendor": "acme", "hidden": false
     }
   }
 }
