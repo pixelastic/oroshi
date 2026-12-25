@@ -10,7 +10,7 @@ describe('resolveModel', () => {
   };
   const anthropic = {
     upstream: 'https://api.anthropic.com',
-    secret: 'ANTHROPIC_API_KEY_PRO',
+    secret: 'ANTHROPIC_API_KEY_PERSO',
     apiPath: 'v1',
     protocol: 'anthropic',
     aliases: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5' },

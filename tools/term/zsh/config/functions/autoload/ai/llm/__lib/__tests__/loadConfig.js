@@ -57,7 +57,7 @@ describe('loadConfig', () => {
 
     expect(actual.providers.anthropic).toMatchObject({
       upstream: 'https://api.anthropic.com',
-      secret: 'ANTHROPIC_API_KEY_PRO',
+      secret: 'ANTHROPIC_API_KEY_PERSO',
       apiPath: 'v1',
       protocol: 'anthropic',
     });
