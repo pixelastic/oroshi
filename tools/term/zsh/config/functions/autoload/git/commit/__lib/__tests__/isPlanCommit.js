@@ -1,4 +1,4 @@
-import { isPlanCommit } from '../__lib/isPlanCommit.js';
+import { isPlanCommit } from '../isPlanCommit.js';
 
 describe('isPlanCommit', () => {
   beforeEach(() => {

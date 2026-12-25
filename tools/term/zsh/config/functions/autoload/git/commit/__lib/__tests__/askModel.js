@@ -1,4 +1,4 @@
-import { MODEL_ID, __, askModel } from '../__lib/askModel.js';
+import { MODEL_ID, __, askModel } from '../askModel.js';
 
 describe('askModel', () => {
   beforeEach(() => {

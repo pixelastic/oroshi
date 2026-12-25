@@ -1,4 +1,4 @@
-import { __, getDiff } from '../__lib/getDiff.js';
+import { __, getDiff } from '../getDiff.js';
 
 describe('getDiff', () => {
   describe('isBinaryDiff', () => {

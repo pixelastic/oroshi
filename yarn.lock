@@ -1799,6 +1799,7 @@ __metadata:
   resolution: "@oroshi/ai-llm@workspace:tools/term/zsh/config/functions/autoload/ai/llm/__lib"
   dependencies:
     bottleneck: "npm:2.19.5"
+    jsonc-parser: "npm:3.3.1"
   languageName: unknown
   linkType: soft
 
@@ -1879,6 +1880,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/git-commit@workspace:tools/term/zsh/config/functions/autoload/git/commit/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/git-commit@workspace:tools/term/zsh/config/functions/autoload/git/commit/__lib"
+  dependencies:
+    firost: "npm:5.12.0"
+    gilmore: "npm:1.4.0"
+    golgoth: "npm:3.1.0"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/gmail@workspace:tools/term/zsh/config/functions/autoload/api/google/gmail/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/gmail@workspace:tools/term/zsh/config/functions/autoload/api/google/gmail/__lib"
@@ -1937,6 +1948,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/json@workspace:tools/term/zsh/config/functions/autoload/json/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/json@workspace:tools/term/zsh/config/functions/autoload/json/__lib"
+  dependencies:
+    jsonc-parser: "npm:3.3.1"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/languages-bats@workspace:tools/_languages/bats":
   version: 0.0.0-use.local
   resolution: "@oroshi/languages-bats@workspace:tools/_languages/bats"
@@ -1990,12 +2009,30 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@oroshi/pdf@workspace:tools/term/zsh/config/functions/autoload/pdf/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/pdf@workspace:tools/term/zsh/config/functions/autoload/pdf/__lib"
+  dependencies:
+    firost: "npm:5.12.0"
+    golgoth: "npm:3.1.0"
+    pietro: "npm:0.6.1"
+  languageName: unknown
+  linkType: soft
+
 "@oroshi/subtitle@workspace:tools/term/zsh/config/functions/autoload/audio/subtitle/__lib":
   version: 0.0.0-use.local
   resolution: "@oroshi/subtitle@workspace:tools/term/zsh/config/functions/autoload/audio/subtitle/__lib"
   dependencies:
     firost: "npm:5.12.0"
     golgoth: "npm:3.1.0"
+  languageName: unknown
+  linkType: soft
+
+"@oroshi/term-sandbox@workspace:private/tools/term/sandbox/__lib":
+  version: 0.0.0-use.local
+  resolution: "@oroshi/term-sandbox@workspace:private/tools/term/sandbox/__lib"
+  dependencies:
+    jsonc-parser: "npm:3.3.1"
   languageName: unknown
   linkType: soft
 
@@ -9398,11 +9435,7 @@ __metadata:
   dependencies:
     aberlaas: "npm:2.46.0"
     firost: "npm:5.12.0"
-    gilmore: "npm:1.4.0"
     golgoth: "npm:3.1.0"
-    imoen: "npm:3.0.0"
-    jsonc-parser: "npm:3.3.1"
-    pietro: "npm:0.6.1"
     solkan: "npm:0.17.0"
   languageName: unknown
   linkType: soft

@@ -1,5 +1,5 @@
-import { MAX_DIFF_CHARS } from '../__lib/config.js';
-import { __, getDiffStat } from '../__lib/getDiffStat.js';
+import { MAX_DIFF_CHARS } from '../config.js';
+import { __, getDiffStat } from '../getDiffStat.js';
 
 describe('getDiffStat', () => {
   let mockRun;

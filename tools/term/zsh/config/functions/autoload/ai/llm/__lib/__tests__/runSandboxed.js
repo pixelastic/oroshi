@@ -148,8 +148,9 @@ describe('runSandboxed', () => {
 
     it('cannot open a network connection', async () => {
       const server = net.createServer((socket) => socket.end());
-      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-      const { port } = server.address();
+      // Agent sandboxes refuse port 0, but allow the 40000-40999 range
+      const port = 40000 + (process.pid % 1000);
+      await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
 
       let actual;
       try {

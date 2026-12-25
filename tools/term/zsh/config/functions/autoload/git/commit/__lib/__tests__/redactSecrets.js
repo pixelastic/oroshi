@@ -1,4 +1,4 @@
-import { redactSecrets } from '../__lib/redactSecrets.js';
+import { redactSecrets } from '../redactSecrets.js';
 
 describe('redactSecrets', () => {
   describe('with API keys', () => {

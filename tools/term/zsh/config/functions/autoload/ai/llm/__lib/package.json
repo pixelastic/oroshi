@@ -6,6 +6,7 @@
   "description": "Helpers of the llm commands",
   "license": "MIT",
   "dependencies": {
-    "bottleneck": "2.19.5"
+    "bottleneck": "2.19.5",
+    "jsonc-parser": "3.3.1"
   }
 }

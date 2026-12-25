@@ -1,4 +1,4 @@
-import { __, commitWithHint } from '../__lib/commitWithHint.js';
+import { __, commitWithHint } from '../commitWithHint.js';
 
 describe('commitWithHint', () => {
   describe('getDiff', () => {

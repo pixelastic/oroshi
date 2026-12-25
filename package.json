@@ -5,13 +5,17 @@
   "type": "module",
   "workspaces": [
     "tools/term/zsh/config/functions/autoload/ai/llm/__lib",
+    "tools/term/zsh/config/functions/autoload/git/commit/__lib",
     "tools/term/zsh/config/functions/autoload/api/*/__lib",
     "tools/term/zsh/config/functions/autoload/api/google/*/__lib",
     "tools/term/zsh/config/functions/autoload/audio/subtitle/__lib",
     "tools/term/zsh/config/functions/autoload/img/__lib",
+    "tools/term/zsh/config/functions/autoload/json/__lib",
+    "tools/term/zsh/config/functions/autoload/pdf/__lib",
     "tools/term/zsh/config/functions/autoload/video/subtitle/__lib",
     "private/tools/term/zsh/config/functions/autoload/ai/*/__lib",
     "private/tools/term/zsh/config/functions/autoload/api/*/__lib",
+    "private/tools/term/sandbox/__lib",
     "tools/ai/claude",
     "tools/_languages/bats",
     "tools/_languages/javascript/eslint_d",
@@ -24,11 +28,7 @@
   "dependencies": {
     "aberlaas": "2.46.0",
     "firost": "5.12.0",
-    "gilmore": "1.4.0",
     "golgoth": "3.1.0",
-    "imoen": "3.0.0",
-    "jsonc-parser": "3.3.1",
-    "pietro": "0.6.1",
     "solkan": "0.17.0"
   },
   "scripts": {

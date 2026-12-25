@@ -1,5 +1,5 @@
 import { exists, glob, read, remove, tmpDirectory } from 'firost';
-import { __, main } from '../__lib/git-commit-message.js';
+import { __, main } from '../git-commit-message.js';
 
 describe('git-commit-message', () => {
   beforeEach(() => {

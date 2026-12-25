@@ -1,5 +1,5 @@
-import { commitWithoutHint } from '../__lib/commitWithoutHint.js';
-import { __ } from '../__lib/getDiff.js';
+import { commitWithoutHint } from '../commitWithoutHint.js';
+import { __ } from '../getDiff.js';
 
 describe('commitWithoutHint', () => {
   describe('getDiff', () => {

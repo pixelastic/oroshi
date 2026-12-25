@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/json",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependencies of the json-* ZSH helpers",
+  "license": "MIT",
+  "dependencies": {
+    "jsonc-parser": "3.3.1"
+  }
+}
