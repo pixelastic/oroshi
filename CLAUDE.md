@@ -11,3 +11,8 @@
 - Resolve the symlink to find the real path inside `~/.oroshi/`
 - If in a worktree, replace the `~/.oroshi/` prefix with the current worktree
   root (`git rev-parse --show-toplevel`)
+
+## Node tools
+
+- Before you add or update a Node tool of oroshi, read
+  `tools/_languages/javascript/README.md`
