@@ -1,0 +1,13 @@
+#!/usr/bin/env zsh
+# Dev Browser: browser automation CLI for coding agents
+# Usage:
+# $ dev-browser --help   # All flags pass through to dev-browser
+#
+# A script, not an autoload function, because setsid cannot run a ZSH function
+set -e
+
+ROOT="${0:A:h:h:h}"
+
+# Run the native binary that the postinstall downloads. Skip the bin shim of the
+# package, because that shim needs the node of the PATH.
+exec "$ROOT/tools/ai/dev-browser/node_modules/dev-browser/bin/dev-browser-bin" "$@"

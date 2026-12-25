@@ -1,0 +1,11 @@
+{
+  "name": "@oroshi/ai-dev-browser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser automation CLI for coding agents",
+  "license": "MIT",
+  "dependencies": {
+    "dev-browser": "1.0.0"
+  }
+}

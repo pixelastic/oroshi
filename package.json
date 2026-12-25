@@ -17,6 +17,7 @@
     "private/tools/term/zsh/config/functions/autoload/api/*/__lib",
     "private/tools/term/sandbox/__lib",
     "tools/ai/claude",
+    "tools/ai/dev-browser",
     "tools/_languages/bats",
     "tools/_languages/javascript/eslint_d",
     "tools/_languages/markdown",
