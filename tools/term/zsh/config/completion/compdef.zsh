@@ -241,6 +241,8 @@ compdef "_files -g '*.{avi,mkv,mp4,mpg}'" \
   video-stream-list \
   video-stream-remove \
   video-upload-youtube
+compdef "_files -g '*.wmv'" \
+  wmv2mp4
 compdef "_files -g '*.avi'" \
   avi2mp4
 compdef "_files -g '*.mp4'" \

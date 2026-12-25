@@ -1,0 +1,13 @@
+# Convert wmv files to mp4
+# Usage:
+# $ wmv2mp4 ./*.wmv                        # Convert each file next to its source
+# $ wmv2mp4 --force ./*.wmv                # Overwrite existing outputs
+# $ wmv2mp4 --output out.mp4 ./file.wmv    # Choose the output path (one input)
+source help-check || return 0
+setopt local_options err_return
+
+# Usage: wmv-to-mp4 <input> <output>
+function wmv-to-mp4() {
+  video-convert "$1" "$2"
+}
+convert-run wmv-to-mp4 "$@"

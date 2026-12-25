@@ -52,5 +52,6 @@ Use these helpers instead of raw `ffmpeg` pipelines on video.
   an MKV, keeping every other track
 - `video-thumbnail`: Generate a 4x4 contact sheet thumbnail from a video
 - `video-volume-increase`: Re-encode volume in a video to make it louder
+- `wmv2mp4`: Convert wmv files to mp4
 
 If unsure about flags, run `<helper> --help`.
