@@ -1,4 +1,5 @@
 import { firostError } from 'firost';
+import { formatFetchError } from '@oroshi/api-shared/formatFetchError.js';
 import { getClientCredentials } from './getClientCredentials.js';
 
 export let __;
@@ -19,13 +20,18 @@ export async function postToken(params) {
     client_secret: clientSecret,
   }).toString();
 
-  const response = await __.fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
-  });
-
-  const text = await response.text();
+  let response;
+  let text;
+  try {
+    response = await __.fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    text = await response.text();
+  } catch (error) {
+    throw firostError('GOOGLE_REQUEST_FAILED', formatFetchError(error));
+  }
 
   // The body of Google holds the reason of the failure
   if (!response.ok) {

@@ -129,13 +129,20 @@ describe('callApi', () => {
 
     it('throws the default request error when fetch itself throws', async () => {
       __.fetch.mockImplementation(() => {
-        throw new Error('getaddrinfo ENOTFOUND');
+        throw new TypeError('fetch failed', {
+          cause: Object.assign(new Error('getaddrinfo EAI_AGAIN host'), {
+            code: 'EAI_AGAIN',
+          }),
+        });
       });
 
       const actual = await call();
 
       expect(actual).toHaveProperty('code', 'GOOGLE_REQUEST_FAILED');
-      expect(actual).toHaveProperty('message', 'getaddrinfo ENOTFOUND');
+      expect(actual).toHaveProperty(
+        'message',
+        'fetch failed (EAI_AGAIN getaddrinfo EAI_AGAIN host)',
+      );
     });
   });
 
@@ -229,5 +236,27 @@ describe('callApi', () => {
     const [url, request] = __.fetch.mock.calls[0];
     expect(url).toEqual(`${BASE_URL}/files?fields=id%2Cname`);
     expect(request).toHaveProperty('headers.Authorization', 'Other');
+  });
+
+  it('names the cause when the connection drops during the body', async () => {
+    __.fetch.mockReturnValue({
+      ok: true,
+      status: 200,
+      text: () => {
+        throw new TypeError('terminated', {
+          cause: new Error('socket closed'),
+        });
+      },
+    });
+
+    let actual = null;
+    try {
+      await callApi('documents/docA', { baseUrl: BASE_URL });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'GOOGLE_REQUEST_FAILED');
+    expect(actual).toHaveProperty('message', 'terminated (socket closed)');
   });
 });

@@ -1,5 +1,6 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
+import { formatFetchError } from '@oroshi/api-shared/formatFetchError.js';
 import { queryString } from '@oroshi/api-shared/queryString.js';
 import { __ as configInternals, getConfig } from './getConfig.js';
 import { loginCommand } from './loginCommand.js';
@@ -49,24 +50,25 @@ export async function callApi(path, options) {
   };
 
   let response;
+  let text;
   try {
     response = await __.fetch(url, {
       method,
       headers: { ...defaultHeaders, ...headers },
       body: isJson ? JSON.stringify(body) : body,
     });
+
+    // A binary body (a PDF) is returned as it is. A failed response goes through
+    // the text path below, to throw its error
+    if (isBinary && response.ok) {
+      return Buffer.from(await response.arrayBuffer());
+    }
+
+    // Read the body as text, so that an empty body does not throw
+    text = await response.text();
   } catch (error) {
-    throw firostError(errorCode, error.message);
+    throw firostError(errorCode, formatFetchError(error));
   }
-
-  // A binary body (a PDF) is returned as it is. A failed response goes through
-  // the text path below, to throw its error
-  if (isBinary && response.ok) {
-    return Buffer.from(await response.arrayBuffer());
-  }
-
-  // Read the body as text, so that an empty body does not throw
-  const text = await response.text();
 
   // A token granted before a scope was added is rejected with a 403
   const isScopeMissing =

@@ -1,3 +1,4 @@
+import { TokenRefreshError } from '@atproto/oauth-client-node';
 import { __, callApi } from '../callApi.js';
 
 describe('callApi', () => {
@@ -65,13 +66,6 @@ describe('callApi', () => {
       setup: () => __.getConfig.mockReturnValue({ tokens: { sessions: {} } }),
     },
     {
-      title: 'the library cannot refresh the session',
-      setup: () =>
-        client.restore.mockImplementation(() => {
-          throw new Error('The session was revoked');
-        }),
-    },
-    {
       title: 'the PDS answers 401',
       setup: () => session.fetchHandler.mockReturnValue(response(401, '{}')),
     },
@@ -89,6 +83,66 @@ describe('callApi', () => {
     expect(actual).toHaveProperty('message', 'run bluesky-login');
   });
 
+  it('asks for a login, and names the cause, on an invalid session', async () => {
+    client.restore.mockImplementation(() => {
+      throw new TokenRefreshError('did:plc:abc', 'The session was revoked');
+    });
+
+    let actual = null;
+    try {
+      await callApi('com.atproto.repo.listRecords');
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'BLUESKY_LOGIN_REQUIRED');
+    expect(actual).toHaveProperty(
+      'message',
+      'run bluesky-login: The session was revoked',
+    );
+  });
+
+  it.each([
+    {
+      title: 'the restore',
+      setup: (error) =>
+        client.restore.mockImplementation(() => {
+          throw error;
+        }),
+    },
+    {
+      title: 'the request',
+      setup: (error) =>
+        session.fetchHandler.mockImplementation(() => {
+          throw error;
+        }),
+    },
+  ])('asks for no login on a network failure of $title', async ({ setup }) => {
+    // The library wraps the failure of fetch during a restore
+    setup(
+      new Error('Failed to resolve identity', {
+        cause: new TypeError('fetch failed', {
+          cause: Object.assign(new Error('getaddrinfo EAI_AGAIN host'), {
+            code: 'EAI_AGAIN',
+          }),
+        }),
+      }),
+    );
+
+    let actual = null;
+    try {
+      await callApi('com.atproto.repo.listRecords');
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'BLUESKY_REQUEST_FAILED');
+    expect(actual).toHaveProperty(
+      'message',
+      'Failed to resolve identity (EAI_AGAIN getaddrinfo EAI_AGAIN host)',
+    );
+  });
+
   it('throws the request error on another failed response', async () => {
     session.fetchHandler.mockReturnValue(response(400, 'InvalidRequest'));
 
@@ -101,5 +155,27 @@ describe('callApi', () => {
 
     expect(actual).toHaveProperty('code', 'BLUESKY_REQUEST_FAILED');
     expect(actual).toHaveProperty('message', '400 InvalidRequest');
+  });
+
+  it('names the cause when the connection drops during the body', async () => {
+    session.fetchHandler.mockReturnValue({
+      ok: true,
+      status: 200,
+      text: () => {
+        throw new TypeError('terminated', {
+          cause: new Error('socket closed'),
+        });
+      },
+    });
+
+    let actual = null;
+    try {
+      await callApi('com.atproto.repo.listRecords');
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'BLUESKY_REQUEST_FAILED');
+    expect(actual).toHaveProperty('message', 'terminated (socket closed)');
   });
 });

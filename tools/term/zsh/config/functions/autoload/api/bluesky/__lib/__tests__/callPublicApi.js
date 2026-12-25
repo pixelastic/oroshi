@@ -38,9 +38,13 @@ describe('callPublicApi', () => {
     expect(actual).toHaveProperty('message', '400 {"error":"InvalidRequest"}');
   });
 
-  it('fails when the network is down', async () => {
+  it('names the cause when the network is down', async () => {
     __.fetch.mockImplementation(() => {
-      throw new Error('fetch failed');
+      throw new TypeError('fetch failed', {
+        cause: Object.assign(new Error('getaddrinfo EAI_AGAIN host'), {
+          code: 'EAI_AGAIN',
+        }),
+      });
     });
 
     let actual = null;
@@ -51,5 +55,9 @@ describe('callPublicApi', () => {
     }
 
     expect(actual).toHaveProperty('code', 'BLUESKY_REQUEST_FAILED');
+    expect(actual).toHaveProperty(
+      'message',
+      'fetch failed (EAI_AGAIN getaddrinfo EAI_AGAIN host)',
+    );
   });
 });

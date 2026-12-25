@@ -41,6 +41,31 @@ describe('postToken', () => {
     });
   });
 
+  describe('on a network failure', () => {
+    it('throws a request error that names the cause', async () => {
+      vi.spyOn(__, 'fetch').mockImplementation(() => {
+        throw new TypeError('fetch failed', {
+          cause: Object.assign(new Error('getaddrinfo EAI_AGAIN host'), {
+            code: 'EAI_AGAIN',
+          }),
+        });
+      });
+
+      let actual = null;
+      try {
+        await postToken({ grant_type: 'refresh_token' });
+      } catch (error) {
+        actual = error;
+      }
+
+      expect(actual).toHaveProperty('code', 'GOOGLE_REQUEST_FAILED');
+      expect(actual).toHaveProperty(
+        'message',
+        'fetch failed (EAI_AGAIN getaddrinfo EAI_AGAIN host)',
+      );
+    });
+  });
+
   describe('on a failed response', () => {
     it('throws a firostError with the body as message', async () => {
       vi.spyOn(__, 'fetch').mockReturnValue({
@@ -59,5 +84,27 @@ describe('postToken', () => {
       expect(actual).toHaveProperty('code', 'GOOGLE_REQUEST_FAILED');
       expect(actual).toHaveProperty('message', '{"error":"invalid_grant"}');
     });
+  });
+
+  it('names the cause when the connection drops during the body', async () => {
+    vi.spyOn(__, 'fetch').mockReturnValue({
+      ok: true,
+      status: 200,
+      text: () => {
+        throw new TypeError('terminated', {
+          cause: new Error('socket closed'),
+        });
+      },
+    });
+
+    let actual = null;
+    try {
+      await postToken({ grant_type: 'refresh_token' });
+    } catch (error) {
+      actual = error;
+    }
+
+    expect(actual).toHaveProperty('code', 'GOOGLE_REQUEST_FAILED');
+    expect(actual).toHaveProperty('message', 'terminated (socket closed)');
   });
 });

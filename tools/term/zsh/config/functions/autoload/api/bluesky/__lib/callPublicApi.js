@@ -1,4 +1,5 @@
 import { firostError } from 'firost';
+import { formatFetchError } from '@oroshi/api-shared/formatFetchError.js';
 import { queryString } from '@oroshi/api-shared/queryString.js';
 
 export let __;
@@ -23,7 +24,7 @@ export async function callPublicApi(path, options = {}) {
     );
     text = await response.text();
   } catch (error) {
-    throw firostError('BLUESKY_REQUEST_FAILED', error.message);
+    throw firostError('BLUESKY_REQUEST_FAILED', formatFetchError(error));
   }
 
   if (!response.ok) {

@@ -1,5 +1,7 @@
 import { _ } from 'golgoth';
 import { firostError } from 'firost';
+import { isExpectedSessionError } from '@atproto/oauth-client-node';
+import { formatFetchError } from '@oroshi/api-shared/formatFetchError.js';
 import { queryString } from '@oroshi/api-shared/queryString.js';
 import { createOAuthClient } from './createOAuthClient.js';
 import { createStores } from './createStores.js';
@@ -41,8 +43,16 @@ export async function callApi(path, options = {}) {
       createStores(tokensPath(configInternals.account)),
     );
     session = await client.restore(did);
-  } catch {
-    throw loginRequired;
+  } catch (error) {
+    // The library tells apart an unusable session from a passing failure
+    const reason = formatFetchError(error);
+    if (!isExpectedSessionError(error)) {
+      throw firostError('BLUESKY_REQUEST_FAILED', reason);
+    }
+    throw firostError(
+      'BLUESKY_LOGIN_REQUIRED',
+      `${loginRequired.message}: ${reason}`,
+    );
   }
 
   // A plain object is sent as JSON
@@ -51,6 +61,7 @@ export async function callApi(path, options = {}) {
 
   // The session signs the request (DPoP), and sends it to the PDS
   let response;
+  let text;
   try {
     response = await session.fetchHandler(
       `/xrpc/${path}${queryString(query)}`,
@@ -60,12 +71,12 @@ export async function callApi(path, options = {}) {
         body: isJson ? JSON.stringify(body) : body,
       },
     );
-  } catch (error) {
-    throw firostError('BLUESKY_REQUEST_FAILED', error.message);
-  }
 
-  // Read the body as text, so that an empty body does not throw
-  const text = await response.text();
+    // Read the body as text, so that an empty body does not throw
+    text = await response.text();
+  } catch (error) {
+    throw firostError('BLUESKY_REQUEST_FAILED', formatFetchError(error));
+  }
 
   // The library already refreshed the tokens, so a 401 is final
   if (response.status === 401) {
