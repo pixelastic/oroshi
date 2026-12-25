@@ -2,9 +2,6 @@ bats_load_library 'helper'
 
 setup() {
   bats_tmp_dir
-  # Stub the secret store: only OPENAI_API_KEY_PERSO is stored
-  secret-read() { [[ "$1" == OPENAI_API_KEY_PERSO ]] && printf "test-key"; }
-  bats_mock secret-read
 }
 
 # Mock curl that only returns RSS feed
@@ -41,32 +38,6 @@ BASH
   [[ "$pass1" == *"https://example.com/feed.xml"* ]]
 }
 
-@test "passes --use-open-ai-tts to studio-pack-generator" {
-  studio-pack-generator() { echo "$@" >> "$BATS_TMP_DIR/spg_calls.txt"; }
-  eval "$(_curl_rss_only)"
-  bats_mock studio-pack-generator curl
-  bats_disable_worktree_aware
-
-  bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
-  [[ "$status" -eq 0 ]]
-
-  local pass1=$(sed -n '1p' "$BATS_TMP_DIR/spg_calls.txt")
-  [[ "$pass1" == *"--use-open-ai-tts"* ]]
-}
-
-@test "passes --open-ai-api-key with OPENAI_API_KEY_PERSO secret to studio-pack-generator" {
-  studio-pack-generator() { echo "$@" >> "$BATS_TMP_DIR/spg_calls.txt"; }
-  eval "$(_curl_rss_only)"
-  bats_mock studio-pack-generator curl
-  bats_disable_worktree_aware
-
-  bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
-  [[ "$status" -eq 0 ]]
-
-  local pass1=$(sed -n '1p' "$BATS_TMP_DIR/spg_calls.txt")
-  [[ "$pass1" == *"--open-ai-api-key test-key"* ]]
-}
-
 @test "passes --lang fr to studio-pack-generator" {
   studio-pack-generator() { echo "$@" >> "$BATS_TMP_DIR/spg_calls.txt"; }
   eval "$(_curl_rss_only)"
@@ -78,19 +49,6 @@ BASH
 
   local pass1=$(sed -n '1p' "$BATS_TMP_DIR/spg_calls.txt")
   [[ "$pass1" == *"--lang fr"* ]]
-}
-
-@test "passes --open-ai-voice nova to studio-pack-generator" {
-  studio-pack-generator() { echo "$@" >> "$BATS_TMP_DIR/spg_calls.txt"; }
-  eval "$(_curl_rss_only)"
-  bats_mock studio-pack-generator curl
-  bats_disable_worktree_aware
-
-  bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
-  [[ "$status" -eq 0 ]]
-
-  local pass1=$(sed -n '1p' "$BATS_TMP_DIR/spg_calls.txt")
-  [[ "$pass1" == *"--open-ai-voice nova"* ]]
 }
 
 @test "does not pass --skip-audio-item-gen to first pass" {
@@ -279,21 +237,4 @@ BASH
   local allCalls="$(cat "$BATS_TMP_DIR/spg_calls.txt")"
   [[ "$allCalls" != *"--force-generate-episode-thumbnails"* ]]
   [[ "$allCalls" != *"--force-tts"* ]]
-}
-
-@test "fails with the message of secret-read when the OPENAI_API_KEY_PERSO secret is missing" {
-  mkdir -p "$BATS_TMP_DIR/mypack"
-  studio-pack-generator() { echo "called" >> "$BATS_TMP_DIR/spg_calls.txt"; }
-  secret-read() {
-    echo "Unknown secret $1, set it with: secret-write $1" >&2
-    return 1
-  }
-  eval "$(_curl_rss_only)"
-  bats_mock studio-pack-generator curl secret-read
-  bats_disable_worktree_aware
-
-  bats_run_zsh "cd $BATS_TMP_DIR && rss2lunii https://example.com/feed.xml"
-  [[ "$status" -ne 0 ]]
-  [[ "$output" == *"secret-write OPENAI_API_KEY_PERSO"* ]]
-  [[ ! -f "$BATS_TMP_DIR/spg_calls.txt" ]]
 }
