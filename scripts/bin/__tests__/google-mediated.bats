@@ -16,6 +16,11 @@ setup() {
   mkdir --parents "$GOOGLE_ROOT/scripts/bin" "$googleFolder/gcal/__lib/bin" "$googleFolder/__lib/bin"
   cp "$OROSHI_ROOT/scripts/bin/google-mediated" "$GOOGLE_ROOT/scripts/bin/google-mediated"
 
+  # The dispatcher loads node-global from its own checkout
+  local nodeFolder="tools/term/zsh/config/functions/autoload/node"
+  mkdir --parents "$GOOGLE_ROOT/$nodeFolder"
+  cp "$OROSHI_ROOT/$nodeFolder/node-global" "$GOOGLE_ROOT/$nodeFolder/node-global"
+
   cat >"$googleFolder/gcal/__lib/bin/gcal-fake.js" <<'JS'
 import { stdin, argv, exit } from 'node:process';
 

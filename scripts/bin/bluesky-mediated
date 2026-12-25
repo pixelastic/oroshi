@@ -40,4 +40,6 @@ if [[ ! -f "$scriptPath" ]]; then
 fi
 
 # Use the global Node: the caller's PATH may hold the Node of another project
-exec "$OROSHI_FOLDER_STATE/node/bin/node" "$scriptPath" "${@:2}"
+# Load node-global by its path, because zsh -f leaves it out of fpath
+autoload -Uz "${0:A:h:h:h}/tools/term/zsh/config/functions/autoload/node/node-global"
+node-global "$scriptPath" "${@:2}"

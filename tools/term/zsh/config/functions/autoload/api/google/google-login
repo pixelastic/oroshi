@@ -7,4 +7,4 @@ source help-check || return 0
 setopt local_options err_return
 
 local libDirectory="${functions_source[$0]:A:h}/__lib"
-node "${libDirectory}/bin/google-login.js" "$@"
+node-global "${libDirectory}/bin/google-login.js" "$@"

@@ -1,0 +1,13 @@
+# Run the global Node of oroshi, whatever Node the PATH offers
+# Usage:
+# $ node-global script.js            # Run a script
+# $ node-global script.js --flag     # Its arguments and exit code pass through
+
+# Only a first argument asks for this documentation, because a later --help
+# belongs to the script that Node runs
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+  source help-check || return 0
+fi
+setopt local_options err_return
+
+"$OROSHI_FOLDER_STATE/node/bin/node" "$@"

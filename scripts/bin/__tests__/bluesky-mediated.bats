@@ -16,6 +16,11 @@ setup() {
   mkdir --parents "$BLUESKY_ROOT/scripts/bin" "$blueskyFolder/__lib/bin"
   cp "$OROSHI_ROOT/scripts/bin/bluesky-mediated" "$BLUESKY_ROOT/scripts/bin/bluesky-mediated"
 
+  # The dispatcher loads node-global from its own checkout
+  local nodeFolder="tools/term/zsh/config/functions/autoload/node"
+  mkdir --parents "$BLUESKY_ROOT/$nodeFolder"
+  cp "$OROSHI_ROOT/$nodeFolder/node-global" "$BLUESKY_ROOT/$nodeFolder/node-global"
+
   cat >"$blueskyFolder/__lib/bin/bluesky-post-fake.js" <<'JS'
 import { stdin, argv, exit } from 'node:process';
 
