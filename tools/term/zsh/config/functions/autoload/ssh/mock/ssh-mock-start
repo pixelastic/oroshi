@@ -32,6 +32,8 @@ mkdir --parents "$batsDirectory"
 # - then, run test -O on it as another user, on a read-only mount
 # So the test succeeds only when batsDirectory is mapped.
 local probeFile="$(mktemp "$batsDirectory/ssh-mock-probe.XXXXXX")"
+# Stop when mktemp fails, as local hides its status
+[[ "$probeFile" == "" ]] && return 1
 local isMapped=0
 # -O has no long form
 # zsh-lint disable=noShortFlags

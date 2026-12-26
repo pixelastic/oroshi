@@ -54,7 +54,7 @@ setup() {
   bats_run_zsh "ssh-mock-start"
 
   [[ "$(cat "$BATS_TMP_DIR/probe.mode")" == "600" ]]
-  [[ "$(ls -A "$BATS_TMP_DIR/bats")" == "" ]]
+  [[ "$(ls --almost-all "$BATS_TMP_DIR/bats")" == "" ]]
 }
 
 @test "leaves no probe file behind after a failed check" {
@@ -63,5 +63,16 @@ setup() {
   bats_run_zsh "ssh-mock-start"
 
   [[ "$(cat "$BATS_TMP_DIR/probe.mode")" == "600" ]]
-  [[ "$(ls -A "$BATS_TMP_DIR/bats")" == "" ]]
+  [[ "$(ls --almost-all "$BATS_TMP_DIR/bats")" == "" ]]
+}
+
+@test "fails without a check when the probe file cannot be created" {
+  mktemp() { return 1; }
+  bats_mock mktemp
+
+  bats_run_zsh "ssh-mock-start"
+
+  [[ "$status" -eq 1 ]]
+  [[ "$output" != *"is not mapped"* ]]
+  [[ "$(grep --count '^run ' "$BATS_TMP_DIR/docker.log")" -eq 0 ]]
 }
