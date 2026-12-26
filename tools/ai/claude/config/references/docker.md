@@ -57,3 +57,19 @@ Use these helpers instead of raw `docker` commands.
 - `docker-tag-colorize`: Displays a colorized version of a tag anme
 
 If unsure about flags, run `<helper> --help`.
+
+## The daemon
+
+One rootless daemon serves you and the user, with no setup. No helper covers
+`docker compose`, so run it directly. Only remove the containers and images that
+you created.
+
+- **Shared folders**: a container can only mount files from
+  `$OROSHI_FOLDER_DEV`, `$OROSHI_FOLDER_WORKTREES`, `$OROSHI_ROOT_MAIN` and
+  `$OROSHI_FOLDER_CACHE/bats`, at the same paths as on the host. Another folder
+  of the home or of `/tmp` is empty or refused. Every container user can write
+  there, and the files belong to the user on the host.
+- **Ports**: publish a port from 1024 up, on localhost only:
+  `--publish 127.0.0.1:8080:80`.
+- **File events**: a container gets no event when a file changes on the host.
+  File watching does not work, so restart the container or use polling.
