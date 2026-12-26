@@ -12,11 +12,11 @@ setup() {
   bats_tmp_dir
 }
 
-@test "the mounted /tmp/sandbox folder belongs to the current user" {
-  [[ "$(stat --format %U /tmp/sandbox)" = "$(id --user --name)" ]]
+@test "the shared bats folder belongs to the current user" {
+  [[ "$(stat --format %U "$OROSHI_FOLDER_CACHE/bats")" = "$(id --user --name)" ]]
 }
 
-@test "scp transfers a file from local to the expected path on the mock host" {
+@test "scp writes a file that is visible on the host at the same path" {
   echo "hello from local" > "$BATS_TMP_DIR/input.txt"
   run scp "$BATS_TMP_DIR/input.txt" "mock:$BATS_TMP_DIR/output.txt"
   [[ "$status" -eq 0 ]]

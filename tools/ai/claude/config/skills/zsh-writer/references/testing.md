@@ -7,7 +7,7 @@
 ## Helper
 
 - Always load the helper: `bats_load_library 'helper'`
-- Use `bats_tmp_dir` to create an isolated test sandbox dir
+- Use `bats_tmp_dir` to create an isolated test dir
 - Use `bats_git_dir` to create an isolated test git repo dir
 - Use `bats_cleanup` to remove any isolated test dir
 - Use `bats_run_zsh "command-to-test"`

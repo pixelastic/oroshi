@@ -7,7 +7,7 @@ bats_load_library 'helper'
 # which overrides the default. This file intentionally omits teardown().
 #
 # Strategy: the first test saves its BATS_TMP_DIR path to a coordination
-# file outside the sandbox (since BATS_TMP_DIR itself gets deleted by
+# file outside BATS_TMP_DIR (since the folder itself gets deleted by
 # teardown). The second test reads that path and asserts the directory
 # no longer exists — proving the default teardown ran between tests.
 
@@ -15,7 +15,7 @@ bats_load_library 'helper'
 export BATS_NO_PARALLELIZE_WITHIN_FILE=true
 
 setup() {
-  COORDINATION="/tmp/sandbox/bats/default-teardown-coordination"
+  COORDINATION="$OROSHI_FOLDER_CACHE/bats/default-teardown-coordination"
   bats_tmp_dir
 }
 
@@ -25,7 +25,7 @@ setup() {
   local dir="$BATS_TMP_DIR"
   [[ -d "$dir" ]]
 
-  # Save path outside sandbox so it survives teardown
+  # Save path outside BATS_TMP_DIR so it survives teardown
   echo "$dir" > "$COORDINATION"
 }
 

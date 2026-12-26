@@ -6,6 +6,7 @@ setopt local_options err_return
 
 local containerName="ssh-mock"
 local mockDirectory="$OROSHI_ROOT/tools/basics/ssh/mock"
+local batsDirectory="$OROSHI_FOLDER_CACHE/bats"
 
 # Already running
 if docker-container-is-running "$containerName"; then
@@ -21,12 +22,12 @@ docker build \
   --tag "$containerName" \
   "$mockDirectory"
 
-# Create the sandbox folder (otherwise Docker creates it, as root...)
-mkdir --parents /tmp/sandbox
+# Create the bats folder (otherwise Docker creates it, as root...)
+mkdir --parents "$batsDirectory"
 
 docker run \
   --detach \
   --name "$containerName" \
   --publish 2222:22 \
-  --volume /tmp/sandbox:/tmp/sandbox \
+  --volume "$batsDirectory:$batsDirectory" \
   "$containerName"

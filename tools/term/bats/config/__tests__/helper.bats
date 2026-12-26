@@ -89,6 +89,13 @@ setup() {
   [[ "$output" == "$OROSHI_ROOT/scripts/bin/fixtures/bats-fixture-script-bar" ]]
 }
 
+# --- bats_tmp_dir ---
+
+@test "bats_tmp_dir creates its folder in the bats folder of the oroshi cache" {
+  [[ -d "$BATS_TMP_DIR" ]]
+  [[ "$BATS_TMP_DIR" == "$OROSHI_FOLDER_CACHE/bats/helper-"* ]]
+}
+
 # --- bats_cleanup guard ---
 
 @test "bats_cleanup returns 0 when BATS_TMP_DIR is unset" {
