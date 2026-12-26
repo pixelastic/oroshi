@@ -1,0 +1,32 @@
+#!/usr/bin/env zsh
+# Put the shared folders in place with bindfs, then run the real dockerd
+# Usage:
+# $ dockerd [options]   # dockerd-rootless.sh runs it, in the user namespace of the daemon
+# The mounts of ./daemon map only one user, so without bindfs, only the root user
+# of a container could write in a shared folder.
+set -e
+
+local STAGE_FOLDER="/mnt"
+
+source /etc/docker-rootless.conf
+
+# containerUsers see themselves as the owner of every file, so they can also chmod.
+# Images use ids below 1000 for services, 1000 for a first user and 65534 for nobody.
+local containerUsers="$(seq --separator=: 1 1000):65534"
+
+# Every container user can read and write, and bindfs writes every file as the
+# daemon user, which the mounts of ./daemon turn into HOST_USER
+local i
+for i in {1..$#SHARED_FOLDERS}; do
+  bindfs \
+    --create-as-mounter \
+    --chown-ignore \
+    --chgrp-ignore \
+    --perms=a+rwX \
+    --mirror="$containerUsers" \
+    -o allow_other \
+    "$STAGE_FOLDER/$i" \
+    "$SHARED_FOLDERS[$i]"
+done
+
+exec /usr/bin/dockerd "$@"

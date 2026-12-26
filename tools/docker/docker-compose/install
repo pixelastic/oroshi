@@ -8,4 +8,3 @@ sudo curl \
   --output /usr/local/bin/docker-compose
 
 sudo chmod +x /usr/local/bin/docker-compose
-sudo usermod --append --groups docker $USER

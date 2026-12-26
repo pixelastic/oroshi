@@ -1,0 +1,127 @@
+#!/usr/bin/env zsh
+# Start the rootless Docker daemon in a mount namespace that hides the personal files
+# Usage:
+# $ daemon   # systemd runs it as root, the Docker daemon itself runs as docker-rootless
+# Reads /etc/docker-rootless.conf, written by ../../install:
+# - HOST_USER: the user who owns the shared folders
+# - SHARED_FOLDERS: the only folders of HOST_USER that Docker can mount
+set -e
+
+local DAEMON_USER="docker-rootless"
+local RUN_FOLDER="/run/$DAEMON_USER"
+# Folders with personal files or user sockets
+local HIDDEN_FOLDERS=(/home /tmp /run/user /media)
+# The daemon finds shared folder number i in $STAGE_FOLDER/i
+local STAGE_FOLDER="/mnt"
+
+source /etc/docker-rootless.conf
+
+local daemonUid="$(id --user "$DAEMON_USER")"
+local daemonGid="$(id --group "$DAEMON_USER")"
+
+# The script runs twice. The first run prepares $RUN_FOLDER, then starts the script
+# again with --inside-namespace, in a private mount namespace.
+if [[ "$1" != "--inside-namespace" ]]; then
+  install --directory --mode=755 "$RUN_FOLDER"
+  install \
+    --directory \
+    --mode=700 \
+    --owner="$DAEMON_USER" \
+    --group="$DAEMON_USER" \
+    "$RUN_FOLDER/runtime" \
+    "$RUN_FOLDER/socket"
+
+  # HOST_USER can enter the socket folder, and the socket inherits the read and
+  # write access when dockerd creates it
+  setfacl \
+    --modify "user:${HOST_USER}:x,default:user:${HOST_USER}:rw" \
+    "$RUN_FOLDER/socket"
+
+  # /run is empty after a reboot, so each start links the default socket path again
+  ln \
+    --force \
+    --no-dereference \
+    --symbolic \
+    "$RUN_FOLDER/socket/docker.sock" \
+    /run/docker.sock
+
+  exec unshare \
+    --mount \
+    --propagation slave \
+    "${0:A}" --inside-namespace
+fi
+
+# This tmpfs also hides the disks mounted in /mnt
+mount \
+  --types tmpfs \
+  --options mode=755 \
+  tmpfs "$STAGE_FOLDER"
+
+local hostUid="$(id --user "$HOST_USER")"
+local hostGid="$(id --group "$HOST_USER")"
+local i
+for i in {1..$#SHARED_FOLDERS}; do
+  local folder="$SHARED_FOLDERS[$i]"
+  local stagedFolder="$STAGE_FOLDER/$i"
+
+  # Missing folder, or a link that leads nowhere
+  if [[ ! -d "$folder" ]]; then
+    print -u2 "✘ $folder does not exist"
+    exit 1
+  fi
+
+  # Files of HOST_USER appear as files of the daemon user, and the reverse
+  mkdir "$stagedFolder"
+  mount \
+    --bind \
+    --options "X-mount.idmap=u:${hostUid}:${daemonUid}:1 g:${hostGid}:${daemonGid}:1" \
+    "$folder" \
+    "$stagedFolder"
+
+  # An agent can replace a shared folder by a link to ~/.ssh, so compare the
+  # folder with what is really mounted
+  local diskFolder="$(stat --format=%m "$folder")"
+  local pathOnDisk="$(findmnt --noheadings --output FSROOT --mountpoint "$stagedFolder")"
+  local mountedFolder="${diskFolder%/}$pathOnDisk"
+  if [[ "$mountedFolder" != "$folder" ]]; then
+    print -u2 "✘ $folder leads to $mountedFolder, refusing to share it"
+    exit 1
+  fi
+
+  # The daemon user could not write in a folder of another owner
+  if [[ "$(stat --format=%u "$stagedFolder")" != "$daemonUid" ]]; then
+    print -u2 "✘ $folder is not mapped to $DAEMON_USER"
+    exit 1
+  fi
+done
+
+# Hide the personal files, then create the empty targets of the shared folders
+local hiddenFolder
+for hiddenFolder in $HIDDEN_FOLDERS; do
+  # Some systems do not have every folder
+  [[ ! -d "$hiddenFolder" ]] && continue
+  local mode=755
+  [[ "$hiddenFolder" == "/tmp" ]] && mode=1777
+  mount \
+    --types tmpfs \
+    --options "mode=$mode" \
+    tmpfs "$hiddenFolder"
+done
+mkdir --parents $SHARED_FOLDERS
+
+# docker-rootless has no systemd session, so containers only start with the
+# cgroupfs driver
+cd /
+exec setpriv \
+  --reuid="$daemonUid" \
+  --regid="$daemonGid" \
+  --init-groups \
+  env --ignore-environment \
+  USER="$DAEMON_USER" \
+  HOME="/var/lib/$DAEMON_USER" \
+  XDG_RUNTIME_DIR="$RUN_FOLDER/runtime" \
+  PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+  DOCKERD="${0:A:h}/dockerd" \
+  /usr/bin/dockerd-rootless.sh \
+  --host "unix://$RUN_FOLDER/socket/docker.sock" \
+  --exec-opt native.cgroupdriver=cgroupfs

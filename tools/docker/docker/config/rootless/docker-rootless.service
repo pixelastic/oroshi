@@ -1,0 +1,23 @@
+[Unit]
+Description=Rootless Docker daemon
+Documentation=https://docs.docker.com/engine/security/rootless/
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+# /usr/local/bin has links to files that a user can change, so root never uses it
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+# Without ZDOTDIR, zsh reads ~/.zshenv, which can replace PATH
+Environment=ZDOTDIR=/usr/local/lib/docker-rootless
+ExecStart=/usr/local/lib/docker-rootless/daemon
+Restart=on-failure
+RestartSec=2
+Delegate=yes
+KillMode=mixed
+LimitNOFILE=1048576
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target

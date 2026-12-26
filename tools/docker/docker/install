@@ -1,50 +1,135 @@
-#!/usr/bin/env bash
-set -ex
+#!/usr/bin/env zsh
+# Install Docker, with one rootless daemon as the default daemon
+# Usage:
+# $ ./install   # Run it as your own user, it calls sudo itself
+# Run it again after a change in this folder. The daemon restarts, so running
+# containers stop.
+source help-check || return 0
+set -e
 
-# Instructions as per
-# https://docs.docker.com/engine/installation/linux/docker-ce/ubuntu/#install-using-the-repository
+local DAEMON_USER="docker-rootless"
+local HOST_USER="$USER"
+local SOURCE_FOLDER="${0:A:h}/config/rootless"
+local TARGET_FOLDER="/usr/local/lib/$DAEMON_USER"
+# This folder has its own tmpfiles rule because it can be in /tmp
+local BATS_FOLDER="${OROSHI_FOLDER_CACHE:?}/bats"
+local ROOT_UNITS=(docker.socket docker.service containerd.service)
+# The only folders that containers can mount, at the same path as on the host
+local SHARED_FOLDERS=(
+  "${OROSHI_FOLDER_DEV:?}"
+  "${OROSHI_FOLDER_WORKTREES:?}"
+  "${OROSHI_ROOT_MAIN:?}"
+  "$BATS_FOLDER"
+)
 
-# Remove old installs
-sudo apt-get remove docker docker.io
+# With sudo, the shared folders would belong to root
+if [[ "$HOST_USER" == "root" ]]; then
+  print -u2 "✘ Run this script as your own user, without sudo"
+  exit 1
+fi
 
-# Setting system up to date
+# Mask the root daemon before its package exists, so it never starts.
+# The rootless daemon starts its own containerd.
+sudo systemctl mask $ROOT_UNITS
+local unit
+for unit in $ROOT_UNITS; do
+  if systemctl is-active --quiet "$unit"; then
+    sudo systemctl stop "$unit"
+  fi
+done
+
+# Add the Docker repository
+# https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository
+sudo apt-get update
+sudo apt-get install --yes ca-certificates curl
+sudo install --directory --mode=755 /etc/apt/keyrings
+sudo curl \
+  --fail \
+  --silent \
+  --show-error \
+  --location \
+  https://download.docker.com/linux/ubuntu/gpg \
+  --output /etc/apt/keyrings/docker.asc
+local architecture="$(dpkg --print-architecture)"
+local codename="$(source /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+local repositoryOptions="arch=$architecture signed-by=/etc/apt/keyrings/docker.asc"
+local repositoryUrl="https://download.docker.com/linux/ubuntu"
+echo "deb [$repositoryOptions] $repositoryUrl $codename stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 sudo apt-get update
 
-# Allow using repo over HTTPS
-sudo apt-get install \
-    ca-certificates \
-    curl
-
-# Use Docker key
-sudo mkdir -m 0755 -p /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-
-# Add official repo
-# Add the repository to Apt sources:
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo apt-get update
-
-# Setting system up to date again
-sudo apt-get update
-
-# Actually installing docker
-sudo apt-get install \
+# Install Docker, and what a rootless daemon needs
+sudo apt-get install --yes \
   docker-ce \
   docker-ce-cli \
+  docker-ce-rootless-extras \
   containerd.io \
   docker-buildx-plugin \
-  docker-compose-plugin
+  docker-compose-plugin \
+  uidmap \
+  slirp4netns \
+  acl \
+  bindfs
 
-# Verify it works
-sudo docker run hello-world
+# Create the daemon user, with a free range of ids for the container users
+if ! id "$DAEMON_USER" &>/dev/null; then
+  sudo useradd \
+    --system \
+    --user-group \
+    --add-subids-for-system \
+    --create-home \
+    --home-dir "/var/lib/$DAEMON_USER" \
+    --shell /usr/sbin/nologin \
+    "$DAEMON_USER"
+fi
 
-# Add myself to the docker group
-sudo usermod -aG docker $USER
+# The docker group gives access to a root daemon
+if id --name --groups "$HOST_USER" | grep --quiet --word-regexp docker; then
+  sudo gpasswd --delete "$HOST_USER" docker
+fi
 
-# Start docker on boot
-sudo systemctl enable docker
+# Copy the files that root runs. With a link, any program of the user could
+# change them.
+sudo install --directory --mode=755 "$TARGET_FOLDER"
+sudo install \
+  --mode=755 \
+  "$SOURCE_FOLDER/daemon" \
+  "$SOURCE_FOLDER/dockerd" \
+  "$TARGET_FOLDER"
+sudo install --mode=644 "$SOURCE_FOLDER/docker-rootless.service" /etc/systemd/system
 
-echo "You should log out and back in for this to work"
+typeset -p HOST_USER SHARED_FOLDERS \
+  | sudo tee /etc/docker-rootless.conf >/dev/null
+
+# Ubuntu empties /tmp at boot and removes its old entries. These rules create the
+# bats folder at boot, and only clean its content.
+local group="$(id --name --group)"
+sudo install --directory --mode=755 /etc/tmpfiles.d
+local tmpfilesRules=(
+  "d \"${BATS_FOLDER:h}\" 0775 $HOST_USER $group 30d"
+  "d \"$BATS_FOLDER\" 0775 $HOST_USER $group 30d"
+)
+print -l $tmpfilesRules \
+  | sudo tee /etc/tmpfiles.d/docker-rootless.conf >/dev/null
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/docker-rootless.conf
+mkdir --parents $SHARED_FOLDERS
+
+# Start the daemon now and at each boot
+sudo systemctl daemon-reload
+sudo systemctl enable docker-rootless.service
+sudo systemctl reset-failed docker-rootless.service
+sudo systemctl restart docker-rootless.service
+
+# Wait until the daemon answers on the default socket
+local attempt
+for attempt in {1..60}; do
+  docker --host unix:///run/docker.sock version &>/dev/null && exit 0
+  sleep 1
+done
+
+print -u2 "✘ The rootless daemon does not answer"
+sudo journalctl \
+  --unit docker-rootless.service \
+  --no-pager \
+  --lines 40 >&2
+exit 1
