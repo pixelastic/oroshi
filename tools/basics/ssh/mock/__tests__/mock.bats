@@ -18,7 +18,9 @@ setup() {
 
 @test "scp writes a file that is visible on the host at the same path" {
   echo "hello from local" > "$BATS_TMP_DIR/input.txt"
-  run scp "$BATS_TMP_DIR/input.txt" "mock:$BATS_TMP_DIR/output.txt"
+  # scp runs /usr/bin/ssh by default, which the sandbox refuses. -S picks the ssh
+  # of PATH, which the sandbox mediates
+  run scp -S ssh "$BATS_TMP_DIR/input.txt" "mock:$BATS_TMP_DIR/output.txt"
   [[ "$status" -eq 0 ]]
   [[ -f "$BATS_TMP_DIR/output.txt" ]]
   [[ "$(cat "$BATS_TMP_DIR/output.txt")" = "hello from local" ]]

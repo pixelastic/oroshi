@@ -56,3 +56,6 @@ target. No path translation needed.
 - **User**: `mock` (UID/GID match host user)
 - **Auth**: ed25519 key pair at `keys/id_mock` (committed, non-sensitive)
 - **Mount**: `$OROSHI_FOLDER_CACHE/bats` → same path (symmetric)
+- **Mapping check**: before it starts the mock, `ssh-mock-start` checks that the
+  daemon maps this folder to container users. On failure, restart the daemon
+  with `sudo systemctl restart docker-rootless`.

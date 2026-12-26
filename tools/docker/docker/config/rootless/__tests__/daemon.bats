@@ -35,6 +35,9 @@ for file in passwd group; do
 done
 echo "docker-rootless:x:4242:4242::/var/lib/docker-rootless:/usr/sbin/nologin" >>/etc/passwd
 echo "docker-rootless:x:4242:" >>/etc/group
+# --copy-up links to the files of an installed daemon. Without these links, the
+# test writes its own config and run folder
+rm --force /etc/docker-rootless.conf /run/docker-rootless
 {
   echo "HOST_USER=$USER"
   echo "SHARED_FOLDERS=(/media/dev /media/worktrees)"

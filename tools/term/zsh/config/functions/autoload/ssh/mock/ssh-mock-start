@@ -1,4 +1,5 @@
 # Start the mock SSH Docker container (idempotent)
+# Return 1 and start nothing when the daemon does not map the bats folder
 # Usage:
 # $ ssh-mock-start
 source help-check || return 0
@@ -24,6 +25,31 @@ docker build \
 
 # Create the bats folder (otherwise Docker creates it, as root...)
 mkdir --parents "$batsDirectory"
+
+# When the daemon does not map batsDirectory, the mock writes root files in it.
+# So check the mapping without writing from a container:
+# - first, create probeFile on the host, with mode 600
+# - then, run test -O on it as another user, on a read-only mount
+# So the test succeeds only when batsDirectory is mapped.
+local probeFile="$(mktemp "$batsDirectory/ssh-mock-probe.XXXXXX")"
+local isMapped=0
+# -O has no long form
+# zsh-lint disable=noShortFlags
+local checkCommand=(test -O "$probeFile")
+docker run \
+  --rm \
+  --user 999 \
+  --volume "$batsDirectory:${batsDirectory}:ro" \
+  "$containerName" \
+  $checkCommand && isMapped=1
+rm --force "$probeFile"
+
+# Folder not mapped, or deleted and recreated while the daemon runs
+if [[ $isMapped == 0 ]]; then
+  echoerr "ssh-mock-start: $batsDirectory is not mapped in containers."
+  echoerr "Restart the daemon: sudo systemctl restart docker-rootless"
+  return 1
+fi
 
 docker run \
   --detach \
