@@ -28,3 +28,10 @@ setup() {
   bats_run_zsh "real-web-is-running"
   [[ "$status" -eq 1 ]]
 }
+
+@test "probes the requested port" {
+  touch "$CHROME_UP"
+  bats_run_zsh "real-web-is-running --port 39298"
+  [[ "$status" -eq 0 ]]
+  [[ "$(cat "$CALLS")" == *"http://127.0.0.1:39298/json/version"* ]]
+}

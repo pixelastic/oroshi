@@ -22,3 +22,11 @@ setup() {
   [[ "$status" -eq 0 ]]
   [[ "$output" == "Chrome is stopped" ]]
 }
+
+@test "reports the requested port" {
+  real-web-is-running() { [[ "$*" == "--port 39298" ]]; }
+  bats_mock real-web-is-running
+  bats_run_zsh "real-web-status --port 39298"
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == "Chrome runs on port 39298" ]]
+}

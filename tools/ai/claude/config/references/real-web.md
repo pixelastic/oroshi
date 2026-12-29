@@ -23,12 +23,17 @@ a dedicated profile, so cookies and storage carry over between sessions.
 
 ## Helpers
 
-- `real-web-start`: Start Chrome on port 39222. Does nothing when Chrome already
-  runs. Inside the sandbox it starts nothing, and fails when Chrome is absent.
+- `real-web-start`: Start Chrome on port 39222. When Chrome already runs, it
+  says so and succeeds. Inside the sandbox it starts nothing, and fails when
+  Chrome is absent.
 
 `real-web-stop`, `real-web-status` and `real-web-is-running` also exist. They
 stop Chrome, print its state and test it. If unsure about flags, run
 `<helper> --help`.
+
+Each helper takes `--port N` for a second Chrome. `real-web-start` then also
+needs `--profile-dir <folder>`. The `--force` flag of `real-web-start` restarts
+the Chrome, and only works outside the sandbox.
 
 Run `real-web-start` before the first `dev-browser` call. When it fails, stop,
 and tell the user to run `real-web-start` outside the sandbox. Nothing stops at

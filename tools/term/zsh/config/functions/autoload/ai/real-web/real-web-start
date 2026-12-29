@@ -1,28 +1,66 @@
 # Start the real Chrome outside the sandbox, on its debugging port
 # Usage:
-# $ real-web-start   # Succeeds silently when Chrome already runs
-# Agents then attach with `dev-browser --connect 39222`.
-# Inside the sandbox it starts nothing: it fails when Chrome is absent.
+# $ real-web-start                                     # Port 39222, real-web profile
+# $ real-web-start --port 9333 --profile-dir <folder>  # Another Chrome, the two go together
+# $ real-web-start --force                             # Stops the Chrome of the port, then starts it
+# When Chrome already runs on the port, it says so, launches nothing and succeeds.
+# Agents then attach with `dev-browser --connect <port>`.
+# Inside the sandbox it starts and stops nothing: it fails when Chrome is absent, or with --force.
 # Chrome starts detached, on a dedicated profile, through the launcher tools/ai/dev-browser/chrome.
 source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
 
+zparseopts -E -D \
+  -port:=flagPort \
+  -profile-dir:=flagProfileDirectory \
+  -force=flagForce
+
+# A port without its profile folder would silently join the Chrome of the default folder
+if [[ ${#flagPort} != "${#flagProfileDirectory}" ]]; then
+  echoerr "real-web-start: --port and --profile-dir go together"
+  return 1
+fi
+
+local port=${flagPort[2]:-$REAL_WEB_CHROME_PORT}
+local profileDirectory=${flagProfileDirectory[2]:-$REAL_WEB_CHROME_PROFILE_DIRECTORY}
+local isForce=${#flagForce}
+
+# A Chrome stopped from the sandbox could not be started again
+if [[ $isForce == 1 && "$OROSHI_SANDBOX" == "1" ]]; then
+  echoerr "real-web-start: --force only works outside the sandbox"
+  return 1
+fi
+
+# --force replaces the running Chrome
+[[ $isForce == 1 ]] && real-web-stop --port $port
+
+# A port that still answers would pass for a successful restart
+if [[ $isForce == 1 ]] && real-web-is-running --port $port; then
+  echoerr "real-web-start: Port $port still answers after the stop"
+  return 1
+fi
+
 # Nothing to start when Chrome already runs
-real-web-is-running && return 0
+if real-web-is-running --port $port; then
+  echo "Chrome already runs on port $port. Nothing done. Use --force to restart it."
+  return 0
+fi
 
 # A Chrome started from the sandbox would run inside it
 if [[ "$OROSHI_SANDBOX" == "1" ]]; then
+  local command="real-web-start"
+  [[ ${#flagPort} != 0 ]] && command+=" --port $port --profile-dir $profileDirectory"
   echoerr "real-web-start: Chrome does not run." \
-    "Ask the user to run \`real-web-start\` outside the sandbox, then retry"
+    "Ask the user to run \`$command\` outside the sandbox, then retry"
   return 1
 fi
 
 # Chrome 136+ ignores the port on its default profile, so it runs on a dedicated one.
 # A scheduled job kills every process of its unit when it ends, so Chrome gets its own scope.
 # The launcher reads the port from the environment.
-REAL_WEB_CHROME_PORT="$REAL_WEB_CHROME_PORT" process-detach \
+REAL_WEB_CHROME_PORT="$port" process-detach \
   systemd-run \
   --user \
   --scope \
@@ -30,13 +68,13 @@ REAL_WEB_CHROME_PORT="$REAL_WEB_CHROME_PORT" process-detach \
   --quiet \
   -- \
   "$OROSHI_ROOT/tools/ai/dev-browser/chrome" \
-  --user-data-dir="$REAL_WEB_CHROME_PROFILE_DIRECTORY"
+  --user-data-dir="$profileDirectory"
 
 local attempt
 for attempt in {1..$REAL_WEB_CHROME_ATTEMPTS}; do
-  real-web-is-running && return 0
+  real-web-is-running --port $port && return 0
   sleep 0.1
 done
 
-echoerr "real-web-start: Chrome did not answer on port $REAL_WEB_CHROME_PORT"
+echoerr "real-web-start: Chrome did not answer on port $port"
 return 1

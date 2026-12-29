@@ -5,19 +5,31 @@ setup() {
   bats_disable_worktree_aware
 
   export REAL_WEB_CHROME_PORT=39299
-  export CALLS="$BATS_TMP_DIR/calls"
+  export PROCESSES="$BATS_TMP_DIR/processes"
+  touch "$PROCESSES"
 
-  # Chrome runs as a process that the search finds by its class
+  # Fake process table, one "<pid> <command line>" per line. The mock searches it like pgrep.
   pgrep() {
-    print -r -- "pgrep $*" >>"$CALLS"
-    [[ -n "$CHROME_PID" ]] && echo "$CHROME_PID"
+    grep --extended-regexp -- "${@: -1}" "$PROCESSES" |
+      head --lines 1 |
+      cut --delimiter ' ' --fields 1
   }
   bats_mock pgrep
 }
 
 teardown() {
-  [[ -n "$CHROME_PID" ]] && kill "$CHROME_PID" 2>/dev/null
+  local pid _
+  while read -r pid _; do
+    kill "$pid" 2>/dev/null
+  done <"$PROCESSES"
   return 0
+}
+
+# Start a sleeping process, and list it as the Chrome of a port
+fake_chrome() {
+  local pid="$(setsid sleep 30 >/dev/null 2>&1 </dev/null & echo $!)"
+  echo "$pid chrome --remote-debugging-port=$1 --ozone-platform=x11 --class=oroshi-real-web" >>"$PROCESSES"
+  echo "$pid"
 }
 
 @test "succeeds when no Chrome runs" {
@@ -25,10 +37,25 @@ teardown() {
   [[ "$status" -eq 0 ]]
 }
 
-@test "stops the Chrome of the class oroshi-real-web" {
-  export CHROME_PID="$(setsid sleep 30 >/dev/null 2>&1 </dev/null & echo $!)"
+@test "stops the Chrome of the default port" {
+  local pid="$(fake_chrome 39299)"
   bats_run_zsh "real-web-stop"
   [[ "$status" -eq 0 ]]
-  [[ ! -d "/proc/$CHROME_PID" ]]
-  [[ "$(cat "$CALLS")" == *"--class=oroshi-real-web"* ]]
+  [[ ! -d "/proc/$pid" ]]
+}
+
+@test "leaves the Chrome of another port running" {
+  local otherPid="$(fake_chrome 39298)"
+  local pid="$(fake_chrome 39297)"
+  bats_run_zsh "real-web-stop --port 39297"
+  [[ "$status" -eq 0 ]]
+  [[ ! -d "/proc/$pid" ]]
+  [[ -d "/proc/$otherPid" ]]
+}
+
+@test "leaves a Chrome whose port only starts with the same digits" {
+  local pid="$(fake_chrome 39297)"
+  bats_run_zsh "real-web-stop --port 3929"
+  [[ "$status" -eq 0 ]]
+  [[ -d "/proc/$pid" ]]
 }

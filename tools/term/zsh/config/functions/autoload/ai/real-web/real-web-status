@@ -1,14 +1,18 @@
 # Print whether the real Chrome runs, and on which port
 # Usage:
-# $ real-web-status   # Chrome runs on port 39222, or Chrome is stopped
+# $ real-web-status               # Chrome runs on port 39222, or Chrome is stopped
+# $ real-web-status --port 9333   # Same, for the Chrome of another port
 source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
 
+zparseopts -E -D -port:=flagPort
+local port=${flagPort[2]:-$REAL_WEB_CHROME_PORT}
+
 # Chrome runs: report its port
-if real-web-is-running; then
-  echo "Chrome runs on port $REAL_WEB_CHROME_PORT"
+if real-web-is-running --port $port; then
+  echo "Chrome runs on port $port"
   return 0
 fi
 

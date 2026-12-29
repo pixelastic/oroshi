@@ -1,14 +1,18 @@
 # Succeed when the real Chrome answers on its debugging port
 # Usage:
-# $ real-web-is-running && echo "Chrome runs"
+# $ real-web-is-running && echo "Chrome runs"   # Port 39222
+# $ real-web-is-running --port 9333             # Another port
 source help-check || return 0
 setopt local_options err_return
 
 source "${functions_source[$0]:A:h}/__lib/realWebChrome.zsh"
+
+zparseopts -E -D -port:=flagPort
+local port=${flagPort[2]:-$REAL_WEB_CHROME_PORT}
 
 curl \
   --silent \
   --fail \
   --max-time 1 \
   --output /dev/null \
-  "http://127.0.0.1:$REAL_WEB_CHROME_PORT/json/version"
+  "http://127.0.0.1:$port/json/version"
