@@ -52,7 +52,7 @@ F.onWrite("*tools/cli/rg/config/src/rgrc.conf", executeCommands("$OROSHI_ROOT/to
 -- Git
 F.onWrite("*tools/git/git/config/src/gitconfig", executeCommands("$OROSHI_ROOT/tools/git/git/config/generate-config"))
 -- Nono
-F.onWrite("*tools/term/sandbox/config/profiles/src/*.jsonc", executeCommands("bin-zsh sandbox-build"))
+F.onWrite("*tools/term/sandbox/config/profiles/src/*.jsonc", executeCommands("sandbox-build"))
 -- Kitty
 F.onWrite("*tools/term/kitty/config/colors.conf", executeCommands("colors-reload"))
 -- Neovim
