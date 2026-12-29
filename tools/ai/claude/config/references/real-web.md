@@ -19,7 +19,9 @@ inside your sandbox and attaches to that Chrome with
 `dev-browser --connect 39222`.
 
 Chrome resolves DNS itself, outside the sandbox, so every site loads. It runs on
-a dedicated profile, so cookies and storage carry over between sessions.
+a dedicated profile, so cookies and storage carry over between sessions. You
+cannot use the everyday Chrome profile of the user, because Chrome refuses a
+debugging port on it.
 
 ## Helpers
 
@@ -32,12 +34,14 @@ stop Chrome, print its state and test it. If unsure about flags, run
 `<helper> --help`.
 
 Each helper takes `--port N` for a second Chrome. `real-web-start` then also
-needs `--profile-dir <folder>`. The `--force` flag of `real-web-start` restarts
+needs `--profile-dir <folder>`. Attach to that Chrome with
+`dev-browser --connect <port>`. The `--force` flag of `real-web-start` restarts
 the Chrome, and only works outside the sandbox.
 
-Run `real-web-start` before the first `dev-browser` call. When it fails, stop,
-and tell the user to run `real-web-start` outside the sandbox. Nothing stops at
-the end of the task: leave Chrome running.
+Run `real-web-start` yourself before the first `dev-browser` call. When it fails
+inside the sandbox, stop. Ask the user to run the same command, with the same
+options, outside the sandbox. Nothing stops at the end of the task: leave Chrome
+running.
 
 ## Hand-over protocol
 
@@ -67,8 +71,9 @@ catch agents out:
 
 - End every statement with a semicolon. Scripts are plain JavaScript, and a
   missing semicolon at a line end breaks the next line.
-- Use named pages (`browser.getPage("main")`), so the page survives between
-  scripts.
+- Use named pages, so the page survives between scripts. Name your tab after
+  your task (`browser.getPage("cart-fnac")`), never `main`. All agents share one
+  Chrome and one store of page names.
 - Element refs reset on navigation. Take a new `page.snapshot()` after each
   navigation before you use a ref.
 - Never run two calls in parallel on the same named page.
