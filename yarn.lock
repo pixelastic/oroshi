@@ -9829,13 +9829,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.27":
-  version: 11.0.27
-  resolution: "minimatch@npm:11.0.27"
+"minimatch@npm:11.0.28":
+  version: 11.0.28
+  resolution: "minimatch@npm:11.0.28"
   dependencies:
     "@isaacs/nonrecursive-glob-match": "npm:^1.1.13"
     brace-expansion: "npm:^5.1.6"
-  checksum: 10c0/91314bc21e5fe08565c1def06e0067018859c50eee7d512ba7c0c8cf97bb40f455fdc6279fddb26466b52577196b82693dc292a6214a180985bff11422ad5e66
+  checksum: 10c0/5b1e8c8c5452ad1f437a9140a45a91d57ad7252947aff1799ee99b9e998ff0da32c4547a9f1649233c0bc37333472f440f397a5dcb15bf14c3e0f46b01732f6b
   languageName: node
   linkType: hard
 
@@ -10650,7 +10650,7 @@ __metadata:
     aberlaas: "npm:2.46.0"
     firost: "npm:5.12.0"
     golgoth: "npm:3.1.0"
-    solkan: "npm:0.19.0"
+    solkan: "npm:0.19.1"
   languageName: unknown
   linkType: soft
 
@@ -12282,18 +12282,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solkan@npm:0.19.0":
-  version: 0.19.0
-  resolution: "solkan@npm:0.19.0"
+"solkan@npm:0.19.1":
+  version: 0.19.1
+  resolution: "solkan@npm:0.19.1"
   dependencies:
     firost: "npm:5.12.0"
     golgoth: "npm:4.1.1"
-    minimatch: "npm:11.0.27"
+    minimatch: "npm:11.0.28"
     minimist: "npm:1.2.8"
     unbash: "npm:6.0.6"
   bin:
     solkan: ./bin/solkan
-  checksum: 10c0/95749848aa931253b9613144dd71df33ec43df3a3f5267fe99a42e188ed08712edf0dbda283e66774bb14d314026d766401549488a09b0f7cd500b3cdd6ec551
+  checksum: 10c0/8a611580dc2453b63185df9e655cefcb5534bea42688be2b2e126026fb7bd63b26f8b6eee6472dcb1cea32081b8c2f87ec2413a5794210fdba676ddb88a2596d
   languageName: node
   linkType: hard
 
