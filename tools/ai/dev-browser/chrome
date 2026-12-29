@@ -2,16 +2,25 @@
 # Chrome with a fixed remote debugging port, for dev-browser
 # Usage:
 # $ DEV_BROWSER_CHROME=chrome dev-browser # dev-browser starts Chrome through this script
-# Takes no help flag: it passes every arg on to Chrome.
+# $ chrome --user-data-dir=<folder>       # real-web-start launches Chrome through this script
+# Takes no help flag: it passes every arg on to Chrome. Tests override the binary.
 set -e
+
+source "${0:A:h}/../../term/zsh/config/functions/autoload/ai/real-web/__lib/realWebChrome.zsh"
 
 # dev-browser asks for a random port, and agents attach to a known one.
 # The later flag wins, so this one replaces the random port.
 # Chrome picks Wayland over DISPLAY when a Wayland session runs. A hidden workspace freezes
 # requestAnimationFrame on native Wayland, so X11 is forced.
 # The class lets the workspace map place the window on its workspace.
-exec /usr/bin/google-chrome \
+# Sites detect automation through a Blink feature, so the launcher disables that feature.
+# --test-type hides the warning banner that Chrome shows for this flag.
+exec "${REAL_WEB_CHROME_BINARY:-/usr/bin/google-chrome}" \
   "$@" \
-  --remote-debugging-port=39222 \
+  --remote-debugging-port="$REAL_WEB_CHROME_PORT" \
   --ozone-platform=x11 \
-  --class=oroshi-real-web
+  --class="$REAL_WEB_CHROME_CLASS" \
+  --disable-blink-features=AutomationControlled \
+  --test-type \
+  --no-first-run \
+  --no-default-browser-check

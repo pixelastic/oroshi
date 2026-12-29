@@ -1,6 +1,6 @@
 # Succeed when the real Chrome answers on its debugging port
 # Usage:
-# $ real-web-chrome-is-running && echo "Chrome runs"
+# $ real-web-is-running && echo "Chrome runs"
 source help-check || return 0
 setopt local_options err_return
 

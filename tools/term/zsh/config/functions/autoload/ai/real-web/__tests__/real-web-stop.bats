@@ -21,13 +21,13 @@ teardown() {
 }
 
 @test "succeeds when no Chrome runs" {
-  bats_run_zsh "real-web-chrome-stop"
+  bats_run_zsh "real-web-stop"
   [[ "$status" -eq 0 ]]
 }
 
 @test "stops the Chrome of the class oroshi-real-web" {
   export CHROME_PID="$(setsid sleep 30 >/dev/null 2>&1 </dev/null & echo $!)"
-  bats_run_zsh "real-web-chrome-stop"
+  bats_run_zsh "real-web-stop"
   [[ "$status" -eq 0 ]]
   [[ ! -d "/proc/$CHROME_PID" ]]
   [[ "$(cat "$CALLS")" == *"--class=oroshi-real-web"* ]]

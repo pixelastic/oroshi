@@ -8,17 +8,17 @@ setup() {
 }
 
 @test "reports Chrome running with its port" {
-  real-web-chrome-is-running() { return 0; }
-  bats_mock real-web-chrome-is-running
-  bats_run_zsh "real-web-chrome-status"
+  real-web-is-running() { return 0; }
+  bats_mock real-web-is-running
+  bats_run_zsh "real-web-status"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "Chrome runs on port 39299" ]]
 }
 
 @test "reports Chrome stopped" {
-  real-web-chrome-is-running() { return 1; }
-  bats_mock real-web-chrome-is-running
-  bats_run_zsh "real-web-chrome-status"
+  real-web-is-running() { return 1; }
+  bats_mock real-web-is-running
+  bats_run_zsh "real-web-status"
   [[ "$status" -eq 0 ]]
   [[ "$output" == "Chrome is stopped" ]]
 }

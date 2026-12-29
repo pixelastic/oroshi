@@ -19,12 +19,12 @@ setup() {
 
 @test "succeeds when something answers on the port" {
   touch "$CHROME_UP"
-  bats_run_zsh "real-web-chrome-is-running"
+  bats_run_zsh "real-web-is-running"
   [[ "$status" -eq 0 ]]
   [[ "$(cat "$CALLS")" == *"http://127.0.0.1:39299/json/version"* ]]
 }
 
 @test "fails when nothing answers on the port" {
-  bats_run_zsh "real-web-chrome-is-running"
+  bats_run_zsh "real-web-is-running"
   [[ "$status" -eq 1 ]]
 }
