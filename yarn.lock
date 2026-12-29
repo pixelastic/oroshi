@@ -10650,7 +10650,7 @@ __metadata:
     aberlaas: "npm:2.46.0"
     firost: "npm:5.12.0"
     golgoth: "npm:3.1.0"
-    solkan: "npm:0.19.1"
+    solkan: "npm:0.19.2"
   languageName: unknown
   linkType: soft
 
@@ -12282,9 +12282,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solkan@npm:0.19.1":
-  version: 0.19.1
-  resolution: "solkan@npm:0.19.1"
+"solkan@npm:0.19.2":
+  version: 0.19.2
+  resolution: "solkan@npm:0.19.2"
   dependencies:
     firost: "npm:5.12.0"
     golgoth: "npm:4.1.1"
@@ -12293,7 +12293,7 @@ __metadata:
     unbash: "npm:6.0.6"
   bin:
     solkan: ./bin/solkan
-  checksum: 10c0/8a611580dc2453b63185df9e655cefcb5534bea42688be2b2e126026fb7bd63b26f8b6eee6472dcb1cea32081b8c2f87ec2413a5794210fdba676ddb88a2596d
+  checksum: 10c0/937a8ddeb0238dbfa6b4b07def7a3d5c94fcca58fd4a719a5eb95d01474b21486f2c1f55b692f36feea8855aa28eb20cc922b67f295500bcf80840729a417f41
   languageName: node
   linkType: hard
 
